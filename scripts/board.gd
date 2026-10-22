@@ -160,6 +160,12 @@ func _draw() -> void:
 			col.a = 0.22
 			for c in Rules.reach_cells(level, placements, p):
 				draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-2), col)
+	# pegadas do Curupira (pré-visualização e resolução; RULES 4.3)
+	for p in placements:
+		if p["type"] == "curupira":
+			for c in Rules.reach_cells(level, placements, p):
+				var pc := o + (Vector2(c) + Vector2(0.5, 0.5)) * cs
+				draw_string(_font, pc + Vector2(-cs * 0.5, cs * 0.16), "↶", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.5), Color(1, 1, 1, 0.85))
 	# ação em andamento
 	for c in beam_cells:
 		var col := beam_color

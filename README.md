@@ -27,6 +27,7 @@ O objetivo deste protótipo é responder a uma pergunta só:
 | Caramelo | Late em linha reta até pedra, guardião ou borda. Acerta todos na linha e empurra 1 casa. |
 | Saci | Redemoinho nas 4 diagonais, até 2 casas. |
 | Iara | Afoga quem está no rio (dano dobrado) e acerta quem está colado nela. |
+| Curupira | Terrestre, direcional e passivo. Deixa pegadas (até 3 casas) na linha à frente, sem passar de pedra, guardião ou borda; invasor que tenta entrar numa pegada leva 1 de dano (Tonto) e fica onde está. |
 | Boitatá | Terrestre, não direcional. Incendeia a trilha (`=`) alcançável a partir das casas de trilha ortogonalmente vizinhas a ele; invasores terrestres nessas casas levam 2× o dano. |
 
 | Terreno | Símbolo | Regra |

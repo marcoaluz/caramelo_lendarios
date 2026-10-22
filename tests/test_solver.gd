@@ -20,7 +20,10 @@ const BASE_WINS := {
 	3: [3, 1, 1, 1, 19, 1, 1, 63, 71, 84],
 }
 const ENEMY_TYPES := ["lenhador", "grileiro", "turista", "trator"]
-const HAND_TYPES := ["caramelo", "saci", "iara", "boitata"]
+const HAND_TYPES := ["caramelo", "saci", "iara", "boitata", "curupira"]
+## O sorteio da mão usa só os 4 primeiros (a seed fixa dá os mesmos mapas de antes do Curupira);
+## o Curupira entra por `with_curupira`, sem consumir o gerador.
+const DRAWN_HAND_TYPES := 4
 
 
 func test_solve_encontra_o_par_de_cada_fase() -> void:
@@ -152,7 +155,7 @@ func test_solve_assinatura_tem_as_5_chaves() -> void:
 
 
 ## Fase sorteada (seed fixa) para comparar a busca rápida com a direta.
-func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3, 9)) -> Dictionary:
+func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3, 9), with_curupira := false) -> Dictionary:
 	var grid := []
 	for y in 6:
 		grid.append([".", ".", ".", ".", ".", "."])
@@ -179,7 +182,11 @@ func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3,
 		enemies.append({"type": ENEMY_TYPES[rng.randi() % ENEMY_TYPES.size()], "x": x, "y": y})
 	var hand := []
 	for i in rng.randi_range(1, max_hand):
-		hand.append(HAND_TYPES[rng.randi() % HAND_TYPES.size()])
+		hand.append(HAND_TYPES[rng.randi() % DRAWN_HAND_TYPES])
+	if with_curupira:  # mão fixa com Caramelo para o Curupira ter o que empurrar (não consome o gerador)
+		hand = ["caramelo", "curupira"]
+		if max_hand > 2:
+			hand.append(HAND_TYPES[1])
 	var rows := []
 	for y in 6:
 		rows.append("".join(grid[y]))
@@ -193,9 +200,11 @@ func test_solve_rapido_igual_a_busca_direta_em_fases_sorteadas() -> void:
 	rng.seed = 20261024
 	var wins := 0
 	var boitata_wins := 0
+	var curupira_wins := 0
 	for k in 40:
 		# 30 com mão de até 2; 10 com mão de até 3 em mapas com mais pedra (tempo do teste).
-		var lv := _rand_level(rng, 2) if k < 30 else _rand_level(rng, 3, Vector2i(8, 14))
+		var cur := k % 3 == 0
+		var lv := _rand_level(rng, 2, Vector2i(3, 9), cur) if k < 30 else _rand_level(rng, 3, Vector2i(8, 14), cur)
 		var power: Variant = rng.randi_range(1, 3)
 		if k % 5 == 0:
 			power = {"caramelo": 2, "saci": rng.randi_range(1, 3)}
@@ -203,6 +212,8 @@ func test_solve_rapido_igual_a_busca_direta_em_fases_sorteadas() -> void:
 		var direct: Dictionary = Rules._solve(lv, power, max_size, 0, Rules.SEARCH_DIRECT)
 		var fast := Rules.solve(lv, power, max_size)
 		wins += _total(direct)
+		if "curupira" in lv["hand"]:
+			curupira_wins += _total(direct)
 		var has_trail := false
 		for row in lv["map"]:
 			if "=" in str(row):
@@ -223,6 +234,7 @@ func test_solve_rapido_igual_a_busca_direta_em_fases_sorteadas() -> void:
 			eq(str(cut["example"]), str(direct["example"]), "limit %d mesmo exemplo, %s" % [lim, where])
 	ok(wins > 50, "as fases sorteadas têm vitórias para comparar (%d)" % wins)
 	ok(boitata_wins > 0, "há vitórias com Boitatá e Trilha para comparar (%d)" % boitata_wins)
+	ok(curupira_wins > 0, "há vitórias com Curupira na mão para comparar (%d)" % curupira_wins)
 
 
 func test_solve_refazendo_sempre_a_parte_resolvida_da_o_mesmo() -> void:
@@ -232,7 +244,8 @@ func test_solve_refazendo_sempre_a_parte_resolvida_da_o_mesmo() -> void:
 	rng.seed = 77
 	var wins := 0
 	for k in 12:
-		var lv := _rand_level(rng, 2) if k < 8 else _rand_level(rng, 3, Vector2i(10, 16))
+		var cur := k % 3 == 0
+		var lv := _rand_level(rng, 2, Vector2i(3, 9), cur) if k < 8 else _rand_level(rng, 3, Vector2i(10, 16), cur)
 		var pw := rng.randi_range(1, 2)
 		var direct: Dictionary = Rules._solve(lv, pw, 99, 0, Rules.SEARCH_DIRECT)
 		var forced: Dictionary = Rules._solve(lv, pw, 99, 0, Rules.SEARCH_FORCE_REPLAY)

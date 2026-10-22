@@ -115,6 +115,32 @@ static func act_boitata(st: ResolveState, _p: Dictionary, cells: Array) -> void:
 		st.damage(e, 2 * pw, "hit", "boitata")
 
 
+# ---------------------------------------------------------------- Curupira (RULES 4.3)
+
+## Pegadas: 3 casas à frente; para (sem marcar) em borda, pedra ou guardião; rio conta
+## para o limite mas não recebe pegada. Perto -> longe. Depende só de mapa, casa, direção e guardiões.
+static func reach_curupira(level: Dictionary, occ, p: Dictionary) -> Array:
+	var cells := []
+	var d: Vector2i = Grid.DIRS[p.get("dir", 0)]
+	var c: Vector2i = p["cell"]
+	for _k in 3:
+		c += d
+		if not Grid.inside(c) or Grid.tile(level, c) == Grid.PEDRA or occ.has(c):
+			break
+		if Grid.tile(level, c) != Grid.RIO:
+			cells.append(c)
+	return cells
+
+
+## Fase 0: marca as pegadas e emite sempre um `pegadas` (mesmo vazio).
+static func phase0_curupira(st: ResolveState, p: Dictionary) -> void:
+	var cells: Array = reach_curupira(st.level, st.occ, p)
+	for c in cells:
+		st.pegadas[c] = true
+	if st.record_events:
+		st.emit("pegadas", {"cell": p["cell"], "cells": cells})
+
+
 # ---------------------------------------------------------------- Iara (RULES 4.6)
 
 ## Todos os rios (ordem de leitura), depois vizinhos ortogonais que não sejam pedra.
