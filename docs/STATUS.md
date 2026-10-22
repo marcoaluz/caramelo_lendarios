@@ -5,7 +5,7 @@ O orquestrador (`/executar-fila`) pega o primeiro `[ ]` cujas dependências est�
 Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 
 ## Fase A — Fundação
-- [ ] P00 — Preparação do ambiente e linha de base · depende: —
+- [x] P00 — Preparação do ambiente e linha de base · depende: — — concluído 2026-10-21
 - [ ] P01 — Suíte de testes completa do protótipo + goldens · depende: P00
 - [ ] P02 — Motor de regras orientado a dados · depende: P01
 - [ ] P03 — Fases em JSON + carregador + validador de qualidade · depende: P02

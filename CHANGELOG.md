@@ -1,5 +1,12 @@
 # Changelog
 
+## P00 — Preparação do ambiente e linha de base (2026-10-21)
+- Import do projeto sem erros no Godot 4.7.2 console, configurado em `.claude/settings.local.json`
+- Repositório git criado com commit inicial `fedeb08`
+- Gate `tools/check_all.sh` com `GATE: OK` e 16 testes passando
+- Playtest das 10 fases pela interface: 0 falhas; derrota da fase 4 verificada
+- Linha de base registrada em `reports/linha_de_base.md`
+
 ## Infraestrutura de agentes (2026-10-21)
 - Time de 8 agentes em `.claude/agents/` (Haiku, Sonnet e Opus; Fable bloqueado)
 - 7 skills do projeto em `.claude/skills/`
