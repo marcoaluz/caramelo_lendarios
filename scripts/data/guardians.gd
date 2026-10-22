@@ -7,7 +7,7 @@ extends RefCounted
 const GUARDIANS := {
 	"curupira": {
 		"name": "Curupira", "article": "o", "order": 0, "aquatic": false, "directional": true,
-		"passive": true, "letter": "CU", "color": Color(0.80, 0.30, 0.10), "shout": "Pegadas!", "enabled": false,
+		"passive": true, "letter": "CU", "color": Color(0.80, 0.30, 0.10), "shout": "Pegadas!", "enabled": true,
 	},
 	"mula": {
 		"name": "Mula sem Cabeça", "article": "a", "order": 1, "aquatic": false, "directional": true,

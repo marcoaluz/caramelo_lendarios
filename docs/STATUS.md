@@ -13,7 +13,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 
 ## Fase B — Capítulo 1 (A Mata)
 - [x] P05 — Terreno Trilha + Boitatá · depende: P04 — concluído 2026-10-22
-- [ ] P06 — Curupira (pegadas) · depende: P04
+- [x] P06 — Curupira (pegadas) · depende: P04 — concluído 2026-10-22
 - [ ] P07 — Batatão (bola de fogo com ricochete) · depende: P04
 - [ ] P08 — 20 fases do Capítulo 1 · depende: P05, P06, P07
 
@@ -66,3 +66,9 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - `_slot_of` em `tools/generate_levels.gd` junta todos os dígitos do nome (`cand_p09_1` vira slot 91). Pegar só o primeiro grupo de dígitos ou avisar.
   - Comentário "splash/drown" em `tools/generate_levels.gd` (linhas 196–197) diverge do código, que só trata splash.
   - Nenhum teste cobre as marcações do validador (`[PAR ERRADO]`, `[MUITAS SOLUCOES]`, `[MARGEM]` e a isenção de tutorial).
+- **P06 — pendências do revisor:**
+  - (a) `tests/test_solver.gd`: a mão fixa com Curupira substitui a mão sorteada em 14 de 40 fases (4 de 12 no FORCE_REPLAY), e a comparação rápida×direta é tautológica para subconjuntos com Curupira (ambos usam a busca direta). Melhorar: acrescentar o Curupira à mão sorteada ou criar fases extras.
+  - (b) `scripts/rules.gd:237-240` (`_run_phase0`) roda por invasor, mas a RULES 3.1 pede todos os `dirty` e depois todos os `shield`. Ajustar por tipo/etapa em P09/P10/P14, com teste (T17–T19 como TODO em `tests/test_curupira.gd`).
+  - (c) `tools/playtest.gd:62` captura "resolvendo" em 1,3 s, depois de "Pegadas!" (que some em ~1,1 s). Considerar uma captura extra ~0,15 s após `_on_resolve`.
+  - (d) `--write-meta` regrava `boitata_*.json` só com mudança de fim de linha (LF/CRLF). Considerar `.gitattributes` ou normalizar.
+  - (e) O texto de status continua "Caramelo posicionado..." durante a resolução, e "Fim do protótipo" aparece na última fase da lista do playtest (comportamento herdado).

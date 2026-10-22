@@ -462,6 +462,11 @@ func _animate(events: Array) -> void:
 					board.add_floater("Fogo!", Vector2(c), Color(1, 0.6, 0.15), 26)
 				board.queue_redraw()
 				await _wait(STEP)
+			"pegadas":
+				var peg_txt := "Sem pegadas!" if (ev["cells"] as Array).is_empty() else "Pegadas!"
+				board.add_floater(peg_txt, Vector2(ev["cell"]), Color.WHITE, 30)
+				board.queue_redraw()
+				await _wait(STEP)
 			"dirty", "shield_block":
 				await _wait(STEP * 0.4)
 			"hit", "drown", "bump", "tonto", "burn":
@@ -474,6 +479,9 @@ func _animate(events: Array) -> void:
 					txt = "Bateu! -1"
 					col = Color(1, 0.75, 0.2)
 					board.shake = 1.0
+				elif ev["kind"] == "tonto":
+					txt = "Tonto! -1"
+					col = Color(0.9, 0.6, 1.0)
 				elif ev["kind"] == "drown":
 					txt = "Afogou! -%d" % ev["dmg"]
 					col = Color(0.5, 0.85, 1.0)

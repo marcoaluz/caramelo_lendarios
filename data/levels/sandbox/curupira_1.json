@@ -1,0 +1,34 @@
+{
+  "id": "curupira_1",
+  "chapter": 0,
+  "name": "Pegada no caminho",
+  "hint": "A pegada do Curupira é um muro: quem for empurrado nela leva um tonto.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "curupira"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "tutorial": true,
+  "meta": {
+    "solutions_nv1": 50,
+    "recommended_power": 2,
+    "teaches": "a pegada do Curupira e um muro: o invasor empurrado nela leva Tonto"
+  }
+}

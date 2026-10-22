@@ -4,7 +4,7 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.1 (P05: Trilha e Boitatá detalhados) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
+Versão: 1.2 (P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
 Fora do escopo v1: arte, loja, chefes (ver P21), guardiões de temporada
 (Loira, Homem do Saco, Chupa-cabra, Cuca, ET de Varginha).
 
@@ -62,7 +62,9 @@ A resolução é **determinística**: mesma fase + mesmo posicionamento + mesmo 
 ### 3.1 Fases da resolução
 
 1. **Fase 0 — passivos**, nesta ordem: período (dia/noite), rio sujo do Garimpeiro,
-   escudos do Influencer, pegadas do Curupira.
+   escudos do Influencer, pegadas do Curupira. Cada etapa termina antes da seguinte
+   (todos os `dirty`, depois todos os `shield`, depois todos os `pegadas`). Vários
+   Curupiras: um evento `pegadas` por Curupira, na ordem dos posicionamentos.
 2. **Ações**, uma vez por guardião posicionado, na ordem global abaixo.
 3. **Fim**: vence se nenhum invasor estiver vivo.
 
@@ -102,6 +104,8 @@ Antes de entrar, nesta ordem:
 2. Se `destino` está fora do grid, é pedra, tem guardião ou tem invasor vivo:
    não entra, leva **1 (Bateu)**, movimento termina.
 3. Se `destino` tem **pegada** do Curupira: não entra, leva **1 (Tonto)**, movimento termina.
+   Como o passo 2 vem antes, pegada com invasor vivo em cima dá **Bateu**, não Tonto.
+   Pegada só existe em Mata ou Trilha, então nunca para quem entra no rio (puxão da Cobra).
 4. Entra em `destino` (evento `move`).
 5. Se `destino` tem **fogo** da Mula: leva **1 (Queimou)** e continua.
 6. Se `destino` é rio: evento `splash`, movimento termina (o Turista para de deslizar).
@@ -127,10 +131,40 @@ Quatro diagonais, até 2 casas cada; um raio para ao encontrar pedra ou borda
 (guardiões e invasores não bloqueiam). Cada invasor alcançado leva `P`, **inclusive drone**.
 
 ### 4.3 Curupira — pegadas (passivo, fase 0)
-Marca até 3 casas em linha na direção dele, a partir da vizinha, parando antes de
-pedra, guardião ou borda. Casas de rio na linha contam para o limite de 3 mas não
-recebem pegada. Pegada é um **muro invisível só para invasores** (regra 3.4.3).
-Invasor que começa numa casa de pegada não é afetado. Curupira não causa dano direto.
+Terrestre, **direcional**, passivo: não age na ordem global, não emite `act`, não causa
+dano direto. Seu Poder não muda nada (mas conta para as estrelas, seção 7).
+1. **Linha**: para `k = 1, 2, 3`, a casa `c = Curupira + k × direção`. Para (sem marcar
+   `c` nem as seguintes) se `c` está fora do grid, é Pedra ou tem guardião.
+   Senão: Rio conta para o limite e **não** recebe pegada (a linha segue além dele);
+   Mata ou Trilha recebe pegada. Invasores não param a linha e não impedem a pegada.
+   Logo: 0 a 3 pegadas; nunca passa de 3 casas.
+2. **Quando**: fase 0, depois de rio sujo e escudos (3.1). Depende só do mapa, da casa e
+   da direção do Curupira e da ocupação por guardiões; não depende de invasores.
+3. **Evento**: sempre um `pegadas` por Curupira (mesmo com `cells: []`), com `cell` (casa
+   do Curupira) e `cells` (pegadas, da mais perto para a mais longe).
+4. **Efeito**: pegada é um **muro invisível só para invasores**, só no movimento (3.4.3):
+   quem tenta entrar leva **1 (Tonto)**, em qualquer Poder, e fica onde está. Bateu vem
+   antes (casa com invasor vivo). A pegada dura a resolução inteira e não se gasta: pode
+   gerar vários Tontos. Escudo absorve o Tonto como qualquer dano (`shield_block`, sem
+   evento `tonto`); o invasor também não entra.
+5. **Não afetados**: invasor que **começa** numa pegada (não leva nada; pode sair dela
+   normalmente, e sair não gera evento); Tratorzão (`firm`, nunca chega ao passo 3);
+   Caçador de Drone (não se move; parado numa pegada, bloqueia como invasor vivo → Bateu).
+   Turista que desliza para na pegada (Tonto) sem chegar ao rio adiante.
+6. **Não bloqueia**: linhas (Caramelo, Mula), raios (Saci), projétil (Batatão), Boitatá,
+   Iara, Boto, Lobisomem, Mãe-de-Ouro. Pegada + fogo da Mula na mesma casa: Tonto antes,
+   então não entra e não queima. Pegada em Trilha não protege do Boitatá.
+7. **Como guardião**: o Curupira ocupa a casa dele (para linhas e projéteis, Bateu de
+   quem é empurrado contra ele) e conta para a regra de linha/coluna (seção 2). Como a
+   linha das pegadas fica na linha ou coluna dele, com posicionamento válido outro
+   guardião nunca está nela (a parada em guardião só aparece em testes que chamam a
+   resolução direto, sem `placement_error`).
+8. **Alcance** (`reach_cells`, pré-visualização) = as mesmas `cells` do evento `pegadas`.
+9. **Interface**: a ordem mostra `P` no lugar do número (na mão: `P Curupira`), sem número;
+   seta como nos direcionais. Pegadas aparecem como `↶` nas casas, já no posicionamento.
+   Mensagem ao posicionar: `Curupira posicionado. Toque nele para girar.`. Na resolução,
+   no evento `pegadas`: `Pegadas!` na casa do Curupira (ou `Sem pegadas!` se `cells: []`);
+   no evento `tonto`: `Tonto! -1` no invasor.
 
 ### 4.4 Batatão — bola de fogo (ordem 6)
 Projétil que sai da casa vizinha na direção dele e anda casa a casa:
@@ -230,11 +264,12 @@ Invasores parados em casas de fogo não queimam; só quem **entra** queima.
 
 Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invasor), `pos`.
 Todo guardião posicionado (não passivo) emite `act` ao agir, mesmo sem efeito
-(`cells` pode ser `[]`). `hit.source` = id do guardião (ex.: `"boitata"`).
+(`cells` pode ser `[]`). O Curupira (passivo) não emite `act`: emite `pegadas` na fase 0,
+antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`).
 
 | `kind` | Quando | Campos extras |
 | --- | --- | --- |
-| `pegadas` | Curupira marcou | `cells` |
+| `pegadas` | fase 0, um por Curupira (mesmo sem pegada) | `cell` (Curupira), `cells` (perto→longe; pode ser `[]`) |
 | `dirty` | rio ficou sujo | `cells` |
 | `shield` | invasor ganhou escudo | — |
 | `act` | guardião vai agir | `guardian`, `cell`, `cells` (área afetada) |

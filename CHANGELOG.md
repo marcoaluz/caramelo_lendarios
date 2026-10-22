@@ -1,5 +1,12 @@
 # Changelog
 
+## P06 — Curupira (pegadas) (2026-10-22)
+- Curupira (guardião terrestre e direcional, passivo) detalhado na RULES 4.3 (v1.2), com evento `pegadas` e `reach_curupira` no solucionador
+- Pegadas são muro invisível só para invasores: quem tenta entrar leva 1 de dano (Tonto), ou Bateu se houver invasor vivo na casa
+- Interface com botão "P", setas ↶ para a direção, rótulos "Pegadas!" e "Tonto! -1"; `HAND_TYPES` do solucionador inclui o Curupira
+- Novo `tests/test_curupira.gd`; fases sandbox `curupira_1` e `curupira_2`
+- Suíte com 180 testes; gate `tools/check_all.sh` com `GATE: OK`; revisor `APROVADO` na 1ª revisão
+
 ## P05 — Terreno Trilha + Boitatá (2026-10-22)
 - Terreno Trilha (`=`) e guardião Boitatá, detalhados na RULES 4.5 (v1.1), com evento `blaze` e `reach_boitata`/`act_boitata` no solucionador
 - Interface com trilha marrom, rótulo "Fogo!" nas casas incendiadas e "Sem trilha!" quando o Boitatá não tem brasa
