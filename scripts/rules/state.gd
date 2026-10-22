@@ -9,7 +9,9 @@ var level: Dictionary
 var placements: Array
 var power  # int (vale para todos) ou Dictionary {guardian_id: poder}
 var enemies: Array = []  # [{id, type, pos: Vector2i, hp, alive}]
-var occ := {}  # Vector2i -> true (casas com guardião)
+## Casas com guardião. Dictionary (Vector2i -> true) no jogo; no solucionador, um OccView.
+## Regras só podem perguntar `occ.has(c)` (o OccView anota cada pergunta; ver Rules._search_inc).
+var occ = {}
 var pegadas := {}  # Vector2i -> true (Curupira)
 var fogo := {}  # Vector2i -> true (Mula)
 var sujo := {}  # Vector2i -> true (rio sujo do Garimpeiro)
@@ -17,15 +19,69 @@ var escudos := {}  # id do invasor -> int
 var period := "dia"
 var events: Array = []
 var combo := 0
+## false = não guarda eventos (o solucionador só olha quem sobrou vivo). Nenhuma regra lê
+## `events`, então desligar o registro não muda o resultado da resolução.
+var record_events := true
+
+## Campos que uma resolução escreve. reset() e copy_from() tratam cada um; tests/test_solver.gd
+## falha se aparecer variável nova no script que não esteja aqui ou em FIXED_FIELDS.
+const MUTABLE_FIELDS := ["placements", "enemies", "occ", "pegadas", "fogo", "sujo", "escudos",
+	"period", "events", "combo"]
+## Campos que não mudam durante uma resolução.
+const FIXED_FIELDS := ["level", "power", "record_events"]
+
+
+## Ocupação que anota as casas perguntadas (`reads`). Se um guardião posicionado depois não
+## cai em nenhuma casa perguntada, a parte da resolução já feita não muda (Rules._search_inc).
+class OccView:
+	extends RefCounted
+	var cells := {}
+	var reads := {}
+
+	func has(c: Vector2i) -> bool:
+		reads[c] = true
+		return cells.has(c)
 
 
 func _init(p_level: Dictionary, p_placements: Array, p_power) -> void:
 	level = p_level
-	placements = p_placements
 	power = p_power
-	period = p_level.get("period", "dia")
+	reset(p_placements)
+
+
+## Volta ao estado inicial de uma resolução com outros posicionamentos, sem realocar
+## o objeto (o solucionador reaproveita um só estado). Precisa zerar TUDO que uma
+## resolução escreve: novo campo mutável aqui = nova linha aqui.
+## Quem chama põe os invasores depois (Rules.resolve / Rules.solve).
+func reset(p_placements: Array) -> void:
+	placements = p_placements
+	enemies = []
+	period = level.get("period", "dia")
+	occ = {}
 	for p in placements:
 		occ[p["cell"]] = true
+	pegadas.clear()
+	fogo.clear()
+	sujo.clear()
+	escudos.clear()
+	events = []
+	combo = 0
+
+
+## Copia o meio de uma resolução (para o solucionador continuar dali em vários ramos).
+## Quem chama costuma trocar `occ` e `placements` depois. Mesma regra de reset: novo
+## campo mutável = nova linha aqui.
+func copy_from(o: ResolveState) -> void:
+	placements = o.placements
+	occ = o.occ
+	enemies = o.enemies.duplicate(true)
+	pegadas = o.pegadas.duplicate()
+	fogo = o.fogo.duplicate()
+	sujo = o.sujo.duplicate()
+	escudos = o.escudos.duplicate()
+	period = o.period
+	events = o.events.duplicate(true)
+	combo = o.combo
 
 
 ## Poder de um guardião: int vale para todos; Dictionary usa 1 se faltar.
@@ -56,6 +112,8 @@ func is_free(c: Vector2i) -> bool:
 
 
 func emit(kind: String, data: Dictionary) -> void:
+	if not record_events:
+		return
 	var ev := {"kind": kind}
 	ev.merge(data)
 	events.append(ev)

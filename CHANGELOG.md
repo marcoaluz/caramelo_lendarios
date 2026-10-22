@@ -1,5 +1,12 @@
 # Changelog
 
+## P04 — Solucionador rápido e determinístico (2026-10-22)
+- `Rules.solve` otimizado: casas válidas pré-calculadas, estado reaproveitado, busca incremental, poda de direções do Caramelo e dedupe de subconjuntos
+- Nova assinatura `solve(level, power, max_size, limit)` e nova função `Rules.solutions`
+- Nova ferramenta `tools/bench_solver.gd` e subcomando `bench` em `tools/godot.sh`; relatórios em `reports/bench_antes.md` e `reports/bench_depois.md`
+- Fase de 3 guardiões: 60–130 ms (antes ~1 s); pior caso sintético: 311 ms
+- Golden idêntico; suíte com 129 testes; gate `tools/check_all.sh` com `GATE: OK`; revisor `APROVADO`
+
 ## P03 — Fases em JSON, carregador e validador de qualidade (2026-10-22)
 - As 10 fases saíram de `scripts/levels.gd` e viraram arquivos em `data/levels/cap0_prototipo/p01..p10`, lidos por `scripts/level_loader.gd` (`scripts/levels.gd` removido)
 - `tools/validate_levels.gd` aplica as regras 1–4 da seção 10 de `docs/RULES.md` e aceita `--write-meta` para gravar os metadados; `tools/` aceita id da fase ou caminho do arquivo

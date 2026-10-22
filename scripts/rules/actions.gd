@@ -2,6 +2,10 @@ extends RefCounted
 ## Ações dos guardiões (RULES 4). Uma dupla reach_<id>/act_<id> por guardião;
 ## o despacho por tabela fica em scripts/rules.gd. Puro e determinístico.
 ## Passivos usam phase0_<id>(st, p); invasores com passivo, phase0_enemy_<id>(st, e).
+## idle_<id>(level, enemy_cells, p) é opcional e só serve à poda do solucionador.
+## Ocupação: `occ` (em reach_<id> e st.occ) pode ser Dictionary ou ResolveState.OccView;
+## só pergunte `occ.has(c)`. Ações não leem `st.placements` (o solucionador roda ações com
+## só parte dos guardiões posicionados; ver Rules._search_inc).
 
 const Grid = preload("res://scripts/rules/grid.gd")
 
@@ -9,7 +13,7 @@ const Grid = preload("res://scripts/rules/grid.gd")
 # ---------------------------------------------------------------- Caramelo (RULES 4.1)
 
 ## Linha a partir da vizinha até pedra, guardião ou borda; ordem perto -> longe.
-static func reach_caramelo(level: Dictionary, occ: Dictionary, p: Dictionary) -> Array:
+static func reach_caramelo(level: Dictionary, occ, p: Dictionary) -> Array:
 	var cells := []
 	var d: Vector2i = Grid.DIRS[p.get("dir", 0)]
 	var c: Vector2i = p["cell"] + d
@@ -34,14 +38,28 @@ static func act_caramelo(st: ResolveState, p: Dictionary, cells: Array) -> void:
 			st.move(e, d)
 
 
+## Para o solucionador (P04, poda das direções "paradas"): true se act_caramelo com certeza
+## não faz nada quando ele é o primeiro a agir e os invasores estão em `enemy_cells`.
+## Prova: act_caramelo só mexe em invasores que estão em `cells` (reach_caramelo); com
+## guardiões no mapa a linha só encurta (occ só acrescenta parada), então basta olhar a
+## linha com occ vazio. Mudou act_caramelo ou reach_caramelo? Revise esta função
+## (tests/test_solver.gd confere a propriedade em casos sorteados).
+static func idle_caramelo(level: Dictionary, enemy_cells: Dictionary, p: Dictionary) -> bool:
+	for c in reach_caramelo(level, {}, p):
+		if enemy_cells.has(c):
+			return false
+	return true
+
+
 # ---------------------------------------------------------------- Saci (RULES 4.2)
 
 ## Quatro diagonais, até 2 casas; o raio para em pedra ou borda.
-static func reach_saci(level: Dictionary, _occ: Dictionary, p: Dictionary) -> Array:
+static func reach_saci(level: Dictionary, _occ, p: Dictionary) -> Array:
 	var cells := []
+	var cell: Vector2i = p["cell"]
 	for d in Grid.DIAGS:
-		for k in [1, 2]:
-			var c: Vector2i = p["cell"] + d * k
+		for k in range(1, 3):
+			var c: Vector2i = cell + d * k
 			if not Grid.inside(c) or Grid.tile(level, c) == Grid.PEDRA:
 				break
 			cells.append(c)
@@ -59,15 +77,21 @@ static func act_saci(st: ResolveState, _p: Dictionary, cells: Array) -> void:
 # ---------------------------------------------------------------- Iara (RULES 4.6)
 
 ## Todos os rios (ordem de leitura), depois vizinhos ortogonais que não sejam pedra.
-static func reach_iara(level: Dictionary, _occ: Dictionary, p: Dictionary) -> Array:
+static func reach_iara(level: Dictionary, _occ, p: Dictionary) -> Array:
 	var cells := []
+	var cell: Vector2i = p["cell"]
+	var rows: Array = level["map"]
 	for y in Grid.SIZE:
-		for x in Grid.SIZE:
+		# Mesmo que testar Grid.tile casa a casa, mas a busca pelo "~" roda em C++ (P04).
+		var row: String = rows[y]
+		var x := row.find(Grid.RIO)
+		while x != -1 and x < Grid.SIZE:
 			var c := Vector2i(x, y)
-			if Grid.tile(level, c) == Grid.RIO and c != p["cell"]:
+			if c != cell:
 				cells.append(c)
+			x = row.find(Grid.RIO, x + 1)
 	for d in Grid.ORTHO:
-		var c: Vector2i = p["cell"] + d
+		var c: Vector2i = cell + d
 		if Grid.inside(c) and Grid.tile(level, c) != Grid.PEDRA and not cells.has(c):
 			cells.append(c)
 	return cells

@@ -12,8 +12,11 @@ user-invocable: false
   (Array de `{type, cell: Vector2i, dir}`), Poder. Saída: `{win, events, combo, enemies}`.
 - **Fases**: em `data/levels/<capitulo>/*.json`, carregadas por `scripts/level_loader.gd`
   (`LevelLoader`).
-- **Solucionador**: `Rules.solve(level, power, max_size)` testa todos os posicionamentos
-  válidos chamando o mesmo `resolve` do jogo. Nunca crie uma cópia "rápida" das regras.
+- **Solucionador**: `Rules.solve(level, power, max_size, limit)` testa os posicionamentos
+  válidos chamando o mesmo `resolve` do jogo (com casas pré-calculadas, busca incremental,
+  poda e dedupe). `limit` interrompe a busca cedo; o resultado informa `complete`.
+  `Rules.solutions` devolve as soluções encontradas. Nunca crie uma cópia "rápida" das regras.
+  Benchmark: `bash tools/godot.sh bench`.
 - **Interface**: `scripts/main.gd` + `scripts/board.gd` só leem eventos e desenham.
   Nenhuma regra mora na interface.
 

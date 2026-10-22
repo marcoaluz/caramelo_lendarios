@@ -40,9 +40,9 @@ func _init() -> void:
 			var lv := _random_level(rng, spec)
 			if lv.is_empty():
 				continue
-			# filtro rápido: nenhum subconjunto menor da mão pode vencer
+			# filtro rápido: nenhum subconjunto menor da mão pode vencer (limit 1: basta achar uma)
 			var hs: int = spec["hand"].size()
-			if hs > 1 and Rules.solve(lv, 1, hs - 1)["par"] != -1:
+			if hs > 1 and Rules.solve(lv, 1, hs - 1, 1)["par"] != -1:
 				continue
 			var r := Rules.solve(lv, 1)
 			if r["par"] != hs:
@@ -63,7 +63,7 @@ func _init() -> void:
 			# margem de erro comprada: com poder 2 dá para vencer com menos guardiões?
 			var easier := false
 			if hs > 1:
-				easier = Rules.solve(lv, 2, hs - 1)["par"] != -1
+				easier = Rules.solve(lv, 2, hs - 1, 1)["par"] != -1
 			lv["par"] = r["par"]
 			var k := {"lv": lv, "count": r["count"], "easier": easier, "feats": feats.keys(), "ex": r["example"]}
 			kept.append(k)
@@ -177,10 +177,8 @@ func _random_level(rng: RandomNumberGenerator, spec: Dictionary) -> Dictionary:
 ## Toda solução de Poder 1 com a mão inteira faz o turista dar splash/drown,
 ## e Poder 2 não economiza mais de 1 guardião (RULES 10, regra 4).
 func _all_turista_splash(lv: Dictionary) -> bool:
-	var hand: Array = lv["hand"].duplicate()
-	hand.sort_custom(func(a, b): return Rules.order_index(a) < Rules.order_index(b))
-	var sols := []
-	_all(lv, hand, 0, [], sols)
+	var hand: Array = lv["hand"]
+	var sols := Rules.solutions(lv, 1)  # mesma busca do solve (P04), sem repetir código
 	if sols.is_empty():
 		return false
 	var tid := -1
@@ -195,25 +193,9 @@ func _all_turista_splash(lv: Dictionary) -> bool:
 				ok = true
 		if not ok:
 			return false
-	if Rules.solve(lv, 2, hand.size() - 2)["par"] != -1:
+	if Rules.solve(lv, 2, hand.size() - 2, 1)["par"] != -1:
 		return false
 	return Rules.solve(lv, 2)["count"] <= 25 * sols.size()
-
-
-func _all(lv: Dictionary, hand: Array, idx: int, placed: Array, sols: Array) -> void:
-	if idx == hand.size():
-		if Rules.resolve(lv, placed, 1)["win"]:
-			sols.append(placed.duplicate(true))
-		return
-	for y in 6:
-		for x in 6:
-			var c := Vector2i(x, y)
-			if Rules.placement_error(lv, placed, hand[idx], c) != "":
-				continue
-			for d in ([0, 1, 2, 3] if hand[idx] == "caramelo" else [0]):
-				placed.append({"type": hand[idx], "cell": c, "dir": d})
-				_all(lv, hand, idx + 1, placed, sols)
-				placed.pop_back()
 
 
 func _features(lv: Dictionary, example: Array) -> Dictionary:

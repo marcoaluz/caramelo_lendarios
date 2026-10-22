@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Wrapper do Godot 4.7 para o projeto Caramelo e os Lendários.
-# Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|playtest|run|raw> [args...]
+# Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|golden|bench|playtest|run|raw> [args...]
 # Windows (Git Bash): export GODOT="/c/Godot/Godot_v4.7-stable_win64_console.exe"
 set -u
 cd "$(dirname "$0")/.." || exit 2
@@ -41,8 +41,9 @@ case "$cmd" in
   check)    headless --script res://tools/check_level.gd -- "$@" ;;
   generate) headless --script res://tools/generate_levels.gd -- "$@" ;;
   golden)   headless --script res://tools/make_golden.gd -- "$@" ;;
+  bench)    headless --script res://tools/bench_solver.gd -- "$@" ;;
   playtest) windowed --script res://tools/playtest.gd -- "$@" ;;
   run)      windowed ;;
   raw)      headless "$@" ;;
-  *) echo "Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|golden|playtest|run|raw> [args]"; exit 2 ;;
+  *) echo "Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|golden|bench|playtest|run|raw> [args]"; exit 2 ;;
 esac
