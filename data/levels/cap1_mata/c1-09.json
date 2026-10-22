@@ -1,0 +1,53 @@
+{
+  "id": "c1-09",
+  "chapter": 1,
+  "name": "Trio na pegada",
+  "hint": "Cada guardião cuida de um invasor. A pegada trava um deles.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "..#..#",
+    "......",
+    "...#..",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "turista",
+      "x": 2,
+      "y": 5
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "hand": [
+    "curupira",
+    "caramelo",
+    "saci"
+  ],
+  "par": 3,
+  "margin_cap": 15,
+  "meta": {
+    "solutions_nv1": 4,
+    "wins_nv2": 53,
+    "par_nv2": 2,
+    "events": [
+      "bump",
+      "defeat",
+      "hit",
+      "tonto"
+    ],
+    "difficulty": 3,
+    "teaches": "Três guardiões: a pegada trava um invasor enquanto latido e diagonal resolvem o resto",
+    "recommended_power": 2
+  }
+}

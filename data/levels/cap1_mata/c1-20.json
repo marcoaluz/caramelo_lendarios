@@ -1,0 +1,61 @@
+{
+  "id": "c1-20",
+  "chapter": 1,
+  "name": "Prova da Mata",
+  "hint": "Prova final: empurre, gire a bola, use a diagonal e acenda a trilha.",
+  "period": "dia",
+  "map": [
+    "......",
+    ".#.=..",
+    "...=..",
+    ".#==#.",
+    ".#==..",
+    "..#..."
+  ],
+  "enemies": [
+    {
+      "type": "trator",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 4
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "turista",
+      "x": 1,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "batatao",
+    "saci",
+    "boitata"
+  ],
+  "par": 4,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 2,
+    "wins_nv2": 45,
+    "par_nv2": 3,
+    "events": [
+      "act",
+      "blaze",
+      "bump",
+      "defeat",
+      "hit",
+      "ricochet"
+    ],
+    "difficulty": 5,
+    "teaches": "Prova final: empurrão, ricochete, diagonal, trilha e trator juntos",
+    "recommended_power": 2
+  }
+}

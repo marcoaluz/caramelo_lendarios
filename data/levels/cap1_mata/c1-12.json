@@ -1,0 +1,53 @@
+{
+  "id": "c1-12",
+  "chapter": 1,
+  "name": "Trator não sai",
+  "hint": "O trator não sai do lugar e tem 3 de vida: junte três golpes.",
+  "period": "dia",
+  "map": [
+    "..#.#.",
+    "......",
+    ".....#",
+    "......",
+    "..#.#.",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "trator",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 3
+    }
+  ],
+  "hand": [
+    "batatao",
+    "saci",
+    "caramelo"
+  ],
+  "par": 3,
+  "margin_cap": 15,
+  "meta": {
+    "solutions_nv1": 5,
+    "wins_nv2": 74,
+    "par_nv2": 2,
+    "events": [
+      "defeat",
+      "firm",
+      "hit",
+      "ricochet"
+    ],
+    "difficulty": 3,
+    "teaches": "O trator tem 3 de vida: três golpes diferentes",
+    "recommended_power": 2
+  }
+}

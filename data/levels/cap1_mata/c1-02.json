@@ -1,0 +1,45 @@
+{
+  "id": "c1-02",
+  "chapter": 1,
+  "name": "Pedra no caminho",
+  "hint": "Empurrar contra a pedra dá Bateu. O grileiro aguenta mais um golpe.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "...#.#",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "caramelo"
+  ],
+  "par": 1,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 1,
+    "wins_nv2": 1,
+    "par_nv2": 1,
+    "events": [
+      "bump",
+      "defeat",
+      "hit"
+    ],
+    "difficulty": 1,
+    "teaches": "Empurrão contra pedra dá Bateu e derruba o grileiro",
+    "recommended_power": 1
+  }
+}

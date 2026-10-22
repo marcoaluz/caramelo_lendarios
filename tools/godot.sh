@@ -2,6 +2,7 @@
 # Wrapper do Godot 4.7 para o projeto Caramelo e os Lendários.
 # Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|golden|bench|playtest|run|raw> [args...]
 # Windows (Git Bash): export GODOT="/c/Godot/Godot_v4.7-stable_win64_console.exe"
+# Teto de tempo: GT segundos (padrão 900; generate usa 86400). Ex.: GT=3600 bash tools/godot.sh generate cap1 --only c1-19
 set -u
 cd "$(dirname "$0")/.." || exit 2
 
@@ -39,7 +40,7 @@ case "$cmd" in
   validate) headless --script res://tools/validate_levels.gd -- "$@" ;;
   margin)   headless --script res://tools/margin_report.gd -- "$@" ;;
   check)    headless --script res://tools/check_level.gd -- "$@" ;;
-  generate) headless --script res://tools/generate_levels.gd -- "$@" ;;
+  generate) GT="${GT:-86400}" headless --script res://tools/generate_levels.gd -- "$@" ;;
   golden)   headless --script res://tools/make_golden.gd -- "$@" ;;
   bench)    headless --script res://tools/bench_solver.gd -- "$@" ;;
   playtest) windowed --script res://tools/playtest.gd -- "$@" ;;

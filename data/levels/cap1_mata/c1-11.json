@@ -1,0 +1,54 @@
+{
+  "id": "c1-11",
+  "chapter": 1,
+  "name": "Quina de pedra",
+  "hint": "Na pedra, a bola do Batatão gira à direita e segue em frente.",
+  "period": "dia",
+  "map": [
+    "....#.",
+    "......",
+    "......",
+    "......",
+    ".....#",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 0
+    }
+  ],
+  "hand": [
+    "batatao",
+    "caramelo"
+  ],
+  "par": 2,
+  "margin_cap": 15,
+  "meta": {
+    "solutions_nv1": 2,
+    "wins_nv2": 14,
+    "par_nv2": 2,
+    "events": [
+      "bump",
+      "defeat",
+      "hit",
+      "move",
+      "move_then_hit",
+      "ricochet"
+    ],
+    "difficulty": 2,
+    "teaches": "A bola gira à direita na pedra",
+    "recommended_power": 2
+  }
+}

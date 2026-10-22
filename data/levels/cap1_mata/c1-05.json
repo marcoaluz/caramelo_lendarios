@@ -1,0 +1,52 @@
+{
+  "id": "c1-05",
+  "chapter": 1,
+  "name": "Empurra e roda",
+  "hint": "Empurre primeiro, depois o Saci acerta quem parou na diagonal.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    ".....#"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 5
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 4
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "saci"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 4,
+    "wins_nv2": 4,
+    "par_nv2": 2,
+    "events": [
+      "defeat",
+      "hit",
+      "move",
+      "move_then_hit"
+    ],
+    "difficulty": 2,
+    "teaches": "Combo: empurrar para a diagonal do Saci",
+    "recommended_power": 1
+  }
+}

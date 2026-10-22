@@ -213,11 +213,21 @@ static func _run(st: State) -> void:
 ## `st.occ`, que tem as casas dos mesmos placements; nenhuma regra escreve em occ),
 ## evento "act" e act_<id>.
 static func _act_one(st: State, p: Dictionary) -> void:
+	_act_with(st, p, _reach_of(st.level, st.occ, p))
+
+
+## Alcance de um guardião que age (reach_<id>; [] se não tem). Depende só de mapa, p e occ.
+static func _reach_of(level: Dictionary, occ, p: Dictionary) -> Array:
 	var gid: String = p["type"]
-	var cells: Array = []
 	if _reach.has(gid):
 		var fn: Callable = _reach[gid]
-		cells = fn.call(st.level, st.occ, p)
+		return fn.call(level, occ, p)
+	return []
+
+
+## Resto de _act_one, com `cells` = _reach_of(st.level, st.occ, p) já calculado.
+static func _act_with(st: State, p: Dictionary, cells: Array) -> void:
+	var gid: String = p["type"]
 	if st.record_events:
 		st.emit("act", {"guardian": gid, "cell": p["cell"], "cells": cells})
 	var act: Callable = _act[gid]
@@ -284,7 +294,8 @@ static func _any_boosted(power) -> bool:
 ##    (record_events = false: nenhuma regra lê eventos).
 ## 3. Busca incremental (_search_inc): cada guardião age uma vez por ramo, sobre a cópia
 ##    do estado deixado pelos anteriores, em vez de resolver tudo de novo em cada folha.
-##    Prova em _search_inc. Fora dela (fase com fase 0), a busca direta (_search).
+##    Prova em _search_inc. Vale também com passivo de fase 0 de guardião (Curupira, P08),
+##    nas condições de _inc_ok; fora delas (fase com fase 0 de invasor), a busca direta (_search).
 ## 4. Direções "paradas" contadas em bloco (prova em _search_inc): se o 1o guardião a agir
 ##    é direcional e tem idle_<id> (hoje Caramelo e Batatão), entre as direções de uma casa em
 ##    que a ação com certeza não faz nada só a primeira é resolvida; as vitórias dela
@@ -293,6 +304,12 @@ static func _any_boosted(power) -> bool:
 ##    dois Sacis de caramelo/saci/saci). A busca de um subconjunto só depende da sequência
 ##    de tipos (fase e Poder fixos), então a segunda vez só soma as vitórias da primeira.
 ##    O exemplo não muda: se a primeira teve vitória, ela já gravou um exemplo antes.
+## 6. Folha sem alcance (P08; prova em _search_inc (f)): o último guardião do subconjunto
+##    só é resolvido se o alcance dele cobre todo invasor ainda vivo; senão a folha perde.
+##    Antes, o teste barato (g) com o alcance sem ocupação, pré-calculado por casa e direção;
+##    folhas indexadas por alcance (h); e o penúltimo guardião é pulado quando nenhum
+##    posicionamento do último cobre quem ele não alcança (i). Provas (f)–(i) em _search_inc;
+##    contratos de act_/reach_ em actions.gd, conferidos em tests/test_solver.gd.
 static func solve(level: Dictionary, power = 1, max_size := 99, limit := 0) -> Dictionary:
 	return _solve(level, power, max_size, limit, SEARCH_FAST)
 
@@ -392,22 +409,80 @@ static func _new_ctx(level: Dictionary, power, limit: int, mode: int) -> SolveCt
 					flags.append(fn.call(level, ctx.starts, {"type": gtype, "cell": cell, "dir": d}))
 				idle[cell] = flags
 			ctx.idle[gtype] = idle
+		if ctx.incremental and _acts.has(gtype):  # otimização 6 (g): alcance sem ocupação
+			var r0 := {}
+			var cover := {}  # (h): casa -> PackedInt32Array crescente de folhas ci*4+di que a alcançam
+			var index := {}  # casa -> ci
+			for ci in cells.size():
+				var cell: Vector2i = cells[ci]
+				index[cell] = ci
+				var sets: Array = []
+				for di in dirs.size():
+					var rs := {}
+					for c in _reach_of(level, {}, {"type": gtype, "cell": cell, "dir": dirs[di]}):
+						rs[c] = true
+						if not cover.has(c):
+							cover[c] = PackedInt32Array()
+						var arr: PackedInt32Array = cover[c]
+						arr.append(ci * 4 + di)
+						cover[c] = arr
+					sets.append(rs)
+				r0[cell] = sets
+			ctx.reach0[gtype] = r0
+			ctx.cover[gtype] = cover
+			ctx.cell_index[gtype] = index
 	return ctx
 
 
-## Busca um subconjunto já na ordem de ação. Sem fase 0 (de invasor da fase ou de guardião
-## do subconjunto), nada acontece antes da ação do 1o guardião: condição das otimizações 3 e 4.
+## Busca um subconjunto já na ordem de ação: incremental quando _inc_ok, senão direta.
 static func _search_subset(ctx: SolveCtx, subset: Array) -> void:
-	var no_phase0 := not ctx.phase0_level
-	for g in subset:
-		if _phase0.has(g):
-			no_phase0 = false
-	if ctx.incremental and no_phase0:
+	if ctx.incremental and _inc_ok(ctx, subset):
+		# Otimização 4 só se o guardião 0 tem idle_<id>: então ele age (não é passivo) e,
+		# por _inc_ok, nenhum guardião do subconjunto tem fase 0.
 		ctx.collapse = ctx.idle.has(subset[0])
 		_search_inc(ctx, subset, 0, ctx.base0, {})
 	else:
 		ctx.collapse = false
 		_search(ctx, subset, 0)
+
+
+## Condição da busca incremental: a sequência de passos (_step) de cada posicionamento, na
+## ordem do subconjunto, é exatamente a sequência de chamadas de _run. Vale quando:
+## 1. nenhum invasor da fase tem fase 0 (ela rodaria antes de tudo e não é um posicionamento);
+## 2. os guardiões com fase 0 (passivos: phase0_<id>) não agem na fase de ações (_acts) e
+##    formam um PREFIXO do subconjunto (vêm antes de todo guardião que age; o Curupira tem
+##    ordem 0, a menor);
+## 3. são todos do MESMO tipo: _run_phase0 percorre os tipos na ordem de _phase0 e, dentro
+##    do tipo, os posicionamentos na ordem; com um tipo só isso é a ordem do subconjunto.
+## Com isso _run = phase0 de cada passivo (na ordem) e depois _act_one de cada um que age
+## (na ordem), que é o que _search_inc faz um guardião por vez (prova (a) de _search_inc).
+static func _inc_ok(ctx: SolveCtx, subset: Array) -> bool:
+	if ctx.phase0_level:
+		return false
+	var passive_type := ""
+	var seen_actor := false
+	for g in subset:
+		var gid: String = g
+		if _phase0.has(gid):
+			if seen_actor or _acts.has(gid):
+				return false
+			if passive_type != "" and passive_type != gid:
+				return false
+			passive_type = gid
+		else:
+			seen_actor = true
+	return true
+
+
+## Um passo da busca incremental: a fase 0 do passivo ou a ação de quem age (o mesmo
+## código de _run_phase0 / _act_one; nenhum passo para quem não tem nenhum dos dois).
+static func _step(st: State, p: Dictionary) -> void:
+	var gid: String = p["type"]
+	if _phase0.has(gid):
+		var fp: Callable = _phase0[gid]
+		fp.call(st, p)
+	elif _acts.has(gid):
+		_act_one(st, p)
 
 
 ## Estado da busca: estados e Arrays reaproveitados entre ramos.
@@ -424,9 +499,12 @@ class SolveCtx:
 	var dirs := {}  # tipo -> direções testadas
 	var starts := {}  # casas de início dos invasores
 	var idle := {}  # tipo -> {casa -> [bool por direção]}: idle_<id> com invasores no início
+	var reach0 := {}  # tipo -> {casa -> [Dictionary de casas por direção]}: reach com occ vazio
+	var cover := {}  # tipo -> {casa -> PackedInt32Array de folhas ci*4+di}: índice inverso de reach0
+	var cell_index := {}  # tipo -> {casa -> posição em cells[tipo]}
 	var phase0_level := false  # algum invasor da fase tem fase 0 (age antes de todo guardião)
 	var collapse := false  # otimização 4 vale para o subconjunto atual
-	var incremental := true  # otimizações 3 e 4 (false = SEARCH_DIRECT)
+	var incremental := true  # otimizações 3, 4 e 6 (false = SEARCH_DIRECT)
 	var force_replay := false  # SEARCH_FORCE_REPLAY (testes)
 	var collect := false  # guarda toda vitória em `collected` (Rules.solutions)
 	var collected: Array = []
@@ -509,10 +587,15 @@ static func _search(ctx: SolveCtx, subset: Array, idx: int) -> void:
 ## ações perguntaram (OccView). Por que dá o mesmo resultado que a busca direta:
 ## (a) Ordem: o subconjunto está na ordem de ação (sort por order; ordens únicas, ver
 ##     test_dados) e _run age na ordem de _order e, no mesmo tipo, na ordem de placements.
-##     Logo _run = _act_one de cada placement que age (_acts), na ordem de placements.
-##     Sem fase 0 (condição de entrada), nada roda antes da ação do guardião 0.
-## (b) Uma ação só enxerga os outros guardiões pela ocupação (occ.has: o próprio p, nunca
-##     o `dir` de outro nem st.placements; contrato em actions.gd). Se um guardião
+##     Logo, sem fase 0, _run = _act_one de cada placement que age (_acts), na ordem de
+##     placements. Com passivo de fase 0 de guardião, nas condições de _inc_ok, _run =
+##     phase0 de cada passivo (o prefixo) e depois _act_one de cada um que age, ambos na
+##     ordem de placements: é a sequência de _step na ordem do subconjunto. Fase 0 de
+##     invasor nunca entra aqui (_inc_ok), então nada roda antes do passo do guardião 0.
+## (b) Um passo (ação ou fase 0) só enxerga os outros guardiões pela ocupação (occ.has: o
+##     próprio p, nunca o `dir` de outro nem st.placements; contrato em actions.gd, que vale
+##     para act_/reach_/phase0_; phase0_curupira só lê occ dentro de reach_curupira, e as
+##     pegadas que ela escreve são copiadas por copy_from). Se um guardião
 ##     posicionado depois cai numa casa que ninguém perguntou, cada pergunta feita teria a
 ##     mesma resposta, e (determinismo) as ações já feitas dão exatamente o mesmo estado.
 ##     Se cai numa casa perguntada, as ações 0..idx-1 são refeitas do zero com ele no mapa
@@ -531,16 +614,59 @@ static func _search(ctx: SolveCtx, subset: Array, idx: int) -> void:
 ## (e) Ordem e exemplo: a busca percorre casas e direções na mesma ordem da busca direta;
 ##     a primeira direção parada é resolvida no lugar dela, e as seguintes só repetem
 ##     resultados já vistos, então a primeira vitória na ordem não muda.
+## Otimização 6 (folha sem alcance; só no último guardião, se ele age):
+## (f) Contrato de act_<id> (actions.gd, conferido em tests/test_solver.gd): a ação só
+##     altera (dano, movimento, derrota) invasores vivos que, quando ela começa, estão numa
+##     casa de `cells` = reach_<id>(level, occ, p). Na folha ninguém age depois do último
+##     guardião, então um invasor vivo em `b` fora de `cells` continua vivo no fim: a folha
+##     não vence, e pular copy_from + ação não muda vitória nenhuma (nem a ordem: folhas que
+##     venceriam são resolvidas igual, no mesmo lugar). `reach` é calculado com a mesma
+##     ocupação (todos os posicionados) que _act_one usaria, e é o mesmo Array passado à ação.
+## (g) Contrato de reach_<id> (actions.gd, conferido em tests/test_solver.gd): mais guardiões
+##     só encurtam o alcance, reach(level, occ, p) ⊆ reach(level, {}, p). Então, se um invasor
+##     vivo em `b` está fora do alcance sem ocupação (ctx.reach0), está fora de `reach` e,
+##     por (f), a folha não vence: ela é pulada sem montar ocupação nem calcular reach. Como
+##     a folha não venceria, com direção parada (d) as vitórias dela são 0 (idle_wins = 0).
+##     `alive` vem de `b` já refeito pelo _replay quando a casa foi perguntada.
+## (h) Folha indexada (_search_leaf; último guardião que age, idx > 0, fora do
+##     FORCE_REPLAY): em vez de percorrer todas as casas e direções, percorre só as
+##     folhas candidatas, em ordem crescente de (casa, direção) = a ordem do laço acima:
+##     (1) as de casa NÃO perguntada cujo alcance sem ocupação cobre todo invasor vivo em
+##     `base` (interseção de ctx.cover); as outras de casa não perguntada usam b = base e
+##     perdem por (g); (2) todas as de casa perguntada (reads), que fazem _replay e passam
+##     pelo mesmo teste (g) com o estado refeito. Cada folha visitada é tratada como no
+##     laço acima (_conflict_error, replay, (f), ação, vitória); as puladas não venceriam.
+##     Mesma ordem, mesmas vitórias, mesmo exemplo e o mesmo ponto de parada do `limit`.
+## (i) Penúltimo guardião G (idx = n-2; G e o último, L, agem; fora do FORCE_REPLAY), antes
+##     de copiar o estado e agir: S = invasores vivos em `b` fora do alcance sem ocupação de G.
+##     Por (f) e (g), G não altera ninguém de S (com qualquer ocupação). Folhas de L numa casa
+##     c' (válida: sem conflito com os anteriores nem com G):
+##     - c' fora de `r` (as casas perguntadas por 0..n-3, já com G no lugar): se c' também não
+##       foi perguntada por G, a folha usa o estado depois de G; se foi, o _replay refaz 0..n-3
+##       igual (c' não está em `r`, (b)) e G com c' ocupada; nos dois casos S chega vivo e no
+##       lugar à ação de L, e por (g) a folha só vence se o alcance sem ocupação de L em c'
+##       cobre S, ou seja, se a folha está na interseção de ctx.cover[L] sobre S;
+##     - c' em `r`: o replay pode mudar tudo; a folha precisa ser vista.
+##     _dead_end = interseção vazia E nenhuma casa válida de L em `r`: nenhuma folha vence e G
+##     é pulado nessa casa/direção (0 vitórias; com direção parada (d), idle_wins = 0).
 static func _search_inc(ctx: SolveCtx, subset: Array, idx: int, base: ResolveState, reads: Dictionary) -> void:
+	if idx > 0 and idx + 1 == subset.size() and _acts.has(subset[idx]) and not ctx.force_replay:
+		_search_leaf(ctx, subset, idx, base, reads)  # (h)
+		return
 	var placed := ctx.placed
 	var gtype: String = subset[idx]
 	var cells: Array = ctx.cells[gtype]
 	var dirs: Array = ctx.dirs[gtype]
-	var acts: bool = _acts.has(gtype)
+	var acts: bool = _acts.has(gtype) or _phase0.has(gtype)  # tem passo (_step)
 	var last: bool = idx + 1 == subset.size()
 	var child: ResolveState = ctx.pool[idx]
 	var view: ResolveState.OccView = ctx.views[idx]
 	var idle: Dictionary = ctx.idle[gtype] if idx == 0 and ctx.collapse else {}
+	var r0: Dictionary = ctx.reach0.get(gtype, {}) if last else {}  # (g)
+	# (i): penúltimo guardião, os dois agem
+	var pre: bool = idx + 2 == subset.size() and _acts.has(gtype) and _acts.has(subset[idx + 1]) 		and not ctx.force_replay and ctx.reach0.has(gtype) and ctx.reach0.has(subset[idx + 1])
+	var g0: Dictionary = ctx.reach0[gtype] if pre else {}
+	var next_type: String = subset[idx + 1] if pre else ""
 	for cell in cells:
 		if _conflict_error(placed, cell) != "":
 			continue
@@ -550,6 +676,12 @@ static func _search_inc(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSta
 			b = ctx.replay[idx]
 			r = _replay(ctx, b, idx, cell)
 		var flags: Array = idle[cell] if not idle.is_empty() else []
+		var sets: Array = r0[cell] if not r0.is_empty() else []
+		var alive: Array = []  # casas dos invasores vivos em b (depois do replay, se houve)
+		if not sets.is_empty() or pre:
+			for e in b.enemies:
+				if e["alive"]:
+					alive.append(e["pos"])
 		var idle_wins := -1
 		for di in dirs.size():
 			var is_idle: bool = not flags.is_empty() and flags[di]
@@ -559,28 +691,48 @@ static func _search_inc(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSta
 					return
 				continue
 			var wins_before := ctx.wins
+			if not sets.is_empty() and _outside(alive, sets[di]):  # (g): a folha não vence
+				if is_idle:
+					idle_wins = 0
+				continue
+			if pre and _dead_end(ctx, next_type, alive, g0[cell][di], r, cell):  # (i)
+				if is_idle:
+					idle_wins = 0
+				continue
 			var p := {"type": gtype, "cell": cell, "dir": dirs[di]}
 			placed.append(p)
-			child.copy_from(b)
-			child.placements = placed
 			if last:
 				# Último guardião: ninguém depois dele, então não é preciso anotar perguntas.
 				var occ := {}
 				for q in placed:
 					occ[q["cell"]] = true
-				child.occ = occ
-				if acts:
-					_act_one(child, p)
-				if _all_down(child):
-					_win(ctx)
+				if _acts.has(gtype):
+					var reach := _reach_of(b.level, occ, p)
+					if not _misses_alive(b, reach):  # (f)
+						child.copy_from(b)
+						child.placements = placed
+						child.occ = occ
+						_act_with(child, p, reach)
+						if _all_down(child):
+							_win(ctx)
+				else:
+					child.copy_from(b)
+					child.placements = placed
+					child.occ = occ
+					if acts:
+						_step(child, p)
+					if _all_down(child):
+						_win(ctx)
 			else:
+				child.copy_from(b)
+				child.placements = placed
 				view.cells = {}
 				for q in placed:
 					view.cells[q["cell"]] = true
 				view.reads = r.duplicate()
 				child.occ = view
 				if acts:
-					_act_one(child, p)
+					_step(child, p)
 				_search_inc(ctx, subset, idx + 1, child, view.reads)
 			placed.pop_back()
 			if ctx.stopped:
@@ -589,7 +741,167 @@ static func _search_inc(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSta
 				idle_wins = ctx.wins - wins_before
 
 
-## Refaz do zero as ações dos guardiões 0..idx-1 com mais um guardião em `cell`.
+## Otimização 6 (h): folhas do último guardião (idx > 0, ele age) por índice de alcance.
+static func _search_leaf(ctx: SolveCtx, subset: Array, idx: int, base: ResolveState, reads: Dictionary) -> void:
+	var placed := ctx.placed
+	var gtype: String = subset[idx]
+	var cells: Array = ctx.cells[gtype]
+	var dirs: Array = ctx.dirs[gtype]
+	var r0: Dictionary = ctx.reach0[gtype]
+	var index: Dictionary = ctx.cell_index[gtype]
+	var child: ResolveState = ctx.pool[idx]
+	# (1) folhas cujo alcance sem ocupação cobre os vivos de `base`
+	var cand := PackedInt32Array()
+	var alive0 := _alive_cells(base)
+	if alive0.is_empty():
+		for ci in cells.size():
+			for di in dirs.size():
+				cand.append(ci * 4 + di)
+	else:
+		var cover: Dictionary = ctx.cover[gtype]
+		for k in alive0.size():
+			var c: Vector2i = alive0[k]
+			if not cover.has(c):
+				cand = PackedInt32Array()
+				break
+			cand = cover[c] if k == 0 else _intersect(cand, cover[c])
+			if cand.is_empty():
+				break
+	# (2) mais todas as folhas de casa perguntada (refazem as anteriores)
+	var extra := PackedInt32Array()
+	for c in reads:
+		if index.has(c):
+			var ci: int = index[c]
+			for di in dirs.size():
+				extra.append(ci * 4 + di)
+	if not extra.is_empty():
+		extra.sort()
+		cand = _union(cand, extra)
+	var replayed_ci := -1
+	var b := base
+	var alive := alive0
+	for k in cand:
+		var ci: int = k >> 2
+		var di: int = k & 3
+		var cell: Vector2i = cells[ci]
+		if _conflict_error(placed, cell) != "":
+			continue
+		if reads.has(cell):  # (b): refaz as anteriores com o guardião em `cell`
+			if replayed_ci != ci:
+				b = ctx.replay[idx]
+				_replay(ctx, b, idx, cell)
+				alive = _alive_cells(b)
+				replayed_ci = ci
+			if _outside(alive, r0[cell][di]):  # (g)
+				continue
+		else:
+			b = base
+		var p := {"type": gtype, "cell": cell, "dir": dirs[di]}
+		placed.append(p)
+		var occ := {}
+		for q in placed:
+			occ[q["cell"]] = true
+		var reach := _reach_of(b.level, occ, p)
+		if not _misses_alive(b, reach):  # (f)
+			child.copy_from(b)
+			child.placements = placed
+			child.occ = occ
+			_act_with(child, p, reach)
+			if _all_down(child):
+				_win(ctx)
+		placed.pop_back()
+		if ctx.stopped:
+			return
+
+
+static func _alive_cells(st: ResolveState) -> Array:
+	var out: Array = []
+	for e in st.enemies:
+		if e["alive"]:
+			out.append(e["pos"])
+	return out
+
+
+## Interseção de dois PackedInt32Array crescentes (sem repetição).
+static func _intersect(a: PackedInt32Array, b: PackedInt32Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var i := 0
+	var j := 0
+	while i < a.size() and j < b.size():
+		if a[i] == b[j]:
+			out.append(a[i])
+			i += 1
+			j += 1
+		elif a[i] < b[j]:
+			i += 1
+		else:
+			j += 1
+	return out
+
+
+## União de dois PackedInt32Array crescentes, crescente e sem repetição.
+static func _union(a: PackedInt32Array, b: PackedInt32Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var i := 0
+	var j := 0
+	while i < a.size() or j < b.size():
+		var v: int
+		if j >= b.size() or (i < a.size() and a[i] <= b[j]):
+			v = a[i]
+			i += 1
+		else:
+			v = b[j]
+			j += 1
+		if out.is_empty() or out[out.size() - 1] != v:
+			out.append(v)
+	return out
+
+
+## Alguma casa de `alive` fora do conjunto `rs` (otimização 6, _search_inc (g)).
+static func _outside(alive: Array, rs: Dictionary) -> bool:
+	for c in alive:
+		if not rs.has(c):
+			return true
+	return false
+
+
+## Otimização 6 (i): true se nenhuma folha abaixo do penúltimo guardião (em `cell`, com
+## alcance sem ocupação `g_reach`) pode vencer. `alive` = vivos no estado antes dele, `reads`
+## = casas perguntadas pelos anteriores, `next_type` = último guardião.
+static func _dead_end(ctx: SolveCtx, next_type: String, alive: Array, g_reach: Dictionary, reads: Dictionary, cell: Vector2i) -> bool:
+	var cover: Dictionary = ctx.cover[next_type]
+	var cand := PackedInt32Array()
+	var first := true
+	for c in alive:
+		if g_reach.has(c):
+			continue
+		if not cover.has(c):
+			cand = PackedInt32Array()
+			first = false
+			break
+		cand = cover[c] if first else _intersect(cand, cover[c])
+		first = false
+		if cand.is_empty():
+			break
+	if first or not cand.is_empty():
+		return false  # S vazio, ou algum posicionamento do último cobre S
+	var index: Dictionary = ctx.cell_index[next_type]
+	for c in reads:
+		var rc: Vector2i = c
+		if index.has(rc) and rc.x != cell.x and rc.y != cell.y and _conflict_error(ctx.placed, rc) == "":
+			return false  # folha de casa perguntada pelos anteriores: o replay muda tudo
+	return true
+
+
+## Algum invasor vivo em `st` fora de `cells` (otimização 6, _search_inc (f)).
+static func _misses_alive(st: ResolveState, cells: Array) -> bool:
+	for e in st.enemies:
+		if e["alive"] and not cells.has(e["pos"]):
+			return true
+	return false
+
+
+## Refaz do zero os passos (_step) dos guardiões 0..idx-1 com mais um guardião em `cell`.
 ## Devolve as casas perguntadas (ver _search_inc (b)).
 static func _replay(ctx: SolveCtx, st: ResolveState, idx: int, cell: Vector2i) -> Dictionary:
 	var placed := ctx.placed
@@ -602,6 +914,5 @@ static func _replay(ctx: SolveCtx, st: ResolveState, idx: int, cell: Vector2i) -
 	st.occ = v
 	for k in idx:
 		var q: Dictionary = placed[k]
-		if _acts.has(q["type"]):
-			_act_one(st, q)
+		_step(st, q)
 	return v.reads

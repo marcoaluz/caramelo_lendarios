@@ -1,0 +1,47 @@
+{
+  "id": "c1-07",
+  "chapter": 1,
+  "name": "Pegadas do Curupira",
+  "hint": "A pegada do Curupira barra a entrada: quem tenta passar fica Tonto.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "....#.",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 0,
+      "y": 3
+    }
+  ],
+  "hand": [
+    "curupira",
+    "caramelo"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 5,
+    "wins_nv2": 101,
+    "par_nv2": 1,
+    "events": [
+      "defeat",
+      "hit",
+      "tonto"
+    ],
+    "difficulty": 2,
+    "teaches": "Pegada barra a entrada: o invasor fica Tonto",
+    "recommended_power": 2
+  },
+  "tutorial": true
+}

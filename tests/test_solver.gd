@@ -155,7 +155,7 @@ func test_solve_assinatura_tem_as_5_chaves() -> void:
 
 
 ## Fase sorteada (seed fixa) para comparar a busca rápida com a direta.
-func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3, 9), with_curupira := false, with_batatao := false) -> Dictionary:
+func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3, 9), with_curupira := false, with_batatao := false, fixed_hand := []) -> Dictionary:
 	var grid := []
 	for y in 6:
 		grid.append([".", ".", ".", ".", ".", "."])
@@ -191,10 +191,45 @@ func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3,
 		hand = ["batatao", "boitata"]
 		if max_hand > 2:
 			hand.append(HAND_TYPES[1])
+	if not fixed_hand.is_empty():  # mão fixa aplicada depois de todo o sorteio (não muda as demais fases)
+		hand = fixed_hand.duplicate()
+		enemies = enemies.slice(0, 1)  # um só invasor: sem isso quase nenhuma fase é vencível
 	var rows := []
 	for y in 6:
 		rows.append("".join(grid[y]))
 	return {"name": "sorteada", "map": rows, "enemies": enemies, "hand": hand, "par": 1, "period": "dia"}
+
+
+## Mãos em que o Batatão vem antes de outros guardiões que agem: a última peça pode cair numa
+## casa já consultada e o _dead_end refaz a parte resolvida. Duas fases por mão; a de 4 é pesada.
+const DEAD_END_HANDS := [
+	["batatao", "boitata", "iara"],
+	["batatao", "batatao", "iara"],
+	["batatao", "caramelo", "saci", "iara"],
+]
+
+
+func test_solve_maos_com_batatao_antes_de_outros_guardioes_igual_a_busca_direta() -> void:
+	var rng := RandomNumberGenerator.new()  # gerador próprio: não mexe nas fases do outro teste
+	rng.seed = 5150
+	var dead_end_wins := 0
+	var four_hand_wins := 0
+	for h in DEAD_END_HANDS.size():
+		var hand: Array = DEAD_END_HANDS[h]
+		for k in (1 if hand.size() > 3 else 2):
+			var lv := _rand_level(rng, 3, Vector2i(14, 20) if hand.size() > 3 else Vector2i(3, 9), false, false, hand)
+			var direct: Dictionary = Rules._solve(lv, 1, 99, 0, Rules.SEARCH_DIRECT)
+			var fast := Rules.solve(lv, 1)
+			var where := "mão %s, sorteada %d (mapa %s)" % [str(hand), k, str(lv["map"])]
+			eq(str(fast["by_size"]), str(direct["by_size"]), "by_size, " + where)
+			eq(fast["par"], direct["par"], "par, " + where)
+			eq(str(fast["example"]), str(direct["example"]), "exemplo, " + where)
+			if hand.size() > 3:
+				four_hand_wins += _total(direct)
+			else:
+				dead_end_wins += _total(direct)
+	ok(dead_end_wins > 0, "há vitórias com Batatão antes de outros guardiões (%d)" % dead_end_wins)
+	ok(four_hand_wins > 0, "há vitórias com mão de 4 guardiões (%d)" % four_hand_wins)
 
 
 func test_solve_rapido_igual_a_busca_direta_em_fases_sorteadas() -> void:
@@ -264,6 +299,24 @@ func test_solve_refazendo_sempre_a_parte_resolvida_da_o_mesmo() -> void:
 		eq(str(forced["example"]), str(direct["example"]), "exemplo, " + where)
 		wins += _total(direct)
 	ok(wins > 20, "as fases sorteadas têm vitórias para comparar (%d)" % wins)
+	var rng2 := RandomNumberGenerator.new()
+	rng2.seed = 5151
+	var dead_end_wins := 0
+	var four_hand_wins := 0
+	for hand in DEAD_END_HANDS:
+		for k in (1 if hand.size() > 3 else 2):
+			var lv := _rand_level(rng2, 3, Vector2i(14, 20) if hand.size() > 3 else Vector2i(3, 9), false, false, hand)
+			var direct2: Dictionary = Rules._solve(lv, 1, 99, 0, Rules.SEARCH_DIRECT)
+			var forced2: Dictionary = Rules._solve(lv, 1, 99, 0, Rules.SEARCH_FORCE_REPLAY)
+			var where2 := "mão %s, sorteada %d (mapa %s)" % [str(hand), k, str(lv["map"])]
+			eq(str(forced2["by_size"]), str(direct2["by_size"]), "by_size refazendo, " + where2)
+			eq(str(forced2["example"]), str(direct2["example"]), "exemplo refazendo, " + where2)
+			if hand.size() > 3:
+				four_hand_wins += _total(direct2)
+			else:
+				dead_end_wins += _total(direct2)
+	ok(dead_end_wins > 0, "há vitórias com Batatão antes de outros guardiões, refazendo (%d)" % dead_end_wins)
+	ok(four_hand_wins > 0, "há vitórias com mão de 4 guardiões, refazendo (%d)" % four_hand_wins)
 	for i in [4, 6]:
 		var lv: Dictionary = _lv[i]
 		var forced: Dictionary = Rules._solve(lv, 2, 99, 0, Rules.SEARCH_FORCE_REPLAY)
@@ -327,6 +380,98 @@ func test_acoes_so_veem_outros_guardioes_por_occ_has() -> void:
 				if t.contains(bad) and t != "occ[p[\"cell\"]] = true":
 					ok(false, "%s usa occ fora de has(): %s" % [path, t])
 	ok(true, "contrato conferido")
+
+
+func test_acao_so_altera_invasores_no_alcance() -> void:
+	# Contrato de act_<id> usado pela otimização 6 (Rules._search_inc (f)): quem está fora
+	# de `cells` quando a ação começa sai dela igual (casa, vida, vivo). Estados sorteados:
+	# invasores feridos, derrotados e fora da casa de início; ocupação com outros guardiões.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 808
+	var acting: Array = Rules._order.duplicate()  # todo guardião habilitado que age
+	ok(acting.size() >= 5, "guardiões que agem: %s" % str(acting))
+	var checked := 0
+	var touched := 0
+	for k in 150:
+		var lv := _rand_level(rng, 1, Vector2i(2, 8))
+		var gtype: String = acting[k % acting.size()]
+		var free: Array = []
+		for y in 6:
+			for x in 6:
+				if lv["map"][y][x] != "#":
+					free.append(Vector2i(x, y))
+		var st := ResolveState.new(lv, [], rng.randi_range(1, 3))
+		st.enemies = Rules.new_enemies(lv)
+		var taken := {}
+		for e in st.enemies:  # embaralha casas e vida, como no meio de uma resolução
+			if rng.randi() % 3 == 0:
+				var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+				if not taken.has(c):
+					e["pos"] = c
+			taken[e["pos"]] = true
+			e["hp"] = rng.randi_range(1, 3)
+			if rng.randi() % 6 == 0:
+				e["alive"] = false
+		var spots: Array = []
+		for c in free:
+			if not taken.has(c) and Rules._cell_error(lv, gtype, c) == "":
+				spots.append(c)
+		if spots.is_empty():
+			continue
+		var p := {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var occ := {p["cell"]: true}
+		for i in rng.randi_range(0, 2):
+			var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+			if not taken.has(c):
+				occ[c] = true
+		st.placements = [p]
+		st.occ = occ
+		var cells: Array = Rules._reach_of(lv, occ, p)
+		var before: Array = st.enemies.duplicate(true)
+		Rules._act_with(st, p, cells)
+		for i in before.size():
+			var b: Dictionary = before[i]
+			var a: Dictionary = st.enemies[i]
+			if b["alive"] and cells.has(b["pos"]):
+				if str(a) != str(b):
+					touched += 1
+				continue
+			checked += 1
+			eq(str(a), str(b), "%s fora do alcance mudou: %s -> %s, mapa %s, p %s" % [gtype, str(b), str(a), str(lv["map"]), str(p)])
+	ok(checked > 100 and touched > 30, "casos dos dois tipos (%d fora do alcance, %d alterados dentro)" % [checked, touched])
+
+
+func test_alcance_so_encolhe_com_ocupacao() -> void:
+	# Contrato de reach_<id> usado pela otimização 6 (Rules._search_inc (g)):
+	# reach(level, occ, p) ⊆ reach(level, {}, p) para toda ocupação.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 909
+	var types: Array = Rules._reach.keys()  # todo guardião habilitado com reach_<id>
+	ok(types.size() >= 6, "guardiões com alcance: %s" % str(types))
+	var shrunk := 0
+	var checked := 0
+	for k in 300:
+		var lv := _rand_level(rng, 1, Vector2i(1, 6))
+		var gtype: String = types[k % types.size()]
+		var spots: Array = []
+		for y in 6:
+			for x in 6:
+				if Rules._cell_error(lv, gtype, Vector2i(x, y)) == "":
+					spots.append(Vector2i(x, y))
+		if spots.is_empty():
+			continue
+		var p := {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var occ := {p["cell"]: true}
+		for i in rng.randi_range(2, 9):
+			occ[Vector2i(rng.randi_range(0, 5), rng.randi_range(0, 5))] = true
+		var full: Array = Rules._reach_of(lv, {}, p)
+		var part: Array = Rules._reach_of(lv, occ, p)
+		for c in part:
+			ok(full.has(c), "%s: %s no alcance com ocupação e fora do alcance sem ela (mapa %s, occ %s)" % [gtype, str(c), str(lv["map"]), str(occ.keys())])
+		checked += 1
+		if part.size() < full.size():
+			shrunk += 1
+	ok(checked > 200 and shrunk > 20, "casos conferidos (%d, %d encurtados)" % [checked, shrunk])
 
 
 func test_idle_caramelo_garante_acao_nula() -> void:

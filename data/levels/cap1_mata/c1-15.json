@@ -1,0 +1,53 @@
+{
+  "id": "c1-15",
+  "chapter": 1,
+  "name": "Trator na brasa",
+  "hint": "O fogo do Boitatá vale dobro, mas o trator ainda pede ajuda.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "=.#...",
+    "=.....",
+    "==..#.",
+    "#....."
+  ],
+  "enemies": [
+    {
+      "type": "trator",
+      "x": 0,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 3,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "boitata",
+    "saci",
+    "caramelo"
+  ],
+  "par": 3,
+  "margin_cap": 15,
+  "meta": {
+    "solutions_nv1": 3,
+    "wins_nv2": 35,
+    "par_nv2": 3,
+    "events": [
+      "blaze",
+      "bump",
+      "defeat",
+      "hit"
+    ],
+    "difficulty": 3,
+    "teaches": "Fogo vale dobro (2 dano) e o Saci completa o trator",
+    "recommended_power": 2
+  }
+}

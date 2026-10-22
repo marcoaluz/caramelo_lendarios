@@ -1,0 +1,60 @@
+{
+  "id": "c1-17",
+  "chapter": 1,
+  "name": "Trio em ordem",
+  "hint": "Empurre, use a diagonal do Saci e feche com a bola do Batatão.",
+  "period": "dia",
+  "map": [
+    "......",
+    ".#.#..",
+    "...#..",
+    "..#..#",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "turista",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 0
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "batatao",
+    "saci"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 3,
+    "wins_nv2": 34,
+    "par_nv2": 2,
+    "events": [
+      "act",
+      "bump",
+      "defeat",
+      "hit",
+      "move",
+      "ricochet"
+    ],
+    "difficulty": 4,
+    "teaches": "Três guardiões: empurrão, diagonal do Saci e a bola do Batatão fecha",
+    "recommended_power": 2
+  }
+}

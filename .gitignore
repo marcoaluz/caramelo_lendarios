@@ -13,3 +13,7 @@ logs/
 # Claude Code local
 .claude/settings.local.json
 STOP
+
+reports/cap1_c1/
+reports/cap1_shots/
+data/levels/_candidatas/

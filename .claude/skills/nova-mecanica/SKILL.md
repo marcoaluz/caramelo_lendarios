@@ -21,6 +21,14 @@ Siga as etapas em ordem. Cada etapa tem um dono (agente) e uma saída que a pró
    - Botão na mão: nome e cor provisória em `board.gd`.
 4. **Solucionador** — confirmar que `Rules.solve` enxerga a mecânica (direções, terreno
    aquático, passivos). Se uma fase de 4 guardiões passar de 5 s, chamar `solver-engineer`.
+   - **OBRIGAÇÃO dos contratos do solucionador:** `reach_<id>` só depende de mapa, casa e
+     ocupação (`occ.has`); é superconjunto de toda casa cujo invasor a ação fere, move ou
+     derrota; e só encolhe com mais ocupação. As otimizações (f)(g)(h)(i) de `scripts/rules.gd`
+     dependem disso. Guardiões que violam isso exigem alcance ampliado ou desligar a otimização:
+     Boto (encanto acerta vizinhos do alvo até Manhattan 4); Cobra Grande (puxa invasores de terra
+     vizinhos à região de rio R); Influencer (`shield_lost` mexe em escudos fora do alcance, mas não
+     derrota). Os testes `test_acao_so_altera_invasores_no_alcance` e
+     `test_alcance_so_encolhe_com_ocupacao` pegam a violação.
 5. **Fase de vitrine** — `level-designer` cria 2 fases de teste em
    `data/levels/sandbox/<mecanica>_*.json` que só se resolvem usando a mecânica nova.
 6. **Gate** — `qa-runner` (Haiku) roda `/gate-validacao`. Precisa `GATE: OK`.
@@ -34,5 +42,6 @@ Siga as etapas em ordem. Cada etapa tem um dono (agente) e uma saída que a pró
 - [ ] ≥ 8 testes novos, todos verdes
 - [ ] Todos os testes antigos verdes, goldens intocados (ou mudança registrada)
 - [ ] 2 fases sandbox validadas
+- [ ] Contratos do solucionador respeitados: `reach_<id>` só depende de mapa, casa e `occ.has`, é superconjunto das casas que a ação fere/move/derrota e só encolhe com mais ocupação (ou otimização desligada/alcance ampliado); `test_acao_so_altera_invasores_no_alcance` e `test_alcance_so_encolhe_com_ocupacao` verdes
 - [ ] Interface mostra a mecânica (texto/cor) sem erro
 - [ ] `GATE: OK` e `APROVADO`
