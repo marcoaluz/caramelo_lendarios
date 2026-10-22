@@ -59,11 +59,12 @@ project.godot
 scenes/main.tscn          cena principal (só aponta para main.gd)
 scripts/rules.gd          REGRAS PURAS + solucionador (usado pelo jogo e pelas ferramentas)
 scripts/level_loader.gd   carrega as fases de data/levels/*/*.json
-data/levels/              fases do protótipo em JSON (cap0_prototipo/p01..p10)
+data/levels/              fases em JSON: cap0_prototipo/p01..p10 e cap1_mata/c1-01..c1-20 (Capítulo 1, A Mata)
+docs/capitulos/cap1.md    specs das 20 fases do Capítulo 1
 scripts/board.gd          desenho do tabuleiro e efeitos
 scripts/main.gd           interface, animação da resolução, estrelas, progresso salvo
 tools/validate_levels.gd  confere que toda fase tem solução pura e o "par" certo
-tools/generate_levels.gd  gera fases candidatas com solução única e o combo pedido
+tools/generate_levels.gd  gera fases candidatas com solução única e o combo pedido (specs do cap1 com `generate cap1`)
 tools/playtest.gd         joga uma fase sozinho e salva capturas de tela
 tools/check_level.gd      lista todas as soluções de uma fase e o que acontece em cada uma
 tools/margin_report.gd    mede quantas posições vencem em Poder Nv1, Nv2 e Nv3
@@ -84,6 +85,12 @@ godot --headless --path . --script res://tools/generate_levels.gd -- 9
 
 # Jogar a fase 7 sozinho e salvar 3 capturas na pasta indicada
 godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- 7 /caminho/da/pasta
+
+# Pelo wrapper (recomendado): gerar candidatas do Capítulo 1
+bash tools/godot.sh generate cap1 [--only c1-07[,c1-08]] [--tries N] [--seconds S] [--keep K] [--seed B]
+
+# Jogar as 20 fases do Capítulo 1 pela interface (~87 s; `playtest all` não inclui o cap1)
+bash tools/godot.sh playtest cap1
 ```
 
 As ferramentas aceitam o id da fase (ex.: `9`) ou o caminho do arquivo JSON (ex.: `res://data/levels/cap0_prototipo/p09.json`).

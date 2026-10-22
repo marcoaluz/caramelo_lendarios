@@ -1,0 +1,52 @@
+{
+  "id": "c1-08",
+  "chapter": 1,
+  "name": "Muro invisível",
+  "hint": "Empurrar o invasor contra a pegada soma Tonto ao latido.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    ".#....",
+    "......",
+    "..#...",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 5
+    },
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "curupira",
+    "caramelo"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 4,
+    "wins_nv2": 93,
+    "par_nv2": 1,
+    "events": [
+      "bump",
+      "defeat",
+      "hit",
+      "tonto"
+    ],
+    "difficulty": 2,
+    "teaches": "Empurrar contra a pegada soma Tonto ao latido",
+    "recommended_power": 2
+  }
+}

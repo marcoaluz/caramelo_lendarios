@@ -1,0 +1,62 @@
+{
+  "id": "c1-19",
+  "chapter": 1,
+  "name": "Mata fechada",
+  "hint": "Quatro guardiões, pegada, latido, diagonal e fogo, cada um em seu momento.",
+  "period": "dia",
+  "map": [
+    "#.==..",
+    "..==..",
+    "...#..",
+    "......",
+    "......",
+    ".#..#."
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "type": "trator",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "type": "lenhador",
+      "x": 0,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 0
+    }
+  ],
+  "hand": [
+    "curupira",
+    "saci",
+    "boitata",
+    "caramelo"
+  ],
+  "par": 4,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 2,
+    "wins_nv2": 29,
+    "par_nv2": 3,
+    "events": [
+      "act",
+      "blaze",
+      "defeat",
+      "firm",
+      "hit",
+      "pegadas",
+      "tonto"
+    ],
+    "difficulty": 4,
+    "teaches": "Quatro guardiões: pegada, latido (Tonto), diagonal e fogo",
+    "recommended_power": 2
+  }
+}

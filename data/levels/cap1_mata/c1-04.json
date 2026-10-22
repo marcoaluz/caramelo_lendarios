@@ -1,0 +1,45 @@
+{
+  "id": "c1-04",
+  "chapter": 1,
+  "name": "Saci no redemoinho",
+  "hint": "O Saci acerta as quatro diagonais, até duas casas de distância.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "saci"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 2,
+    "wins_nv2": 2,
+    "par_nv2": 1,
+    "events": [
+      "defeat",
+      "hit"
+    ],
+    "difficulty": 1,
+    "teaches": "O Saci acerta as quatro diagonais, até 2 casas",
+    "recommended_power": 1
+  },
+  "tutorial": true
+}

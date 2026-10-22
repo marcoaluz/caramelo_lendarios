@@ -1,0 +1,53 @@
+{
+  "id": "c1-14",
+  "chapter": 1,
+  "name": "Puxa pro fogo",
+  "hint": "Empurre o invasor para a trilha antes de o Boitatá agir.",
+  "period": "dia",
+  "map": [
+    "===...",
+    ".==...",
+    "......",
+    "......",
+    ".#....",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 0
+    }
+  ],
+  "hand": [
+    "boitata",
+    "caramelo"
+  ],
+  "par": 2,
+  "margin_cap": 15,
+  "meta": {
+    "solutions_nv1": 4,
+    "wins_nv2": 16,
+    "par_nv2": 2,
+    "events": [
+      "blaze",
+      "defeat",
+      "hit",
+      "move",
+      "move_then_hit"
+    ],
+    "difficulty": 2,
+    "teaches": "Empurrar o invasor para a trilha antes do Boitatá agir",
+    "recommended_power": 1
+  }
+}

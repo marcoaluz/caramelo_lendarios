@@ -1,0 +1,54 @@
+{
+  "id": "c1-06",
+  "chapter": 1,
+  "name": "Selfie na beira",
+  "hint": "Empurre um contra a borda e outro para o rio; o Saci acerta quem ficou na água.",
+  "period": "dia",
+  "map": [
+    "......",
+    "...~..",
+    "...~..",
+    "...~..",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "turista",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "saci"
+  ],
+  "par": 2,
+  "margin_cap": 15,
+  "meta": {
+    "solutions_nv1": 4,
+    "wins_nv2": 13,
+    "par_nv2": 2,
+    "events": [
+      "bump",
+      "defeat",
+      "hit",
+      "move",
+      "move_then_hit",
+      "splash"
+    ],
+    "difficulty": 2,
+    "teaches": "Empurrar contra a borda dá Bateu; o Saci derruba o invasor no rio",
+    "recommended_power": 1
+  }
+}

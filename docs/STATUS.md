@@ -15,7 +15,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 - [x] P05 — Terreno Trilha + Boitatá · depende: P04 — concluído 2026-10-22
 - [x] P06 — Curupira (pegadas) · depende: P04 — concluído 2026-10-22
 - [x] P07 — Batatão (bola de fogo com ricochete) · depende: P04 — concluído 2026-10-22
-- [ ] P08 — 20 fases do Capítulo 1 · depende: P05, P06, P07
+- [x] P08 — 20 fases do Capítulo 1 · depende: P05, P06, P07 — concluído 2026-10-22
 
 ## Fase C — Capítulo 2 (O Rio)
 - [ ] P09 — Galafuz + Garimpeiro de Draga (rio sujo) · depende: P04
@@ -54,6 +54,14 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - (b) Menores do revisor: (1) `docs/DECISOES.md` dizia "A 20261025 tinha 0 vitórias" mas a seed antiga era 20261022 (corrigido no texto); (2) contagem `boitata_wins` em `tests/test_solver.gd` soma vitórias que não usam o Boitatá: tornar mais forte contando só soluções que o posicionam; (3) `tools/playtest.gd:25` define `main.unlocked` antes do append do sandbox: mover para depois.
   - (c) `boitata_2` exige o Boitatá só em Poder 1 (ver `docs/DECISOES.md`).
   - (d) CRLF/LF: `--write-meta` regrava o JSON das fases com LF.
+- **P08 — pendências:**
+  - (a) c1-17 tem ricochete decorativo: a bola ricocheteia, mas o ricochete não conta para o requisito da fase.
+  - (b) `tools/_rev_tmp` é script temporário do revisor: apagar manualmente. NÃO incluir no commit.
+  - (c) Os contadores dos testes DEAD_END_HANDS medem vitórias, não passagens por `_dead_end`. Opcional: contador de diagnóstico separado.
+  - (d) `playtest all` não inclui o cap1: rodar `bash tools/godot.sh playtest cap1`. Considerar incluí-lo no gate noturno.
+  - (e) c1-19 leva ~42 s na busca direta; o teste do solucionador leva ~31 s.
+  - (f) A fase 0 por tipo/etapa (pendência (b) do P06) segue pendente para P09/P10/P14.
+  - (g) `.claude/skills/nova-fase/SKILL.md` ainda cita `playtest <id` (válido).
 - **(e) Pendências para P09–P11:** ver a seção "Pendências para P09–P11" em `docs/ARQUITETURA.md`.
 - **P04 — pendências (a)–(e):**
   - (a) Mão de 4 guardiões com 2 direcionais leva ~12 s (sint_d: 67,9 s antes → 12,0 s depois). Tratar antes da primeira fase de capítulo com 4 guardiões. Ideias: podar também o 2º Caramelo; poda sem exigir agir primeiro.

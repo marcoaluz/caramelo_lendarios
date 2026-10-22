@@ -1,0 +1,46 @@
+{
+  "id": "c1-13",
+  "chapter": 1,
+  "name": "Trilha em chamas",
+  "hint": "O Boitatá queima toda a trilha ligada a ele, com todo mundo em cima.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......",
+    "...=..",
+    "..==.."
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 5
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 4
+    }
+  ],
+  "hand": [
+    "boitata"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 5,
+    "wins_nv2": 5,
+    "par_nv2": 1,
+    "events": [
+      "blaze",
+      "defeat",
+      "hit"
+    ],
+    "difficulty": 1,
+    "teaches": "O Boitatá queima toda a trilha ligada a ele",
+    "recommended_power": 1
+  },
+  "tutorial": true
+}

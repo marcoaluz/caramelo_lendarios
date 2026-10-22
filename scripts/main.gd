@@ -23,7 +23,7 @@ var title_label: Label
 var stars_label: Label
 var hint_label: Label
 var msg_label: Label
-var hand_box: HBoxContainer
+var hand_box: GridContainer
 var hand_buttons := {}
 var power_buttons := []
 var prev_btn: Button
@@ -140,9 +140,12 @@ func _build_ui() -> void:
 	msg_label.add_theme_font_size_override("font_size", 24)
 	col.add_child(msg_label)
 
-	hand_box = HBoxContainer.new()
-	hand_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	hand_box.add_theme_constant_override("separation", 12)
+	# grade: até 3 botões em uma linha, 4 em 2x2 (cabe nos 720 px lógicos)
+	hand_box = GridContainer.new()
+	hand_box.columns = 3
+	hand_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	hand_box.add_theme_constant_override("h_separation", 12)
+	hand_box.add_theme_constant_override("v_separation", 8)
 	col.add_child(hand_box)
 
 	var power_row := HBoxContainer.new()
@@ -283,6 +286,7 @@ func _rebuild_hand() -> void:
 		c.queue_free()
 	hand_buttons = {}
 	var hand: Array = level["hand"].duplicate()
+	hand_box.columns = 2 if hand.size() == 4 else 3
 	hand.sort_custom(func(a, b): return Rules.order_index(a) < Rules.order_index(b))
 	for gtype in hand:
 		var b := _button("", func(): _select(gtype))

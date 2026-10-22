@@ -1,0 +1,51 @@
+{
+  "id": "c1-10",
+  "chapter": 1,
+  "name": "Bola de fogo",
+  "hint": "A bola atravessa a linha toda e gira à direita na pedra.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    ".....#"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 4
+    }
+  ],
+  "hand": [
+    "batatao"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 3,
+    "wins_nv2": 3,
+    "par_nv2": 1,
+    "events": [
+      "defeat",
+      "hit",
+      "ricochet"
+    ],
+    "difficulty": 1,
+    "teaches": "O Batatão atravessa a linha e gira à direita na pedra",
+    "recommended_power": 1
+  },
+  "tutorial": true
+}

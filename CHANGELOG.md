@@ -1,5 +1,13 @@
 # Changelog
 
+## P08 — 20 fases do Capítulo 1 (2026-10-22)
+- 20 fases da Mata em `data/levels/cap1_mata/c1-01..20.json`, com as specs em `docs/capitulos/cap1.md`; todas passam no solucionador
+- Gerador `tools/generate_levels.gd` ampliado: specs do cap1.md, modo construtivo, gravação incremental e opções `--tries`, `--seconds`, `--only`, `--keep` e `--seed`
+- Solucionador muito mais rápido com equivalência provada: Curupira na busca incremental e otimizações f/g/h/i em `scripts/rules.gd`; contratos em `scripts/rules/actions.gd`
+- Playtest do cap1 com 20/20 fases vencidas (~87 s); `playtest all` continua sem o cap1
+- Interface com layout 2×2 para a mão de 4 guardiões em `main.gd`
+- Suíte com 213 testes; gate `tools/check_all.sh` com `GATE: OK`; revisor `APROVADO` após 2 voltas de correção de textos
+
 ## P07 — Batatão (bola de fogo com ricochete) (2026-10-22)
 - Batatão (guardião terrestre, não direcional) detalhado na RULES 4.4 (v1.3), com `_batatao_walk`, `reach_batatao`, `act_batatao`, `idle_batatao` e evento `ricochet` no solucionador
 - Regra: a bola gira 90° no sentido horário só na 1ª pedra e para na 2ª; guardião e borda encerram o caminho; dano `P` em cada casa de passagem, em ordem

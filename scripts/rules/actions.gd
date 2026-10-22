@@ -6,6 +6,10 @@ extends RefCounted
 ## Ocupação: `occ` (em reach_<id> e st.occ) pode ser Dictionary ou ResolveState.OccView;
 ## só pergunte `occ.has(c)`. Ações não leem `st.placements` (o solucionador roda ações com
 ## só parte dos guardiões posicionados; ver Rules._search_inc).
+## Alcance: act_<id>(st, p, cells) só altera (dano, movimento, derrota) invasores vivos que,
+## quando a ação começa, estão numa casa de `cells` (o reach_<id> com a mesma ocupação).
+## E reach_<id>(level, occ, p) ⊆ reach_<id>(level, {}, p): outros guardiões só encurtam o
+## alcance. O solucionador depende dos dois (Rules, otimização 6); tests/test_solver.gd confere.
 
 const Grid = preload("res://scripts/rules/grid.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
