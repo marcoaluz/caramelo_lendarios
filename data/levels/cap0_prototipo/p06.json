@@ -1,0 +1,43 @@
+{
+  "id": "p06",
+  "chapter": 0,
+  "name": "A voz da Iara",
+  "hint": "A Iara afoga quem está no rio e acerta quem estiver colado nela.",
+  "period": "dia",
+  "map": [
+    "......",
+    "..~...",
+    "..~...",
+    "..~...",
+    "..~...",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "iara"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "tutorial": true,
+  "meta": {
+    "teaches": "Iara afoga no rio",
+    "solutions_nv1": 1,
+    "recommended_power": 1
+  }
+}

@@ -10,8 +10,8 @@ user-invocable: false
 - **Regras puras**: `scripts/rules.gd` (e futuros `scripts/rules/*.gd`). Funções `static`,
   sem Node, sem cena, sem `randi`, sem `Time`. Entrada: fase (Dictionary), posicionamentos
   (Array de `{type, cell: Vector2i, dir}`), Poder. Saída: `{win, events, combo, enemies}`.
-- **Fases**: hoje em `scripts/levels.gd` (protótipo). A partir do P03, em
-  `data/levels/<capitulo>/*.json`, carregadas por `scripts/level_loader.gd`.
+- **Fases**: em `data/levels/<capitulo>/*.json`, carregadas por `scripts/level_loader.gd`
+  (`LevelLoader`).
 - **Solucionador**: `Rules.solve(level, power, max_size)` testa todos os posicionamentos
   válidos chamando o mesmo `resolve` do jogo. Nunca crie uma cópia "rápida" das regras.
 - **Interface**: `scripts/main.gd` + `scripts/board.gd` só leem eventos e desenham.

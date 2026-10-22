@@ -1,0 +1,38 @@
+{
+  "id": "p02",
+  "chapter": 0,
+  "name": "Bateu!",
+  "hint": "O latido empurra. Quem bate na pedra leva mais 1 de dano.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    ".....#",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "caramelo"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "tutorial": true,
+  "meta": {
+    "teaches": "empurrão e dano de Bateu",
+    "solutions_nv1": 1,
+    "recommended_power": 1
+  }
+}

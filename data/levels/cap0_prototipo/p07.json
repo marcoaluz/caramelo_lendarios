@@ -1,0 +1,43 @@
+{
+  "id": "p07",
+  "chapter": 0,
+  "name": "Para o rio!",
+  "hint": "Empurre os invasores para a água antes de a Iara cantar.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "..~~~.",
+    "~.....",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 3,
+      "y": 5
+    },
+    {
+      "type": "grileiro",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "iara"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "combo empurrão + rio + Iara",
+    "solutions_nv1": 1,
+    "recommended_power": 1
+  }
+}

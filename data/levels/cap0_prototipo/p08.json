@@ -1,0 +1,44 @@
+{
+  "id": "p08",
+  "chapter": 0,
+  "name": "Tratorzão do Desmate",
+  "hint": "O trator não sai do lugar e tem 3 de vida. Precisa de um golpe de cada guardião.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "#.....",
+    "..~...",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "trator",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "saci",
+    "iara"
+  ],
+  "par": 3,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "Tratorzão imóvel com 3 de vida",
+    "solutions_nv1": 1,
+    "recommended_power": 2
+  }
+}

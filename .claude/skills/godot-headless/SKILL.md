@@ -13,11 +13,11 @@ Sempre use o wrapper `tools/godot.sh`. Ele acha o executável na variável `GODO
 | --- | --- |
 | `bash tools/godot.sh import` | Importa o projeto e mostra erros de parse |
 | `bash tools/godot.sh test [filtro]` | Roda `tests/test_*.gd` (filtro opcional no nome do arquivo) |
-| `bash tools/godot.sh validate` | Solucionador em todas as fases |
-| `bash tools/godot.sh margin` | Vitórias em Poder 1/2/3 por fase |
-| `bash tools/godot.sh check <fase>` | Lista todas as soluções de uma fase |
-| `bash tools/godot.sh generate <slot>` | Gera candidatas de fase |
-| `bash tools/godot.sh playtest <fase\|all> <pasta>` | Joga pela interface e salva PNGs (abre janela) |
+| `bash tools/godot.sh validate [-- --write-meta]` | Regras 1-4 da RULES 10 em todas as fases de `data/levels/*`; `--write-meta` grava `meta` |
+| `bash tools/godot.sh margin [all\|<id>]` | Vitórias em Poder 1/2/3 por fase |
+| `bash tools/godot.sh check <id\|caminho>` | Lista todas as soluções de uma fase (ex.: `p05`) |
+| `bash tools/godot.sh generate <slot\|id>` | Gera candidatas em `data/levels/_candidatas/` |
+| `bash tools/godot.sh playtest <id\|all> <pasta>` | Joga pela interface e salva PNGs (abre janela) |
 | `bash tools/check_all.sh` | **Gate completo**: import + testes + validate + margem. Termina com `GATE: OK` ou `GATE: FALHOU` |
 
 No Windows, configure uma vez (Git Bash): `export GODOT="/c/Godot/Godot_v4.7-stable_win64_console.exe"`

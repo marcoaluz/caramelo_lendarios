@@ -1,0 +1,49 @@
+{
+  "id": "p10",
+  "chapter": 0,
+  "name": "A mata em festa",
+  "hint": "Todo mundo junto. Lembre a ordem: 1, 2, 3.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    ".~....",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "trator",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "turista",
+      "x": 2,
+      "y": 4
+    },
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 3
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "saci",
+    "iara"
+  ],
+  "par": 3,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "todos os guardiões e invasores juntos",
+    "solutions_nv1": 2,
+    "recommended_power": 2
+  }
+}

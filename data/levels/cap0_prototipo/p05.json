@@ -1,0 +1,43 @@
+{
+  "id": "p05",
+  "chapter": 0,
+  "name": "Late e gira",
+  "hint": "O Caramelo age primeiro. Empurre o grileiro para dentro do redemoinho do Saci.",
+  "period": "dia",
+  "map": [
+    "..#...",
+    "......",
+    "....#.",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 3
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "saci"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "combo empurrão + diagonal",
+    "solutions_nv1": 1,
+    "recommended_power": 2
+  }
+}

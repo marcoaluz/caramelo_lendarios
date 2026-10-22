@@ -8,7 +8,7 @@ até ordem contrária (a interface usa formas, letras e cores provisórias).
 - `docs/RULES.md` — especificação das regras (fonte única da verdade)
 - `docs/PROMPTS.md` — fila de prompts de desenvolvimento · `docs/STATUS.md` — andamento
 - `docs/DECISOES.md` — decisões de design · `docs/BLOQUEIOS.md` — o que travou e por quê
-- `scripts/rules.gd` — regras puras + solucionador · `scripts/levels.gd` — fases do protótipo
+- `scripts/rules.gd` — regras puras + solucionador · `scripts/level_loader.gd` + `data/levels/` — fases (JSON)
 - `scripts/main.gd`, `scripts/board.gd` — interface · `tests/` — testes · `tools/` — ferramentas
 
 ## Comandos (sempre pelo wrapper)

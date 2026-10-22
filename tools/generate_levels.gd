@@ -2,7 +2,8 @@ extends SceneTree
 ## Gerador de fases candidatas: sorteia mapas e invasores, roda o solucionador
 ## e guarda as fases cuja solução pura usa a mão inteira, tem poucas soluções
 ## e exige o combo pedido.
-## Uso: godot --headless --path . --script res://tools/generate_levels.gd
+## Uso: bash tools/godot.sh generate [<slot>|<id>|<caminho>]...   (ex.: 9, p09, data/levels/cap0_prototipo/p09.json)
+## Grava as candidatas em data/levels/_candidatas/ (o carregador e o validador ignoram essa pasta).
 
 const Rules = preload("res://scripts/rules.gd")
 
@@ -14,19 +15,23 @@ const SPECS := [
 	{"slot": 8, "hand": ["caramelo", "saci", "iara"], "enemies": ["trator", "lenhador", "lenhador"],
 		"rio": 1, "pedras": [0, 2], "need": ["trator"]},
 	{"slot": 9, "hand": ["caramelo", "saci", "iara"], "enemies": ["turista", "grileiro", "lenhador"],
-		"rio": 2, "pedras": [0, 2], "need": ["turista_splash"]},
+		"rio": 2, "pedras": [0, 2], "need": ["turista_splash_all"]},
 	{"slot": 10, "hand": ["caramelo", "saci", "iara"], "enemies": ["trator", "grileiro", "turista", "lenhador"],
 		"rio": 2, "pedras": [1, 2], "need": ["trator", "bump_or_splash"]},
 ]
 
 const TRIES := 3000
 const KEEP := 3
+const OUT_DIR := "res://data/levels/_candidatas"
 
 
 func _init() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261016
-	var only := OS.get_cmdline_user_args()
+	var only: Array = []
+	for a in OS.get_cmdline_user_args():
+		only.append(_slot_of(a))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	for spec in SPECS:
 		if not only.is_empty() and not only.has(str(spec["slot"])):
 			continue
@@ -45,6 +50,10 @@ func _init() -> void:
 			if r["count"] < 1 or r["count"] > 6:
 				continue
 			var feats := _features(lv, r["example"])
+			if spec["need"].has("turista_splash_all"):
+				if not _all_turista_splash(lv):
+					continue
+				feats["turista_splash_all"] = true
 			var good := true
 			for n in spec["need"]:
 				if not feats.has(n):
@@ -65,12 +74,43 @@ func _init() -> void:
 			if kept.size() >= KEEP:
 				break
 		print("=== Fase %d: %d candidatas" % [spec["slot"], kept.size()])
+		for ki in kept.size():
+			_save(spec, kept[ki], ki + 1)
 		for k in kept:
 			print("  solucoes=%d mais_facil_nv2=%s feats=%s" % [k["count"], k["easier"], k["feats"]])
 			print("  ex=", _fmt_ex(k["ex"]))
 			print("  map=", JSON.stringify(k["lv"]["map"]))
 			print("  enemies=", JSON.stringify(k["lv"]["enemies"]))
 	quit()
+
+
+## Aceita "9", "p09" ou um caminho .json e devolve o número do slot como texto.
+func _slot_of(arg: String) -> String:
+	var base := arg.get_file().get_basename()
+	var digits := ""
+	for ch in base:
+		if ch >= "0" and ch <= "9":
+			digits += ch
+	return str(int(digits)) if digits != "" else arg
+
+
+func _save(spec: Dictionary, k: Dictionary, n: int) -> void:
+	var lv: Dictionary = k["lv"]
+	var id := "cand_p%02d_%d" % [spec["slot"], n]
+	var data := {
+		"id": id, "chapter": 0, "name": "Candidata %d" % spec["slot"], "hint": "",
+		"period": "dia", "map": lv["map"], "enemies": lv["enemies"], "hand": lv["hand"],
+		"par": lv["par"], "margin_cap": 25,
+		"meta": {"solutions_nv1": k["count"], "teaches": ", ".join(spec["need"])},
+	}
+	var path := OUT_DIR + "/" + id + ".json"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		print("ERRO: não consegui gravar ", path)
+		return
+	f.store_string(JSON.stringify(data, "  ", false) + "\n")
+	f.close()
+	print("  gravada: ", path)
 
 
 func _fmt_ex(ex: Array) -> String:
@@ -132,6 +172,48 @@ func _random_level(rng: RandomNumberGenerator, spec: Dictionary) -> Dictionary:
 	for y in 6:
 		rows.append("".join(grid[y]))
 	return {"name": "?", "map": rows, "enemies": enemies, "hand": spec["hand"]}
+
+
+## Toda solução de Poder 1 com a mão inteira faz o turista dar splash/drown,
+## e Poder 2 não economiza mais de 1 guardião (RULES 10, regra 4).
+func _all_turista_splash(lv: Dictionary) -> bool:
+	var hand: Array = lv["hand"].duplicate()
+	hand.sort_custom(func(a, b): return Rules.order_index(a) < Rules.order_index(b))
+	var sols := []
+	_all(lv, hand, 0, [], sols)
+	if sols.is_empty():
+		return false
+	var tid := -1
+	for e in Rules.new_enemies(lv):
+		if e["type"] == "turista":
+			tid = e["id"]
+	for sol in sols:
+		var r := Rules.resolve(lv, sol, 1)
+		var ok := false
+		for ev in r["events"]:
+			if ev["kind"] == "splash" and ev["id"] == tid:
+				ok = true
+		if not ok:
+			return false
+	if Rules.solve(lv, 2, hand.size() - 2)["par"] != -1:
+		return false
+	return Rules.solve(lv, 2)["count"] <= 25 * sols.size()
+
+
+func _all(lv: Dictionary, hand: Array, idx: int, placed: Array, sols: Array) -> void:
+	if idx == hand.size():
+		if Rules.resolve(lv, placed, 1)["win"]:
+			sols.append(placed.duplicate(true))
+		return
+	for y in 6:
+		for x in 6:
+			var c := Vector2i(x, y)
+			if Rules.placement_error(lv, placed, hand[idx], c) != "":
+				continue
+			for d in ([0, 1, 2, 3] if hand[idx] == "caramelo" else [0]):
+				placed.append({"type": hand[idx], "cell": c, "dir": d})
+				_all(lv, hand, idx + 1, placed, sols)
+				placed.pop_back()
 
 
 func _features(lv: Dictionary, example: Array) -> Dictionary:
