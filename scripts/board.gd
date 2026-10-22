@@ -5,26 +5,15 @@ extends Control
 signal cell_tapped(cell: Vector2i)
 
 const Rules = preload("res://scripts/rules.gd")
+const Guardians = preload("res://scripts/data/guardians.gd")
+const Enemies = preload("res://scripts/data/enemies.gd")
+const Terrain = preload("res://scripts/data/terrain.gd")
 
 const COL_MATA_A := Color(0.30, 0.55, 0.25)
 const COL_MATA_B := Color(0.27, 0.50, 0.23)
-const COL_RIO := Color(0.17, 0.47, 0.76)
-const COL_PEDRA := Color(0.52, 0.52, 0.55)
+const COL_RIO: Color = Terrain.TERRAIN["~"]["color"]
+const COL_PEDRA: Color = Terrain.TERRAIN["#"]["color"]
 
-const GUARD_COLOR := {
-	"caramelo": Color(0.85, 0.55, 0.20),
-	"saci": Color(0.85, 0.18, 0.18),
-	"iara": Color(0.15, 0.75, 0.75),
-}
-const GUARD_LETTER := {"caramelo": "C", "saci": "S", "iara": "I"}
-
-const ENEMY_COLOR := {
-	"lenhador": Color(0.55, 0.33, 0.17),
-	"grileiro": Color(0.22, 0.24, 0.30),
-	"turista": Color(0.93, 0.45, 0.65),
-	"trator": Color(0.95, 0.78, 0.12),
-}
-const ENEMY_LETTER := {"lenhador": "L", "grileiro": "G", "turista": "T", "trator": "TR"}
 
 var level: Dictionary = {}
 var placements: Array = []
@@ -164,7 +153,7 @@ func _draw() -> void:
 	# alcance dos guardiões posicionados
 	if show_reach and beam_cells.is_empty():
 		for p in placements:
-			var col: Color = GUARD_COLOR[p["type"]]
+			var col: Color = Guardians.GUARDIANS[p["type"]]["color"]
 			col.a = 0.22
 			for c in Rules.reach_cells(level, placements, p):
 				draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-2), col)
@@ -206,18 +195,18 @@ func _draw() -> void:
 func _draw_guardian(p: Dictionary, o: Vector2, cs: float) -> void:
 	var c: Vector2i = p["cell"]
 	var r := Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-cs * 0.1)
-	var col: Color = GUARD_COLOR[p["type"]]
+	var col: Color = Guardians.GUARDIANS[p["type"]]["color"]
 	if c == active_cell:
 		draw_rect(r.grow(cs * 0.06), Color(1, 1, 1, 0.9))
 	draw_rect(r, col)
 	draw_rect(r, Color(0, 0, 0, 0.5), false, 3.0)
 	var center := r.get_center()
-	draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.14), GUARD_LETTER[p["type"]], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.42), Color.WHITE)
+	draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.14), Guardians.GUARDIANS[p["type"]]["letter"], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.42), Color.WHITE)
 	# número de ordem
 	var badge := r.position + Vector2(cs * 0.14, cs * 0.14)
 	draw_circle(badge, cs * 0.13, Color(0.1, 0.1, 0.1))
-	draw_string(_font, badge + Vector2(-cs * 0.13, cs * 0.07), str(Rules.order_index(p["type"]) + 1), HORIZONTAL_ALIGNMENT_CENTER, cs * 0.26, int(cs * 0.2), Color.WHITE)
-	if p["type"] == "caramelo":
+	draw_string(_font, badge + Vector2(-cs * 0.13, cs * 0.07), Rules.relative_order(level["hand"], p["type"]), HORIZONTAL_ALIGNMENT_CENTER, cs * 0.26, int(cs * 0.2), Color.WHITE)
+	if Guardians.GUARDIANS[p["type"]]["directional"]:
 		var d: Vector2 = Vector2(Rules.DIRS[p.get("dir", 0)])
 		var tip := center + d * cs * 0.47
 		var side := Vector2(-d.y, d.x) * cs * 0.13
@@ -227,18 +216,19 @@ func _draw_guardian(p: Dictionary, o: Vector2, cs: float) -> void:
 
 func _draw_enemy(e: Dictionary, o: Vector2, cs: float) -> void:
 	var center: Vector2 = o + (e["vis"] + Vector2(0.5, 0.5)) * cs
-	var col: Color = ENEMY_COLOR[e["type"]]
+	var erow: Dictionary = Enemies.ENEMIES[e["type"]]
+	var col: Color = erow["color"]
 	col.a = e["alpha"]
 	var outline := Color(0, 0, 0, 0.6 * e["alpha"])
-	if e["type"] == "trator":
+	if erow["immovable"]:
 		var r := Rect2(center - Vector2(cs, cs) * 0.38, Vector2(cs, cs) * 0.76)
 		draw_rect(r, col)
 		draw_rect(r, outline, false, 3.0)
 	else:
 		draw_circle(center, cs * 0.34, col)
 		draw_arc(center, cs * 0.34, 0, TAU, 32, outline, 3.0)
-	var txt_col := Color(0.1, 0.1, 0.1, e["alpha"]) if e["type"] == "trator" else Color(1, 1, 1, e["alpha"])
-	draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.12), ENEMY_LETTER[e["type"]], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.34), txt_col)
+	var txt_col := Color(0.1, 0.1, 0.1, e["alpha"]) if erow["immovable"] else Color(1, 1, 1, e["alpha"])
+	draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.12), erow["letter"], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.34), txt_col)
 	# vida
 	var mx: int = e["max_hp"]
 	var w := cs * 0.16
