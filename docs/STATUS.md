@@ -14,7 +14,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 ## Fase B — Capítulo 1 (A Mata)
 - [x] P05 — Terreno Trilha + Boitatá · depende: P04 — concluído 2026-10-22
 - [x] P06 — Curupira (pegadas) · depende: P04 — concluído 2026-10-22
-- [ ] P07 — Batatão (bola de fogo com ricochete) · depende: P04
+- [x] P07 — Batatão (bola de fogo com ricochete) · depende: P04 — concluído 2026-10-22
 - [ ] P08 — 20 fases do Capítulo 1 · depende: P05, P06, P07
 
 ## Fase C — Capítulo 2 (O Rio)
@@ -72,3 +72,12 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - (c) `tools/playtest.gd:62` captura "resolvendo" em 1,3 s, depois de "Pegadas!" (que some em ~1,1 s). Considerar uma captura extra ~0,15 s após `_on_resolve`.
   - (d) `--write-meta` regrava `boitata_*.json` só com mudança de fim de linha (LF/CRLF). Considerar `.gitattributes` ou normalizar.
   - (e) O texto de status continua "Caramelo posicionado..." durante a resolução, e "Fim do protótipo" aparece na última fase da lista do playtest (comportamento herdado).
+- **P07 — pendências do revisor:**
+  - (a) `board.gd:179-185`: a bola é desenhada antes de `beam_cells` e dos invasores, então some ou tem contraste baixo sobre invasor. Desenhar depois, com contorno escuro.
+  - (b) `main.gd:460-461,527`: a bola anda 0,07 s por casa e termina antes dos '-P' e de 'Ricochete!'. Usar 0,12–0,15 s por casa ou sincronizar por evento.
+  - (c) 'Bum!' aparece (~1,1 s) mas some antes da captura do playtest (`playtest.gd:62`, em 1,3 s). Adicionar captura extra de ~0,3 s.
+  - (d) `tests/test_batatao.gd:521`: `idle_batatao` só é testado sozinho. Adicionar teste de propriedade com 1–3 guardiões aleatórios (reach é prefixo do caminho sem eles).
+  - (e) `tests/test_solver.gd` com `with_batatao` nunca põe o Caramelo antes do Batatão. Alternar a mão `["caramelo","batatao","boitata"]` em parte dos k.
+  - (f) Repassar explicitamente: T20 (escudo do Influencer; `ResolveState.damage` hoje não remove escudos quando o Influencer morre) fica para P14; Garimpeiro com o Batatão fica para P09.
+  - (g) Fases sandbox `batatao_1` e `batatao_2` têm mão só `['batatao']`, então a exigência 'só com o Batatão' é vacuosa. Aceitável em sandbox.
+  - (h) `curupira_1.json` e `curupira_2.json` aparecem modificados só por fim de linha (LF/CRLF).

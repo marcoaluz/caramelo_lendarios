@@ -1,0 +1,43 @@
+{
+  "id": "batatao_1",
+  "chapter": 0,
+  "name": "Bola na fila",
+  "hint": "A bola do Batatão não para: ela passa por todos na linha.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "batatao"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "tutorial": true,
+  "meta": {
+    "teaches": "a bola do Batatao atravessa varios invasores em linha",
+    "solutions_nv1": 2,
+    "recommended_power": 1
+  }
+}

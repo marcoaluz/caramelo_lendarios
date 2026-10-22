@@ -75,6 +75,78 @@ static func act_saci(st: ResolveState, _p: Dictionary, cells: Array) -> void:
 			st.damage(e, pw, "hit", "saci")
 
 
+# ---------------------------------------------------------------- Batatão (RULES 4.4)
+
+const BATATAO_MAX_STEPS := 12
+
+## Percurso da bola: {cells, ric_at, ric_cell, ric_dir}. `ric_at` = quantos passos já foram
+## dados quando a bola gira (-1 = sem giro). Só pergunta `occ.has(n)` para casas dentro do
+## grid que não são Pedra, na ordem do caminho (contrato do OccView).
+static func _batatao_walk(level: Dictionary, occ, p: Dictionary) -> Dictionary:
+	var cells := []
+	var dir: int = p.get("dir", 0)
+	var c: Vector2i = p["cell"]
+	var out := {"cells": cells, "ric_at": -1, "ric_cell": c, "ric_dir": dir}
+	var turned := false
+	while true:
+		var n: Vector2i = c + Grid.DIRS[dir]
+		if not Grid.inside(n):
+			break
+		if Grid.tile(level, n) == Grid.PEDRA:
+			if turned:
+				break
+			turned = true
+			dir = (dir + 1) % 4
+			out["ric_at"] = cells.size()
+			out["ric_cell"] = c
+			out["ric_dir"] = dir
+			continue
+		if occ.has(n):
+			break
+		cells.append(n)
+		c = n
+		if cells.size() >= BATATAO_MAX_STEPS:
+			break
+	return out
+
+
+## Casas dos passos, na ordem (= act.cells).
+static func reach_batatao(level: Dictionary, occ, p: Dictionary) -> Array:
+	return _batatao_walk(level, occ, p)["cells"]
+
+
+## Dano P em cada passo (inclusive drone); não move ninguém. O `ricochet` sai no momento do giro.
+static func act_batatao(st: ResolveState, p: Dictionary, cells: Array) -> void:
+	var ric_at := -1
+	var ric := {}
+	if st.record_events:
+		ric = _batatao_walk(st.level, st.occ, p)
+		ric_at = ric["ric_at"]
+	var pw := st.power_of("batatao")
+	if ric_at == 0:
+		st.emit("ricochet", {"cell": ric["ric_cell"], "dir": ric["ric_dir"]})
+	for k in cells.size():
+		var e := st.enemy_at(cells[k])
+		if not e.is_empty():
+			st.damage(e, pw, "hit", "batatao")
+		if ric_at == k + 1:
+			st.emit("ricochet", {"cell": ric["ric_cell"], "dir": ric["ric_dir"]})
+
+
+## Para o solucionador (poda das direções "paradas"): true se act_batatao com certeza não
+## acerta ninguém quando ele é o primeiro a agir e os invasores estão em `enemy_cells`.
+## Prova: act_batatao só fere invasores em `cells`. O percurso só consulta occ para decidir
+## parar; com qualquer occ ele é idêntico ao de occ vazio até a primeira casa ocupada e aí
+## termina, ou seja, é prefixo do caminho com occ vazio (mesmo giro, se chegou a ele).
+## Basta olhar o caminho com occ vazio. Mudou _batatao_walk? Revise esta função
+## (tests/test_batatao.gd confere a propriedade em casos sorteados).
+static func idle_batatao(level: Dictionary, enemy_cells: Dictionary, p: Dictionary) -> bool:
+	for c in reach_batatao(level, {}, p):
+		if enemy_cells.has(c):
+			return false
+	return true
+
+
 # ---------------------------------------------------------------- Boitatá (RULES 4.5)
 
 ## F: trilhas ligadas por Trilha às brasas (vizinhas ortogonais), em ordem de leitura.

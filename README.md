@@ -29,6 +29,7 @@ O objetivo deste protótipo é responder a uma pergunta só:
 | Iara | Afoga quem está no rio (dano dobrado) e acerta quem está colado nela. |
 | Curupira | Terrestre, direcional e passivo. Deixa pegadas (até 3 casas) na linha à frente, sem passar de pedra, guardião ou borda; invasor que tenta entrar numa pegada leva 1 de dano (Tonto) e fica onde está. |
 | Boitatá | Terrestre, não direcional. Incendeia a trilha (`=`) alcançável a partir das casas de trilha ortogonalmente vizinhas a ele; invasores terrestres nessas casas levam 2× o dano. |
+| Batatão | Terrestre, não direcional. Lança uma bola de fogo que percorre a linha ou, se bater numa pedra, gira 90° no sentido horário e segue; para na 2ª pedra, em guardião ou na borda. Dá 1 de dano em cada casa por onde passa, incluindo invasores. |
 
 | Terreno | Símbolo | Regra |
 | --- | --- | --- |

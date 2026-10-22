@@ -63,6 +63,11 @@ static func idle_<id>(level: Dictionary, enemy_cells: Dictionary, p: Dictionary)
 Contrato do solucionador (P04): ações e alcances só veem outros guardiões por `occ.has(c)`
 (nunca `st.placements` nem o `dir` de outro); `idle_<id>` = true só se a ação com certeza não
 faz nada com os invasores em `enemy_cells` (prova ao lado da ação; `tests/test_solver.gd`).
+Batatão (P07): depois do ricochete a bola pergunta `occ.has` fora da linha/coluna dele, onde
+um guardião posicionado depois pode cair: aí `_search_inc` refaz as ações com `_replay`
+(caminho (b), que deixa de ser só teórico; atualizar o comentário "Hoje isso não acontece").
+`idle_batatao` = caminho com `occ` vazio sem casa de início de invasor (com guardiões o
+caminho é prefixo dele: guardião só encerra, nunca causa giro).
 `act` recebe `cells` pronto (o `reach` roda uma vez por guardião, como hoje). A ordem das
 casas é contrato: Caramelo perto->longe (a ação itera de trás para frente); Saci na ordem
 de `DIAGS`, k = 1, 2; Iara: rios em ordem de leitura, depois vizinhos `ORTHO`; Iara itera

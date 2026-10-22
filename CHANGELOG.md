@@ -1,5 +1,13 @@
 # Changelog
 
+## P07 — Batatão (bola de fogo com ricochete) (2026-10-22)
+- Batatão (guardião terrestre, não direcional) detalhado na RULES 4.4 (v1.3), com `_batatao_walk`, `reach_batatao`, `act_batatao`, `idle_batatao` e evento `ricochet` no solucionador
+- Regra: a bola gira 90° no sentido horário só na 1ª pedra e para na 2ª; guardião e borda encerram o caminho; dano `P` em cada casa de passagem, em ordem
+- Interface com caminho tracejado laranja, bola que percorre o caminho, rótulos "Bum!" e "Ricochete!"
+- Casos 7 ('mesma casa duas vezes') e 8 ('limite de 12') do prompt eram impossíveis com 1 giro (caminho reto ou em L, no máximo 9 casas); viraram testes de propriedade (sem repetição; tamanho ≤ 9), registrado em `docs/DECISOES.md`
+- Novo `tests/test_batatao.gd` (30 testes); `test_solver` com `with_batatao`; fases sandbox `batatao_1` e `batatao_2`
+- Suíte com 210 testes; gate `tools/check_all.sh` com `GATE: OK`; revisor `APROVADO` na 1ª revisão
+
 ## P06 — Curupira (pegadas) (2026-10-22)
 - Curupira (guardião terrestre e direcional, passivo) detalhado na RULES 4.3 (v1.2), com evento `pegadas` e `reach_curupira` no solucionador
 - Pegadas são muro invisível só para invasores: quem tenta entrar leva 1 de dano (Tonto), ou Bateu se houver invasor vivo na casa

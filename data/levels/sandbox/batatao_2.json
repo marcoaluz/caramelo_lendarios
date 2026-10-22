@@ -1,0 +1,42 @@
+{
+  "id": "batatao_2",
+  "chapter": 0,
+  "name": "Quina de pedra",
+  "hint": "Bateu na pedra, a bola vira para a direita. Mire na pedra, não neles.",
+  "period": "dia",
+  "map": [
+    "......",
+    ".#....",
+    "~~~...",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "batatao"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "ricochete: a bola gira 90 graus no sentido horario na primeira pedra e acerta quem nao estava na linha",
+    "solutions_nv1": 3,
+    "recommended_power": 1
+  }
+}

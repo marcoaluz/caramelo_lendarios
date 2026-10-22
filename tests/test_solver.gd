@@ -155,7 +155,7 @@ func test_solve_assinatura_tem_as_5_chaves() -> void:
 
 
 ## Fase sorteada (seed fixa) para comparar a busca rápida com a direta.
-func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3, 9), with_curupira := false) -> Dictionary:
+func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3, 9), with_curupira := false, with_batatao := false) -> Dictionary:
 	var grid := []
 	for y in 6:
 		grid.append([".", ".", ".", ".", ".", "."])
@@ -187,6 +187,10 @@ func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3,
 		hand = ["caramelo", "curupira"]
 		if max_hand > 2:
 			hand.append(HAND_TYPES[1])
+	if with_batatao:  # Batatão seguido do Boitatá (age depois e pode cair no caminho da bola): exercita o _replay
+		hand = ["batatao", "boitata"]
+		if max_hand > 2:
+			hand.append(HAND_TYPES[1])
 	var rows := []
 	for y in 6:
 		rows.append("".join(grid[y]))
@@ -201,10 +205,12 @@ func test_solve_rapido_igual_a_busca_direta_em_fases_sorteadas() -> void:
 	var wins := 0
 	var boitata_wins := 0
 	var curupira_wins := 0
+	var batatao_wins := 0
 	for k in 40:
 		# 30 com mão de até 2; 10 com mão de até 3 em mapas com mais pedra (tempo do teste).
 		var cur := k % 3 == 0
-		var lv := _rand_level(rng, 2, Vector2i(3, 9), cur) if k < 30 else _rand_level(rng, 3, Vector2i(8, 14), cur)
+		var bat := k % 4 == 1 and not cur
+		var lv := _rand_level(rng, 2, Vector2i(3, 9), cur, bat) if k < 30 else _rand_level(rng, 3, Vector2i(8, 14), cur, bat)
 		var power: Variant = rng.randi_range(1, 3)
 		if k % 5 == 0:
 			power = {"caramelo": 2, "saci": rng.randi_range(1, 3)}
@@ -214,6 +220,8 @@ func test_solve_rapido_igual_a_busca_direta_em_fases_sorteadas() -> void:
 		wins += _total(direct)
 		if "curupira" in lv["hand"]:
 			curupira_wins += _total(direct)
+		if "batatao" in lv["hand"]:
+			batatao_wins += _total(direct)
 		var has_trail := false
 		for row in lv["map"]:
 			if "=" in str(row):
@@ -235,17 +243,19 @@ func test_solve_rapido_igual_a_busca_direta_em_fases_sorteadas() -> void:
 	ok(wins > 50, "as fases sorteadas têm vitórias para comparar (%d)" % wins)
 	ok(boitata_wins > 0, "há vitórias com Boitatá e Trilha para comparar (%d)" % boitata_wins)
 	ok(curupira_wins > 0, "há vitórias com Curupira na mão para comparar (%d)" % curupira_wins)
+	ok(batatao_wins > 0, "há vitórias com Batatão na mão para comparar (%d)" % batatao_wins)
 
 
 func test_solve_refazendo_sempre_a_parte_resolvida_da_o_mesmo() -> void:
-	# Com as regras de hoje o _replay da busca incremental nunca roda sozinho (ver
-	# Rules._search_inc (b)); SEARCH_FORCE_REPLAY o roda em toda casa para testá-lo.
+	# O _replay da busca incremental roda sozinho com o Batatão (ver Rules._search_inc (b));
+	# SEARCH_FORCE_REPLAY o roda em toda casa para testá-lo.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
 	var wins := 0
 	for k in 12:
 		var cur := k % 3 == 0
-		var lv := _rand_level(rng, 2, Vector2i(3, 9), cur) if k < 8 else _rand_level(rng, 3, Vector2i(10, 16), cur)
+		var bat := k % 4 == 1 and not cur
+		var lv := _rand_level(rng, 2, Vector2i(3, 9), cur, bat) if k < 8 else _rand_level(rng, 3, Vector2i(10, 16), cur, bat)
 		var pw := rng.randi_range(1, 2)
 		var direct: Dictionary = Rules._solve(lv, pw, 99, 0, Rules.SEARCH_DIRECT)
 		var forced: Dictionary = Rules._solve(lv, pw, 99, 0, Rules.SEARCH_FORCE_REPLAY)
