@@ -1,5 +1,11 @@
 # Changelog
 
+## P01 — Suíte de testes completa do protótipo + goldens (2026-10-21)
+- 83 testes no total (65 novos) distribuídos em 7 arquivos de teste, cobrindo as regras do protótipo
+- Teste `test_golden` compara os resultados das 10 fases com `tests/golden/prototipo.json`
+- Nova ferramenta `tools/make_golden.gd` e subcomando `golden` em `tools/godot.sh` para regenerar o golden
+- Gate `tools/check_all.sh` com `GATE: OK`; revisor `APROVADO`
+
 ## P00 — Preparação do ambiente e linha de base (2026-10-21)
 - Import do projeto sem erros no Godot 4.7.2 console, configurado em `.claude/settings.local.json`
 - Repositório git criado com commit inicial `fedeb08`
