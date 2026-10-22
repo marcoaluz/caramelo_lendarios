@@ -1,0 +1,249 @@
+extends Control
+## Tabuleiro 6×6: desenha terreno, alcance, guardiões, invasores e efeitos.
+## Arte provisória em formas e letras (a arte final segue a bíblia de personagens).
+
+signal cell_tapped(cell: Vector2i)
+
+const Rules = preload("res://scripts/rules.gd")
+
+const COL_MATA_A := Color(0.30, 0.55, 0.25)
+const COL_MATA_B := Color(0.27, 0.50, 0.23)
+const COL_RIO := Color(0.17, 0.47, 0.76)
+const COL_PEDRA := Color(0.52, 0.52, 0.55)
+
+const GUARD_COLOR := {
+	"caramelo": Color(0.85, 0.55, 0.20),
+	"saci": Color(0.85, 0.18, 0.18),
+	"iara": Color(0.15, 0.75, 0.75),
+}
+const GUARD_LETTER := {"caramelo": "C", "saci": "S", "iara": "I"}
+
+const ENEMY_COLOR := {
+	"lenhador": Color(0.55, 0.33, 0.17),
+	"grileiro": Color(0.22, 0.24, 0.30),
+	"turista": Color(0.93, 0.45, 0.65),
+	"trator": Color(0.95, 0.78, 0.12),
+}
+const ENEMY_LETTER := {"lenhador": "L", "grileiro": "G", "turista": "T", "trator": "TR"}
+
+var level: Dictionary = {}
+var placements: Array = []
+## Estado visual dos invasores: {id, type, hp, max_hp, alive, vis: Vector2, alpha}
+var enemies: Array = []
+var beam_cells: Array = []
+var beam_color := Color.WHITE
+var active_cell := Vector2i(-1, -1)
+var error_cell := Vector2i(-1, -1)
+var show_reach := true
+var floaters: Array = []  # {text, pos: Vector2 (px), t, color, size}
+var shake := 0.0
+var combo_text := ""
+var combo_t := 0.0
+
+var _font: Font
+
+
+func _ready() -> void:
+	_font = ThemeDB.fallback_font
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+func set_level(lv: Dictionary) -> void:
+	level = lv
+	placements = []
+	reset_enemies()
+
+
+func reset_enemies() -> void:
+	enemies = []
+	for e in Rules.new_enemies(level):
+		enemies.append({
+			"id": e["id"], "type": e["type"], "hp": e["hp"], "max_hp": e["hp"],
+			"alive": true, "vis": Vector2(e["pos"]), "alpha": 1.0,
+		})
+	beam_cells = []
+	active_cell = Vector2i(-1, -1)
+	floaters = []
+	queue_redraw()
+
+
+func enemy(id: int) -> Dictionary:
+	for e in enemies:
+		if e["id"] == id:
+			return e
+	return {}
+
+
+func cell_size() -> float:
+	return floor(min(size.x, size.y) / Rules.SIZE)
+
+
+func origin() -> Vector2:
+	var cs := cell_size()
+	return (size - Vector2(cs, cs) * Rules.SIZE) / 2.0
+
+
+func cell_center(c: Vector2) -> Vector2:
+	var cs := cell_size()
+	return origin() + (c + Vector2(0.5, 0.5)) * cs
+
+
+func add_floater(text: String, cell: Vector2, color := Color.WHITE, fsize := 30) -> void:
+	floaters.append({"text": text, "pos": cell_center(cell), "t": 0.0, "color": color, "size": fsize})
+
+
+func show_combo(n: int) -> void:
+	combo_text = "COMBO x%d" % n
+	combo_t = 0.0
+	queue_redraw()
+
+
+func flash_error(c: Vector2i) -> void:
+	error_cell = c
+	queue_redraw()
+	await get_tree().create_timer(0.5).timeout
+	error_cell = Vector2i(-1, -1)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	var dirty := false
+	for f in floaters:
+		f["t"] += delta
+		dirty = true
+	floaters = floaters.filter(func(f): return f["t"] < 1.1)
+	if shake > 0.0:
+		shake = max(0.0, shake - delta * 3.0)
+		dirty = true
+	if combo_text != "":
+		combo_t += delta
+		dirty = true
+		if combo_t > 1.6:
+			combo_text = ""
+	if dirty:
+		queue_redraw()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var cs := cell_size()
+		var local: Vector2 = event.position - origin()
+		var c := Vector2i(floor(local.x / cs), floor(local.y / cs))
+		if Rules.inside(c):
+			cell_tapped.emit(c)
+			accept_event()
+
+
+func _draw() -> void:
+	if level.is_empty():
+		return
+	var cs := cell_size()
+	var o := origin()
+	if shake > 0.0:
+		o += Vector2(sin(Time.get_ticks_msec() * 0.08), cos(Time.get_ticks_msec() * 0.11)) * shake * 6.0
+	# terreno
+	for y in Rules.SIZE:
+		for x in Rules.SIZE:
+			var c := Vector2i(x, y)
+			var r := Rect2(o + Vector2(x, y) * cs, Vector2(cs, cs))
+			var t := Rules.tile(level, c)
+			var base := COL_MATA_A if (x + y) % 2 == 0 else COL_MATA_B
+			draw_rect(r, base)
+			if t == Rules.RIO:
+				draw_rect(r, COL_RIO)
+				for k in 3:
+					var yy := r.position.y + cs * (0.28 + 0.22 * k)
+					draw_line(Vector2(r.position.x + cs * 0.18, yy), Vector2(r.position.x + cs * 0.42, yy - cs * 0.05), Color(1, 1, 1, 0.35), 2.0)
+					draw_line(Vector2(r.position.x + cs * 0.42, yy - cs * 0.05), Vector2(r.position.x + cs * 0.7, yy), Color(1, 1, 1, 0.35), 2.0)
+			elif t == Rules.PEDRA:
+				var pr := r.grow(-cs * 0.12)
+				draw_rect(pr, COL_PEDRA)
+				draw_rect(Rect2(pr.position, Vector2(pr.size.x, pr.size.y * 0.25)), Color(1, 1, 1, 0.15))
+				draw_rect(pr, Color(0, 0, 0, 0.35), false, 3.0)
+			draw_rect(r, Color(0, 0, 0, 0.12), false, 1.0)
+	# alcance dos guardiões posicionados
+	if show_reach and beam_cells.is_empty():
+		for p in placements:
+			var col: Color = GUARD_COLOR[p["type"]]
+			col.a = 0.22
+			for c in Rules.reach_cells(level, placements, p):
+				draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-2), col)
+	# ação em andamento
+	for c in beam_cells:
+		var col := beam_color
+		col.a = 0.5
+		draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-2), col)
+	# guardiões
+	for i in placements.size():
+		var p: Dictionary = placements[i]
+		_draw_guardian(p, o, cs)
+	# invasores
+	for e in enemies:
+		if e["alpha"] <= 0.01:
+			continue
+		_draw_enemy(e, o, cs)
+	# erro
+	if error_cell.x >= 0:
+		draw_rect(Rect2(o + Vector2(error_cell) * cs, Vector2(cs, cs)).grow(-3), Color(1, 0.2, 0.2), false, 5.0)
+	# textos flutuantes
+	for f in floaters:
+		var a: float = clamp(1.4 - f["t"] * 1.3, 0.0, 1.0)
+		var col: Color = f["color"]
+		col.a = a
+		var pos: Vector2 = f["pos"] + Vector2(-cs * 2, -f["t"] * cs * 0.6)
+		draw_string_outline(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_CENTER, cs * 4, f["size"], 6, Color(0, 0, 0, a * 0.8))
+		draw_string(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_CENTER, cs * 4, f["size"], col)
+	# contador de combo
+	if combo_text != "":
+		var ca: float = clamp(2.0 - combo_t * 1.25, 0.0, 1.0)
+		var grow: float = 1.0 + max(0.0, 0.25 - combo_t) * 1.2
+		var fs := int(cs * 0.55 * grow)
+		var cpos := o + Vector2(0, cs * Rules.SIZE * 0.5 + fs * 0.35)
+		draw_string_outline(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, 10, Color(0, 0, 0, ca * 0.85))
+		draw_string(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, Color(1, 0.88, 0.3, ca))
+
+
+func _draw_guardian(p: Dictionary, o: Vector2, cs: float) -> void:
+	var c: Vector2i = p["cell"]
+	var r := Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-cs * 0.1)
+	var col: Color = GUARD_COLOR[p["type"]]
+	if c == active_cell:
+		draw_rect(r.grow(cs * 0.06), Color(1, 1, 1, 0.9))
+	draw_rect(r, col)
+	draw_rect(r, Color(0, 0, 0, 0.5), false, 3.0)
+	var center := r.get_center()
+	draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.14), GUARD_LETTER[p["type"]], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.42), Color.WHITE)
+	# número de ordem
+	var badge := r.position + Vector2(cs * 0.14, cs * 0.14)
+	draw_circle(badge, cs * 0.13, Color(0.1, 0.1, 0.1))
+	draw_string(_font, badge + Vector2(-cs * 0.13, cs * 0.07), str(Rules.order_index(p["type"]) + 1), HORIZONTAL_ALIGNMENT_CENTER, cs * 0.26, int(cs * 0.2), Color.WHITE)
+	if p["type"] == "caramelo":
+		var d: Vector2 = Vector2(Rules.DIRS[p.get("dir", 0)])
+		var tip := center + d * cs * 0.47
+		var side := Vector2(-d.y, d.x) * cs * 0.13
+		var back := center + d * cs * 0.3
+		draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]), Color.WHITE)
+
+
+func _draw_enemy(e: Dictionary, o: Vector2, cs: float) -> void:
+	var center: Vector2 = o + (e["vis"] + Vector2(0.5, 0.5)) * cs
+	var col: Color = ENEMY_COLOR[e["type"]]
+	col.a = e["alpha"]
+	var outline := Color(0, 0, 0, 0.6 * e["alpha"])
+	if e["type"] == "trator":
+		var r := Rect2(center - Vector2(cs, cs) * 0.38, Vector2(cs, cs) * 0.76)
+		draw_rect(r, col)
+		draw_rect(r, outline, false, 3.0)
+	else:
+		draw_circle(center, cs * 0.34, col)
+		draw_arc(center, cs * 0.34, 0, TAU, 32, outline, 3.0)
+	var txt_col := Color(0.1, 0.1, 0.1, e["alpha"]) if e["type"] == "trator" else Color(1, 1, 1, e["alpha"])
+	draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.12), ENEMY_LETTER[e["type"]], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.34), txt_col)
+	# vida
+	var mx: int = e["max_hp"]
+	var w := cs * 0.16
+	var start := center + Vector2(-w * (mx - 1) / 2.0, -cs * 0.44)
+	for k in mx:
+		var pc := start + Vector2(w * k, 0)
+		var filled: bool = k < e["hp"]
+		draw_circle(pc, cs * 0.065, Color(0.9, 0.15, 0.2, e["alpha"]) if filled else Color(0.2, 0.2, 0.2, 0.6 * e["alpha"]))

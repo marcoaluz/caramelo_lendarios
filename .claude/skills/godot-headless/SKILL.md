@@ -1,0 +1,42 @@
+---
+name: godot-headless
+description: Como rodar o Godot 4.7 deste projeto pela linha de comando (import, testes, validar fases, gerar fases, playtest com capturas) no Windows (Git Bash) e no Linux, e como ler os erros do GDScript. Use antes de executar qualquer comando Godot.
+user-invocable: false
+---
+
+# Rodando o Godot pela linha de comando
+
+Sempre use o wrapper `tools/godot.sh`. Ele acha o executável na variável `GODOT`
+(ou `godot`/`godot4` no PATH), usa `--headless` quando dá e `xvfb-run` no Linux sem tela.
+
+| Comando | O que faz |
+| --- | --- |
+| `bash tools/godot.sh import` | Importa o projeto e mostra erros de parse |
+| `bash tools/godot.sh test [filtro]` | Roda `tests/test_*.gd` (filtro opcional no nome do arquivo) |
+| `bash tools/godot.sh validate` | Solucionador em todas as fases |
+| `bash tools/godot.sh margin` | Vitórias em Poder 1/2/3 por fase |
+| `bash tools/godot.sh check <fase>` | Lista todas as soluções de uma fase |
+| `bash tools/godot.sh generate <slot>` | Gera candidatas de fase |
+| `bash tools/godot.sh playtest <fase\|all> <pasta>` | Joga pela interface e salva PNGs (abre janela) |
+| `bash tools/check_all.sh` | **Gate completo**: import + testes + validate + margem. Termina com `GATE: OK` ou `GATE: FALHOU` |
+
+No Windows, configure uma vez (Git Bash): `export GODOT="/c/Godot/Godot_v4.7-stable_win64_console.exe"`
+— use a versão **console** para ver a saída no terminal.
+
+## Lendo erros
+- `SCRIPT ERROR: Parse Error: ...` + `at: GDScript::reload (res://arquivo.gd:LINHA)` → erro de
+  sintaxe/tipo naquela linha. Nada rodou.
+- `Cannot infer the type of "x" variable because the value doesn't have a set type` → troque
+  `var x := algo_de_Array_ou_Dictionary` por `var x: Tipo = ...`.
+- `Invalid access to property or key` → chave inexistente num Dictionary; use `.get(k, padrão)`.
+- `ALSA lib ...`, `Could not set V-Sync`, `All audio drivers failed` → ruído de ambiente sem
+  som/tela. Ignore.
+
+## Pegadinhas do GDScript 4.7
+- `:=` só infere tipo de expressões tipadas. Valores vindos de Array/Dictionary precisam de tipo explícito.
+- `Array.duplicate()` é raso; use `duplicate(true)` para posicionamentos com Dictionary dentro.
+- Divisão entre `int` arredonda para baixo; use `float()` quando precisar.
+- Lambdas capturam variáveis por valor no momento da criação.
+- Em `SceneTree` scripts (`extends SceneTree`), use `_initialize()` e `await process_frame`;
+  termine com `quit(código)`.
+- `OS.get_cmdline_user_args()` lê o que vem depois de `--`.

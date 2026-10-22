@@ -1,0 +1,99 @@
+# Caramelo e os Lendários — protótipo v0.1
+
+Puzzle tático por turnos: posicione o Caramelo, o Saci e a Iara num grid 6×6,
+aperte **Resolver** e assista à reação em cadeia que expulsa os invasores.
+Feito em **Godot 4.7** (GDScript), arte provisória em formas e letras.
+
+O objetivo deste protótipo é responder a uma pergunta só:
+**posicionar e assistir à reação em cadeia dá prazer?**
+
+## Como abrir
+
+1. Abra o Godot 4.7, clique em **Importar** e escolha `project.godot`.
+2. Aperte **F5** para jogar. A janela abre em pé (formato de celular).
+3. Para testar no Android: *Projeto → Exportar → Android* (precisa do modelo de exportação Android instalado no Godot).
+
+## Como jogar
+
+- Toque num guardião na barra de baixo e depois numa casa do grid.
+- Toque no Caramelo já posicionado para girar a direção do latido.
+- Toque em outro guardião já posicionado para devolvê-lo à mão.
+- As casas coloridas mostram o alcance de cada guardião antes de resolver.
+- Regras de posição: **um guardião por linha e por coluna**; a Iara só fica no rio; ninguém fica na pedra.
+- Os guardiões agem sempre na ordem **1 Caramelo → 2 Saci → 3 Iara**.
+
+| Guardião | Ação |
+| --- | --- |
+| Caramelo | Late em linha reta até pedra, guardião ou borda. Acerta todos na linha e empurra 1 casa. |
+| Saci | Redemoinho nas 4 diagonais, até 2 casas. |
+| Iara | Afoga quem está no rio (dano dobrado) e acerta quem está colado nela. |
+
+| Invasor | Vida | Regra |
+| --- | --- | --- |
+| Lenhador | 1 | — |
+| Grileiro | 2 | — |
+| Turista | 2 | Empurrado, desliza até parar em algo |
+| Tratorzão | 3 | Não é empurrado |
+
+Empurrão contra pedra, borda, guardião ou outro invasor = **Bateu!** (1 de dano).
+Empurrão para o rio = o invasor cai na água (e a Iara agradece).
+
+**Estrelas:** ★ vencer · ★★ vencer no Poder Nv1 · ★★★ Nv1 com o mínimo de guardiões.
+O seletor **Poder Nv1–3** simula guardiões evoluídos (o que seria comprado no jogo final):
+dá margem de erro, mas vale no máximo 1★.
+
+## Estrutura
+
+```
+project.godot
+scenes/main.tscn          cena principal (só aponta para main.gd)
+scripts/rules.gd          REGRAS PURAS + solucionador (usado pelo jogo e pelas ferramentas)
+scripts/levels.gd         as 10 fases
+scripts/board.gd          desenho do tabuleiro e efeitos
+scripts/main.gd           interface, animação da resolução, estrelas, progresso salvo
+tools/validate_levels.gd  confere que toda fase tem solução pura e o "par" certo
+tools/generate_levels.gd  gera fases candidatas com solução única e o combo pedido
+tools/playtest.gd         joga uma fase sozinho e salva capturas de tela
+tools/check_level.gd      lista todas as soluções de uma fase e o que acontece em cada uma
+tools/margin_report.gd    mede quantas posições vencem em Poder Nv1, Nv2 e Nv3
+```
+
+## Ferramentas (linha de comando)
+
+Troque `godot` pelo caminho do executável do Godot 4.7.
+
+```bash
+# Validar as 10 fases (todas precisam dar OK)
+godot --headless --path . --script res://tools/validate_levels.gd
+
+# Gerar candidatas para uma fase (ex.: fase 9)
+godot --headless --path . --script res://tools/generate_levels.gd -- 9
+
+# Jogar a fase 7 sozinho e salvar 3 capturas na pasta indicada
+godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- 7 /caminho/da/pasta
+```
+
+**Regra de ouro:** nenhuma fase entra no jogo sem passar no `validate_levels.gd`.
+
+## Desenvolvimento com Claude Code
+
+O projeto vem com um time de agentes (`.claude/agents/`), skills (`.claude/skills/`) e uma
+fila de prompts (`docs/PROMPTS.md` + `docs/STATUS.md`). Modelos permitidos: Haiku, Sonnet e
+Opus (travado em `.claude/settings.json`). Leia `CLAUDE.md` para as regras do time.
+
+```bash
+export GODOT="/c/Godot/Godot_v4.7-stable_win64_console.exe"   # uma vez, no Git Bash
+bash tools/check_all.sh                                        # precisa dar GATE: OK
+bash tools/run_queue.sh 6 60                                   # roda a fila sozinho (US$ 6 por prompt, US$ 60 no total)
+```
+
+Para pausar a fila: crie um arquivo `STOP` na raiz. Bloqueios ficam em `docs/BLOQUEIOS.md`.
+
+## Teste de aceitação
+
+5 pessoas jogam as 10 fases sem explicação.
+Passa se pelo menos 4 terminam pedindo mais fases e pelo menos 3 voltam
+a uma fase vencida para buscar 3 estrelas.
+
+Anote em cada sessão: onde a pessoa travou, quanto tempo levou até o primeiro
+**Resolver** e quais fases ela repetiu.

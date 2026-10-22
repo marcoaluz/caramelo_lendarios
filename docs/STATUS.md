@@ -1,0 +1,40 @@
+# Status da fila de prompts
+
+Legenda: `[ ]` pendente · `[x]` concluído · `[!]` bloqueado (ver docs/BLOQUEIOS.md).
+O orquestrador (`/executar-fila`) pega o primeiro `[ ]` cujas dependências estão `[x]`.
+Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
+
+## Fase A — Fundação
+- [ ] P00 — Preparação do ambiente e linha de base · depende: —
+- [ ] P01 — Suíte de testes completa do protótipo + goldens · depende: P00
+- [ ] P02 — Motor de regras orientado a dados · depende: P01
+- [ ] P03 — Fases em JSON + carregador + validador de qualidade · depende: P02
+- [ ] P04 — Solucionador rápido e determinístico · depende: P03
+
+## Fase B — Capítulo 1 (A Mata)
+- [ ] P05 — Terreno Trilha + Boitatá · depende: P04
+- [ ] P06 — Curupira (pegadas) · depende: P04
+- [ ] P07 — Batatão (bola de fogo com ricochete) · depende: P04
+- [ ] P08 — 20 fases do Capítulo 1 · depende: P05, P06, P07
+
+## Fase C — Capítulo 2 (O Rio)
+- [ ] P09 — Galafuz + Garimpeiro de Draga (rio sujo) · depende: P04
+- [ ] P10 — Boto + Caçador de Drone (voo) · depende: P07, P09
+- [ ] P11 — Cobra Grande · depende: P09
+- [ ] P12 — 20 fases do Capítulo 2 · depende: P08, P10, P11
+
+## Fase D — Capítulo 3 (O Interior)
+- [ ] P13 — Dia e noite + Lobisomem · depende: P04
+- [ ] P14 — Mula sem Cabeça (fogo) + Influencer (escudo) · depende: P06, P11
+- [ ] P15 — Mãe-de-Ouro · depende: P14
+- [ ] P16 — 20 fases do Capítulo 3 · depende: P12, P13, P15
+
+## Fase E — Sistemas
+- [ ] P17 — Poder por guardião e progressão (sem loja) · depende: P16
+- [ ] P18 — Desafio do Dia (offline) · depende: P17
+- [ ] P19 — Interface funcional completa (sem arte) · depende: P18
+
+## Fase F — Validação
+- [ ] P20 — Validação final e roteiro de teste humano · depende: P19
+- [ ] P21 — Proposta de chefes (só design, sem código) · depende: P20
+- [ ] P22 — ET de Varginha (mecânica de temporada) · depende: P20

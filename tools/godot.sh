@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Wrapper do Godot 4.7 para o projeto Caramelo e os Lendários.
+# Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|playtest|run|raw> [args...]
+# Windows (Git Bash): export GODOT="/c/Godot/Godot_v4.7-stable_win64_console.exe"
+set -u
+cd "$(dirname "$0")/.." || exit 2
+
+GODOT_BIN="${GODOT:-}"
+if [ -z "$GODOT_BIN" ]; then
+  for c in godot4 godot Godot_v4.7-stable_win64_console.exe Godot_v4.7-stable_linux.x86_64; do
+    if command -v "$c" >/dev/null 2>&1; then GODOT_BIN="$c"; break; fi
+  done
+fi
+if [ -z "$GODOT_BIN" ]; then
+  echo "ERRO: Godot não encontrado. Defina a variável GODOT com o caminho do executável 4.7 (versão console no Windows)." >&2
+  exit 2
+fi
+
+TO=""
+if command -v timeout >/dev/null 2>&1; then TO="timeout"; fi
+
+headless() {  # roda sem janela
+  if [ -n "$TO" ]; then $TO "${GT:-900}" "$GODOT_BIN" --headless --path . "$@"; else "$GODOT_BIN" --headless --path . "$@"; fi
+}
+
+windowed() {  # roda com janela (playtest com capturas)
+  local pre=()
+  if [ "$(uname -s)" = "Linux" ] && [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null 2>&1; then
+    pre=(xvfb-run -a -s "-screen 0 1280x1400x24")
+  fi
+  if [ -n "$TO" ]; then pre=($TO "${GT:-1800}" "${pre[@]}"); fi
+  "${pre[@]}" "$GODOT_BIN" --path . --rendering-method gl_compatibility "$@"
+}
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  import)   headless --import ;;
+  test)     headless --script res://tools/run_tests.gd -- "$@" ;;
+  validate) headless --script res://tools/validate_levels.gd -- "$@" ;;
+  margin)   headless --script res://tools/margin_report.gd -- "$@" ;;
+  check)    headless --script res://tools/check_level.gd -- "$@" ;;
+  generate) headless --script res://tools/generate_levels.gd -- "$@" ;;
+  playtest) windowed --script res://tools/playtest.gd -- "$@" ;;
+  run)      windowed ;;
+  raw)      headless "$@" ;;
+  *) echo "Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|playtest|run|raw> [args]"; exit 2 ;;
+esac

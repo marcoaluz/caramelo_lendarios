@@ -1,0 +1,57 @@
+# Caramelo e os Lendários — instruções para o Claude Code
+
+Puzzle tático por turnos para celular, em **Godot 4.7 + GDScript**. Fase atual:
+**mecânica e validação funcional**. Arte, som, loja e monetização estão FORA do escopo
+até ordem contrária (a interface usa formas, letras e cores provisórias).
+
+## Onde está cada coisa
+- `docs/RULES.md` — especificação das regras (fonte única da verdade)
+- `docs/PROMPTS.md` — fila de prompts de desenvolvimento · `docs/STATUS.md` — andamento
+- `docs/DECISOES.md` — decisões de design · `docs/BLOQUEIOS.md` — o que travou e por quê
+- `scripts/rules.gd` — regras puras + solucionador · `scripts/levels.gd` — fases do protótipo
+- `scripts/main.gd`, `scripts/board.gd` — interface · `tests/` — testes · `tools/` — ferramentas
+
+## Comandos (sempre pelo wrapper)
+```bash
+bash tools/check_all.sh            # gate completo: precisa terminar em "GATE: OK"
+bash tools/godot.sh test [filtro]  # testes
+bash tools/godot.sh validate       # solucionador em todas as fases
+bash tools/godot.sh playtest all reports/shots   # joga tudo pela interface
+```
+O executável vem da variável `GODOT` (no Windows, a versão *console* do Godot 4.7).
+
+## Time de agentes — quem faz o quê
+| Tarefa | Agente | Modelo |
+| --- | --- | --- |
+| Decidir/escrever regra nova, resolver ambiguidade | `designer-regras` | Opus |
+| Solucionador, gerador, desempenho, determinismo | `solver-engineer` | Opus |
+| Revisar diff antes do commit | `revisor` | Opus |
+| Escrever testes a partir da regra | `test-writer` | Sonnet |
+| Implementar código GDScript | `dev-gdscript` | Sonnet |
+| Criar e ajustar fases | `level-designer` | Sonnet |
+| Rodar gate, playtest e relatar | `qa-runner` | Haiku |
+| STATUS, CHANGELOG, README | `doc-keeper` | Haiku |
+
+**Modelos permitidos: Haiku, Sonnet e Opus. O Fable não é usado neste projeto.**
+Nunca passe o parâmetro `model` ao chamar um agente: o modelo certo já está no arquivo dele.
+Regra de economia: escolha sempre o agente mais barato capaz da tarefa. A sessão
+principal (orquestrador) roda em Sonnet e não escreve código grande: delega.
+
+## Fluxo padrão de uma mecânica
+designer-regras → test-writer (testes falhando) → dev-gdscript → `/gate-validacao`
+→ revisor → doc-keeper → commit `Pxx: <título>`. Detalhes na skill `nova-mecanica`.
+
+## Regras que não se quebram
+1. Regras puras e determinísticas: nada de `randi`/`Time` em `scripts/rules*.gd`.
+2. Mudou regra? Primeiro `docs/RULES.md` (só o designer), depois testes, depois código.
+3. Nunca apagar ou afrouxar teste para passar o gate. Goldens só mudam com registro em `docs/DECISOES.md`.
+4. Toda fase passa em `bash tools/godot.sh validate`.
+5. Pronto = `GATE: OK` + revisor `APROVADO` + STATUS/CHANGELOG atualizados + commit.
+6. Travou 2 vezes no mesmo erro? Registre em `docs/BLOQUEIOS.md`, marque `[!]` e siga.
+7. Nada de `git push --force`, `reset --hard` ou apagar arquivos fora do projeto.
+8. Textos de interface em português do Brasil; código em inglês.
+
+## GDScript 4.7 — pegadinhas
+- Valor vindo de Array/Dictionary precisa de tipo explícito: `var x: Array = d["k"]`.
+- `duplicate(true)` para copiar posicionamentos.
+- Scripts de ferramenta: `extends SceneTree`, `_initialize()`, terminar com `quit(código)`.

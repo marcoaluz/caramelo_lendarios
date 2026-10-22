@@ -1,0 +1,15 @@
+# Godot
+.godot/
+*.tmp
+export/
+*.apk
+*.aab
+
+# Gerados pelas ferramentas
+reports/shots/
+reports/gate.log
+logs/
+
+# Claude Code local
+.claude/settings.local.json
+STOP

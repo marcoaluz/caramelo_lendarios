@@ -1,0 +1,242 @@
+# Regras do Caramelo e os Lendários — especificação v1
+
+Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tests/`)
+seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
+depois o código. Só o agente `designer-regras` edita este arquivo.
+
+Versão: 1.0 · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
+Fora do escopo v1: arte, loja, chefes (ver P21), guardiões de temporada
+(Loira, Homem do Saco, Chupa-cabra, Cuca, ET de Varginha).
+
+---
+
+## 1. Grid e terrenos
+
+Grid 6×6. Coordenadas `(x, y)`: x = coluna 0–5 da esquerda para a direita,
+y = linha 0–5 de cima para baixo. "Ordem de leitura" = ordenar por y, depois por x.
+
+| Símbolo | Terreno | Guardião terrestre | Guardião aquático | Invasor | Notas |
+| --- | --- | --- | --- | --- | --- |
+| `.` | Mata | Sim | Não | Sim | — |
+| `~` | Rio | Não | Sim | Sim | Invasor que entra fica **na água** |
+| `#` | Pedra | Não | Não | Não | Bloqueia linhas, raios e movimento |
+| `=` | Trilha | Não | Não | Sim | Combustível do Boitatá |
+
+Direções: `0` cima, `1` direita, `2` baixo, `3` esquerda.
+Vizinhança ortogonal = 4 casas; vizinhança completa (Chebyshev 1) = 8 casas.
+
+## 2. Posicionamento
+
+1. No máximo **um guardião por linha** e **um por coluna**.
+2. Guardião terrestre só em Mata; aquático só em Rio.
+3. Nenhum guardião em casa onde um invasor começa.
+4. A mão (`hand`) define quais guardiões a fase oferece; usar todos é opcional.
+5. Guardiões direcionais (Caramelo, Curupira, Batatão, Mula) têm direção 0–3.
+
+## 3. Resolução
+
+A resolução é **determinística**: mesma fase + mesmo posicionamento + mesmo Poder
+= mesma lista de eventos, sempre. Nenhuma regra usa sorte.
+
+### 3.1 Fases da resolução
+
+1. **Fase 0 — passivos**, nesta ordem: período (dia/noite), rio sujo do Garimpeiro,
+   escudos do Influencer, pegadas do Curupira.
+2. **Ações**, uma vez por guardião posicionado, na ordem global abaixo.
+3. **Fim**: vence se nenhum invasor estiver vivo.
+
+### 3.2 Ordem global de ação
+
+| Ordem | Guardião | Tipo | Cap. | Raridade |
+| --- | --- | --- | --- | --- |
+| P | Curupira | terrestre, direcional, passivo (sem ação) | 1 | Raro |
+| 1 | Mula sem Cabeça | terrestre, direcional | 3 | Épico |
+| 2 | Caramelo | terrestre, direcional | 1 | Inicial |
+| 3 | Cobra Grande | aquática | 2 | Lendário |
+| 4 | Boto | terrestre | 2 | Épico |
+| 5 | Saci | terrestre | 1 | Raro |
+| 6 | Batatão | terrestre, direcional | 1 | Raro |
+| 7 | Boitatá | terrestre | 1 | Épico |
+| 8 | Galafuz | aquático | 2 | Épico |
+| 9 | Iara | aquática | 2 | Raro |
+| 10 | Lobisomem | terrestre | 3 | Épico |
+| 11 | Mãe-de-Ouro | terrestre | 3 | Lendário |
+
+A interface mostra a **posição relativa** entre os guardiões da fase (1, 2, 3…),
+não o número global. Curupira mostra "P".
+
+### 3.3 Dano
+
+- **Dano de guardião** = multiplicador × Poder do guardião (Poder 1–3; Nv1 = solução pura).
+- **Dano de ambiente** é sempre **1**, independente do Poder: Bateu, Tonto, Queimou.
+- Invasor com vida ≤ 0 é **derrotado na hora**: sai do grid e libera a casa.
+- **Escudo** (do Influencer) absorve 1 ponto do próximo dano de qualquer origem e some.
+
+### 3.4 Movimento de invasores
+
+Um movimento leva um invasor de uma casa para a casa vizinha `destino`.
+Antes de entrar, nesta ordem:
+
+1. Se o invasor é **Tratorzão** ou **voa** (Caçador de Drone): não se move. Evento `firm` só para o Tratorzão.
+2. Se `destino` está fora do grid, é pedra, tem guardião ou tem invasor vivo:
+   não entra, leva **1 (Bateu)**, movimento termina.
+3. Se `destino` tem **pegada** do Curupira: não entra, leva **1 (Tonto)**, movimento termina.
+4. Entra em `destino` (evento `move`).
+5. Se `destino` tem **fogo** da Mula: leva **1 (Queimou)** e continua.
+6. Se `destino` é rio: evento `splash`, movimento termina (o Turista para de deslizar).
+7. Turista: repete a partir de 1 com a mesma direção. Outros: movimento termina.
+
+Um invasor derrotado no meio do movimento para na hora.
+
+---
+
+## 4. Guardiões
+
+`P` = Poder do guardião. "Invasor terrestre" = qualquer invasor que não voa.
+
+### 4.1 Caramelo — latido (ordem 2)
+Linha a partir da casa vizinha na direção dele, até pedra, guardião ou borda
+(invasores **não** param a linha). Processa os invasores da linha do **mais distante
+para o mais próximo**: cada um leva `P` e depois é empurrado 1 casa na direção do latido.
+Drone: o latido passa sem efeito.
+
+### 4.2 Saci — redemoinho (ordem 5)
+Quatro diagonais, até 2 casas cada; um raio para ao encontrar pedra ou borda
+(guardiões e invasores não bloqueiam). Cada invasor alcançado leva `P`, **inclusive drone**.
+
+### 4.3 Curupira — pegadas (passivo, fase 0)
+Marca até 3 casas em linha na direção dele, a partir da vizinha, parando antes de
+pedra, guardião ou borda. Casas de rio na linha contam para o limite de 3 mas não
+recebem pegada. Pegada é um **muro invisível só para invasores** (regra 3.4.3).
+Invasor que começa numa casa de pegada não é afetado. Curupira não causa dano direto.
+
+### 4.4 Batatão — bola de fogo (ordem 6)
+Projétil que sai da casa vizinha na direção dele e anda casa a casa:
+- casa com invasor: o invasor leva `P` (**inclusive drone**) e o projétil continua;
+- próxima casa é pedra **pela primeira vez**: o projétil gira 90° **no sentido horário**
+  (cima → direita → baixo → esquerda → cima) e continua da casa atual (evento `ricochet`);
+- próxima casa é pedra pela segunda vez, guardião ou borda: o projétil termina;
+- limite de 12 casas percorridas.
+Uma mesma casa pode ser atravessada duas vezes; cada passagem acerta de novo.
+
+### 4.5 Boitatá — trilha em chamas (ordem 7)
+Se o Boitatá é vizinho ortogonal de pelo menos uma casa de Trilha, todas as trilhas
+**conectadas** (vizinhança ortogonal) a essas casas pegam fogo: cada invasor terrestre
+em trilha incendiada leva `2 × P`. Sem trilha vizinha, não faz nada (a interface avisa).
+
+### 4.6 Iara — canto (ordem 9)
+Todo invasor terrestre numa casa de rio **não suja** leva `2 × P` (Afogou).
+Além disso, todo invasor terrestre fora do rio que esteja ortogonalmente colado na
+Iara leva `P`. Um invasor recebe no máximo um dos dois efeitos por ação.
+
+### 4.7 Boto — encanto (ordem 4)
+Alvo = invasor terrestre mais próximo dele por distância de Manhattan ≤ 3
+(empate: ordem de leitura). O alvo fica encantado e acerta **`P`** em cada outro
+invasor terrestre ortogonalmente vizinho a ele. O alvo não leva dano. Sem alvo: nada.
+
+### 4.8 Galafuz — fogo no rio (ordem 8)
+Todo invasor terrestre em qualquer casa de rio (**suja ou não**) leva `P`.
+
+### 4.9 Cobra Grande — puxão e aperto (ordem 3)
+`R` = região de rio conectada (ortogonal) que contém a Cobra.
+1. **Puxão**: em ordem de leitura, cada invasor terrestre (exceto Tratorzão) numa casa
+   de terra ortogonalmente vizinha a `R` é puxado para a primeira casa livre de `R`
+   vizinha a ele, testando cima, direita, baixo, esquerda. É um movimento normal
+   (regra 3.4), então pode encontrar fogo; pegadas não existem em rio.
+2. **Aperto**: cada invasor terrestre dentro de `R` leva `P`.
+
+### 4.10 Lobisomem — ataque em volta (ordem 10)
+Acerta as 8 casas vizinhas. Dano: `P` de dia, `3 × P` à noite. Não acerta drone.
+
+### 4.11 Mãe-de-Ouro — garimpo (ordem 11)
+Cada invasor terrestre a distância de Chebyshev ≤ 2 dela **cuja vida atual seja ≤ P**
+leva `P` (é o "finalizador"). Cada derrota causada por ela gera evento `gold`
+(moedas extras no meta-jogo).
+
+### 4.12 Mula sem Cabeça — investida (ordem 1)
+Linha a partir da casa vizinha na direção dela, até pedra, guardião ou borda,
+atravessando invasores. Cada invasor terrestre na linha leva `P`. Depois, cada casa
+de Mata ou Trilha da linha vira **fogo** até o fim da resolução (regra 3.4.5).
+Invasores parados em casas de fogo não queimam; só quem **entra** queima.
+
+---
+
+## 5. Invasores
+
+| Invasor | Símbolo | Vida | Cap. | Regra |
+| --- | --- | --- | --- | --- |
+| Lenhador Lenhoso | `lenhador` | 1 | 1 | — |
+| Grileiro de Terno | `grileiro` | 2 | 1 | — |
+| Turista do Pau de Selfie | `turista` | 2 | 1 | Desliza ao ser movido (3.4.7) |
+| Tratorzão do Desmate | `trator` | 3 | 1 | Não se move: empurrão e puxão geram `firm`, sem dano |
+| Garimpeiro de Draga | `garimpeiro` | 2 | 2 | Fase 0: casas de rio ortogonalmente vizinhas ao início dele ficam **sujas**. Se ele entra num rio, essa casa fica suja |
+| Caçador de Drone | `drone` | 1 | 2 | **Voa**: só leva dano de Saci e Batatão; nunca se move; não fica "na água"; bloqueia movimento de outros |
+| Influencer do Mato | `influencer` | 1 | 3 | Fase 0: invasores ortogonalmente vizinhos ao início dele ganham escudo 1. Ao ser derrotado, os escudos que ele deu somem (evento `shield_lost`) |
+
+---
+
+## 6. Período
+
+`"period": "dia"` (padrão) ou `"noite"`. Na v1 só afeta o Lobisomem.
+
+## 7. Estrelas
+
+- ★ vencer.
+- ★★ vencer com todos os guardiões em Poder 1.
+- ★★★ Poder 1 e número de guardiões ≤ `par` da fase.
+
+## 8. Eventos (contrato entre regras e interface)
+
+Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invasor), `pos`.
+
+| `kind` | Quando | Campos extras |
+| --- | --- | --- |
+| `pegadas` | Curupira marcou | `cells` |
+| `dirty` | rio ficou sujo | `cells` |
+| `shield` | invasor ganhou escudo | — |
+| `act` | guardião vai agir | `guardian`, `cell`, `cells` (área afetada) |
+| `hit` | dano direto | `dmg`, `hp`, `source` |
+| `drown` | Iara afogou | `dmg`, `hp` |
+| `bump` | Bateu (1) | `dmg`, `hp` |
+| `tonto` | pegada (1) | `dmg`, `hp` |
+| `burn` | entrou no fogo (1) | `dmg`, `hp` |
+| `shield_block` | escudo absorveu | — |
+| `shield_lost` | escudo removido | — |
+| `move` | invasor andou | `from`, `to` |
+| `pull` | Cobra puxou | `from`, `to` |
+| `splash` | entrou no rio | — |
+| `firm` | Tratorzão não se mexe | — |
+| `fire_trail` | Mula deixou fogo | `cells` |
+| `ricochet` | Batatão girou | `cell`, `dir` |
+| `charm` | Boto encantou | `target` |
+| `gold` | Mãe-de-Ouro derrotou | — |
+| `defeat` | invasor derrotado | — |
+
+## 9. Formato de fase (JSON)
+
+```json
+{
+  "id": "c1-05",
+  "chapter": 1,
+  "name": "Late e gira",
+  "hint": "Texto curto que ensina a ideia da fase.",
+  "period": "dia",
+  "map": ["..#...", "......", "....#.", "......", "......", "......"],
+  "enemies": [{"type": "grileiro", "x": 2, "y": 3}],
+  "hand": ["caramelo", "saci"],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {"solutions_nv1": 1, "recommended_power": 1, "teaches": "combo empurrão + diagonal"}
+}
+```
+
+`meta` é preenchido pelas ferramentas (`validate_levels`), nunca à mão.
+
+## 10. Regras de qualidade de fase
+
+1. Existe ao menos uma solução em Poder 1 com `par` guardiões (validador).
+2. Nenhuma solução em Poder 1 usa menos que `par` guardiões.
+3. Fases de capítulo (não tutorial): soluções em Poder 1 entre 1 e 6.
+4. **Teto de margem**: vitórias em Poder 2 ≤ `margin_cap` × vitórias em Poder 1
+   (padrão 25), e Poder 2 economiza no máximo 1 guardião.
+5. Toda fase ensina ou combina algo, descrito em `meta.teaches`.

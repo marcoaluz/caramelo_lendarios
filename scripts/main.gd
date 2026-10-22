@@ -1,0 +1,530 @@
+extends Control
+## Tela principal do protótipo v0.1.
+
+const Rules = preload("res://scripts/rules.gd")
+const Levels = preload("res://scripts/levels.gd")
+const BoardScript = preload("res://scripts/board.gd")
+
+const SAVE_PATH := "user://progresso.cfg"
+const GUARD_NAME := {"caramelo": "Caramelo", "saci": "Saci", "iara": "Iara"}
+const PLACED_WORD := {"caramelo": "posicionado", "saci": "posicionado", "iara": "posicionada"}
+const ENEMY_NAME := {"lenhador": "Lenhador", "grileiro": "Grileiro", "turista": "Turista", "trator": "Tratorzão"}
+const STEP := 0.32
+
+var level_index := 0
+var level: Dictionary = {}
+var power := 1
+var selected := ""
+var busy := false
+var best_stars := {}
+var unlocked := 0
+
+var board: Control
+var title_label: Label
+var stars_label: Label
+var hint_label: Label
+var msg_label: Label
+var hand_box: HBoxContainer
+var hand_buttons := {}
+var power_buttons := []
+var prev_btn: Button
+var next_btn: Button
+var resolve_btn: Button
+var clear_btn: Button
+var overlay: Control
+var overlay_title: Label
+var overlay_text: Label
+var overlay_next: Button
+
+
+func _ready() -> void:
+	_build_theme()
+	_build_ui()
+	_load_progress()
+	_load_level(min(unlocked, Levels.LEVELS.size() - 1))
+
+
+# ------------------------------------------------------------------ interface
+
+func _build_theme() -> void:
+	var th := Theme.new()
+	th.default_font_size = 28
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.20, 0.28, 0.18)
+	sb.set_corner_radius_all(14)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	var sb_h := sb.duplicate()
+	sb_h.bg_color = Color(0.27, 0.37, 0.24)
+	var sb_p := sb.duplicate()
+	sb_p.bg_color = Color(0.85, 0.55, 0.20)
+	var sb_d := sb.duplicate()
+	sb_d.bg_color = Color(0.16, 0.20, 0.15)
+	th.set_stylebox("normal", "Button", sb)
+	th.set_stylebox("hover", "Button", sb_h)
+	th.set_stylebox("pressed", "Button", sb_p)
+	th.set_stylebox("hover_pressed", "Button", sb_p)
+	th.set_stylebox("disabled", "Button", sb_d)
+	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	th.set_color("font_color", "Button", Color(0.95, 0.95, 0.9))
+	th.set_color("font_pressed_color", "Button", Color.WHITE)
+	th.set_color("font_disabled_color", "Button", Color(0.5, 0.5, 0.5))
+	th.set_color("font_color", "Label", Color(0.95, 0.95, 0.9))
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color(0.08, 0.11, 0.07, 0.96)
+	panel.set_corner_radius_all(22)
+	panel.border_color = Color(0.85, 0.55, 0.20)
+	panel.set_border_width_all(4)
+	panel.content_margin_left = 30
+	panel.content_margin_right = 30
+	panel.content_margin_top = 26
+	panel.content_margin_bottom = 26
+	th.set_stylebox("panel", "PanelContainer", panel)
+	theme = th
+
+
+func _build_ui() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(0.105, 0.149, 0.098)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 20)
+	add_child(margin)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	margin.add_child(col)
+
+	# cabeçalho
+	var header := HBoxContainer.new()
+	prev_btn = _button("◀", func(): _change_level(-1))
+	next_btn = _button("▶", func(): _change_level(1))
+	title_label = Label.new()
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.add_theme_font_size_override("font_size", 32)
+	header.add_child(prev_btn)
+	header.add_child(title_label)
+	header.add_child(next_btn)
+	col.add_child(header)
+
+	stars_label = Label.new()
+	stars_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stars_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
+	col.add_child(stars_label)
+
+	hint_label = Label.new()
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_label.add_theme_font_size_override("font_size", 24)
+	hint_label.add_theme_color_override("font_color", Color(0.8, 0.85, 0.75))
+	hint_label.custom_minimum_size = Vector2(0, 64)
+	col.add_child(hint_label)
+
+	board = BoardScript.new()
+	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	board.custom_minimum_size = Vector2(600, 600)
+	board.cell_tapped.connect(_on_cell_tapped)
+	col.add_child(board)
+
+	msg_label = Label.new()
+	msg_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	msg_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	msg_label.custom_minimum_size = Vector2(0, 40)
+	msg_label.add_theme_font_size_override("font_size", 24)
+	col.add_child(msg_label)
+
+	hand_box = HBoxContainer.new()
+	hand_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	hand_box.add_theme_constant_override("separation", 12)
+	col.add_child(hand_box)
+
+	var power_row := HBoxContainer.new()
+	power_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	power_row.add_theme_constant_override("separation", 10)
+	var pl := Label.new()
+	pl.text = "Poder:"
+	power_row.add_child(pl)
+	var group := ButtonGroup.new()
+	for lvl in [1, 2, 3]:
+		var b := _button("Nv%d" % lvl, func(): _set_power(lvl))
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = lvl == 1
+		power_buttons.append(b)
+		power_row.add_child(b)
+	col.add_child(power_row)
+
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 14)
+	clear_btn = _button("Limpar", _on_clear)
+	clear_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	resolve_btn = _button("RESOLVER", _on_resolve)
+	resolve_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	resolve_btn.add_theme_font_size_override("font_size", 34)
+	resolve_btn.custom_minimum_size = Vector2(0, 84)
+	actions.add_child(clear_btn)
+	actions.add_child(resolve_btn)
+	col.add_child(actions)
+
+	_build_overlay()
+
+
+func _build_overlay() -> void:
+	overlay = Control.new()
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.visible = false
+	add_child(overlay)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(560, 0)
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 18)
+	panel.add_child(box)
+	overlay_title = Label.new()
+	overlay_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	overlay_title.add_theme_font_size_override("font_size", 52)
+	box.add_child(overlay_title)
+	overlay_text = Label.new()
+	overlay_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	overlay_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(overlay_text)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var retry := _button("Tentar de novo", _on_retry)
+	retry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	overlay_next = _button("Próxima fase", func(): _hide_overlay(); _change_level(1))
+	overlay_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(retry)
+	row.add_child(overlay_next)
+	box.add_child(row)
+
+
+func _button(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(72, 72)
+	b.pressed.connect(cb)
+	return b
+
+
+# ------------------------------------------------------------------ fases
+
+func _load_level(i: int) -> void:
+	level_index = clamp(i, 0, Levels.LEVELS.size() - 1)
+	level = Levels.LEVELS[level_index]
+	board.set_level(level)
+	selected = ""
+	title_label.text = "Fase %d · %s" % [level_index + 1, level["name"]]
+	hint_label.text = level["hint"]
+	_set_msg(_enemy_summary())
+	_rebuild_hand()
+	_refresh()
+
+
+func _change_level(delta: int) -> void:
+	if busy:
+		return
+	var target := level_index + delta
+	if target < 0 or target >= Levels.LEVELS.size():
+		return
+	if target > unlocked:
+		_set_msg("Vença esta fase para liberar a próxima.")
+		return
+	_load_level(target)
+
+
+func _enemy_summary() -> String:
+	var counts := {}
+	for e in level["enemies"]:
+		counts[e["type"]] = counts.get(e["type"], 0) + 1
+	var parts := []
+	for t in counts:
+		parts.append("%d %s" % [counts[t], ENEMY_NAME[t]])
+	return "Invasores: " + ", ".join(parts)
+
+
+func _rebuild_hand() -> void:
+	for c in hand_box.get_children():
+		c.queue_free()
+	hand_buttons = {}
+	var hand: Array = level["hand"].duplicate()
+	hand.sort_custom(func(a, b): return Rules.order_index(a) < Rules.order_index(b))
+	for gtype in hand:
+		var b := _button("", func(): _select(gtype))
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(190, 76)
+		b.add_theme_color_override("font_color", board.GUARD_COLOR[gtype].lightened(0.35))
+		hand_buttons[gtype] = b
+		hand_box.add_child(b)
+	if hand.size() > 0:
+		_select(hand[0])
+
+
+func _refresh() -> void:
+	var s: int = best_stars.get(level_index, 0)
+	stars_label.text = "Recorde: " + ("★".repeat(s) + "☆".repeat(3 - s)) + "   ·   3★ = Nv1 com %d guardião(ões)" % level["par"]
+	for gtype in hand_buttons:
+		var b: Button = hand_buttons[gtype]
+		var placed := _placement_index(gtype) >= 0
+		b.text = "%d %s%s" % [Rules.order_index(gtype) + 1, GUARD_NAME[gtype], " ✓" if placed else ""]
+		b.set_pressed_no_signal(gtype == selected)
+	prev_btn.disabled = busy or level_index == 0
+	next_btn.disabled = busy or level_index >= min(unlocked, Levels.LEVELS.size() - 1)
+	resolve_btn.disabled = busy
+	clear_btn.disabled = busy
+	board.queue_redraw()
+
+
+func _set_msg(t: String, warn := false) -> void:
+	msg_label.text = t
+	msg_label.add_theme_color_override("font_color", Color(1, 0.5, 0.45) if warn else Color(0.85, 0.9, 0.8))
+
+
+func _set_power(lvl: int) -> void:
+	power = lvl
+	if lvl > 1:
+		_set_msg("Poder Nv%d simula guardiões evoluídos: vale 1★ no máximo." % lvl)
+	else:
+		_set_msg("Poder Nv1: a solução pura, que vale 3★.")
+
+
+# ------------------------------------------------------------------ posicionar
+
+func _placement_index(gtype: String) -> int:
+	for i in board.placements.size():
+		if board.placements[i]["type"] == gtype:
+			return i
+	return -1
+
+
+func _placement_at(c: Vector2i) -> int:
+	for i in board.placements.size():
+		if board.placements[i]["cell"] == c:
+			return i
+	return -1
+
+
+func _select(gtype: String) -> void:
+	selected = gtype
+	_refresh()
+
+
+func _on_cell_tapped(c: Vector2i) -> void:
+	if busy or overlay.visible:
+		return
+	var here := _placement_at(c)
+	if here >= 0:
+		var p: Dictionary = board.placements[here]
+		if p["type"] == "caramelo" and selected == "caramelo":
+			p["dir"] = (p["dir"] + 1) % 4
+			_set_msg("Caramelo virou para " + ["cima", "a direita", "baixo", "a esquerda"][p["dir"]] + ".")
+		else:
+			board.placements.remove_at(here)
+			_set_msg("%s voltou para a mão." % GUARD_NAME[p["type"]])
+			selected = p["type"]
+		_refresh()
+		return
+	if selected == "":
+		_set_msg("Escolha um guardião embaixo.", true)
+		return
+	var existing := _placement_index(selected)
+	var err := Rules.placement_error(level, board.placements, selected, c, existing)
+	if err != "":
+		_set_msg(err, true)
+		board.flash_error(c)
+		return
+	var p := {"type": selected, "cell": c, "dir": 0}
+	if selected == "caramelo":
+		p["dir"] = _best_dir(c)
+	if existing >= 0:
+		board.placements[existing] = p
+	else:
+		board.placements.append(p)
+	_set_msg("%s %s.%s" % [GUARD_NAME[selected], PLACED_WORD[selected], " Toque nele para girar." if selected == "caramelo" else ""])
+	# seleciona o próximo guardião ainda fora do grid
+	for gtype in hand_buttons:
+		if _placement_index(gtype) < 0:
+			selected = gtype
+			break
+	_refresh()
+
+
+## Direção inicial do Caramelo: a que mira mais invasores.
+func _best_dir(c: Vector2i) -> int:
+	var best := 0
+	var best_n := -1
+	for d in 4:
+		var probe: Array = board.placements.duplicate()
+		probe.append({"type": "caramelo", "cell": c, "dir": d})
+		var n := 0
+		for cell in Rules.reach_cells(level, probe, probe[-1]):
+			for e in level["enemies"]:
+				if Vector2i(e["x"], e["y"]) == cell:
+					n += 1
+		if n > best_n:
+			best_n = n
+			best = d
+	return best
+
+
+func _on_clear() -> void:
+	if busy:
+		return
+	board.placements = []
+	selected = ""
+	if hand_buttons.size() > 0:
+		selected = hand_buttons.keys()[0]
+	_set_msg(_enemy_summary())
+	_refresh()
+
+
+# ------------------------------------------------------------------ resolver
+
+func _on_resolve() -> void:
+	if busy:
+		return
+	if board.placements.is_empty():
+		_set_msg("Posicione pelo menos um guardião.", true)
+		return
+	busy = true
+	_refresh()
+	var result := Rules.resolve(level, board.placements, power)
+	board.reset_enemies()
+	await _animate(result["events"])
+	var used: int = board.placements.size()
+	var s := Rules.stars(result["win"], power, used, level["par"])
+	if result["win"]:
+		if s > best_stars.get(level_index, 0):
+			best_stars[level_index] = s
+		unlocked = max(unlocked, level_index + 1)
+		_save_progress()
+	busy = false
+	_refresh()
+	_show_result(result, s, used)
+
+
+func _animate(events: Array) -> void:
+	var combo := 0
+	for ev in events:
+		match ev["kind"]:
+			"act":
+				board.beam_cells = ev["cells"]
+				board.beam_color = board.GUARD_COLOR[ev["guardian"]]
+				board.active_cell = ev["cell"]
+				board.add_floater({"caramelo": "AU!", "saci": "Fuuu!", "iara": "Lá-lá-lá!"}[ev["guardian"]], Vector2(ev["cell"]), Color.WHITE, 34)
+				board.queue_redraw()
+				await _wait(STEP * 1.4)
+			"hit", "drown", "bump":
+				combo += 1
+				var e: Dictionary = board.enemy(ev["id"])
+				e["hp"] = ev["hp"]
+				var txt := "-%d" % ev["dmg"]
+				var col := Color(1, 0.35, 0.3)
+				if ev["kind"] == "bump":
+					txt = "Bateu! -1"
+					col = Color(1, 0.75, 0.2)
+					board.shake = 1.0
+				elif ev["kind"] == "drown":
+					txt = "Afogou! -%d" % ev["dmg"]
+					col = Color(0.5, 0.85, 1.0)
+				board.add_floater(txt, e["vis"], col, 30)
+				if combo >= 2:
+					board.show_combo(combo)
+				board.queue_redraw()
+				await _wait(STEP)
+			"move":
+				var e: Dictionary = board.enemy(ev["id"])
+				var tw := create_tween()
+				tw.tween_method(func(v: Vector2): e["vis"] = v; board.queue_redraw(), Vector2(ev["from"]), Vector2(ev["to"]), 0.14)
+				await tw.finished
+			"splash":
+				board.add_floater("Splash!", Vector2(ev["pos"]), Color(0.5, 0.85, 1.0), 28)
+				await _wait(STEP * 0.6)
+			"firm":
+				board.add_floater("Nem se mexeu!", Vector2(ev["pos"]), Color(1, 0.9, 0.5), 26)
+				await _wait(STEP)
+			"defeat":
+				var e: Dictionary = board.enemy(ev["id"])
+				e["alive"] = false
+				var tw := create_tween()
+				tw.tween_method(func(v: float): e["alpha"] = v; board.queue_redraw(), 1.0, 0.0, 0.25)
+				await tw.finished
+	board.beam_cells = []
+	board.active_cell = Vector2i(-1, -1)
+	board.queue_redraw()
+	await _wait(0.3)
+
+
+func _wait(t: float) -> void:
+	await get_tree().create_timer(t).timeout
+
+
+func _show_result(result: Dictionary, s: int, used: int) -> void:
+	overlay.visible = true
+	if result["win"]:
+		overlay_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
+		overlay_title.text = "★".repeat(s) + "☆".repeat(3 - s)
+		var why := ""
+		if s == 3:
+			why = "Solução pura e enxuta!"
+		elif s == 2:
+			why = "Solução pura. Dá para vencer com %d guardião(ões)." % level["par"]
+		else:
+			why = "Venceu com poder Nv%d. Tente no Nv1 para mais estrelas." % power
+		overlay_text.text = "A mata está a salvo!\n%s\nCombo: %d golpes." % [why, result["combo"]]
+		overlay_next.visible = level_index < Levels.LEVELS.size() - 1
+		if level_index == Levels.LEVELS.size() - 1:
+			overlay_text.text += "\n\nFim do protótipo. Obrigado por testar!"
+	else:
+		var left := 0
+		for e in result["enemies"]:
+			if e["alive"]:
+				left += 1
+		overlay_title.add_theme_color_override("font_color", Color(1, 0.5, 0.45))
+		overlay_title.text = "Invadiram a vila!"
+		overlay_text.text = "Sobrou %d invasor(es) de pé.\nMude a posição ou a ordem do combo." % left
+		overlay_next.visible = false
+
+
+func _hide_overlay() -> void:
+	overlay.visible = false
+
+
+func _on_retry() -> void:
+	_hide_overlay()
+	board.reset_enemies()
+	_set_msg(_enemy_summary())
+	_refresh()
+
+
+# ------------------------------------------------------------------ progresso
+
+func _load_progress() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK:
+		unlocked = cfg.get_value("progresso", "liberada", 0)
+		for k in cfg.get_section_keys("estrelas") if cfg.has_section("estrelas") else []:
+			best_stars[int(k)] = cfg.get_value("estrelas", k, 0)
+
+
+func _save_progress() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("progresso", "liberada", unlocked)
+	for k in best_stars:
+		cfg.set_value("estrelas", str(k), best_stars[k])
+	cfg.save(SAVE_PATH)
