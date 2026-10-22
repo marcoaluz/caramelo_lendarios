@@ -6,7 +6,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 
 ## Fase A — Fundação
 - [x] P00 — Preparação do ambiente e linha de base · depende: — — concluído 2026-10-21
-- [ ] P01 — Suíte de testes completa do protótipo + goldens · depende: P00
+- [x] P01 — Suíte de testes completa do protótipo + goldens · depende: P00 — concluído 2026-10-21
 - [ ] P02 — Motor de regras orientado a dados · depende: P01
 - [ ] P03 — Fases em JSON + carregador + validador de qualidade · depende: P02
 - [ ] P04 — Solucionador rápido e determinístico · depende: P03
@@ -38,3 +38,8 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 - [ ] P20 — Validação final e roteiro de teste humano · depende: P19
 - [ ] P21 — Proposta de chefes (só design, sem código) · depende: P20
 - [ ] P22 — ET de Varginha (mecânica de temporada) · depende: P20
+
+## Notas e pendências
+
+- **(a) Casos inalcançáveis hoje (P01):** dois casos de teste não são alcançáveis com as regras atuais: o turista batendo em outro invasor com ambos vivos, e o "Bateu em Poder ≥2". Refazer esses testes quando surgir outro jeito de mover invasor (previsto no Boto, P10, e no puxão da Cobra Grande, P11).
+- **(b) Início do P02:** fazer `test_golden` ler os placements gravados no JSON e só chamar `Rules.resolve`, para o golden não depender da ordem de busca do solucionador. Sem isso, o P04 exigiria regenerar o golden, o que precisaria de registro em `docs/DECISOES.md`.

@@ -40,8 +40,9 @@ case "$cmd" in
   margin)   headless --script res://tools/margin_report.gd -- "$@" ;;
   check)    headless --script res://tools/check_level.gd -- "$@" ;;
   generate) headless --script res://tools/generate_levels.gd -- "$@" ;;
+  golden)   headless --script res://tools/make_golden.gd -- "$@" ;;
   playtest) windowed --script res://tools/playtest.gd -- "$@" ;;
   run)      windowed ;;
   raw)      headless "$@" ;;
-  *) echo "Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|playtest|run|raw> [args]"; exit 2 ;;
+  *) echo "Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|golden|playtest|run|raw> [args]"; exit 2 ;;
 esac

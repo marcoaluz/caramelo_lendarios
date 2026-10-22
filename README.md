@@ -56,6 +56,7 @@ tools/generate_levels.gd  gera fases candidatas com solução única e o combo p
 tools/playtest.gd         joga uma fase sozinho e salva capturas de tela
 tools/check_level.gd      lista todas as soluções de uma fase e o que acontece em cada uma
 tools/margin_report.gd    mede quantas posições vencem em Poder Nv1, Nv2 e Nv3
+tools/make_golden.gd      regenera tests/golden/prototipo.json (usado pelo test_golden)
 ```
 
 ## Ferramentas (linha de comando)
