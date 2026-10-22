@@ -4,7 +4,7 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.2 (P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
+Versão: 1.3 (P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
 Fora do escopo v1: arte, loja, chefes (ver P21), guardiões de temporada
 (Loira, Homem do Saco, Chupa-cabra, Cuca, ET de Varginha).
 
@@ -167,13 +167,50 @@ dano direto. Seu Poder não muda nada (mas conta para as estrelas, seção 7).
    no evento `tonto`: `Tonto! -1` no invasor.
 
 ### 4.4 Batatão — bola de fogo (ordem 6)
-Projétil que sai da casa vizinha na direção dele e anda casa a casa:
-- casa com invasor: o invasor leva `P` (**inclusive drone**) e o projétil continua;
-- próxima casa é pedra **pela primeira vez**: o projétil gira 90° **no sentido horário**
-  (cima → direita → baixo → esquerda → cima) e continua da casa atual (evento `ricochet`);
-- próxima casa é pedra pela segunda vez, guardião ou borda: o projétil termina;
-- limite de 12 casas percorridas.
-Uma mesma casa pode ser atravessada duas vezes; cada passagem acerta de novo.
+Terrestre, **direcional**, sem passivo (não faz nada na fase 0).
+1. **Percurso**: a bola começa na casa do Batatão, com a direção dele, e repete:
+   1. `n` = casa atual + direção.
+   2. `n` fora do grid (**borda**): termina. Borda nunca dá ricochete.
+   3. `n` é Pedra: se a bola ainda não girou, **gira 90° no sentido horário**
+      (cima → direita → baixo → esquerda → cima; `dir = (dir + 1) % 4`) **sem sair da casa
+      atual** (evento `ricochet`) e volta ao passo 1. Se já girou, termina (a 2ª pedra encerra).
+   4. `n` tem guardião: termina. O guardião não é acertado.
+   5. Senão a bola **entra** em `n` (um **passo**): o invasor vivo em `n`, se houver, leva `P`
+      (**inclusive drone**). Se já deu 12 passos, termina; senão volta ao passo 1.
+2. **Contagem**: passo = casa em que a bola entra. A casa do Batatão não conta; girar não
+   conta (não entra em casa nenhuma). **Pedra colada na saída**: a bola gira na própria casa
+   do Batatão (`ricochet.cell` = casa do Batatão) e o 1º passo já é na direção nova.
+3. **Geometria** (vale sempre): um giro no máximo, de 90°, então o caminho é reto ou em "L"
+   e **nunca repete casa**; cada invasor leva no máximo um acerto por ação. O caminho tem
+   no máximo **9 casas** (4 até a pedra + 5 depois do giro), então o limite de 12 nunca é
+   atingido na v1 (fica como trava). O giro depende só do mapa: há `ricochet` se, e só se,
+   a casa seguinte ao último passo reto (ou à casa do Batatão, sem passo reto) é Pedra.
+4. **Não param a bola**: invasores (vivos ou derrotados no caminho: o derrotado sai do grid
+   na hora, 3.3), Rio (ela passa por cima e acerta invasor na água), Trilha, pegadas, fogo
+   da Mula, rio sujo.
+5. **Dano**: `P` no momento do passo, na ordem do caminho, com vida, escudo e "vivo" daquele
+   momento. Vale para todo invasor (Tratorzão, Turista, Garimpeiro, Influencer, drone).
+   Escudo absorve 1 (leva `P − 1`; em Poder 1 só `shield_block`). Influencer derrotado num
+   passo: os escudos dele somem na hora (5), antes dos passos seguintes. A bola **não move
+   ninguém** (sem `move`, `firm`, deslize, Bateu ou `splash`) e **não deixa fogo**.
+6. **Dependência**: o caminho depende só do mapa, da casa e da direção do Batatão e da
+   ocupação por guardiões: pergunta `occ.has(n)` para cada `n` dentro do grid que não é
+   Pedra, na ordem do caminho. Não depende de invasores. Antes do giro a bola anda na
+   linha/coluna do Batatão, onde a seção 2 não deixa outro guardião; depois de um giro fora
+   da casa do Batatão ela pode encontrar guardião (de qualquer ordem, antes ou depois dele).
+7. **Eventos**: `act` (sempre; `cells` = casas dos passos, na ordem, pode ser `[]`). Depois,
+   na ordem do caminho: os eventos do dano de cada passo (`shield_block`, `hit` com
+   `source: "batatao"`, `defeat`, `shield_lost`; casa vazia não gera evento) e o `ricochet`
+   no momento do giro (depois dos eventos do passo que chegou à casa do giro, antes do passo
+   seguinte). Pode haver `ricochet` com `act.cells: []` (pedra colada e, depois do giro,
+   borda ou 2ª pedra).
+8. **Alcance** (`reach_cells`, pré-visualização) = `act.cells`: lista ordenada por passo
+   (sem repetição, pelo item 3).
+9. **Interface**: caminho pré-visualizado como linha tracejada laranja, do centro do Batatão
+   pelas casas de `cells`, na ordem. Mensagem ao posicionar:
+   `Batatão posicionado. Toque nele para girar.`. Na resolução: `act` mostra `Bum!` na casa
+   dele (também com `cells: []`); `ricochet` mostra `Ricochete!` em `cell`; `hit` mostra
+   `-P` no invasor (como os outros guardiões).
 
 ### 4.5 Boitatá — trilha em chamas (ordem 7)
 Terrestre, **não direcional**, sem passivo (não faz nada na fase 0).
@@ -265,7 +302,7 @@ Invasores parados em casas de fogo não queimam; só quem **entra** queima.
 Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invasor), `pos`.
 Todo guardião posicionado (não passivo) emite `act` ao agir, mesmo sem efeito
 (`cells` pode ser `[]`). O Curupira (passivo) não emite `act`: emite `pegadas` na fase 0,
-antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`).
+antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"batatao"`).
 
 | `kind` | Quando | Campos extras |
 | --- | --- | --- |
@@ -286,7 +323,7 @@ antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`).
 | `firm` | Tratorzão não se mexe | — |
 | `fire_trail` | Mula deixou fogo | `cells` |
 | `blaze` | Boitatá incendiou a trilha (logo após o `act`, só se `F` não vazia) | `cells` (ordem de leitura) |
-| `ricochet` | Batatão girou | `cell`, `dir` |
+| `ricochet` | Batatão girou (no máximo um por Batatão) | `cell` (casa onde a bola estava ao girar: último passo, ou a do Batatão), `dir` (direção nova, 0–3) |
 | `charm` | Boto encantou | `target` |
 | `gold` | Mãe-de-Ouro derrotou | — |
 | `defeat` | invasor derrotado | — |

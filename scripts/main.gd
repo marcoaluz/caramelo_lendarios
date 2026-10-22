@@ -457,6 +457,12 @@ func _animate(events: Array) -> void:
 				board.add_floater(shout, Vector2(ev["cell"]), Color.WHITE, 34)
 				board.queue_redraw()
 				await _wait(STEP * 1.4)
+				if ev["guardian"] == "batatao" and not (ev["cells"] as Array).is_empty():
+					await _roll_ball(ev["cell"], ev["cells"])
+			"ricochet":
+				board.add_floater("Ricochete!", Vector2(ev["cell"]), Color(1, 0.6, 0.2), 30)
+				board.queue_redraw()
+				await _wait(STEP)
 			"blaze":
 				for c in ev["cells"]:
 					board.add_floater("Fogo!", Vector2(c), Color(1, 0.6, 0.15), 26)
@@ -511,6 +517,17 @@ func _animate(events: Array) -> void:
 	board.active_cell = Vector2i(-1, -1)
 	board.queue_redraw()
 	await _wait(0.3)
+
+
+## Círculo laranja percorrendo as casas do caminho do Batatão (só visual).
+func _roll_ball(start: Vector2i, cells: Array) -> void:
+	board.ball_pos = Vector2(start)
+	for c in cells:
+		var tw := create_tween()
+		tw.tween_method(func(v: Vector2): board.ball_pos = v; board.queue_redraw(), board.ball_pos, Vector2(c), 0.07)
+		await tw.finished
+	board.ball_pos = Vector2(-9, -9)
+	board.queue_redraw()
 
 
 func _wait(t: float) -> void:

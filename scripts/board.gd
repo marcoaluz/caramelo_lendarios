@@ -26,6 +26,7 @@ var active_cell := Vector2i(-1, -1)
 var error_cell := Vector2i(-1, -1)
 var show_reach := true
 var floaters: Array = []  # {text, pos: Vector2 (px), t, color, size}
+var ball_pos := Vector2(-9, -9)  # bola do Batatão em casas (x < -5 = escondida)
 var shake := 0.0
 var combo_text := ""
 var combo_t := 0.0
@@ -166,6 +167,17 @@ func _draw() -> void:
 			for c in Rules.reach_cells(level, placements, p):
 				var pc := o + (Vector2(c) + Vector2(0.5, 0.5)) * cs
 				draw_string(_font, pc + Vector2(-cs * 0.5, cs * 0.16), "↶", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.5), Color(1, 1, 1, 0.85))
+	# caminho da bola do Batatão: linha tracejada laranja (RULES 4.4, item 9)
+	if beam_cells.is_empty():
+		for p in placements:
+			if p["type"] == "batatao":
+				var from: Vector2 = o + (Vector2(p["cell"]) + Vector2(0.5, 0.5)) * cs
+				for c in Rules.reach_cells(level, placements, p):
+					var to: Vector2 = o + (Vector2(c) + Vector2(0.5, 0.5)) * cs
+					draw_dashed_line(from, to, Color(1.0, 0.5, 0.1), 4.0, 8.0)
+					from = to
+	if ball_pos.x > -5.0:
+		draw_circle(o + (ball_pos + Vector2(0.5, 0.5)) * cs, cs * 0.2, Color(1.0, 0.5, 0.1))
 	# ação em andamento
 	for c in beam_cells:
 		var col := beam_color

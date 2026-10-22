@@ -286,7 +286,7 @@ static func _any_boosted(power) -> bool:
 ##    do estado deixado pelos anteriores, em vez de resolver tudo de novo em cada folha.
 ##    Prova em _search_inc. Fora dela (fase com fase 0), a busca direta (_search).
 ## 4. Direções "paradas" contadas em bloco (prova em _search_inc): se o 1o guardião a agir
-##    é direcional e tem idle_<id> (hoje só o Caramelo), entre as direções de uma casa em
+##    é direcional e tem idle_<id> (hoje Caramelo e Batatão), entre as direções de uma casa em
 ##    que a ação com certeza não faz nada só a primeira é resolvida; as vitórias dela
 ##    valem para as outras.
 ## 5. Mão com guardião repetido: máscaras diferentes podem dar o mesmo subconjunto (ex.: os
@@ -300,8 +300,7 @@ static func solve(level: Dictionary, power = 1, max_size := 99, limit := 0) -> D
 ## Modos de _solve. DIRECT desliga as otimizações 3 e 4 (resolve completo em cada folha,
 ## com _run): é a definição direta, que tests/test_solver.gd compara com a rápida.
 ## FORCE_REPLAY = FAST refazendo a parte já resolvida em toda casa (só para testes: com as
-## regras de hoje nenhum guardião posterior cai numa casa perguntada, e o _replay nunca
-## roda sozinho; ver _search_inc (b)).
+## regras sem Batatão o _replay nunca roda sozinho; ver _search_inc (b)).
 const SEARCH_DIRECT := 0
 const SEARCH_FAST := 1
 const SEARCH_FORCE_REPLAY := 2
@@ -517,9 +516,9 @@ static func _search(ctx: SolveCtx, subset: Array, idx: int) -> void:
 ##     posicionado depois cai numa casa que ninguém perguntou, cada pergunta feita teria a
 ##     mesma resposta, e (determinismo) as ações já feitas dão exatamente o mesmo estado.
 ##     Se cai numa casa perguntada, as ações 0..idx-1 são refeitas do zero com ele no mapa
-##     (_replay), e vale de novo a mesma garantia para os próximos. Hoje isso não acontece
-##     (a única ação que pergunta é a do Caramelo, na linha/coluna dele, onde a RULES 2 não
-##     deixa outro guardião), mas fica pronto para regras novas; SEARCH_FORCE_REPLAY testa.
+##     (_replay), e vale de novo a mesma garantia para os próximos. Isso acontece com o
+##     Batatão (RULES 4.4): depois do giro a bola lê casas fora da linha/coluna dele, onde
+##     pode cair um guardião posterior. SEARCH_FORCE_REPLAY refaz em toda casa (testes).
 ## (c) Na folha, o estado é o de _run com todos posicionados: mesma vitória.
 ## Otimização 4 (direções paradas; só no guardião 0, com ctx.collapse):
 ## (d) Por (a), quando o guardião 0 age todo invasor está vivo na casa de início, e
