@@ -1,0 +1,38 @@
+{
+  "id": "boitata_2",
+  "chapter": 0,
+  "name": "Empurra pro fogo",
+  "hint": "Quem está na mata não queima. Leve ele até a trilha antes do fogo.",
+  "period": "dia",
+  "map": [
+    "......",
+    ".....#",
+    "....#=",
+    "...===",
+    "....##",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 3
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "boitata"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "empurrar o invasor para a trilha antes do Boitatá agir (ordem 7)",
+    "solutions_nv1": 4,
+    "recommended_power": 2
+  }
+}

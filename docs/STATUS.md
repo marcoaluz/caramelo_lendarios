@@ -12,7 +12,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 - [x] P04 — Solucionador rápido e determinístico · depende: P03 — concluído 2026-10-22
 
 ## Fase B — Capítulo 1 (A Mata)
-- [ ] P05 — Terreno Trilha + Boitatá · depende: P04
+- [x] P05 — Terreno Trilha + Boitatá · depende: P04 — concluído 2026-10-22
 - [ ] P06 — Curupira (pegadas) · depende: P04
 - [ ] P07 — Batatão (bola de fogo com ricochete) · depende: P04
 - [ ] P08 — 20 fases do Capítulo 1 · depende: P05, P06, P07
@@ -49,6 +49,11 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - Teste do solucionador direcional em `tests/test_dados.gd` está fraco: pôr L na última linha, afirmar par==1 e dir!=0, e remover asserts textuais.
   - `main.gd` `_animate` não trata eventos tonto/burn/dirty/shield_block. Tratar até P06/P09/P14.
   - Adicionar `dirties_river` a `E_FIELDS` em `tests/test_dados.gd`.
+- **P05 — pendências (a)–(d):**
+  - (a) `tests/test_boitata.gd` tem T15 (Influencer) e T16 (Drone/Garimpeiro) como TODO. Criar os testes em P14 (Influencer), P09/P10 (Garimpeiro e Drone). Também falta teste do ramo `flying` e da remoção de escudos ao morrer o Influencer na trilha.
+  - (b) Menores do revisor: (1) `docs/DECISOES.md` dizia "A 20261025 tinha 0 vitórias" mas a seed antiga era 20261022 (corrigido no texto); (2) contagem `boitata_wins` em `tests/test_solver.gd` soma vitórias que não usam o Boitatá: tornar mais forte contando só soluções que o posicionam; (3) `tools/playtest.gd:25` define `main.unlocked` antes do append do sandbox: mover para depois.
+  - (c) `boitata_2` exige o Boitatá só em Poder 1 (ver `docs/DECISOES.md`).
+  - (d) CRLF/LF: `--write-meta` regrava o JSON das fases com LF.
 - **(e) Pendências para P09–P11:** ver a seção "Pendências para P09–P11" em `docs/ARQUITETURA.md`.
 - **P04 — pendências (a)–(e):**
   - (a) Mão de 4 guardiões com 2 direcionais leva ~12 s (sint_d: 67,9 s antes → 12,0 s depois). Tratar antes da primeira fase de capítulo com 4 guardiões. Ideias: podar também o 2º Caramelo; poda sem exigir agir primeiro.

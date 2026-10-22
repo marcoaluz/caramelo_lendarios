@@ -13,6 +13,7 @@ const COL_MATA_A := Color(0.30, 0.55, 0.25)
 const COL_MATA_B := Color(0.27, 0.50, 0.23)
 const COL_RIO: Color = Terrain.TERRAIN["~"]["color"]
 const COL_PEDRA: Color = Terrain.TERRAIN["#"]["color"]
+const COL_TRILHA: Color = Terrain.TERRAIN["="]["color"]
 
 
 var level: Dictionary = {}
@@ -149,6 +150,8 @@ func _draw() -> void:
 				draw_rect(pr, COL_PEDRA)
 				draw_rect(Rect2(pr.position, Vector2(pr.size.x, pr.size.y * 0.25)), Color(1, 1, 1, 0.15))
 				draw_rect(pr, Color(0, 0, 0, 0.35), false, 3.0)
+			if t == Rules.TRILHA:
+				draw_rect(r, COL_TRILHA)
 			draw_rect(r, Color(0, 0, 0, 0.12), false, 1.0)
 	# alcance dos guardiões posicionados
 	if show_reach and beam_cells.is_empty():

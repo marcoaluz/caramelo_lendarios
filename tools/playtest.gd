@@ -23,6 +23,8 @@ func _run() -> void:
 	root.add_child(main)
 	await process_frame
 	main.unlocked = main.levels.size() - 1
+	# só o playtest enxerga o sandbox (válidas); o jogo normal segue só com cap0
+	main.levels.append_array(LevelLoader.valid_only(LevelLoader.load_chapter("res://data/levels/sandbox")))
 	var lista := []
 	if alvo == "all":
 		lista = range(main.levels.size())
