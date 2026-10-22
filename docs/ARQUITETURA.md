@@ -34,7 +34,7 @@ texto a confirmar no P05). Cores/letras de hoje vêm de `board.gd`; as novas sã
 ```gdscript
 var level: Dictionary; var placements: Array; var power     # int | Dictionary
 var enemies: Array    # [{id, type, pos: Vector2i, hp, alive}], mesmo formato de hoje
-var occ := {}         # Vector2i -> true (guardiões)
+var occ = {}          # Vector2i -> true (guardiões); no solucionador, OccView (P04): só occ.has(c)
 var pegadas := {}; var fogo := {}; var sujo := {}; var escudos := {}  # escudos: id -> int
 var period := "dia"; var events := []; var combo := 0
 func _init(level: Dictionary, placements: Array, power) -> void
@@ -54,11 +54,15 @@ func move(e: Dictionary, dir: Vector2i, kind := "move") -> void
 
 ## 4. Ações (`scripts/rules/actions.gd`) e despacho
 ```gdscript
-static func reach_<id>(level: Dictionary, occ: Dictionary, p: Dictionary) -> Array  # sem tipar
+static func reach_<id>(level: Dictionary, occ, p: Dictionary) -> Array  # occ: Dictionary ou OccView
 static func act_<id>(st: ResolveState, p: Dictionary, cells: Array) -> void
 static func phase0_<id>(st: ResolveState, p: Dictionary) -> void        # Curupira
 static func phase0_enemy_<id>(st: ResolveState, e: Dictionary) -> void  # garimpeiro, influencer
+static func idle_<id>(level: Dictionary, enemy_cells: Dictionary, p: Dictionary) -> bool  # opcional (P04)
 ```
+Contrato do solucionador (P04): ações e alcances só veem outros guardiões por `occ.has(c)`
+(nunca `st.placements` nem o `dir` de outro); `idle_<id>` = true só se a ação com certeza não
+faz nada com os invasores em `enemy_cells` (prova ao lado da ação; `tests/test_solver.gd`).
 `act` recebe `cells` pronto (o `reach` roda uma vez por guardião, como hoje). A ordem das
 casas é contrato: Caramelo perto->longe (a ação itera de trás para frente); Saci na ordem
 de `DIAGS`, k = 1, 2; Iara: rios em ordem de leitura, depois vizinhos `ORTHO`; Iara itera
@@ -78,7 +82,8 @@ static func placement_error(level, placements: Array, gtype: String, cell: Vecto
 static func reach_cells(level: Dictionary, placements: Array, p: Dictionary) -> Array
 static func resolve(level: Dictionary, placements: Array, power) -> Dictionary  # {win, events, combo, enemies}
 static func stars(win: bool, power, used: int, par: int) -> int  # Dictionary: algum > 1 -> 1★
-static func solve(level: Dictionary, power = 1, max_size := 99) -> Dictionary
+static func solve(level: Dictionary, power = 1, max_size := 99, limit := 0) -> Dictionary  # {par, count, example, by_size, complete} (P04)
+static func solutions(level: Dictionary, power = 1) -> Array  # todas as soluções com a mão inteira (P04)
 ```
 `placement_error` mantém ordem e textos exatos: fora do mapa -> `deny` do terreno onde
 ninguém fica -> invasor -> aquático fora do rio (artigo + nome: "A Iara só fica no rio.")

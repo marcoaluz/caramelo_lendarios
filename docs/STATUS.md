@@ -9,7 +9,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 - [x] P01 — Suíte de testes completa do protótipo + goldens · depende: P00 — concluído 2026-10-21
 - [x] P02 — Motor de regras orientado a dados · depende: P01 — concluído 2026-10-21
 - [x] P03 — Fases em JSON + carregador + validador de qualidade · depende: P02 — concluído 2026-10-22
-- [ ] P04 — Solucionador rápido e determinístico · depende: P03
+- [x] P04 — Solucionador rápido e determinístico · depende: P03 — concluído 2026-10-22
 
 ## Fase B — Capítulo 1 (A Mata)
 - [ ] P05 — Terreno Trilha + Boitatá · depende: P04
@@ -50,6 +50,12 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - `main.gd` `_animate` não trata eventos tonto/burn/dirty/shield_block. Tratar até P06/P09/P14.
   - Adicionar `dirties_river` a `E_FIELDS` em `tests/test_dados.gd`.
 - **(e) Pendências para P09–P11:** ver a seção "Pendências para P09–P11" em `docs/ARQUITETURA.md`.
+- **P04 — pendências (a)–(e):**
+  - (a) Mão de 4 guardiões com 2 direcionais leva ~12 s (sint_d: 67,9 s antes → 12,0 s depois). Tratar antes da primeira fase de capítulo com 4 guardiões. Ideias: podar também o 2º Caramelo; poda sem exigir agir primeiro.
+  - (b) Bench: as sintéticas não têm vitória. Considerar uma 4ª sintética com vitórias.
+  - (c) `complete=false` também quando limit == total (comentário em `solve`).
+  - (d) Ao habilitar Curupira/Garimpeiro (P06/P09), incluir esses tipos em ENEMY_TYPES/HAND_TYPES dos testes de comparação rápida vs direta em `tests/test_solver.gd`.
+  - (e) Atualizar `.claude/skills/caramelo-regras/SKILL.md` para a assinatura `solve(..., limit)` e `Rules.solutions`.
 - **(f) Pendências não bloqueantes do revisor (P03):**
   - `generate` muito lento: as candidatas só são gravadas ao fim do laço. Sugestão: salvar após cada `kept.append` e aceitar `--tries N`. `_all_turista_splash` duplica a busca do solve; reaproveitar as soluções no P04.
   - `_slot_of` em `tools/generate_levels.gd` junta todos os dígitos do nome (`cand_p09_1` vira slot 91). Pegar só o primeiro grupo de dígitos ou avisar.

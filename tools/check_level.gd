@@ -16,10 +16,7 @@ func _init() -> void:
 		print(lv["error"])
 		quit(1)
 		return
-	var hand: Array = lv["hand"].duplicate()
-	hand.sort_custom(func(a, b): return Rules.order_index(a) < Rules.order_index(b))
-	var sols := []
-	_all(lv, hand, 0, [], sols)
+	var sols := Rules.solutions(lv, 1)
 	print("Fase %s: %d soluções com a mão inteira" % [lv["id"], sols.size()])
 	for sol in sols:
 		var r := Rules.resolve(lv, sol, 1)
@@ -35,18 +32,3 @@ func _init() -> void:
 		print("  ", " ".join(desc), "  eventos=", kinds)
 	quit()
 
-
-func _all(lv: Dictionary, hand: Array, idx: int, placed: Array, sols: Array) -> void:
-	if idx == hand.size():
-		if Rules.resolve(lv, placed, 1)["win"]:
-			sols.append(placed.duplicate(true))
-		return
-	for y in 6:
-		for x in 6:
-			var c := Vector2i(x, y)
-			if Rules.placement_error(lv, placed, hand[idx], c) != "":
-				continue
-			for d in ([0, 1, 2, 3] if hand[idx] == "caramelo" else [0]):
-				placed.append({"type": hand[idx], "cell": c, "dir": d})
-				_all(lv, hand, idx + 1, placed, sols)
-				placed.pop_back()
