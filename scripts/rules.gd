@@ -2,31 +2,103 @@ extends RefCounted
 ## Regras puras do Caramelo e os Lendários (sem interface).
 ## O mesmo código é usado pelo jogo e pelo solucionador de fases.
 
-const SIZE := 6
-const DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
-const DIAGS := [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
-const ORTHO := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+const Grid = preload("res://scripts/rules/grid.gd")
 
-## Ordem fixa de ação dos guardiões.
-const ORDER := ["caramelo", "saci", "iara"]
+const SIZE := Grid.SIZE
+const DIRS := Grid.DIRS
+const DIAGS := Grid.DIAGS
+const ORTHO := Grid.ORTHO
 
-const ENEMY_HP := {"lenhador": 1, "grileiro": 2, "turista": 2, "trator": 3}
+const MATA := Grid.MATA
+const RIO := Grid.RIO
+const PEDRA := Grid.PEDRA
 
-const MATA := "."
-const RIO := "~"
-const PEDRA := "#"
+const Guardians = preload("res://scripts/data/guardians.gd")
+const Enemies = preload("res://scripts/data/enemies.gd")
+const Terrain = preload("res://scripts/data/terrain.gd")
+const State = preload("res://scripts/rules/state.gd")
+const Actions = preload("res://scripts/rules/actions.gd")
+
+## Despacho por tabela: id habilitado -> Callable de Actions (act_<id> / reach_<id>).
+static var _act: Dictionary = _build_dispatch("act_")
+static var _reach: Dictionary = _build_dispatch("reach_")
+## Fase 0 (RULES 3.1): phase0_enemy_<id>(st, e) dos invasores, depois phase0_<id>(st, p) dos passivos.
+static var _phase0_enemy: Dictionary = _build_enemy_phase0()
+static var _phase0: Dictionary = _build_dispatch("phase0_")
+## Ids habilitados, não passivos e com ação, na ordem global de ação (RULES 3.2).
+static var _order: Array = _build_order()
+
+
+static func _build_dispatch(prefix: String) -> Dictionary:
+	var script: Script = Actions
+	var names := {}
+	for m in script.get_script_method_list():
+		names[m["name"]] = true
+	var table := {}
+	for id in Guardians.GUARDIANS:
+		var row: Dictionary = Guardians.GUARDIANS[id]
+		if row["enabled"] and names.has(prefix + id):
+			table[id] = Callable(Actions, prefix + id)
+	return table
+
+
+static func _build_enemy_phase0() -> Dictionary:
+	var script: Script = Actions
+	var names := {}
+	for m in script.get_script_method_list():
+		names[m["name"]] = true
+	var table := {}
+	for id in Enemies.ENEMIES:
+		var row: Dictionary = Enemies.ENEMIES[id]
+		if row["enabled"] and names.has("phase0_enemy_" + id):
+			table[id] = Callable(Actions, "phase0_enemy_" + id)
+	return table
+
+
+static func _build_order() -> Array:
+	var ids := []
+	for id in Guardians.GUARDIANS:
+		var row: Dictionary = Guardians.GUARDIANS[id]
+		if row["enabled"] and not row["passive"] and _act.has(id):
+			ids.append(id)
+	ids.sort_custom(func(a, b): return Guardians.GUARDIANS[a]["order"] < Guardians.GUARDIANS[b]["order"])
+	return ids
+
 
 
 static func inside(p: Vector2i) -> bool:
-	return p.x >= 0 and p.y >= 0 and p.x < SIZE and p.y < SIZE
+	return Grid.inside(p)
 
 
 static func tile(level: Dictionary, p: Vector2i) -> String:
-	return level["map"][p.y][p.x]
+	return Grid.tile(level, p)
 
 
+## Coluna "Ordem" da RULES 3.2; -1 se o guardião não existe.
 static func order_index(gtype: String) -> int:
-	return ORDER.find(gtype)
+	if not Guardians.GUARDIANS.has(gtype):
+		return -1
+	var row: Dictionary = Guardians.GUARDIANS[gtype]
+	return row["order"]
+
+
+## Número mostrado na interface: posição relativa na mão ("P" para passivo). RULES 3.2.
+static func relative_order(hand: Array, gtype: String) -> String:
+	if not Guardians.GUARDIANS.has(gtype):
+		return ""
+	var row: Dictionary = Guardians.GUARDIANS[gtype]
+	if row["passive"]:
+		return "P"
+	var rank := 1
+	var seen := {}
+	for other in hand:
+		if seen.has(other) or other == gtype or not Guardians.GUARDIANS.has(other):
+			continue
+		seen[other] = true
+		var orow: Dictionary = Guardians.GUARDIANS[other]
+		if not orow["passive"] and orow["order"] < row["order"]:
+			rank += 1
+	return str(rank)
 
 
 static func enemy_start_cells(level: Dictionary) -> Dictionary:
@@ -40,15 +112,17 @@ static func enemy_start_cells(level: Dictionary) -> Dictionary:
 static func placement_error(level: Dictionary, placements: Array, gtype: String, cell: Vector2i, ignore_index := -1) -> String:
 	if not inside(cell):
 		return "Fora do mapa."
-	var t := tile(level, cell)
-	if t == PEDRA:
-		return "Pedra não dá para ocupar."
+	var terr: Dictionary = Terrain.TERRAIN[tile(level, cell)]
+	if not terr["land_guardian"] and not terr["water_guardian"]:
+		return terr["deny"]
 	if enemy_start_cells(level).has(cell):
 		return "Já tem invasor aí."
-	if gtype == "iara" and t != RIO:
-		return "A Iara só fica no rio."
-	if gtype != "iara" and t == RIO:
-		return "Só a Iara fica no rio."
+	var g: Dictionary = Guardians.GUARDIANS[gtype]
+	if g["aquatic"]:
+		if not terr["water_guardian"]:
+			return "%s %s só fica no rio." % [String(g["article"]).capitalize(), g["name"]]
+	elif not terr["land_guardian"]:
+		return terr["deny"]
 	for i in placements.size():
 		if i == ignore_index:
 			continue
@@ -65,35 +139,14 @@ static func placement_error(level: Dictionary, placements: Array, gtype: String,
 
 ## Casas que cada guardião alcança (para mostrar o alcance antes de resolver).
 static func reach_cells(level: Dictionary, placements: Array, p: Dictionary) -> Array:
-	var cells := []
 	var occ := {}
 	for q in placements:
 		occ[q["cell"]] = true
-	match p["type"]:
-		"caramelo":
-			var d: Vector2i = DIRS[p.get("dir", 0)]
-			var c: Vector2i = p["cell"] + d
-			while inside(c) and tile(level, c) != PEDRA and not occ.has(c):
-				cells.append(c)
-				c += d
-		"saci":
-			for d in DIAGS:
-				for k in [1, 2]:
-					var c: Vector2i = p["cell"] + d * k
-					if not inside(c) or tile(level, c) == PEDRA:
-						break
-					cells.append(c)
-		"iara":
-			for y in SIZE:
-				for x in SIZE:
-					var c := Vector2i(x, y)
-					if tile(level, c) == RIO and c != p["cell"]:
-						cells.append(c)
-			for d in ORTHO:
-				var c: Vector2i = p["cell"] + d
-				if inside(c) and tile(level, c) != PEDRA and not cells.has(c):
-					cells.append(c)
-	return cells
+	var gid: String = p["type"]
+	if not _reach.has(gid):
+		return []
+	var fn: Callable = _reach[gid]
+	return fn.call(level, occ, p)
 
 
 static func new_enemies(level: Dictionary) -> Array:
@@ -104,120 +157,72 @@ static func new_enemies(level: Dictionary) -> Array:
 			"id": i,
 			"type": e["type"],
 			"pos": Vector2i(e["x"], e["y"]),
-			"hp": ENEMY_HP[e["type"]],
+			"hp": Enemies.ENEMIES[e["type"]]["hp"],
 			"alive": true,
 		})
 		i += 1
 	return list
 
 
-static func _enemy_at(enemies: Array, p: Vector2i) -> Dictionary:
-	for e in enemies:
-		if e["alive"] and e["pos"] == p:
-			return e
-	return {}
-
-
-static func _free(level: Dictionary, enemies: Array, occ: Dictionary, p: Vector2i) -> bool:
-	if not inside(p):
-		return false
-	if tile(level, p) == PEDRA:
-		return false
-	if occ.has(p):
-		return false
-	return _enemy_at(enemies, p).is_empty()
-
-
-static func _damage(e: Dictionary, dmg: int, kind: String, events: Array) -> int:
-	e["hp"] -= dmg
-	events.append({"kind": kind, "id": e["id"], "dmg": dmg, "hp": max(e["hp"], 0), "pos": e["pos"]})
-	if e["hp"] <= 0:
-		e["alive"] = false
-		events.append({"kind": "defeat", "id": e["id"], "pos": e["pos"]})
-	return 1
-
-
-static func _push(level: Dictionary, enemies: Array, occ: Dictionary, e: Dictionary, d: Vector2i, events: Array) -> int:
-	if e["type"] == "trator":
-		events.append({"kind": "firm", "id": e["id"], "pos": e["pos"]})
-		return 0
-	var slide: bool = e["type"] == "turista"
-	while true:
-		var nxt: Vector2i = e["pos"] + d
-		if not _free(level, enemies, occ, nxt):
-			return _damage(e, 1, "bump", events)
-		events.append({"kind": "move", "id": e["id"], "from": e["pos"], "to": nxt})
-		e["pos"] = nxt
-		if tile(level, nxt) == RIO:
-			events.append({"kind": "splash", "id": e["id"], "pos": nxt})
-			return 0
-		if not slide:
-			return 0
-	return 0
-
-
 ## Resolve a fase. Devolve {win, events, combo, enemies}.
-static func resolve(level: Dictionary, placements: Array, power: int) -> Dictionary:
-	var enemies := new_enemies(level)
-	var events := []
-	var occ := {}
-	for p in placements:
-		occ[p["cell"]] = true
-	var combo := 0
-	for gtype in ORDER:
+static func resolve(level: Dictionary, placements: Array, power) -> Dictionary:
+	var st := State.new(level, placements, power)
+	st.enemies = new_enemies(level)
+	_run_phase0(st)
+	for gid in _order:
+		var act: Callable = _act[gid]
 		for p in placements:
-			if p["type"] != gtype:
+			if p["type"] != gid:
 				continue
 			var cells := reach_cells(level, placements, p)
-			events.append({"kind": "act", "guardian": gtype, "cell": p["cell"], "cells": cells})
-			match gtype:
-				"caramelo":
-					var d: Vector2i = DIRS[p.get("dir", 0)]
-					var targets := []
-					for k in range(cells.size() - 1, -1, -1):
-						var e := _enemy_at(enemies, cells[k])
-						if not e.is_empty():
-							targets.append(e)
-					for e in targets:
-						combo += _damage(e, power, "hit", events)
-						if e["alive"]:
-							combo += _push(level, enemies, occ, e, d, events)
-				"saci":
-					for c in cells:
-						var e := _enemy_at(enemies, c)
-						if not e.is_empty():
-							combo += _damage(e, power, "hit", events)
-				"iara":
-					for e in enemies:
-						if not e["alive"]:
-							continue
-						var pos: Vector2i = e["pos"]
-						if tile(level, pos) == RIO:
-							combo += _damage(e, power * 2, "drown", events)
-						elif abs(pos.x - p["cell"].x) + abs(pos.y - p["cell"].y) == 1:
-							combo += _damage(e, power, "hit", events)
+			st.emit("act", {"guardian": gid, "cell": p["cell"], "cells": cells})
+			act.call(st, p, cells)
 	var win := true
-	for e in enemies:
+	for e in st.enemies:
 		if e["alive"]:
 			win = false
-	return {"win": win, "events": events, "combo": combo, "enemies": enemies}
+	return {"win": win, "events": st.events, "combo": st.combo, "enemies": st.enemies}
 
 
-static func stars(win: bool, power: int, used: int, par: int) -> int:
+## Fase 0 na ordem da RULES 3.1: invasores (rio sujo, escudos), depois passivos (pegadas).
+static func _run_phase0(st: State) -> void:
+	for e in st.enemies:
+		if _phase0_enemy.has(e["type"]):
+			var fe: Callable = _phase0_enemy[e["type"]]
+			fe.call(st, e)
+	for gid in _phase0:
+		for p in st.placements:
+			if p["type"] == gid:
+				var fp: Callable = _phase0[gid]
+				fp.call(st, p)
+
+
+static func stars(win: bool, power, used: int, par: int) -> int:
 	if not win:
 		return 0
-	if power > 1:
+	if _any_boosted(power):
 		return 1
 	if used <= par:
 		return 3
 	return 2
 
 
+## Poder int > 1, ou Dictionary com algum guardião acima de 1 (RULES 7).
+static func _any_boosted(power) -> bool:
+	if power is Dictionary:
+		var d: Dictionary = power
+		for k in d:
+			if int(d[k]) > 1:
+				return true
+		return false
+	return int(power) > 1
+
+
 # ---------------------------------------------------------------- solucionador
 
 ## Procura soluções puras (poder 1). Devolve {par, count, example, full_count}.
 ## par = menor número de guardiões que vence; count = soluções com esse número.
-static func solve(level: Dictionary, power := 1, max_size := 99) -> Dictionary:
+static func solve(level: Dictionary, power = 1, max_size := 99) -> Dictionary:
 	var hand: Array = level["hand"]
 	var result := {"par": -1, "count": 0, "example": [], "by_size": {}}
 	var n := hand.size()
@@ -252,7 +257,7 @@ static func _bits(m: int) -> int:
 	return c
 
 
-static func _search(level: Dictionary, subset: Array, idx: int, placed: Array, power: int, found: Array) -> int:
+static func _search(level: Dictionary, subset: Array, idx: int, placed: Array, power, found: Array) -> int:
 	if idx == subset.size():
 		var r := resolve(level, placed, power)
 		if r["win"]:
@@ -267,7 +272,7 @@ static func _search(level: Dictionary, subset: Array, idx: int, placed: Array, p
 			var cell := Vector2i(x, y)
 			if placement_error(level, placed, gtype, cell) != "":
 				continue
-			var dirs := [0, 1, 2, 3] if gtype == "caramelo" else [0]
+			var dirs := [0, 1, 2, 3] if Guardians.GUARDIANS[gtype]["directional"] else [0]
 			for d in dirs:
 				placed.append({"type": gtype, "cell": cell, "dir": d})
 				total += _search(level, subset, idx + 1, placed, power, found)

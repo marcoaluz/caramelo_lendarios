@@ -73,3 +73,77 @@ func test_bateu_causa_sempre_1_de_dano() -> void:
 			achou = true
 			eq(ev["dmg"], 1, "dano do Bateu")
 	ok(achou, "houve Bateu")
+
+
+# ---- state.move direto, com pegadas/fogo preenchidos à mão (RULES 3.4)
+
+func _estado(linhas: Array, pos_guard: Array = []) -> ResolveState:
+	var st := ResolveState.new(fase(linhas, []), pos_guard, 1)
+	st.enemies = Rules.new_enemies(st.level)
+	return st
+
+
+func _kinds_st(st: ResolveState) -> Array:
+	var out := []
+	for ev in st.events:
+		out.append(ev["kind"])
+	return out
+
+
+func test_move_pegada_deixa_tonto_sem_entrar() -> void:
+	var st := _estado(["L.....", "......", "......", "......", "......", "......"])
+	st.pegadas[Vector2i(1, 0)] = true
+	var e: Dictionary = st.enemies[0]
+	st.move(e, Vector2i(1, 0))
+	eq(_kinds_st(st), ["tonto", "defeat"], "tonto e derrotado (vida 1)")
+	eq(e["pos"], Vector2i(0, 0), "não entrou")
+
+
+func test_move_pegada_vem_antes_de_entrar_e_bateu_vem_antes_da_pegada() -> void:
+	var st := _estado(["G.....", "......", "......", "......", "......", "......"])
+	st.pegadas[Vector2i(1, 0)] = true
+	var e: Dictionary = st.enemies[0]
+	st.move(e, Vector2i(1, 0))
+	eq(e["pos"], Vector2i(0, 0), "ficou na casa de origem")
+	eq(e["hp"], 1, "1 de dano")
+	eq(_kinds_st(st), ["tonto"], "só tonto")
+	# casa com guardião e pegada: Bateu tem prioridade (passo 2 antes do 3)
+	var st2 := _estado(["G.....", "......", "......", "......", "......", "......"], [g("saci", 1, 0)])
+	st2.pegadas[Vector2i(1, 0)] = true
+	st2.move(st2.enemies[0], Vector2i(1, 0))
+	eq(_kinds_st(st2), ["bump"], "bump antes de tonto")
+
+
+func test_move_fogo_queima_e_continua_no_turista() -> void:
+	var st := _estado(["T.....", "......", "......", "......", "......", "......"])
+	st.fogo[Vector2i(2, 0)] = true
+	st.move(st.enemies[0], Vector2i(1, 0))
+	var ks := _kinds_st(st)
+	eq(ks.count("move"), 5, "desliza até a borda")
+	eq(ks.count("burn"), 1, "queimou uma vez")
+	eq(ks.count("bump"), 1, "Bateu na borda depois de continuar")
+	eq(st.enemies[0]["hp"], 0, "queimou 1 e bateu 1")
+	eq(st.enemies[0]["pos"], Vector2i(5, 0), "continuou deslizando")
+
+
+func test_move_fogo_derrota_e_para() -> void:
+	var st := _estado(["L.....", "......", "......", "......", "......", "......"])
+	st.fogo[Vector2i(1, 0)] = true
+	var e: Dictionary = st.enemies[0]
+	st.move(e, Vector2i(1, 0))
+	eq(_kinds_st(st), ["move", "burn", "defeat"], "move, burn, defeat e para")
+	eq(e["alive"], false, "derrotado")
+
+
+func test_move_voador_nao_se_move() -> void:
+	var st := _estado(["V.....", "......", "......", "......", "......", "......"])
+	st.move(st.enemies[0], Vector2i(1, 0))
+	eq(st.events.size(), 0, "voador não gera evento")
+	eq(st.enemies[0]["pos"], Vector2i(0, 0), "não se moveu")
+
+
+func test_garimpeiro_suja_rio_ao_entrar() -> void:
+	var st := _estado(["D~....", "......", "......", "......", "......", "......"])
+	st.move(st.enemies[0], Vector2i(1, 0))
+	ok(st.sujo.has(Vector2i(1, 0)), "casa ficou suja")
+	eq(_kinds_st(st), ["move", "dirty", "splash"], "evento dirty emitido")

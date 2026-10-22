@@ -7,7 +7,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 ## Fase A — Fundação
 - [x] P00 — Preparação do ambiente e linha de base · depende: — — concluído 2026-10-21
 - [x] P01 — Suíte de testes completa do protótipo + goldens · depende: P00 — concluído 2026-10-21
-- [ ] P02 — Motor de regras orientado a dados · depende: P01
+- [x] P02 — Motor de regras orientado a dados · depende: P01 — concluído 2026-10-21
 - [ ] P03 — Fases em JSON + carregador + validador de qualidade · depende: P02
 - [ ] P04 — Solucionador rápido e determinístico · depende: P03
 
@@ -43,3 +43,10 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 
 - **(a) Casos inalcançáveis hoje (P01):** dois casos de teste não são alcançáveis com as regras atuais: o turista batendo em outro invasor com ambos vivos, e o "Bateu em Poder ≥2". Refazer esses testes quando surgir outro jeito de mover invasor (previsto no Boto, P10, e no puxão da Cobra Grande, P11).
 - **(b) Início do P02:** fazer `test_golden` ler os placements gravados no JSON e só chamar `Rules.resolve`, para o golden não depender da ordem de busca do solucionador. Sem isso, o P04 exigiria regenerar o golden, o que precisaria de registro em `docs/DECISOES.md`.
+- **(c) Desempenho do validate (P02):** `validate` ficou ~1,4–1,8x mais lento nas fases 8–10 (583→1027 ms na fase 8). O solver-engineer deve tratar isso no P04.
+- **(d) Pendências não bloqueantes do revisor (P02):**
+  - Ordem da fase 0 em `rules.gd` (`_run_phase0`) deve ser por tipo: rio sujo antes de escudos (RULES 3.1). Adicionar teste com Influencer id<Garimpeiro. Resolver antes do P10.
+  - Teste do solucionador direcional em `tests/test_dados.gd` está fraco: pôr L na última linha, afirmar par==1 e dir!=0, e remover asserts textuais.
+  - `main.gd` `_animate` não trata eventos tonto/burn/dirty/shield_block. Tratar até P06/P09/P14.
+  - Adicionar `dirties_river` a `E_FIELDS` em `tests/test_dados.gd`.
+- **(e) Pendências para P09–P11:** ver a seção "Pendências para P09–P11" em `docs/ARQUITETURA.md`.

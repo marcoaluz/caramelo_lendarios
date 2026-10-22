@@ -10,32 +10,52 @@ const OUT_DIR := "res://tests/golden"
 const OUT := "res://tests/golden/prototipo.json"
 
 
+## Resolve `placements` (formato do motor) e serializa como uma entrada do golden.
+static func entry(lv: Dictionary, id: String, placements: Array, power: int) -> Dictionary:
+	var r := Rules.resolve(lv, placements, power)
+	var out_placements := []
+	for p in placements:
+		var c: Vector2i = p["cell"]
+		out_placements.append({"type": p["type"], "x": c.x, "y": c.y, "dir": p["dir"]})
+	var kinds := []
+	for ev in r["events"]:
+		kinds.append(ev["kind"])
+	var final := []
+	for e in r["enemies"]:
+		var pos: Vector2i = e["pos"]
+		final.append({"type": e["type"], "pos": [pos.x, pos.y], "hp": max(e["hp"], 0), "alive": e["alive"]})
+	return {
+		"id": id,
+		"placements": out_placements,
+		"power": power,
+		"win": r["win"],
+		"kinds": kinds,
+		"final": final,
+	}
+
+
+## Só para regenerar o golden (registrar em docs/DECISOES.md): usa o solucionador.
 static func build() -> Array:
 	var out := []
 	for i in Levels.LEVELS.size():
 		var lv: Dictionary = Levels.LEVELS[i]
 		for power in [1, 2]:
 			var ex: Array = Rules.solve(lv, power)["example"]
-			var r := Rules.resolve(lv, ex, power)
-			var placements := []
-			for p in ex:
-				var c: Vector2i = p["cell"]
-				placements.append({"type": p["type"], "x": c.x, "y": c.y, "dir": p["dir"]})
-			var kinds := []
-			for ev in r["events"]:
-				kinds.append(ev["kind"])
-			var final := []
-			for e in r["enemies"]:
-				var pos: Vector2i = e["pos"]
-				final.append({"type": e["type"], "pos": [pos.x, pos.y], "hp": max(e["hp"], 0), "alive": e["alive"]})
-			out.append({
-				"id": "proto-%02d" % (i + 1),
-				"placements": placements,
-				"power": power,
-				"win": r["win"],
-				"kinds": kinds,
-				"final": final,
-			})
+			out.append(entry(lv, "proto-%02d" % (i + 1), ex, power))
+	return out
+
+
+## Reexecuta os placements gravados no golden (não chama o solucionador).
+static func replay(golden: Array) -> Array:
+	var out := []
+	for g in golden:
+		var id: String = g["id"]
+		var idx := int(id.substr(6)) - 1
+		var lv: Dictionary = Levels.LEVELS[idx]
+		var placements := []
+		for p in g["placements"]:
+			placements.append({"type": p["type"], "cell": Vector2i(int(p["x"]), int(p["y"])), "dir": int(p["dir"])})
+		out.append(entry(lv, id, placements, int(g["power"])))
 	return out
 
 

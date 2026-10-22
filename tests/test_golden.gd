@@ -43,7 +43,7 @@ func test_golden_do_prototipo_nao_mudou() -> void:
 	ok(esperado is Array, "golden é uma lista")
 	if not esperado is Array:
 		return
-	var atual = JSON.parse_string(JSON.stringify(Golden.build()))
+	var atual = JSON.parse_string(JSON.stringify(Golden.replay(esperado)))
 	var d := _diff(atual, esperado, "golden")
 	eq(d, "", "primeira diferença do golden")
 

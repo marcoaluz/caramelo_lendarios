@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Fase  1 Primeiro latido           Nv1:    3 vitórias (mín. 1 guardião)  Nv2:    3 vitórias (mín. 1 guardião)  Nv3:    3 vitórias (mín. 1 guardião)
+Fase  2 Bateu!                    Nv1:    1 vitórias (mín. 1 guardião)  Nv2:    1 vitórias (mín. 1 guardião)  Nv3:    1 vitórias (mín. 1 guardião)
+Fase  3 Escorrega, turista        Nv1:    1 vitórias (mín. 1 guardião)  Nv2:    1 vitórias (mín. 1 guardião)  Nv3:    1 vitórias (mín. 1 guardião)
+Fase  4 Redemoinho do Saci        Nv1:    1 vitórias (mín. 1 guardião)  Nv2:    1 vitórias (mín. 1 guardião)  Nv3:    1 vitórias (mín. 1 guardião)
+Fase  5 Late e gira               Nv1:    1 vitórias (mín. 2 guardião)  Nv2:   19 vitórias (mín. 2 guardião)  Nv3:   19 vitórias (mín. 2 guardião)
+Fase  6 A voz da Iara             Nv1:    1 vitórias (mín. 1 guardião)  Nv2:    1 vitórias (mín. 1 guardião)  Nv3:    1 vitórias (mín. 1 guardião)
+Fase  7 Para o rio!               Nv1:    1 vitórias (mín. 2 guardião)  Nv2:    1 vitórias (mín. 2 guardião)  Nv3:    1 vitórias (mín. 2 guardião)
+Fase  8 Tratorzão do Desmate      Nv1:    1 vitórias (mín. 3 guardião)  Nv2:   12 vitórias (mín. 2 guardião)  Nv3:   63 vitórias (mín. 2 guardião)
+Fase  9 Turista no rio            Nv1:    6 vitórias (mín. 3 guardião)  Nv2:  502 vitórias (mín. 1 guardião)  Nv3:  502 vitórias (mín. 1 guardião)
+Fase 10 A mata em festa           Nv1:    2 vitórias (mín. 3 guardião)  Nv2:   19 vitórias (mín. 2 guardião)  Nv3:   84 vitórias (mín. 2 guardião)
+
+real	0m9.405s
+user	0m0.015s
+sys	0m0.092s

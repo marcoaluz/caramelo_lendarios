@@ -1,5 +1,12 @@
 # Changelog
 
+## P02 — Motor de regras orientado a dados (2026-10-21)
+- Tabelas de dados em `scripts/data/` (`guardians.gd`, `enemies.gd`, `terrain.gd`) e regras separadas em `scripts/rules/` (`grid.gd`, `state.gd`, `actions.gd`)
+- `scripts/rules.gd` virou fachada sobre os módulos novos; `Poder` aceita `int` ou `Dictionary`
+- Interface (`main.gd`, `board.gd`) passou a ler guardiões, invasores e terrenos das tabelas
+- Documentação da arquitetura em `docs/ARQUITETURA.md`
+- Gate `tools/check_all.sh` com `GATE: OK`, 100 testes, goldens idênticos; revisor `APROVADO` na 2ª volta
+
 ## P01 — Suíte de testes completa do protótipo + goldens (2026-10-21)
 - 83 testes no total (65 novos) distribuídos em 7 arquivos de teste, cobrindo as regras do protótipo
 - Teste `test_golden` compara os resultados das 10 fases com `tests/golden/prototipo.json`

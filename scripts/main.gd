@@ -6,9 +6,8 @@ const Levels = preload("res://scripts/levels.gd")
 const BoardScript = preload("res://scripts/board.gd")
 
 const SAVE_PATH := "user://progresso.cfg"
-const GUARD_NAME := {"caramelo": "Caramelo", "saci": "Saci", "iara": "Iara"}
-const PLACED_WORD := {"caramelo": "posicionado", "saci": "posicionado", "iara": "posicionada"}
-const ENEMY_NAME := {"lenhador": "Lenhador", "grileiro": "Grileiro", "turista": "Turista", "trator": "Tratorzão"}
+const Guardians = preload("res://scripts/data/guardians.gd")
+const Enemies = preload("res://scripts/data/enemies.gd")
 const STEP := 0.32
 
 var level_index := 0
@@ -248,13 +247,33 @@ func _change_level(delta: int) -> void:
 	_load_level(target)
 
 
+func _gname(gid: String) -> String:
+	var row: Dictionary = Guardians.GUARDIANS[gid]
+	return row["name"]
+
+
+func _gcolor(gid: String) -> Color:
+	var row: Dictionary = Guardians.GUARDIANS[gid]
+	return row["color"]
+
+
+func _gshout(gid: String) -> String:
+	var row: Dictionary = Guardians.GUARDIANS[gid]
+	return row["shout"]
+
+
+func _is_directional(gid: String) -> bool:
+	var row: Dictionary = Guardians.GUARDIANS[gid]
+	return row["directional"]
+
+
 func _enemy_summary() -> String:
 	var counts := {}
 	for e in level["enemies"]:
 		counts[e["type"]] = counts.get(e["type"], 0) + 1
 	var parts := []
 	for t in counts:
-		parts.append("%d %s" % [counts[t], ENEMY_NAME[t]])
+		parts.append("%d %s" % [counts[t], Enemies.ENEMIES[t]["name"]])
 	return "Invasores: " + ", ".join(parts)
 
 
@@ -268,7 +287,7 @@ func _rebuild_hand() -> void:
 		var b := _button("", func(): _select(gtype))
 		b.toggle_mode = true
 		b.custom_minimum_size = Vector2(190, 76)
-		b.add_theme_color_override("font_color", board.GUARD_COLOR[gtype].lightened(0.35))
+		b.add_theme_color_override("font_color", _gcolor(gtype).lightened(0.35))
 		hand_buttons[gtype] = b
 		hand_box.add_child(b)
 	if hand.size() > 0:
@@ -281,7 +300,7 @@ func _refresh() -> void:
 	for gtype in hand_buttons:
 		var b: Button = hand_buttons[gtype]
 		var placed := _placement_index(gtype) >= 0
-		b.text = "%d %s%s" % [Rules.order_index(gtype) + 1, GUARD_NAME[gtype], " ✓" if placed else ""]
+		b.text = "%s %s%s" % [Rules.relative_order(level["hand"], gtype), _gname(gtype), " ✓" if placed else ""]
 		b.set_pressed_no_signal(gtype == selected)
 	prev_btn.disabled = busy or level_index == 0
 	next_btn.disabled = busy or level_index >= min(unlocked, Levels.LEVELS.size() - 1)
@@ -330,12 +349,12 @@ func _on_cell_tapped(c: Vector2i) -> void:
 	var here := _placement_at(c)
 	if here >= 0:
 		var p: Dictionary = board.placements[here]
-		if p["type"] == "caramelo" and selected == "caramelo":
+		if _is_directional(p["type"]) and selected == p["type"]:
 			p["dir"] = (p["dir"] + 1) % 4
-			_set_msg("Caramelo virou para " + ["cima", "a direita", "baixo", "a esquerda"][p["dir"]] + ".")
+			_set_msg(_gname(p["type"]) + " virou para " + ["cima", "a direita", "baixo", "a esquerda"][p["dir"]] + ".")
 		else:
 			board.placements.remove_at(here)
-			_set_msg("%s voltou para a mão." % GUARD_NAME[p["type"]])
+			_set_msg("%s voltou para a mão." % _gname(p["type"]))
 			selected = p["type"]
 		_refresh()
 		return
@@ -349,13 +368,15 @@ func _on_cell_tapped(c: Vector2i) -> void:
 		board.flash_error(c)
 		return
 	var p := {"type": selected, "cell": c, "dir": 0}
-	if selected == "caramelo":
-		p["dir"] = _best_dir(c)
+	if _is_directional(selected):
+		p["dir"] = _best_dir(c, selected)
 	if existing >= 0:
 		board.placements[existing] = p
 	else:
 		board.placements.append(p)
-	_set_msg("%s %s.%s" % [GUARD_NAME[selected], PLACED_WORD[selected], " Toque nele para girar." if selected == "caramelo" else ""])
+	var gsel: Dictionary = Guardians.GUARDIANS[selected]
+	var placed_word := "posicionada" if gsel["article"] == "a" else "posicionado"
+	_set_msg("%s %s.%s" % [gsel["name"], placed_word, " Toque nele para girar." if gsel["directional"] else ""])
 	# seleciona o próximo guardião ainda fora do grid
 	for gtype in hand_buttons:
 		if _placement_index(gtype) < 0:
@@ -364,13 +385,13 @@ func _on_cell_tapped(c: Vector2i) -> void:
 	_refresh()
 
 
-## Direção inicial do Caramelo: a que mira mais invasores.
-func _best_dir(c: Vector2i) -> int:
+## Direção inicial de um guardião direcional: a que mira mais invasores.
+func _best_dir(c: Vector2i, gtype: String) -> int:
 	var best := 0
 	var best_n := -1
 	for d in 4:
 		var probe: Array = board.placements.duplicate()
-		probe.append({"type": "caramelo", "cell": c, "dir": d})
+		probe.append({"type": gtype, "cell": c, "dir": d})
 		var n := 0
 		for cell in Rules.reach_cells(level, probe, probe[-1]):
 			for e in level["enemies"]:
@@ -424,9 +445,9 @@ func _animate(events: Array) -> void:
 		match ev["kind"]:
 			"act":
 				board.beam_cells = ev["cells"]
-				board.beam_color = board.GUARD_COLOR[ev["guardian"]]
+				board.beam_color = _gcolor(ev["guardian"])
 				board.active_cell = ev["cell"]
-				board.add_floater({"caramelo": "AU!", "saci": "Fuuu!", "iara": "Lá-lá-lá!"}[ev["guardian"]], Vector2(ev["cell"]), Color.WHITE, 34)
+				board.add_floater(_gshout(ev["guardian"]), Vector2(ev["cell"]), Color.WHITE, 34)
 				board.queue_redraw()
 				await _wait(STEP * 1.4)
 			"hit", "drown", "bump":
