@@ -48,7 +48,8 @@ dá margem de erro, mas vale no máximo 1★.
 project.godot
 scenes/main.tscn          cena principal (só aponta para main.gd)
 scripts/rules.gd          REGRAS PURAS + solucionador (usado pelo jogo e pelas ferramentas)
-scripts/levels.gd         as 10 fases
+scripts/level_loader.gd   carrega as fases de data/levels/*/*.json
+data/levels/              fases do protótipo em JSON (cap0_prototipo/p01..p10)
 scripts/board.gd          desenho do tabuleiro e efeitos
 scripts/main.gd           interface, animação da resolução, estrelas, progresso salvo
 tools/validate_levels.gd  confere que toda fase tem solução pura e o "par" certo
@@ -73,6 +74,8 @@ godot --headless --path . --script res://tools/generate_levels.gd -- 9
 # Jogar a fase 7 sozinho e salvar 3 capturas na pasta indicada
 godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- 7 /caminho/da/pasta
 ```
+
+As ferramentas aceitam o id da fase (ex.: `9`) ou o caminho do arquivo JSON (ex.: `res://data/levels/cap0_prototipo/p09.json`).
 
 **Regra de ouro:** nenhuma fase entra no jogo sem passar no `validate_levels.gd`.
 

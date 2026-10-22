@@ -1,0 +1,48 @@
+{
+  "id": "p04",
+  "chapter": 0,
+  "name": "Redemoinho do Saci",
+  "hint": "O Saci acerta as quatro diagonais, até 2 casas.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 0,
+      "y": 4
+    }
+  ],
+  "hand": [
+    "saci"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "tutorial": true,
+  "meta": {
+    "teaches": "alcance diagonal do Saci",
+    "solutions_nv1": 1,
+    "recommended_power": 1
+  }
+}

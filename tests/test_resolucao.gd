@@ -1,7 +1,7 @@
 extends "res://tests/base_test.gd"
 ## Resolução geral (RULES 3.1, 3.2, 7).
 
-const Levels = preload("res://scripts/levels.gd")
+var _lv: Array = LevelLoader.load_chapter("res://data/levels/cap0_prototipo")
 
 
 func _fase_tres() -> Dictionary:
@@ -55,7 +55,7 @@ func test_combo_conta_golpes() -> void:
 
 func test_determinismo_em_tres_fases() -> void:
 	for idx in [4, 8, 9]:
-		var lv: Dictionary = Levels.LEVELS[idx]
+		var lv: Dictionary = _lv[idx]
 		var ex: Array = Rules.solve(lv, 1)["example"]
 		var a := str(resolver(lv, ex)["events"])
 		var b := str(resolver(lv, ex)["events"])

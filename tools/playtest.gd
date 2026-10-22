@@ -1,11 +1,10 @@
 extends SceneTree
 ## Playtest automático pela interface real: posiciona a solução do solucionador,
 ## aperta Resolver e salva 3 capturas por fase.
-## Uso: godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- <fase|all> <pasta> [falha]
+## Uso: godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- <id|número|all> <pasta> [falha]
 ## "falha" posiciona errado de propósito para testar a tela de derrota.
 
 const Rules = preload("res://scripts/rules.gd")
-const Levels = preload("res://scripts/levels.gd")
 
 var main: Control
 
@@ -16,19 +15,19 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	var alvo: String = args[0] if args.size() > 0 else "1"
+	var alvo: String = args[0] if args.size() > 0 else "p01"
 	var out: String = args[1] if args.size() > 1 else "user://"
 	var tag: String = args[2] if args.size() > 2 else ""
 	DirAccess.make_dir_recursive_absolute(out)
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	main.unlocked = Levels.LEVELS.size() - 1
+	main.unlocked = main.levels.size() - 1
 	var lista := []
 	if alvo == "all":
-		lista = range(Levels.LEVELS.size())
+		lista = range(main.levels.size())
 	else:
-		lista = [int(alvo) - 1]
+		lista = [_index_of(alvo)]
 	var falhas := 0
 	for lvl in lista:
 		var esperado_vitoria := tag != "falha"
@@ -44,9 +43,9 @@ func _play(lvl: int, out: String, tag: String) -> bool:
 	main._hide_overlay()
 	main._load_level(lvl)
 	await _frames(5)
-	var sol: Array = Rules.solve(Levels.LEVELS[lvl], 1)["example"]
+	var sol: Array = Rules.solve(main.levels[lvl], 1)["example"]
 	if tag == "falha":
-		sol = [_wrong_placement(Levels.LEVELS[lvl], sol[0])]
+		sol = [_wrong_placement(main.levels[lvl], sol[0])]
 	for p in sol:
 		main._select(p["type"])
 		main._on_cell_tapped(p["cell"])
@@ -67,6 +66,17 @@ func _play(lvl: int, out: String, tag: String) -> bool:
 	var titulo: String = main.overlay_title.text
 	print("Fase %d — Vitória: %s | %s" % [lvl + 1, titulo, main.overlay_text.text.replace("\n", " / ")])
 	return titulo.contains("★")
+
+
+## Índice na lista do jogo a partir de id (`p05`), número ("5") ou caminho.
+func _index_of(alvo: String) -> int:
+	var lv: Dictionary = LevelLoader.load_file(alvo)
+	for i in main.levels.size():
+		if lv.get("id", "") == main.levels[i]["id"]:
+			return i
+	print("Fase não encontrada no jogo: ", alvo)
+	quit(2)
+	return 0
 
 
 func _directional(t: String) -> bool:

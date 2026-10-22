@@ -2,7 +2,6 @@ extends Control
 ## Tela principal do protótipo v0.1.
 
 const Rules = preload("res://scripts/rules.gd")
-const Levels = preload("res://scripts/levels.gd")
 const BoardScript = preload("res://scripts/board.gd")
 
 const SAVE_PATH := "user://progresso.cfg"
@@ -10,6 +9,7 @@ const Guardians = preload("res://scripts/data/guardians.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
 const STEP := 0.32
 
+var levels: Array = []
 var level_index := 0
 var level: Dictionary = {}
 var power := 1
@@ -37,10 +37,11 @@ var overlay_next: Button
 
 
 func _ready() -> void:
+	levels = LevelLoader.valid_only(LevelLoader.load_chapter("res://data/levels/cap0_prototipo"))
 	_build_theme()
 	_build_ui()
 	_load_progress()
-	_load_level(min(unlocked, Levels.LEVELS.size() - 1))
+	_load_level(min(unlocked, levels.size() - 1))
 
 
 # ------------------------------------------------------------------ interface
@@ -224,8 +225,8 @@ func _button(text: String, cb: Callable) -> Button:
 # ------------------------------------------------------------------ fases
 
 func _load_level(i: int) -> void:
-	level_index = clamp(i, 0, Levels.LEVELS.size() - 1)
-	level = Levels.LEVELS[level_index]
+	level_index = clamp(i, 0, levels.size() - 1)
+	level = levels[level_index]
 	board.set_level(level)
 	selected = ""
 	title_label.text = "Fase %d · %s" % [level_index + 1, level["name"]]
@@ -239,7 +240,7 @@ func _change_level(delta: int) -> void:
 	if busy:
 		return
 	var target := level_index + delta
-	if target < 0 or target >= Levels.LEVELS.size():
+	if target < 0 or target >= levels.size():
 		return
 	if target > unlocked:
 		_set_msg("Vença esta fase para liberar a próxima.")
@@ -303,7 +304,7 @@ func _refresh() -> void:
 		b.text = "%s %s%s" % [Rules.relative_order(level["hand"], gtype), _gname(gtype), " ✓" if placed else ""]
 		b.set_pressed_no_signal(gtype == selected)
 	prev_btn.disabled = busy or level_index == 0
-	next_btn.disabled = busy or level_index >= min(unlocked, Levels.LEVELS.size() - 1)
+	next_btn.disabled = busy or level_index >= min(unlocked, levels.size() - 1)
 	resolve_btn.disabled = busy
 	clear_btn.disabled = busy
 	board.queue_redraw()
@@ -508,8 +509,8 @@ func _show_result(result: Dictionary, s: int, used: int) -> void:
 		else:
 			why = "Venceu com poder Nv%d. Tente no Nv1 para mais estrelas." % power
 		overlay_text.text = "A mata está a salvo!\n%s\nCombo: %d golpes." % [why, result["combo"]]
-		overlay_next.visible = level_index < Levels.LEVELS.size() - 1
-		if level_index == Levels.LEVELS.size() - 1:
+		overlay_next.visible = level_index < levels.size() - 1
+		if level_index == levels.size() - 1:
 			overlay_text.text += "\n\nFim do protótipo. Obrigado por testar!"
 	else:
 		var left := 0

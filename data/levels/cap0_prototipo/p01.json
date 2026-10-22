@@ -1,0 +1,38 @@
+{
+  "id": "p01",
+  "chapter": 0,
+  "name": "Primeiro latido",
+  "hint": "Toque no Caramelo, depois numa casa. Toque nele de novo para girar.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 3
+    }
+  ],
+  "hand": [
+    "caramelo"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "tutorial": true,
+  "meta": {
+    "teaches": "posicionar e girar o Caramelo",
+    "solutions_nv1": 3,
+    "recommended_power": 1
+  }
+}

@@ -4,7 +4,7 @@ extends SceneTree
 ## Uso: bash tools/godot.sh golden
 
 const Rules = preload("res://scripts/rules.gd")
-const Levels = preload("res://scripts/levels.gd")
+const LEVEL_DIR := "res://data/levels/cap0_prototipo"
 
 const OUT_DIR := "res://tests/golden"
 const OUT := "res://tests/golden/prototipo.json"
@@ -37,8 +37,9 @@ static func entry(lv: Dictionary, id: String, placements: Array, power: int) -> 
 ## Só para regenerar o golden (registrar em docs/DECISOES.md): usa o solucionador.
 static func build() -> Array:
 	var out := []
-	for i in Levels.LEVELS.size():
-		var lv: Dictionary = Levels.LEVELS[i]
+	var levels: Array = LevelLoader.load_chapter(LEVEL_DIR)
+	for i in levels.size():
+		var lv: Dictionary = levels[i]
 		for power in [1, 2]:
 			var ex: Array = Rules.solve(lv, power)["example"]
 			out.append(entry(lv, "proto-%02d" % (i + 1), ex, power))
@@ -51,7 +52,7 @@ static func replay(golden: Array) -> Array:
 	for g in golden:
 		var id: String = g["id"]
 		var idx := int(id.substr(6)) - 1
-		var lv: Dictionary = Levels.LEVELS[idx]
+		var lv: Dictionary = LevelLoader.load_file("p%02d" % (idx + 1))
 		var placements := []
 		for p in g["placements"]:
 			placements.append({"type": p["type"], "cell": Vector2i(int(p["x"]), int(p["y"])), "dir": int(p["dir"])})

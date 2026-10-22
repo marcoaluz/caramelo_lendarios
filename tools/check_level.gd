@@ -1,19 +1,26 @@
 extends SceneTree
 ## Lista todas as soluções puras de uma fase e o que acontece em cada uma.
-## Uso: godot --headless --path . --script res://tools/check_level.gd -- <fase>
+## Uso: godot --headless --path . --script res://tools/check_level.gd -- <id|caminho>
 
 const Rules = preload("res://scripts/rules.gd")
-const Levels = preload("res://scripts/levels.gd")
 
 
 func _init() -> void:
-	var i := int(OS.get_cmdline_user_args()[0]) - 1
-	var lv: Dictionary = Levels.LEVELS[i]
+	var args := OS.get_cmdline_user_args()
+	if args.is_empty():
+		print("Uso: bash tools/godot.sh check <id|caminho>")
+		quit(2)
+		return
+	var lv: Dictionary = LevelLoader.load_file(args[0])
+	if lv.has("error"):
+		print(lv["error"])
+		quit(1)
+		return
 	var hand: Array = lv["hand"].duplicate()
 	hand.sort_custom(func(a, b): return Rules.order_index(a) < Rules.order_index(b))
 	var sols := []
 	_all(lv, hand, 0, [], sols)
-	print("Fase %d: %d soluções com a mão inteira" % [i + 1, sols.size()])
+	print("Fase %s: %d soluções com a mão inteira" % [lv["id"], sols.size()])
 	for sol in sols:
 		var r := Rules.resolve(lv, sol, 1)
 		var kinds := {}

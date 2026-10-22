@@ -1,5 +1,12 @@
 # Changelog
 
+## P03 — Fases em JSON, carregador e validador de qualidade (2026-10-22)
+- As 10 fases saíram de `scripts/levels.gd` e viraram arquivos em `data/levels/cap0_prototipo/p01..p10`, lidos por `scripts/level_loader.gd` (`scripts/levels.gd` removido)
+- `tools/validate_levels.gd` aplica as regras 1–4 da seção 10 de `docs/RULES.md` e aceita `--write-meta` para gravar os metadados; `tools/` aceita id da fase ou caminho do arquivo
+- Fase 9 redesenhada: o turista fica sempre afogado ou em splash; golden regenerado só para proto-09, registrado em `docs/DECISOES.md`
+- Novo `tests/test_loader.gd`; suíte com 117 testes
+- Gate `tools/check_all.sh` com `GATE: OK`; revisor `APROVADO` na 2ª volta
+
 ## P02 — Motor de regras orientado a dados (2026-10-21)
 - Tabelas de dados em `scripts/data/` (`guardians.gd`, `enemies.gd`, `terrain.gd`) e regras separadas em `scripts/rules/` (`grid.gd`, `state.gd`, `actions.gd`)
 - `scripts/rules.gd` virou fachada sobre os módulos novos; `Poder` aceita `int` ou `Dictionary`
