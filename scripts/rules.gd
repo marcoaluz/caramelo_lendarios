@@ -12,6 +12,7 @@ const ORTHO := Grid.ORTHO
 const MATA := Grid.MATA
 const RIO := Grid.RIO
 const PEDRA := Grid.PEDRA
+const TRILHA := Grid.TRILHA
 
 const Guardians = preload("res://scripts/data/guardians.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")

@@ -1,5 +1,11 @@
 # Changelog
 
+## P05 — Terreno Trilha + Boitatá (2026-10-22)
+- Terreno Trilha (`=`) e guardião Boitatá, detalhados na RULES 4.5 (v1.1), com evento `blaze` e `reach_boitata`/`act_boitata` no solucionador
+- Interface com trilha marrom, rótulo "Fogo!" nas casas incendiadas e "Sem trilha!" quando o Boitatá não tem brasa
+- Novo `tests/test_boitata.gd`; fases sandbox `boitata_1` e `boitata_2`; `playtest all` agora cobre o sandbox (12 fases)
+- Suíte com 153 testes; gate `tools/check_all.sh` com `GATE: OK`; revisor `APROVADO` na 3ª revisão
+
 ## P04 — Solucionador rápido e determinístico (2026-10-22)
 - `Rules.solve` otimizado: casas válidas pré-calculadas, estado reaproveitado, busca incremental, poda de direções do Caramelo e dedupe de subconjuntos
 - Nova assinatura `solve(level, power, max_size, limit)` e nova função `Rules.solutions`

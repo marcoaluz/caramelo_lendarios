@@ -35,7 +35,7 @@ const GUARDIANS := {
 	},
 	"boitata": {
 		"name": "Boitatá", "article": "o", "order": 7, "aquatic": false, "directional": false,
-		"passive": false, "letter": "BT", "color": Color(1.00, 0.65, 0.10), "shout": "Fogo!", "enabled": false,
+		"passive": false, "letter": "BT", "color": Color(1.00, 0.65, 0.10), "shout": "Fogo!", "enabled": true,
 	},
 	"galafuz": {
 		"name": "Galafuz", "article": "o", "order": 8, "aquatic": true, "directional": false,

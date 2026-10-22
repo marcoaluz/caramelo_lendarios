@@ -4,7 +4,7 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.0 · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
+Versão: 1.1 (P05: Trilha e Boitatá detalhados) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
 Fora do escopo v1: arte, loja, chefes (ver P21), guardiões de temporada
 (Loira, Homem do Saco, Chupa-cabra, Cuca, ET de Varginha).
 
@@ -22,6 +22,16 @@ y = linha 0–5 de cima para baixo. "Ordem de leitura" = ordenar por y, depois p
 | `#` | Pedra | Não | Não | Não | Bloqueia linhas, raios e movimento |
 | `=` | Trilha | Não | Não | Sim | Combustível do Boitatá |
 
+**Casa de terra** = Mata ou Trilha (tudo que não é Rio nem Pedra).
+
+**Trilha** (`=`): para invasores é uma casa de terra comum. Invasor pode começar nela,
+entrar, ser empurrado ou puxado para ela; entrar na trilha não causa dano, não gera
+evento próprio e **não para o deslize** do Turista. A trilha não bloqueia linhas, raios,
+projéteis nem movimento (Caramelo, Mula, Saci, Batatão a atravessam como Mata). Recebe
+pegada do Curupira e fogo da Mula como a Mata. Não é rio: Iara, Galafuz e Cobra a tratam
+como terra. Nenhum guardião (terrestre ou aquático) fica em Trilha. Só o Boitatá (4.5)
+reage a ela.
+
 Direções: `0` cima, `1` direita, `2` baixo, `3` esquerda.
 Vizinhança ortogonal = 4 casas; vizinhança completa (Chebyshev 1) = 8 casas.
 
@@ -32,6 +42,17 @@ Vizinhança ortogonal = 4 casas; vizinhança completa (Chebyshev 1) = 8 casas.
 3. Nenhum guardião em casa onde um invasor começa.
 4. A mão (`hand`) define quais guardiões a fase oferece; usar todos é opcional.
 5. Guardiões direcionais (Caramelo, Curupira, Batatão, Mula) têm direção 0–3.
+6. Recusa (`placement_error`): a primeira checagem que falhar, nesta ordem e com estes
+   textos exatos:
+   1. fora do grid: `Fora do mapa.`
+   2. Pedra: `Pedra não dá para ocupar.` · Trilha: `Trilha não dá para ocupar.`
+      (vale para qualquer guardião e vem **antes** da checagem de invasor: trilha com
+      invasor também recusa com `Trilha não dá para ocupar.`)
+   3. casa de início de invasor: `Já tem invasor aí.`
+   4. aquático fora do rio: artigo + nome + ` só fica no rio.` (ex.: `A Iara só fica no rio.`)
+   5. terrestre no rio: `Só a Iara fica no rio.`
+   6. mesma casa de outro guardião: `Já tem guardião aí.`
+   7. mesma linha: `Só um guardião por linha.` · mesma coluna: `Só um guardião por coluna.`
 
 ## 3. Resolução
 
@@ -87,6 +108,7 @@ Antes de entrar, nesta ordem:
 7. Turista: repete a partir de 1 com a mesma direção. Outros: movimento termina.
 
 Um invasor derrotado no meio do movimento para na hora.
+Trilha não muda nada nesta regra: é casa de terra comum (seção 1).
 
 ---
 
@@ -120,9 +142,28 @@ Projétil que sai da casa vizinha na direção dele e anda casa a casa:
 Uma mesma casa pode ser atravessada duas vezes; cada passagem acerta de novo.
 
 ### 4.5 Boitatá — trilha em chamas (ordem 7)
-Se o Boitatá é vizinho ortogonal de pelo menos uma casa de Trilha, todas as trilhas
-**conectadas** (vizinhança ortogonal) a essas casas pegam fogo: cada invasor terrestre
-em trilha incendiada leva `2 × P`. Sem trilha vizinha, não faz nada (a interface avisa).
+Terrestre, **não direcional**, sem passivo (não faz nada na fase 0).
+1. **Brasas** = casas de Trilha ortogonalmente vizinhas ao Boitatá (0 a 4).
+   Trilha só na diagonal **não** conta.
+2. **Trilha incendiada `F`** = todas as casas de Trilha alcançáveis a partir das brasas
+   andando só por Trilha, em vizinhança ortogonal (várias brasas: união, sem repetir).
+   `F` depende **só do mapa**: invasores, guardiões, pegadas, fogo da Mula e rio sujo não
+   bloqueiam nem conduzem; Mata, Rio, Pedra e borda interrompem a trilha.
+   `F` é listada em ordem de leitura.
+3. `F` vazia: depois do `act` (com `cells: []`) não acontece nada.
+4. `F` com casas: evento `blaze` (`cells` = `F`); depois, percorrendo `F` em ordem de
+   leitura, cada invasor terrestre vivo que está naquela casa **no momento da ação**
+   leva `2 × P` (evento `hit`, `source: "boitata"`). Vale para Tratorzão e Garimpeiro.
+   Escudo absorve 1 normalmente (leva `2 × P − 1`). Drone em trilha: sem efeito e sem evento.
+   Se um Influencer é derrotado aqui, os escudos que ele deu somem na hora (5), antes
+   das casas seguintes de `F`.
+5. Não move ninguém e **não deixa fogo**: a trilha não vira casa de fogo (3.4.5 é só da
+   Mula). Quem sai da trilha antes da ordem 7 escapa; quem entra antes queima.
+6. Alcance (`reach_cells` e `act.cells`) = `F` em ordem de leitura; `[]` sem brasa.
+   Não depende de invasores nem de outros guardiões.
+7. Interface: em cada casa de `blaze.cells` aparece `Fogo!`. Ao posicionar o Boitatá
+   sem brasa, a mensagem é `Boitatá posicionado. Sem trilha do lado: ele não vai agir.`
+   e, na resolução, o `act` dele com `cells: []` mostra `Sem trilha!` na casa dele.
 
 ### 4.6 Iara — canto (ordem 9)
 Todo invasor terrestre numa casa de rio **não suja** leva `2 × P` (Afogou).
@@ -140,7 +181,7 @@ Todo invasor terrestre em qualquer casa de rio (**suja ou não**) leva `P`.
 ### 4.9 Cobra Grande — puxão e aperto (ordem 3)
 `R` = região de rio conectada (ortogonal) que contém a Cobra.
 1. **Puxão**: em ordem de leitura, cada invasor terrestre (exceto Tratorzão) numa casa
-   de terra ortogonalmente vizinha a `R` é puxado para a primeira casa livre de `R`
+   de terra (Mata ou Trilha) ortogonalmente vizinha a `R` é puxado para a primeira casa livre de `R`
    vizinha a ele, testando cima, direita, baixo, esquerda. É um movimento normal
    (regra 3.4), então pode encontrar fogo; pegadas não existem em rio.
 2. **Aperto**: cada invasor terrestre dentro de `R` leva `P`.
@@ -188,6 +229,8 @@ Invasores parados em casas de fogo não queimam; só quem **entra** queima.
 ## 8. Eventos (contrato entre regras e interface)
 
 Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invasor), `pos`.
+Todo guardião posicionado (não passivo) emite `act` ao agir, mesmo sem efeito
+(`cells` pode ser `[]`). `hit.source` = id do guardião (ex.: `"boitata"`).
 
 | `kind` | Quando | Campos extras |
 | --- | --- | --- |
@@ -207,6 +250,7 @@ Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invas
 | `splash` | entrou no rio | — |
 | `firm` | Tratorzão não se mexe | — |
 | `fire_trail` | Mula deixou fogo | `cells` |
+| `blaze` | Boitatá incendiou a trilha (logo após o `act`, só se `F` não vazia) | `cells` (ordem de leitura) |
 | `ricochet` | Batatão girou | `cell`, `dir` |
 | `charm` | Boto encantou | `target` |
 | `gold` | Mãe-de-Ouro derrotou | — |
@@ -231,6 +275,7 @@ Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invas
 ```
 
 `meta` é preenchido pelas ferramentas (`validate_levels`), nunca à mão.
+Símbolos do mapa: `. ~ # =`. Invasores podem começar em Mata, Rio ou Trilha; nunca em Pedra.
 
 ## 10. Regras de qualidade de fase
 

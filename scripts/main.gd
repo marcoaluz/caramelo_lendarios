@@ -377,7 +377,10 @@ func _on_cell_tapped(c: Vector2i) -> void:
 		board.placements.append(p)
 	var gsel: Dictionary = Guardians.GUARDIANS[selected]
 	var placed_word := "posicionada" if gsel["article"] == "a" else "posicionado"
-	_set_msg("%s %s.%s" % [gsel["name"], placed_word, " Toque nele para girar." if gsel["directional"] else ""])
+	var extra: String = " Toque nele para girar." if gsel["directional"] else ""
+	if selected == "boitata" and Rules.reach_cells(level, board.placements, p).is_empty():
+		extra = " Sem trilha do lado: ele não vai agir."
+	_set_msg("%s %s.%s" % [gsel["name"], placed_word, extra])
 	# seleciona o próximo guardião ainda fora do grid
 	for gtype in hand_buttons:
 		if _placement_index(gtype) < 0:
@@ -448,10 +451,20 @@ func _animate(events: Array) -> void:
 				board.beam_cells = ev["cells"]
 				board.beam_color = _gcolor(ev["guardian"])
 				board.active_cell = ev["cell"]
-				board.add_floater(_gshout(ev["guardian"]), Vector2(ev["cell"]), Color.WHITE, 34)
+				var shout := _gshout(ev["guardian"])
+				if ev["guardian"] == "boitata":
+					shout = "Sem trilha!" if (ev["cells"] as Array).is_empty() else "Boitatá!"
+				board.add_floater(shout, Vector2(ev["cell"]), Color.WHITE, 34)
 				board.queue_redraw()
 				await _wait(STEP * 1.4)
-			"hit", "drown", "bump":
+			"blaze":
+				for c in ev["cells"]:
+					board.add_floater("Fogo!", Vector2(c), Color(1, 0.6, 0.15), 26)
+				board.queue_redraw()
+				await _wait(STEP)
+			"dirty", "shield_block":
+				await _wait(STEP * 0.4)
+			"hit", "drown", "bump", "tonto", "burn":
 				combo += 1
 				var e: Dictionary = board.enemy(ev["id"])
 				e["hp"] = ev["hp"]

@@ -8,6 +8,7 @@ extends RefCounted
 ## só parte dos guardiões posicionados; ver Rules._search_inc).
 
 const Grid = preload("res://scripts/rules/grid.gd")
+const Enemies = preload("res://scripts/data/enemies.gd")
 
 
 # ---------------------------------------------------------------- Caramelo (RULES 4.1)
@@ -72,6 +73,46 @@ static func act_saci(st: ResolveState, _p: Dictionary, cells: Array) -> void:
 		var e := st.enemy_at(c)
 		if not e.is_empty():
 			st.damage(e, pw, "hit", "saci")
+
+
+# ---------------------------------------------------------------- Boitatá (RULES 4.5)
+
+## F: trilhas ligadas por Trilha às brasas (vizinhas ortogonais), em ordem de leitura.
+## Depende só do mapa (nem `occ` nem invasores contam).
+static func reach_boitata(level: Dictionary, _occ, p: Dictionary) -> Array:
+	var seen := {}
+	var stack: Array = []
+	for d in Grid.ORTHO:
+		var b: Vector2i = p["cell"] + d
+		if Grid.inside(b) and Grid.tile(level, b) == Grid.TRILHA and not seen.has(b):
+			seen[b] = true
+			stack.append(b)
+	while not stack.is_empty():
+		var c: Vector2i = stack.pop_back()
+		for d in Grid.ORTHO:
+			var n: Vector2i = c + d
+			if Grid.inside(n) and Grid.tile(level, n) == Grid.TRILHA and not seen.has(n):
+				seen[n] = true
+				stack.append(n)
+	var cells := []
+	for y in Grid.SIZE:
+		for x in Grid.SIZE:
+			if seen.has(Vector2i(x, y)):
+				cells.append(Vector2i(x, y))
+	return cells
+
+
+## Cada invasor terrestre em F leva 2 x P, em ordem de leitura; não move nem deixa fogo.
+static func act_boitata(st: ResolveState, _p: Dictionary, cells: Array) -> void:
+	if cells.is_empty():
+		return
+	st.emit("blaze", {"cells": cells})
+	var pw := st.power_of("boitata")
+	for c in cells:
+		var e := st.enemy_at(c)
+		if e.is_empty() or Enemies.ENEMIES[e["type"]]["flying"]:
+			continue
+		st.damage(e, 2 * pw, "hit", "boitata")
 
 
 # ---------------------------------------------------------------- Iara (RULES 4.6)

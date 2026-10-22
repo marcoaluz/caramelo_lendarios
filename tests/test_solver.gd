@@ -20,7 +20,7 @@ const BASE_WINS := {
 	3: [3, 1, 1, 1, 19, 1, 1, 63, 71, 84],
 }
 const ENEMY_TYPES := ["lenhador", "grileiro", "turista", "trator"]
-const HAND_TYPES := ["caramelo", "saci", "iara"]
+const HAND_TYPES := ["caramelo", "saci", "iara", "boitata"]
 
 
 func test_solve_encontra_o_par_de_cada_fase() -> void:
@@ -160,6 +160,11 @@ func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3,
 		grid[rng.randi_range(0, 5)][rng.randi_range(0, 5)] = "~"
 	for i in rng.randi_range(rocks.x, rocks.y):
 		grid[rng.randi_range(0, 5)][rng.randi_range(0, 5)] = "#"
+	for i in rng.randi_range(0, 4):
+		var tx := rng.randi_range(0, 5)
+		var ty := rng.randi_range(0, 5)
+		if grid[ty][tx] == ".":
+			grid[ty][tx] = "="
 	var enemies := []
 	var used := {}
 	var want := rng.randi_range(1, 5)
@@ -168,7 +173,7 @@ func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3,
 			break
 		var x := rng.randi_range(0, 5)
 		var y := rng.randi_range(0, 5)
-		if used.has(Vector2i(x, y)) or grid[y][x] == "#":
+		if used.has(Vector2i(x, y)) or grid[y][x] == "#" or grid[y][x] == "=":
 			continue
 		used[Vector2i(x, y)] = true
 		enemies.append({"type": ENEMY_TYPES[rng.randi() % ENEMY_TYPES.size()], "x": x, "y": y})
@@ -185,8 +190,9 @@ func test_solve_rapido_igual_a_busca_direta_em_fases_sorteadas() -> void:
 	# Busca direta = SEARCH_DIRECT: resolve completo em cada folha, sem as otimizações
 	# 3 e 4. Mãos com repetidos, Poder int e Dictionary, max_size e limit variados.
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 20261022
+	rng.seed = 20261024
 	var wins := 0
+	var boitata_wins := 0
 	for k in 40:
 		# 30 com mão de até 2; 10 com mão de até 3 em mapas com mais pedra (tempo do teste).
 		var lv := _rand_level(rng, 2) if k < 30 else _rand_level(rng, 3, Vector2i(8, 14))
@@ -197,6 +203,12 @@ func test_solve_rapido_igual_a_busca_direta_em_fases_sorteadas() -> void:
 		var direct: Dictionary = Rules._solve(lv, power, max_size, 0, Rules.SEARCH_DIRECT)
 		var fast := Rules.solve(lv, power, max_size)
 		wins += _total(direct)
+		var has_trail := false
+		for row in lv["map"]:
+			if "=" in str(row):
+				has_trail = true
+		if has_trail and "boitata" in lv["hand"]:
+			boitata_wins += _total(direct)
 		var where := "sorteada %d (mapa %s, mão %s)" % [k, str(lv["map"]), str(lv["hand"])]
 		eq(str(fast["by_size"]), str(direct["by_size"]), "by_size, " + where)
 		eq(fast["par"], direct["par"], "par, " + where)
@@ -210,6 +222,7 @@ func test_solve_rapido_igual_a_busca_direta_em_fases_sorteadas() -> void:
 			eq(cut["complete"], false, "limit %d incompleto, %s" % [lim, where])
 			eq(str(cut["example"]), str(direct["example"]), "limit %d mesmo exemplo, %s" % [lim, where])
 	ok(wins > 50, "as fases sorteadas têm vitórias para comparar (%d)" % wins)
+	ok(boitata_wins > 0, "há vitórias com Boitatá e Trilha para comparar (%d)" % boitata_wins)
 
 
 func test_solve_refazendo_sempre_a_parte_resolvida_da_o_mesmo() -> void:

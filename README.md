@@ -27,6 +27,14 @@ O objetivo deste protótipo é responder a uma pergunta só:
 | Caramelo | Late em linha reta até pedra, guardião ou borda. Acerta todos na linha e empurra 1 casa. |
 | Saci | Redemoinho nas 4 diagonais, até 2 casas. |
 | Iara | Afoga quem está no rio (dano dobrado) e acerta quem está colado nela. |
+| Boitatá | Terrestre, não direcional. Incendeia a trilha (`=`) alcançável a partir das casas de trilha ortogonalmente vizinhas a ele; invasores terrestres nessas casas levam 2× o dano. |
+
+| Terreno | Símbolo | Regra |
+| --- | --- | --- |
+| Mata | `.` | Terra: guardiões terrestres e invasores ficam. |
+| Rio | `~` | Água: guardiões aquáticos e invasores ficam (invasor que entra cai na água). |
+| Pedra | `#` | Ninguém fica; bloqueia linhas, raios e movimento. |
+| Trilha | `=` | Para invasores é terra comum. Nenhum guardião fica nela; só o Boitatá reage a ela. |
 
 | Invasor | Vida | Regra |
 | --- | --- | --- |
