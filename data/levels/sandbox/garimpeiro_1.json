@@ -1,0 +1,37 @@
+{
+  "id": "garimpeiro_1",
+  "chapter": 0,
+  "name": "Rio de lama",
+  "hint": "O garimpeiro suja o rio ao redor: lá a Iara não afoga, só acerta quem está colado.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "...~..",
+    "...~..",
+    "......",
+    ".....~"
+  ],
+  "enemies": [
+    {
+      "type": "garimpeiro",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "iara"
+  ],
+  "par": 2,
+  "margin_cap": 30,
+  "meta": {
+    "solutions_nv1": 4,
+    "recommended_power": 2
+  }
+}

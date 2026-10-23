@@ -477,7 +477,19 @@ func _animate(events: Array) -> void:
 				board.add_floater(peg_txt, Vector2(ev["cell"]), Color.WHITE, 30)
 				board.queue_redraw()
 				await _wait(STEP)
-			"dirty", "shield_block":
+			"dirty":
+				for c in ev["cells"]:
+					board.dirty_cells[c] = true
+					board.add_floater("Sujou!", Vector2(c), Color(0.75, 0.7, 0.5), 26)
+				board.queue_redraw()
+				await _wait(STEP * 0.6)
+			"shield":
+				board.add_floater("Escudo!", Vector2(ev["pos"]), Color(0.8, 0.9, 1.0), 24)
+				await _wait(STEP * 0.4)
+			"shield_lost":
+				board.add_floater("Sem escudo!", Vector2(ev["pos"]), Color(0.8, 0.9, 1.0), 20)
+				await _wait(STEP * 0.4)
+			"shield_block":
 				await _wait(STEP * 0.4)
 			"hit", "drown", "bump", "tonto", "burn":
 				combo += 1

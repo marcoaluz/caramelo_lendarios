@@ -21,7 +21,7 @@ const ENEMIES := {
 	},
 	"garimpeiro": {
 		"name": "Garimpeiro", "hp": 2, "slides": false, "immovable": false, "flying": false, "dirties_river": true,
-		"letter": "GM", "color": Color(0.60, 0.50, 0.25), "enabled": false,
+		"letter": "GM", "color": Color(0.60, 0.50, 0.25), "enabled": true,
 	},
 	"drone": {
 		"name": "Caçador de Drone", "hp": 1, "slides": false, "immovable": false, "flying": true, "dirties_river": false,
@@ -29,6 +29,6 @@ const ENEMIES := {
 	},
 	"influencer": {
 		"name": "Influencer", "hp": 1, "slides": false, "immovable": false, "flying": false, "dirties_river": false,
-		"letter": "IN", "color": Color(0.85, 0.30, 0.80), "enabled": false,
+		"letter": "IN", "color": Color(0.85, 0.30, 0.80), "enabled": true,
 	},
 }

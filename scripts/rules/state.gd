@@ -16,6 +16,7 @@ var pegadas := {}  # Vector2i -> true (Curupira)
 var fogo := {}  # Vector2i -> true (Mula)
 var sujo := {}  # Vector2i -> true (rio sujo do Garimpeiro)
 var escudos := {}  # id do invasor -> int
+var shield_by := {}  # id do invasor com escudo -> id do Influencer que o deu
 var period := "dia"
 var events: Array = []
 var combo := 0
@@ -26,7 +27,7 @@ var record_events := true
 ## Campos que uma resolução escreve. reset() e copy_from() tratam cada um; tests/test_solver.gd
 ## falha se aparecer variável nova no script que não esteja aqui ou em FIXED_FIELDS.
 const MUTABLE_FIELDS := ["placements", "enemies", "occ", "pegadas", "fogo", "sujo", "escudos",
-	"period", "events", "combo"]
+	"shield_by", "period", "events", "combo"]
 ## Campos que não mudam durante uma resolução.
 const FIXED_FIELDS := ["level", "power", "record_events"]
 
@@ -64,6 +65,7 @@ func reset(p_placements: Array) -> void:
 	fogo.clear()
 	sujo.clear()
 	escudos.clear()
+	shield_by.clear()
 	events = []
 	combo = 0
 
@@ -79,6 +81,7 @@ func copy_from(o: ResolveState) -> void:
 	fogo = o.fogo.duplicate()
 	sujo = o.sujo.duplicate()
 	escudos = o.escudos.duplicate()
+	shield_by = o.shield_by.duplicate()
 	period = o.period
 	events = o.events.duplicate(true)
 	combo = o.combo
@@ -137,6 +140,19 @@ func damage(e: Dictionary, dmg: int, kind: String, source: String = "") -> void:
 	if e["hp"] <= 0:
 		e["alive"] = false
 		emit("defeat", {"id": e["id"], "pos": e["pos"]})
+		_drop_shields(e)
+
+
+## Derrotado o Influencer `e`, somem os escudos que ele deu e ainda não foram gastos (RULES 5).
+func _drop_shields(e: Dictionary) -> void:
+	if shield_by.is_empty():
+		return
+	for o in enemies:
+		if shield_by.get(o["id"], -1) == e["id"]:
+			shield_by.erase(o["id"])
+			if escudos.get(o["id"], 0) > 0:
+				escudos[o["id"]] = 0
+				emit("shield_lost", {"id": o["id"], "pos": o["pos"]})
 
 
 ## Move um invasor 1 casa em `dir` (RULES 3.4); o Turista repete até parar.
@@ -162,9 +178,9 @@ func move(e: Dictionary, dir: Vector2i, kind := "move") -> void:
 			if not e["alive"]:
 				return
 		if Grid.tile(level, nxt) == Grid.RIO:
-			if row["dirties_river"]:
+			if row["dirties_river"] and not sujo.has(nxt):  # RULES 5.1 item 4
 				sujo[nxt] = true
-				emit("dirty", {"cells": [nxt]})
+				emit("dirty", {"id": e["id"], "pos": nxt, "cells": [nxt]})
 			emit("splash", {"id": e["id"], "pos": nxt})
 			return
 		if not row["slides"]:

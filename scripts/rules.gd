@@ -243,11 +243,19 @@ static func _all_down(st: State) -> bool:
 
 
 ## Fase 0 na ordem da RULES 3.1: invasores (rio sujo, escudos), depois passivos (pegadas).
+const PHASE0_ENEMY_ORDER := ["garimpeiro", "influencer"]
+
+
 static func _run_phase0(st: State) -> void:
-	for e in st.enemies:
-		if _phase0_enemy.has(e["type"]):
-			var fe: Callable = _phase0_enemy[e["type"]]
-			fe.call(st, e)
+	# Por tipo, na ordem da tabela Enemies (garimpeiro antes de influencer): todos os `dirty`,
+	# depois todos os `shield`, mesmo com Influencer de id menor (RULES 3.1).
+	for etype in PHASE0_ENEMY_ORDER:
+		if not _phase0_enemy.has(etype):
+			continue
+		var fe: Callable = _phase0_enemy[etype]
+		for e in st.enemies:
+			if e["type"] == etype:
+				fe.call(st, e)
 	for gid in _phase0:
 		for p in st.placements:
 			if p["type"] == gid:
