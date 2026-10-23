@@ -8,10 +8,12 @@ const Rules = preload("res://scripts/rules.gd")
 const Guardians = preload("res://scripts/data/guardians.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
 const Terrain = preload("res://scripts/data/terrain.gd")
+const Actions = preload("res://scripts/rules/actions.gd")
 
 const COL_MATA_A := Color(0.30, 0.55, 0.25)
 const COL_MATA_B := Color(0.27, 0.50, 0.23)
 const COL_RIO: Color = Terrain.TERRAIN["~"]["color"]
+const COL_RIO_SUJO := Color(0.42, 0.50, 0.55)  # rio sujo (RULES 5.1), provisório
 const COL_PEDRA: Color = Terrain.TERRAIN["#"]["color"]
 const COL_TRILHA: Color = Terrain.TERRAIN["="]["color"]
 
@@ -26,6 +28,7 @@ var active_cell := Vector2i(-1, -1)
 var error_cell := Vector2i(-1, -1)
 var show_reach := true
 var floaters: Array = []  # {text, pos: Vector2 (px), t, color, size}
+var dirty_cells := {}  # Vector2i -> true: rio sujo durante a resolução (eventos `dirty`)
 var ball_pos := Vector2(-9, -9)  # bola do Batatão em casas (x < -5 = escondida)
 var shake := 0.0
 var combo_text := ""
@@ -47,6 +50,9 @@ func set_level(lv: Dictionary) -> void:
 
 func reset_enemies() -> void:
 	enemies = []
+	dirty_cells = {}
+	for c in Actions.s0(level):  # pré-visualização: S0 já aparece suja (RULES 5.1 item 7)
+		dirty_cells[c] = true
 	for e in Rules.new_enemies(level):
 		enemies.append({
 			"id": e["id"], "type": e["type"], "hp": e["hp"], "max_hp": e["hp"],
@@ -141,7 +147,7 @@ func _draw() -> void:
 			var base := COL_MATA_A if (x + y) % 2 == 0 else COL_MATA_B
 			draw_rect(r, base)
 			if t == Rules.RIO:
-				draw_rect(r, COL_RIO)
+				draw_rect(r, COL_RIO_SUJO if dirty_cells.has(c) else COL_RIO)
 				for k in 3:
 					var yy := r.position.y + cs * (0.28 + 0.22 * k)
 					draw_line(Vector2(r.position.x + cs * 0.18, yy), Vector2(r.position.x + cs * 0.42, yy - cs * 0.05), Color(1, 1, 1, 0.35), 2.0)

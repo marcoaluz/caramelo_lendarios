@@ -4,7 +4,7 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.3 (P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
+Versão: 1.4 (P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
 Fora do escopo v1: arte, loja, chefes (ver P21), guardiões de temporada
 (Loira, Homem do Saco, Chupa-cabra, Cuca, ET de Varginha).
 
@@ -31,6 +31,10 @@ projéteis nem movimento (Caramelo, Mula, Saci, Batatão a atravessam como Mata)
 pegada do Curupira e fogo da Mula como a Mata. Não é rio: Iara, Galafuz e Cobra a tratam
 como terra. Nenhum guardião (terrestre ou aquático) fica em Trilha. Só o Boitatá (4.5)
 reage a ela.
+
+**Rio sujo**: estado de uma casa de Rio durante a resolução, causado pelo Garimpeiro
+(5.1). Continua sendo Rio para tudo (posicionamento, movimento, `splash`, Galafuz, Cobra);
+só a Iara (4.6) o trata diferente. Nunca volta a ficar limpo na mesma resolução.
 
 Direções: `0` cima, `1` direita, `2` baixo, `3` esquerda.
 Vizinhança ortogonal = 4 casas; vizinhança completa (Chebyshev 1) = 8 casas.
@@ -64,7 +68,11 @@ A resolução é **determinística**: mesma fase + mesmo posicionamento + mesmo 
 1. **Fase 0 — passivos**, nesta ordem: período (dia/noite), rio sujo do Garimpeiro,
    escudos do Influencer, pegadas do Curupira. Cada etapa termina antes da seguinte
    (todos os `dirty`, depois todos os `shield`, depois todos os `pegadas`). Vários
+   Garimpeiros: na ordem da lista de invasores da fase (`id`), 5.1. Vários
+   Influencers: na ordem da lista (`id`), 5.2. Vários
    Curupiras: um evento `pegadas` por Curupira, na ordem dos posicionamentos.
+   A etapa vale por **tipo**, não por invasor: um Influencer com `id` menor que um
+   Garimpeiro ainda dá escudo depois de todos os `dirty`.
 2. **Ações**, uma vez por guardião posicionado, na ordem global abaixo.
 3. **Fim**: vence se nenhum invasor estiver vivo.
 
@@ -108,7 +116,9 @@ Antes de entrar, nesta ordem:
    Pegada só existe em Mata ou Trilha, então nunca para quem entra no rio (puxão da Cobra).
 4. Entra em `destino` (evento `move`).
 5. Se `destino` tem **fogo** da Mula: leva **1 (Queimou)** e continua.
-6. Se `destino` é rio: evento `splash`, movimento termina (o Turista para de deslizar).
+6. Se `destino` é rio: se o invasor é **Garimpeiro** e a casa ainda não está suja, ela fica
+   suja (evento `dirty` com `cells: [destino]`, 5.1); depois evento `splash`, movimento
+   termina (o Turista para de deslizar). Rio já sujo: só `splash`.
 7. Turista: repete a partir de 1 com a mesma direção. Outros: movimento termina.
 
 Um invasor derrotado no meio do movimento para na hora.
@@ -237,9 +247,27 @@ Terrestre, **não direcional**, sem passivo (não faz nada na fase 0).
    e, na resolução, o `act` dele com `cells: []` mostra `Sem trilha!` na casa dele.
 
 ### 4.6 Iara — canto (ordem 9)
-Todo invasor terrestre numa casa de rio **não suja** leva `2 × P` (Afogou).
-Além disso, todo invasor terrestre fora do rio que esteja ortogonalmente colado na
-Iara leva `P`. Um invasor recebe no máximo um dos dois efeitos por ação.
+Aquática, **não direcional**, sem passivo (não faz nada na fase 0).
+1. **Efeito**: percorre os invasores vivos na ordem da lista da fase (`id`), com casa, vida
+   e escudo do momento. Para cada invasor terrestre (drone: nada, sem evento):
+   1. em casa de Rio **não suja**: leva `2 × P` (evento `drown`, "Afogou");
+   2. senão, se está **ortogonalmente colado** na Iara (em Mata, Trilha ou **Rio sujo**):
+      leva `P` (evento `hit`, `source: "iara"`);
+   3. senão: nada. Diagonal não é colado.
+   Um invasor recebe no máximo um dos dois efeitos por ação. Resumo para o jogador:
+   **rio sujo é terra para a Iara** (só o colado leva).
+2. **Garimpeiro nunca é afogado**: o rio em que ele está é sempre sujo (5.1). Colado na
+   Iara (em terra ou rio) ele leva `P`.
+3. Escudo absorve 1 normalmente. Influencer derrotado aqui: os escudos que ele deu somem
+   na hora (5), antes dos invasores seguintes da lista.
+4. Não move ninguém, não deixa fogo, não suja nem limpa rio.
+5. **Alcance** (`reach_cells` e `act.cells`): primeiro as casas de Rio que **não** estão em
+   `S0` (sujeira inicial, 5.1), exceto a da Iara, em ordem de leitura; depois as vizinhas
+   ortogonais da Iara dentro do grid que não são Pedra e ainda não estão na lista, na ordem
+   cima, direita, baixo, esquerda. Depende do mapa, da casa da Iara e do início dos
+   Garimpeiros; não depende de guardiões (`occ`) nem da posição atual dos invasores.
+   (Rio sujado no meio da resolução continua no alcance; a ação só não afoga lá.)
+6. **Interface**: `drown` mostra `Afogou! -2P` no invasor; `hit` mostra `-P`.
 
 ### 4.7 Boto — encanto (ordem 4)
 Alvo = invasor terrestre mais próximo dele por distância de Manhattan ≤ 3
@@ -247,7 +275,27 @@ Alvo = invasor terrestre mais próximo dele por distância de Manhattan ≤ 3
 invasor terrestre ortogonalmente vizinho a ele. O alvo não leva dano. Sem alvo: nada.
 
 ### 4.8 Galafuz — fogo no rio (ordem 8)
-Todo invasor terrestre em qualquer casa de rio (**suja ou não**) leva `P`.
+Aquático (só fica em Rio, seção 2), **não direcional**, sem passivo (nada na fase 0).
+1. **Efeito**: percorre os invasores vivos na ordem da lista da fase (`id`), com casa, vida
+   e escudo do momento; cada invasor terrestre em **qualquer** casa de Rio do mapa
+   (**suja ou não**, conectada ou não ao rio dele) leva `P` (evento `hit`,
+   `source: "galafuz"`). Vale para Tratorzão, Turista, Garimpeiro e Influencer.
+   Drone (voa): nada, sem evento.
+2. **Não acerta**: invasor em Mata ou Trilha, nem colado nele nem na diagonal. É um efeito
+   global no rio: Pedra, guardiões, borda e distância não bloqueiam nem importam.
+3. Não move ninguém (sem `move`, `firm`, Bateu, `splash`), não deixa fogo, não suja nem
+   limpa rio. Pegadas não existem em rio (4.3), então não interagem.
+4. Escudo absorve 1 normalmente (em Poder 1 só `shield_block`). Influencer derrotado aqui:
+   os escudos que ele deu somem na hora (5), antes dos invasores seguintes da lista.
+5. **Ordem 8**: quem foi empurrado ou puxado para o rio antes (Mula 1, Caramelo 2, Cobra 3)
+   já conta; e age **antes da Iara (9)**: um invasor em rio limpo leva `P` do Galafuz e
+   depois `2 × P` da Iara, se ainda estiver vivo.
+6. **Alcance** (`reach_cells` e `act.cells`) = todas as casas de Rio do mapa exceto a dele,
+   em ordem de leitura. Depende só do mapa e da casa dele: não depende de guardiões
+   (`occ`), invasores nem sujeira. `act` sempre emitido (`cells: []` se o único rio é o dele).
+7. **Interface**: letra `GZ`, cor azul-claro provisória (precisa contrastar com rio e rio
+   sujo). Mensagem ao posicionar: `Galafuz posicionado.`. Na resolução, `act` mostra o grito
+   da tabela na casa dele; `hit` mostra `-P` no invasor.
 
 ### 4.9 Cobra Grande — puxão e aperto (ordem 3)
 `R` = região de rio conectada (ortogonal) que contém a Cobra.
@@ -281,9 +329,55 @@ Invasores parados em casas de fogo não queimam; só quem **entra** queima.
 | Grileiro de Terno | `grileiro` | 2 | 1 | — |
 | Turista do Pau de Selfie | `turista` | 2 | 1 | Desliza ao ser movido (3.4.7) |
 | Tratorzão do Desmate | `trator` | 3 | 1 | Não se move: empurrão e puxão geram `firm`, sem dano |
-| Garimpeiro de Draga | `garimpeiro` | 2 | 2 | Fase 0: casas de rio ortogonalmente vizinhas ao início dele ficam **sujas**. Se ele entra num rio, essa casa fica suja |
+| Garimpeiro de Draga | `garimpeiro` | 2 | 2 | Suja o rio (5.1): fase 0, a casa de início (se for rio) e as de rio ortogonalmente vizinhas a ela; e cada rio em que ele entra |
 | Caçador de Drone | `drone` | 1 | 2 | **Voa**: só leva dano de Saci e Batatão; nunca se move; não fica "na água"; bloqueia movimento de outros |
-| Influencer do Mato | `influencer` | 1 | 3 | Fase 0: invasores ortogonalmente vizinhos ao início dele ganham escudo 1. Ao ser derrotado, os escudos que ele deu somem (evento `shield_lost`) |
+| Influencer do Mato | `influencer` | 1 | 3 | Fase 0: invasores ortogonalmente vizinhos ao início dele ganham escudo 1. Ao ser derrotado, os escudos não gastos que ele deu somem (evento `shield_lost`). Sem empilhar (5.2) |
+
+### 5.1 Garimpeiro de Draga — rio sujo
+1. Invasor terrestre comum: vida 2, move-se normalmente (não desliza, não é firme), leva
+   dano de todo guardião que acerta invasor terrestre.
+2. **Sujeira inicial `S0`** = para cada Garimpeiro, a casa de início dele, se for Rio, mais
+   as casas de Rio ortogonalmente vizinhas a ela (união de todos os Garimpeiros). Diagonal
+   não conta; Mata, Trilha, Pedra e fora do grid nunca ficam sujos. Depende só do mapa e do
+   início dos Garimpeiros (nem guardiões nem outros invasores contam: guardião aquático
+   numa dessas casas não impede a sujeira).
+3. **Fase 0** (depois do período, antes de escudos e pegadas; 3.1): Garimpeiros na ordem da
+   lista (`id`). Cada um suja as casas dele; se alguma ficou suja **agora**, evento `dirty`
+   com `id`, `pos` (início dele) e `cells` = só as casas novas, em ordem de leitura. Sem casa
+   nova (sem rio colado, ou todas já sujas por um Garimpeiro anterior): sem evento.
+4. **Entrar no rio** (3.4.6; empurrão, puxão da Cobra ou deslize): casa limpa fica suja,
+   evento `dirty` (`pos` = `cells[0]` = destino) antes do `splash`; casa já suja: só
+   `splash`. Não entrar (Bateu, Tonto) não suja. Andar em terra não suja nada (o "colado"
+   vale só no início); sair do rio não limpa.
+5. A sujeira é **da casa**, não do Garimpeiro: dura até o fim da resolução, vale para
+   qualquer invasor que esteja nela e fica mesmo se o Garimpeiro for derrotado.
+6. **Quem lê a sujeira**: só a Iara (4.6). Não muda nada para Galafuz, Cobra, Caramelo,
+   Saci, Batatão, Boitatá, Curupira, Mula, Boto, Lobisomem, Mãe-de-Ouro, movimento,
+   `splash` nem posicionamento.
+7. **Interface**: letra `GM`; rio sujo em azul acinzentado. `S0` já aparece no
+   posicionamento (pré-visualização); na resolução, cada `dirty` pinta suas `cells` e
+   mostra `Sujou!` nelas.
+
+### 5.2 Influencer do Mato — escudos
+1. Invasor terrestre comum: vida 1, move-se normalmente, leva dano de todo guardião que
+   acerta invasor terrestre.
+2. **Fase 0** (depois de todos os `dirty`, antes das pegadas; 3.1): Influencers na ordem da
+   lista (`id`). Cada um percorre os outros invasores vivos na ordem da lista (`id`) e dá
+   **escudo 1** a cada um que está ortogonalmente vizinho à casa dele (evento `shield` com
+   `id`/`pos` do protegido). Diagonal não conta; ele não protege a si mesmo. Vale para todo
+   invasor, inclusive Tratorzão, Garimpeiro, drone e outro Influencer.
+3. **Sem empilhar**: escudo máximo 1. Quem já tem escudo não ganha outro nem troca de dono.
+   **Dois Influencers vizinhos do mesmo invasor: o de menor `id` dá o escudo**; o outro não
+   dá nada a ele (sem evento), nem depois. Dois Influencers colados: um protege o outro
+   (cada um ganha o escudo do outro).
+4. O escudo é do **invasor**, não da casa: vai junto quando ele se move. Absorve 1 ponto do
+   próximo dano de qualquer origem (3.3) e some (`shield_block`); gasto, não volta.
+5. **Influencer derrotado** (por qualquer dano, inclusive Bateu, Tonto e Queimou): logo
+   depois do `defeat` dele, cada invasor que ainda tem um escudo **dado por ele e não gasto**
+   o perde, na ordem da lista (`id`), um evento `shield_lost` por invasor. Escudo já gasto:
+   nada. Sem efeito em cadeia: escudos dados por outros Influencers ficam; o Influencer que
+   perdeu o escudo continua com os escudos que ele mesmo deu. Escudo nunca é dado de novo.
+6. **Interface**: letra `IN`.
 
 ---
 
@@ -302,13 +396,14 @@ Invasores parados em casas de fogo não queimam; só quem **entra** queima.
 Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invasor), `pos`.
 Todo guardião posicionado (não passivo) emite `act` ao agir, mesmo sem efeito
 (`cells` pode ser `[]`). O Curupira (passivo) não emite `act`: emite `pegadas` na fase 0,
-antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"batatao"`).
+antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"batatao"`,
+`"galafuz"`, `"iara"`).
 
 | `kind` | Quando | Campos extras |
 | --- | --- | --- |
 | `pegadas` | fase 0, um por Curupira (mesmo sem pegada) | `cell` (Curupira), `cells` (perto→longe; pode ser `[]`) |
-| `dirty` | rio ficou sujo | `cells` |
-| `shield` | invasor ganhou escudo | — |
+| `dirty` | rio ficou sujo (fase 0: um por Garimpeiro com casa nova; ou Garimpeiro entrou em rio limpo, antes do `splash`) | `id`, `pos` (casa do Garimpeiro: na fase 0, a de início; ao entrar no rio, o destino = `cells[0]`; 5.1), `cells` (só casas novas, ordem de leitura) |
+| `shield` | invasor ganhou escudo (fase 0, 5.2) | — (`id`/`pos` = quem ganhou) |
 | `act` | guardião vai agir | `guardian`, `cell`, `cells` (área afetada) |
 | `hit` | dano direto | `dmg`, `hp`, `source` |
 | `drown` | Iara afogou | `dmg`, `hp` |
@@ -316,7 +411,7 @@ antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"bat
 | `tonto` | pegada (1) | `dmg`, `hp` |
 | `burn` | entrou no fogo (1) | `dmg`, `hp` |
 | `shield_block` | escudo absorveu | — |
-| `shield_lost` | escudo removido | — |
+| `shield_lost` | escudo não gasto removido porque o Influencer que o deu foi derrotado (logo depois do `defeat` dele, 5.2) | — (`id`/`pos` = quem perdeu) |
 | `move` | invasor andou | `from`, `to` |
 | `pull` | Cobra puxou | `from`, `to` |
 | `splash` | entrou no rio | — |

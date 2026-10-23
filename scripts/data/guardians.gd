@@ -39,7 +39,7 @@ const GUARDIANS := {
 	},
 	"galafuz": {
 		"name": "Galafuz", "article": "o", "order": 8, "aquatic": true, "directional": false,
-		"passive": false, "letter": "GA", "color": Color(0.45, 0.80, 0.30), "shout": "Fiiu!", "enabled": false,
+		"passive": false, "letter": "GZ", "color": Color(0.45, 0.80, 0.95), "shout": "Fiiu!", "enabled": true,
 	},
 	"iara": {
 		"name": "Iara", "article": "a", "order": 9, "aquatic": true, "directional": false,

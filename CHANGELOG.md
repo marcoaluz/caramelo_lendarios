@@ -1,5 +1,12 @@
 # Changelog
 
+## P09 — Galafuz + Garimpeiro de Draga (rio sujo) (2026-10-23)
+- Galafuz (aquático, não direcional, ordem 8) detalhado na RULES 4.8: acerta todo invasor terrestre em qualquer casa de rio, suja ou não, com evento `galafuz`
+- Garimpeiro de Draga e rio sujo (RULES 5.1, evento `dirty`): suja os rios colados ao Garimpeiro na fase 0; a Iara não afoga em rio sujo, que conta como terra para ela
+- Influencer do Mato implementado de forma mínima antecipadamente (RULES 5.2, escudos na fase 0); o restante (Mula e demais casos) segue no P14
+- Fases sandbox `galafuz_1` e `garimpeiro_1`; novos `tests/test_galafuz.gd`, `tests/test_garimpeiro.gd` e `tests/test_influencer.gd`
+- Suíte com 263 testes; gate `tools/check_all.sh` com `GATE: OK`
+
 ## P08 — 20 fases do Capítulo 1 (2026-10-22)
 - 20 fases da Mata em `data/levels/cap1_mata/c1-01..20.json`, com as specs em `docs/capitulos/cap1.md`; todas passam no solucionador
 - Gerador `tools/generate_levels.gd` ampliado: specs do cap1.md, modo construtivo, gravação incremental e opções `--tries`, `--seconds`, `--only`, `--keep` e `--seed`

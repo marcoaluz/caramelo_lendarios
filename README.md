@@ -28,13 +28,14 @@ O objetivo deste protótipo é responder a uma pergunta só:
 | Saci | Redemoinho nas 4 diagonais, até 2 casas. |
 | Iara | Afoga quem está no rio (dano dobrado) e acerta quem está colado nela. |
 | Curupira | Terrestre, direcional e passivo. Deixa pegadas (até 3 casas) na linha à frente, sem passar de pedra, guardião ou borda; invasor que tenta entrar numa pegada leva 1 de dano (Tonto) e fica onde está. |
+| Galafuz | Aquático, não direcional. Só fica no rio. Acerta todo invasor terrestre que está em qualquer casa de rio (suja ou não), com 1 de dano. |
 | Boitatá | Terrestre, não direcional. Incendeia a trilha (`=`) alcançável a partir das casas de trilha ortogonalmente vizinhas a ele; invasores terrestres nessas casas levam 2× o dano. |
 | Batatão | Terrestre, não direcional. Lança uma bola de fogo que percorre a linha ou, se bater numa pedra, gira 90° no sentido horário e segue; para na 2ª pedra, em guardião ou na borda. Dá 1 de dano em cada casa por onde passa, incluindo invasores. |
 
 | Terreno | Símbolo | Regra |
 | --- | --- | --- |
 | Mata | `.` | Terra: guardiões terrestres e invasores ficam. |
-| Rio | `~` | Água: guardiões aquáticos e invasores ficam (invasor que entra cai na água). |
+| Rio | `~` | Água: guardiões aquáticos e invasores ficam (invasor que entra cai na água). Pode ficar sujo pelo Garimpeiro: a Iara não afoga ninguém em rio sujo, que conta como terra para ela. |
 | Pedra | `#` | Ninguém fica; bloqueia linhas, raios e movimento. |
 | Trilha | `=` | Para invasores é terra comum. Nenhum guardião fica nela; só o Boitatá reage a ela. |
 
@@ -44,6 +45,8 @@ O objetivo deste protótipo é responder a uma pergunta só:
 | Grileiro | 2 | — |
 | Turista | 2 | Empurrado, desliza até parar em algo |
 | Tratorzão | 3 | Não é empurrado |
+| Garimpeiro de Draga | 2 | Suja o rio colado a ele na fase 0 e cada rio em que entra |
+| Influencer do Mato | 1 | Na fase 0, dá escudo 1 aos invasores ortogonalmente vizinhos (mínimo; o restante vem no P14) |
 
 Empurrão contra pedra, borda, guardião ou outro invasor = **Bateu!** (1 de dano).
 Empurrão para o rio = o invasor cai na água (e a Iara agradece).

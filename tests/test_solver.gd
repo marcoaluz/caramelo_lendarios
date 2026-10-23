@@ -1,6 +1,8 @@
 extends "res://tests/base_test.gd"
 ## Solucionador (Rules.solve).
 
+const Actions = preload("res://scripts/rules/actions.gd")
+
 var _lv: Array = LevelLoader.load_chapter("res://data/levels/cap0_prototipo")
 
 ## Linha de base (saída de `godot.sh validate` no estado atual).
@@ -20,7 +22,7 @@ const BASE_WINS := {
 	3: [3, 1, 1, 1, 19, 1, 1, 63, 71, 84],
 }
 const ENEMY_TYPES := ["lenhador", "grileiro", "turista", "trator"]
-const HAND_TYPES := ["caramelo", "saci", "iara", "boitata", "curupira"]
+const HAND_TYPES := ["caramelo", "saci", "iara", "boitata", "curupira", "galafuz"]
 ## O sorteio da mão usa só os 4 primeiros (a seed fixa dá os mesmos mapas de antes do Curupira);
 ## o Curupira entra por `with_curupira`, sem consumir o gerador.
 const DRAWN_HAND_TYPES := 4
@@ -155,7 +157,7 @@ func test_solve_assinatura_tem_as_5_chaves() -> void:
 
 
 ## Fase sorteada (seed fixa) para comparar a busca rápida com a direta.
-func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3, 9), with_curupira := false, with_batatao := false, fixed_hand := []) -> Dictionary:
+func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3, 9), with_curupira := false, with_batatao := false, fixed_hand := [], with_garimpeiro := false) -> Dictionary:
 	var grid := []
 	for y in 6:
 		grid.append([".", ".", ".", ".", ".", "."])
@@ -194,6 +196,9 @@ func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3,
 	if not fixed_hand.is_empty():  # mão fixa aplicada depois de todo o sorteio (não muda as demais fases)
 		hand = fixed_hand.duplicate()
 		enemies = enemies.slice(0, 1)  # um só invasor: sem isso quase nenhuma fase é vencível
+	if with_garimpeiro:  # P09: o 1o invasor vira Garimpeiro (troca de tipo; não consome o gerador)
+		if not enemies.is_empty():
+			enemies[0]["type"] = "garimpeiro"
 	var rows := []
 	for y in 6:
 		rows.append("".join(grid[y]))
@@ -279,6 +284,29 @@ func test_solve_rapido_igual_a_busca_direta_em_fases_sorteadas() -> void:
 	ok(boitata_wins > 0, "há vitórias com Boitatá e Trilha para comparar (%d)" % boitata_wins)
 	ok(curupira_wins > 0, "há vitórias com Curupira na mão para comparar (%d)" % curupira_wins)
 	ok(batatao_wins > 0, "há vitórias com Batatão na mão para comparar (%d)" % batatao_wins)
+
+
+func test_solve_rapido_igual_a_busca_direta_com_galafuz_e_garimpeiro() -> void:
+	# P09: Garimpeiro (fase 0 de invasor: busca direta) e Galafuz/Iara (rio sujo). Gerador próprio.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 909090
+	var wins := 0
+	var wins_sem_garimpeiro := 0
+	var hands := [["galafuz"], ["iara", "galafuz"], ["caramelo", "galafuz"], ["iara"], ["caramelo", "iara", "galafuz"]]
+	for k in 10:
+		var hand: Array = hands[k % hands.size()]
+		# pares: com Garimpeiro (busca direta); ímpares: sem, para a busca incremental e as podas rodarem com Galafuz+Iara
+		var lv := _rand_level(rng, 3, Vector2i(2, 6), false, false, hand, k % 2 == 0)
+		var direct: Dictionary = Rules._solve(lv, 1, 99, 0, Rules.SEARCH_DIRECT)
+		var fast := Rules.solve(lv, 1)
+		wins += _total(direct)
+		if k % 2 == 1:
+			wins_sem_garimpeiro += _total(direct)
+		var where := "sorteada %d (mapa %s, mão %s)" % [k, str(lv["map"]), str(hand)]
+		eq(str(fast["by_size"]), str(direct["by_size"]), "by_size, " + where)
+		eq(str(fast["example"]), str(direct["example"]), "exemplo, " + where)
+	ok(wins > 0, "há vitórias com Galafuz/Garimpeiro para comparar (%d)" % wins)
+	ok(wins_sem_garimpeiro > 0, "há vitórias sem Garimpeiro (busca incremental com Galafuz+Iara) (%d)" % wins_sem_garimpeiro)
 
 
 func test_solve_refazendo_sempre_a_parte_resolvida_da_o_mesmo() -> void:
@@ -393,7 +421,7 @@ func test_acao_so_altera_invasores_no_alcance() -> void:
 	var checked := 0
 	var touched := 0
 	for k in 150:
-		var lv := _rand_level(rng, 1, Vector2i(2, 8))
+		var lv := _rand_level(rng, 1, Vector2i(2, 8), false, false, [], k % 2 == 0)
 		var gtype: String = acting[k % acting.size()]
 		var free: Array = []
 		for y in 6:
@@ -402,6 +430,8 @@ func test_acao_so_altera_invasores_no_alcance() -> void:
 					free.append(Vector2i(x, y))
 		var st := ResolveState.new(lv, [], rng.randi_range(1, 3))
 		st.enemies = Rules.new_enemies(lv)
+		for c in Actions.s0(lv):  # a fase 0 já sujou S0 (RULES 5.1): sem isso a Iara afogaria lá
+			st.sujo[c] = true
 		var taken := {}
 		for e in st.enemies:  # embaralha casas e vida, como no meio de uma resolução
 			if rng.randi() % 3 == 0:
@@ -451,7 +481,7 @@ func test_alcance_so_encolhe_com_ocupacao() -> void:
 	var shrunk := 0
 	var checked := 0
 	for k in 300:
-		var lv := _rand_level(rng, 1, Vector2i(1, 6))
+		var lv := _rand_level(rng, 1, Vector2i(1, 6), false, false, [], k % 2 == 0)
 		var gtype: String = types[k % types.size()]
 		var spots: Array = []
 		for y in 6:

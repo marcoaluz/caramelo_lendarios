@@ -217,20 +217,70 @@ static func phase0_curupira(st: ResolveState, p: Dictionary) -> void:
 		st.emit("pegadas", {"cell": p["cell"], "cells": cells})
 
 
+# ---------------------------------------------------------------- Rio sujo (RULES 5.1)
+
+## Casas de rio que um Garimpeiro com início em `start` suja na fase 0: a própria casa (se for
+## rio) e as vizinhas ortogonais de rio, em ordem de leitura. Só depende do mapa.
+static func garimpeiro_cells(level: Dictionary, start: Vector2i) -> Array:
+	var cells := []
+	for c in [start + Grid.ORTHO[0], start + Grid.ORTHO[3], start, start + Grid.ORTHO[1], start + Grid.ORTHO[2]]:
+		var cc: Vector2i = c
+		if Grid.inside(cc) and Grid.tile(level, cc) == Grid.RIO:
+			cells.append(cc)
+	return cells  # cima, esquerda, ele, direita, baixo = ordem de leitura
+
+
+## S0 (RULES 5.1): união das casas sujas na fase 0 por todos os Garimpeiros da fase.
+## Depende só do mapa e do início dos Garimpeiros.
+static func s0(level: Dictionary) -> Dictionary:
+	var out := {}
+	for e in level["enemies"]:
+		if Enemies.ENEMIES[e["type"]]["dirties_river"]:
+			for c in garimpeiro_cells(level, Vector2i(e["x"], e["y"])):
+				out[c] = true
+	return out
+
+
+## Fase 0 do Garimpeiro: suja as casas dele; `dirty` só com as casas novas, nada se não há.
+static func phase0_enemy_garimpeiro(st: ResolveState, e: Dictionary) -> void:
+	var fresh := []
+	for c in garimpeiro_cells(st.level, e["pos"]):
+		if not st.sujo.has(c):
+			st.sujo[c] = true
+			fresh.append(c)
+	if not fresh.is_empty():
+		st.emit("dirty", {"id": e["id"], "pos": e["pos"], "cells": fresh})
+
+
+# ---------------------------------------------------------------- Influencer (RULES 5)
+
+## Fase 0: invasores vivos ortogonalmente vizinhos ao início dele ganham escudo 1 (`shield`).
+static func phase0_enemy_influencer(st: ResolveState, e: Dictionary) -> void:
+	var pos: Vector2i = e["pos"]
+	for o in st.enemies:
+		var op: Vector2i = o["pos"]
+		if o["alive"] and o["id"] != e["id"] and abs(op.x - pos.x) + abs(op.y - pos.y) == 1 				and st.escudos.get(o["id"], 0) == 0:
+			st.escudos[o["id"]] = 1
+			st.shield_by[o["id"]] = e["id"]
+			st.emit("shield", {"id": o["id"], "pos": op})
+
+
 # ---------------------------------------------------------------- Iara (RULES 4.6)
 
-## Todos os rios (ordem de leitura), depois vizinhos ortogonais que não sejam pedra.
+## Rios fora de S0 (menos o da Iara; os de S0 colados nela ficam como vizinhas), em ordem de
+## leitura, depois vizinhos ortogonais que não sejam pedra (RULES 4.6 item 5).
 static func reach_iara(level: Dictionary, _occ, p: Dictionary) -> Array:
 	var cells := []
 	var cell: Vector2i = p["cell"]
 	var rows: Array = level["map"]
+	var dirty0 := s0(level)
 	for y in Grid.SIZE:
 		# Mesmo que testar Grid.tile casa a casa, mas a busca pelo "~" roda em C++ (P04).
 		var row: String = rows[y]
 		var x := row.find(Grid.RIO)
 		while x != -1 and x < Grid.SIZE:
 			var c := Vector2i(x, y)
-			if c != cell:
+			if c != cell and not dirty0.has(c):
 				cells.append(c)
 			x = row.find(Grid.RIO, x + 1)
 	for d in Grid.ORTHO:
@@ -240,15 +290,44 @@ static func reach_iara(level: Dictionary, _occ, p: Dictionary) -> Array:
 	return cells
 
 
-## Invasor no rio leva 2 x P (Afogou); fora do rio e colado na Iara leva P.
+## Invasor terrestre em rio limpo leva 2 x P (Afogou); senão, ortogonalmente colado (terra ou
+## rio sujo) leva P. Rio sujo é terra para a Iara. Drone (voa): nada. RULES 4.6.
 static func act_iara(st: ResolveState, p: Dictionary, _cells: Array) -> void:
 	var pw := st.power_of("iara")
 	var cell: Vector2i = p["cell"]
 	for e in st.enemies:
-		if not e["alive"]:
+		if not e["alive"] or Enemies.ENEMIES[e["type"]]["flying"]:
 			continue
 		var pos: Vector2i = e["pos"]
-		if Grid.tile(st.level, pos) == Grid.RIO:
+		if Grid.tile(st.level, pos) == Grid.RIO and not st.sujo.has(pos):
 			st.damage(e, pw * 2, "drown", "iara")
 		elif abs(pos.x - cell.x) + abs(pos.y - cell.y) == 1:
 			st.damage(e, pw, "hit", "iara")
+
+
+# ---------------------------------------------------------------- Galafuz (RULES 4.8)
+
+## Todo rio do mapa menos a casa dele, em ordem de leitura. Depende só do mapa e da casa.
+static func reach_galafuz(level: Dictionary, _occ, p: Dictionary) -> Array:
+	var cells := []
+	var rows: Array = level["map"]
+	for y in Grid.SIZE:
+		var row: String = rows[y]
+		var x := row.find(Grid.RIO)
+		while x != -1 and x < Grid.SIZE:
+			var c := Vector2i(x, y)
+			if c != p["cell"]:
+				cells.append(c)
+			x = row.find(Grid.RIO, x + 1)
+	return cells
+
+
+## Invasor terrestre em qualquer rio (sujo ou não) leva P; na ordem da lista. Drone: nada.
+static func act_galafuz(st: ResolveState, p: Dictionary, _cells: Array) -> void:
+	var pw := st.power_of("galafuz")
+	for e in st.enemies:
+		if not e["alive"] or Enemies.ENEMIES[e["type"]]["flying"]:
+			continue
+		var pos: Vector2i = e["pos"]
+		if pos != p["cell"] and Grid.tile(st.level, pos) == Grid.RIO:
+			st.damage(e, pw, "hit", "galafuz")

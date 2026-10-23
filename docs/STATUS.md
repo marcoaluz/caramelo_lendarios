@@ -18,7 +18,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 - [x] P08 — 20 fases do Capítulo 1 · depende: P05, P06, P07 — concluído 2026-10-22
 
 ## Fase C — Capítulo 2 (O Rio)
-- [ ] P09 — Galafuz + Garimpeiro de Draga (rio sujo) · depende: P04
+- [x] P09 — Galafuz + Garimpeiro de Draga (rio sujo) · depende: P04 — concluído 2026-10-23
 - [ ] P10 — Boto + Caçador de Drone (voo) · depende: P07, P09
 - [ ] P11 — Cobra Grande · depende: P09
 - [ ] P12 — 20 fases do Capítulo 2 · depende: P08, P10, P11
