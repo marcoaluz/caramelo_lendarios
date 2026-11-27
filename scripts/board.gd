@@ -166,6 +166,8 @@ func _draw() -> void:
 			var col: Color = Guardians.GUARDIANS[p["type"]]["color"]
 			col.a = 0.22
 			for c in Rules.reach_cells(level, placements, p):
+				if p["type"] == "boto" and abs(c.x - p["cell"].x) + abs(c.y - p["cell"].y) > 3:
+					continue  # RULES 4.7 item 8: a faixa 4 não aparece
 				draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-2), col)
 	# pegadas do Curupira (pré-visualização e resolução; RULES 4.3)
 	for p in placements:

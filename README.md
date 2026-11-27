@@ -1,7 +1,9 @@
-# Caramelo e os Lendários — protótipo v0.1
+# Caramelo e os Lendários
 
-Puzzle tático por turnos: posicione o Caramelo, o Saci e a Iara num grid 6×6,
-aperte **Resolver** e assista à reação em cadeia que expulsa os invasores.
+Puzzle tático por turnos: posicione os guardiões num grid 6×6, aperte **Resolver**
+e assista à reação em cadeia que expulsa os invasores. Hoje estão implementados
+Curupira, Caramelo, Boto, Saci, Batatão, Boitatá, Galafuz e Iara, com as 20 fases do
+Capítulo 1 (A Mata); o Capítulo 2 (O Rio) ainda não tem fases próprias.
 Feito em **Godot 4.7** (GDScript), arte provisória em formas e letras.
 
 O objetivo deste protótipo é responder a uma pergunta só:
@@ -20,17 +22,18 @@ O objetivo deste protótipo é responder a uma pergunta só:
 - Toque em outro guardião já posicionado para devolvê-lo à mão.
 - As casas coloridas mostram o alcance de cada guardião antes de resolver.
 - Regras de posição: **um guardião por linha e por coluna**; a Iara só fica no rio; ninguém fica na pedra.
-- Os guardiões agem sempre na ordem **1 Caramelo → 2 Saci → 3 Iara**.
+- Os guardiões agem sempre na ordem **Caramelo → Boto → Saci → Batatão → Boitatá → Galafuz → Iara** (campo `order` em `scripts/data/guardians.gd`). O Curupira é passivo: as pegadas já valem antes da primeira ação. Mula sem Cabeça, Cobra Grande, Lobisomem e Mãe-de-Ouro ainda não estão implementados.
 
 | Guardião | Ação |
 | --- | --- |
-| Caramelo | Late em linha reta até pedra, guardião ou borda. Acerta todos na linha e empurra 1 casa. |
+| Caramelo | Late em linha reta até pedra, guardião ou borda. Acerta todos na linha e empurra 1 casa. Não fere nem empurra o Caçador de Drone. |
 | Saci | Redemoinho nas 4 diagonais, até 2 casas. |
 | Iara | Afoga quem está no rio (dano dobrado) e acerta quem está colado nela. |
 | Curupira | Terrestre, direcional e passivo. Deixa pegadas (até 3 casas) na linha à frente, sem passar de pedra, guardião ou borda; invasor que tenta entrar numa pegada leva 1 de dano (Tonto) e fica onde está. |
 | Galafuz | Aquático, não direcional. Só fica no rio. Acerta todo invasor terrestre que está em qualquer casa de rio (suja ou não), com 1 de dano. |
 | Boitatá | Terrestre, não direcional. Incendeia a trilha (`=`) alcançável a partir das casas de trilha ortogonalmente vizinhas a ele; invasores terrestres nessas casas levam 2× o dano. |
 | Batatão | Terrestre, não direcional. Lança uma bola de fogo que percorre a linha ou, se bater numa pedra, gira 90° no sentido horário e segue; para na 2ª pedra, em guardião ou na borda. Dá 1 de dano em cada casa por onde passa, incluindo invasores. |
+| Boto | Terrestre, não direcional. Encanta o invasor terrestre mais próximo, a até 3 casas (distância Manhattan). O encantado golpeia os invasores terrestres nas 4 casas ortogonais vizinhas a ele, com dano igual ao Poder; o próprio encantado não leva dano. O encanto dura só a ação. Sem invasor a até 3 casas, não acontece nada. |
 
 | Terreno | Símbolo | Regra |
 | --- | --- | --- |
@@ -47,6 +50,7 @@ O objetivo deste protótipo é responder a uma pergunta só:
 | Tratorzão | 3 | Não é empurrado |
 | Garimpeiro de Draga | 2 | Suja o rio colado a ele na fase 0 e cada rio em que entra |
 | Influencer do Mato | 1 | Na fase 0, dá escudo 1 aos invasores ortogonalmente vizinhos (mínimo; o restante vem no P14) |
+| Caçador de Drone | 1 | Voa: só Saci e Batatão o acertam; os demais guardiões não o afetam. Nunca se move nem entra no rio, e ocupa a casa como qualquer invasor (bloqueia). |
 
 Empurrão contra pedra, borda, guardião ou outro invasor = **Bateu!** (1 de dano).
 Empurrão para o rio = o invasor cai na água (e a Iara agradece).

@@ -10,6 +10,20 @@ extends RefCounted
 ## quando a ação começa, estão numa casa de `cells` (o reach_<id> com a mesma ocupação).
 ## E reach_<id>(level, occ, p) ⊆ reach_<id>(level, {}, p): outros guardiões só encurtam o
 ## alcance. O solucionador depende dos dois (Rules, otimização 6); tests/test_solver.gd confere.
+## touch_<id>(st, p) é opcional (P10, hoje só o Boto, de alcance largo): com o estado `st` do
+## começo da ação, as casas cujos invasores act_<id> pode alterar (dano, movimento, derrota),
+## com QUALQUER ocupação. Não lê `occ` nem placements e não escreve em `st`. Pode ser bem menor
+## que reach_<id>, porque olha os invasores do momento. Usada só nas podas (Rules, otimização 8);
+## tests/test_solver.gd confere.
+## never_clears_<id>() -> true é opcional (P10, hoje só o Boto): act_<id> NUNCA termina com todos
+## os invasores derrotados se começou com algum vivo (qualquer p, ocupação e estado). Então esse
+## guardião só "fecha" uma fase que já estava ganha antes dele (Rules, otimização 8 (k));
+## tests/test_solver.gd confere.
+## Fase 0 de invasor: phase0_enemy_<id>(st, e) não depende dos guardiões: não chama
+## `st.occ.has`, nem `st.is_free`/`st.move` (que perguntam a ocupação), nem lê placements; só
+## mapa, invasores e o estado que a fase 0 escreve (sujo, escudos...). O solucionador a roda
+## uma vez no estado inicial (Rules, otimização 7; se ela perguntar `occ`, ele volta à busca
+## direta). tests/test_solver.gd confere no código e comparando com a busca direta.
 
 const Grid = preload("res://scripts/rules/grid.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
@@ -38,6 +52,8 @@ static func act_caramelo(st: ResolveState, p: Dictionary, cells: Array) -> void:
 		if not e.is_empty():
 			targets.append(e)
 	for e in targets:
+		if Enemies.ENEMIES[e["type"]]["flying"]:  # RULES 5.3: o latido passa pelo drone
+			continue
 		st.damage(e, pw, "hit", "caramelo")
 		if e["alive"]:
 			st.move(e, d)
@@ -148,6 +164,89 @@ static func idle_batatao(level: Dictionary, enemy_cells: Dictionary, p: Dictiona
 	for c in reach_batatao(level, {}, p):
 		if enemy_cells.has(c):
 			return false
+	return true
+
+
+# ---------------------------------------------------------------- Boto (RULES 4.7)
+
+## Casas a Manhattan 1 a 4 do Boto, dentro do grid e sem Pedra, em ordem de leitura.
+## Depende só do mapa e da casa dele (não lê `occ`).
+static func reach_boto(level: Dictionary, _occ, p: Dictionary) -> Array:
+	var cells := []
+	var cell: Vector2i = p["cell"]
+	for y in range(cell.y - 4, cell.y + 5):
+		var rem: int = 4 - abs(y - cell.y)
+		for x in range(cell.x - rem, cell.x + rem + 1):
+			var c := Vector2i(x, y)
+			if c != cell and Grid.inside(c) and Grid.tile(level, c) != Grid.PEDRA:
+				cells.append(c)
+	return cells
+
+
+## Alvo = terrestre mais próximo (Manhattan <= 3, empate: ordem de leitura), ou {}.
+static func _boto_target(st: ResolveState, cell: Vector2i) -> Dictionary:
+	var best := {}
+	var best_d := 4
+	for e in st.enemies:
+		if not e["alive"] or Enemies.ENEMIES[e["type"]]["flying"]:
+			continue
+		var pos: Vector2i = e["pos"]
+		var d: int = abs(pos.x - cell.x) + abs(pos.y - cell.y)
+		if d < best_d or (d == best_d and not best.is_empty()
+				and (pos.y < best["pos"].y or (pos.y == best["pos"].y and pos.x < best["pos"].x))):
+			best = e
+			best_d = d
+	return best
+
+
+## Vizinhas ortogonais do alvo dentro do grid e sem Pedra, em ordem de leitura (cima, esquerda,
+## direita, baixo) = as casas que o encantado olha. Usada por act_boto e por touch_boto.
+static func _boto_charm_cells(level: Dictionary, tpos: Vector2i) -> Array:
+	var free := []
+	for c in [tpos + Vector2i(0, -1), tpos + Vector2i(-1, 0), tpos + Vector2i(1, 0), tpos + Vector2i(0, 1)]:
+		var cc: Vector2i = c
+		if Grid.inside(cc) and Grid.tile(level, cc) != Grid.PEDRA:
+			free.append(cc)
+	return free
+
+
+## Encanta o mais próximo; ele fere P cada invasor terrestre nas 4 vizinhas (cima, esquerda,
+## direita, baixo), com o estado do momento. O alvo não leva dano. RULES 4.7.
+static func act_boto(st: ResolveState, p: Dictionary, _cells: Array) -> void:
+	var cell: Vector2i = p["cell"]
+	var t := _boto_target(st, cell)
+	if t.is_empty():
+		return
+	var tpos: Vector2i = t["pos"]
+	var free := _boto_charm_cells(st.level, tpos)
+	st.emit("charm", {"id": t["id"], "pos": tpos, "cell": cell, "cells": free})
+	var pw := st.power_of("boto")
+	for c in free:
+		var e := st.enemy_at(c)
+		if not e.is_empty() and not Enemies.ENEMIES[e["type"]]["flying"]:
+			st.damage(e, pw, "hit", "boto")
+
+
+## Para o solucionador (contrato touch_<id>, ver o cabeçalho): casas cujos invasores act_boto
+## pode alterar, com o estado `st` do começo da ação. Prova: act_boto escolhe o alvo com
+## _boto_target(st, casa) (mesma chamada, mesmo estado) e só fere invasores que estão, no
+## momento do golpe, numa das casas de _boto_charm_cells (as mesmas). Ninguém se move durante
+## a ação, então quem está fora dessas casas no começo continua fora: não leva dano. Um
+## Influencer derrotado tira escudos (5.2.5) de outros, mas escudo não é dano, movimento nem
+## derrota. Não lê `occ` (a ação também não).
+static func touch_boto(st: ResolveState, p: Dictionary) -> Array:
+	var t := _boto_target(st, p["cell"])
+	if t.is_empty():
+		return []
+	return _boto_charm_cells(st.level, t["pos"])
+
+
+## Para o solucionador (contrato never_clears_<id>, ver o cabeçalho): act_boto nunca deixa todos
+## os invasores derrotados se algum estava vivo no começo. Prova (RULES 4.7): sem alvo, a ação
+## não faz nada e quem estava vivo continua vivo; com alvo, ele é um invasor vivo e só são
+## feridos invasores nas casas de _boto_charm_cells(alvo), que são vizinhas e nunca a casa do
+## próprio alvo; ninguém se move na ação, então o alvo termina vivo. Mudou act_boto? Revise.
+static func never_clears_boto() -> bool:
 	return true
 
 

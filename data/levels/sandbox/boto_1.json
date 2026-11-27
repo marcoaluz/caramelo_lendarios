@@ -1,0 +1,24 @@
+{
+  "id": "boto_1",
+  "chapter": 0,
+  "name": "Encanto e pancadaria",
+  "hint": "O Boto encanta o invasor mais perto, e ele bate em quem estiver colado.",
+  "period": "dia",
+  "map": [
+    "######",
+    "###.##",
+    "###..#",
+    "##.#.#",
+    "##.#.#",
+    "######"
+  ],
+  "enemies": [
+    {"type": "lenhador", "x": 3, "y": 2},
+    {"type": "lenhador", "x": 3, "y": 1},
+    {"type": "lenhador", "x": 4, "y": 2}
+  ],
+  "hand": ["saci", "boto"],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {}
+}

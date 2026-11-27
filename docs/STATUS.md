@@ -19,7 +19,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 
 ## Fase C — Capítulo 2 (O Rio)
 - [x] P09 — Galafuz + Garimpeiro de Draga (rio sujo) · depende: P04 — concluído 2026-10-23
-- [ ] P10 — Boto + Caçador de Drone (voo) · depende: P07, P09
+- [x] P10 — Boto + Caçador de Drone (voo) · depende: P07, P09 — concluído 2026-11-27
 - [ ] P11 — Cobra Grande · depende: P09
 - [ ] P12 — 20 fases do Capítulo 2 · depende: P08, P10, P11
 
@@ -45,10 +45,18 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 - **(b) Início do P02:** fazer `test_golden` ler os placements gravados no JSON e só chamar `Rules.resolve`, para o golden não depender da ordem de busca do solucionador. Sem isso, o P04 exigiria regenerar o golden, o que precisaria de registro em `docs/DECISOES.md`.
 - **(c) Desempenho do validate (P02):** `validate` ficou ~1,4–1,8x mais lento nas fases 8–10 (583→1027 ms na fase 8). O solver-engineer deve tratar isso no P04.
 - **(d) Pendências não bloqueantes do revisor (P02):**
-  - Ordem da fase 0 em `rules.gd` (`_run_phase0`) deve ser por tipo: rio sujo antes de escudos (RULES 3.1). Adicionar teste com Influencer id<Garimpeiro. Resolver antes do P10.
+  - Ordem da fase 0 em `rules.gd` (`_run_phase0`) deve ser por tipo: rio sujo antes de escudos (RULES 3.1). Adicionar teste com Influencer id<Garimpeiro. Resolver antes do P10. — RESOLVIDA (ver "P09 — pendências resolvidas" abaixo)
   - Teste do solucionador direcional em `tests/test_dados.gd` está fraco: pôr L na última linha, afirmar par==1 e dir!=0, e remover asserts textuais.
-  - `main.gd` `_animate` não trata eventos tonto/burn/dirty/shield_block. Tratar até P06/P09/P14.
+  - `main.gd` `_animate` não trata eventos tonto/burn/dirty/shield_block. Tratar até P06/P09/P14. — RESOLVIDA (ver abaixo)
   - Adicionar `dirties_river` a `E_FIELDS` em `tests/test_dados.gd`.
+- **P09 — pendências resolvidas (no P10):**
+  - Ordem da fase 0 por tipo (P02 (d), P06 (b), P08 (f)): RESOLVIDA. Rio sujo antes de escudos, como pede a RULES 3.1.
+  - `main.gd::_animate` já trata tonto, burn, dirty e shield_block (item de P02 (d)): RESOLVIDO.
+- **P10 — pendências do revisor:**
+  - (1) Com drone e Influencer já dá para testar "Turista batendo em outro invasor com os dois vivos" (pendência (a) do P01). Teste não escrito.
+  - (2) Cabeçalhos TODO desatualizados: `tests/test_boitata.gd:6` (T16 drone, coberto por D14) e `tests/test_curupira.gd:8` (T18, coberto por D20/D15).
+  - (3) RULES 4.7.3 (encanto dura só a ação) sem teste.
+  - (4) `tests/test_solver.gd` ~505-510: `test_touch_cobre_tudo_que_a_acao_altera` pode sortear dois invasores na mesma casa. Marcar as posições originais antes.
 - **P05 — pendências (a)–(d):**
   - (a) `tests/test_boitata.gd` tem T15 (Influencer) e T16 (Drone/Garimpeiro) como TODO. Criar os testes em P14 (Influencer), P09/P10 (Garimpeiro e Drone). Também falta teste do ramo `flying` e da remoção de escudos ao morrer o Influencer na trilha.
   - (b) Menores do revisor: (1) `docs/DECISOES.md` dizia "A 20261025 tinha 0 vitórias" mas a seed antiga era 20261022 (corrigido no texto); (2) contagem `boitata_wins` em `tests/test_solver.gd` soma vitórias que não usam o Boitatá: tornar mais forte contando só soluções que o posicionam; (3) `tools/playtest.gd:25` define `main.unlocked` antes do append do sandbox: mover para depois.
@@ -60,9 +68,10 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - (c) Os contadores dos testes DEAD_END_HANDS medem vitórias, não passagens por `_dead_end`. Opcional: contador de diagnóstico separado.
   - (d) `playtest all` não inclui o cap1: rodar `bash tools/godot.sh playtest cap1`. Considerar incluí-lo no gate noturno.
   - (e) c1-19 leva ~42 s na busca direta; o teste do solucionador leva ~31 s.
-  - (f) A fase 0 por tipo/etapa (pendência (b) do P06) segue pendente para P09/P10/P14.
+  - (f) A fase 0 por tipo/etapa (pendência (b) do P06) segue pendente para P09/P10/P14. — RESOLVIDA (ver abaixo)
   - (g) `.claude/skills/nova-fase/SKILL.md` ainda cita `playtest <id` (válido).
 - **(e) Pendências para P09–P11:** ver a seção "Pendências para P09–P11" em `docs/ARQUITETURA.md`.
+- **tools/_rev_tmp/ (P08 (b), P10):** a pasta entrou no commit 40a889f e continua no repositório. A remoção depende de confirmação do Marco.
 - **P04 — pendências (a)–(e):**
   - (a) Mão de 4 guardiões com 2 direcionais leva ~12 s (sint_d: 67,9 s antes → 12,0 s depois). Tratar antes da primeira fase de capítulo com 4 guardiões. Ideias: podar também o 2º Caramelo; poda sem exigir agir primeiro.
   - (b) Bench: as sintéticas não têm vitória. Considerar uma 4ª sintética com vitórias.
@@ -76,7 +85,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - Nenhum teste cobre as marcações do validador (`[PAR ERRADO]`, `[MUITAS SOLUCOES]`, `[MARGEM]` e a isenção de tutorial).
 - **P06 — pendências do revisor:**
   - (a) `tests/test_solver.gd`: a mão fixa com Curupira substitui a mão sorteada em 14 de 40 fases (4 de 12 no FORCE_REPLAY), e a comparação rápida×direta é tautológica para subconjuntos com Curupira (ambos usam a busca direta). Melhorar: acrescentar o Curupira à mão sorteada ou criar fases extras.
-  - (b) `scripts/rules.gd:237-240` (`_run_phase0`) roda por invasor, mas a RULES 3.1 pede todos os `dirty` e depois todos os `shield`. Ajustar por tipo/etapa em P09/P10/P14, com teste (T17–T19 como TODO em `tests/test_curupira.gd`).
+  - (b) `scripts/rules.gd:237-240` (`_run_phase0`) roda por invasor, mas a RULES 3.1 pede todos os `dirty` e depois todos os `shield`. Ajustar por tipo/etapa em P09/P10/P14, com teste (T17–T19 como TODO em `tests/test_curupira.gd`). — RESOLVIDA (ver abaixo)
   - (c) `tools/playtest.gd:62` captura "resolvendo" em 1,3 s, depois de "Pegadas!" (que some em ~1,1 s). Considerar uma captura extra ~0,15 s após `_on_resolve`.
   - (d) `--write-meta` regrava `boitata_*.json` só com mudança de fim de linha (LF/CRLF). Considerar `.gitattributes` ou normalizar.
   - (e) O texto de status continua "Caramelo posicionado..." durante a resolução, e "Fim do protótipo" aparece na última fase da lista do playtest (comportamento herdado).

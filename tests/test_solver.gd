@@ -22,7 +22,7 @@ const BASE_WINS := {
 	3: [3, 1, 1, 1, 19, 1, 1, 63, 71, 84],
 }
 const ENEMY_TYPES := ["lenhador", "grileiro", "turista", "trator"]
-const HAND_TYPES := ["caramelo", "saci", "iara", "boitata", "curupira", "galafuz"]
+const HAND_TYPES := ["caramelo", "saci", "iara", "boitata", "curupira", "galafuz", "boto"]
 ## O sorteio da mão usa só os 4 primeiros (a seed fixa dá os mesmos mapas de antes do Curupira);
 ## o Curupira entra por `with_curupira`, sem consumir o gerador.
 const DRAWN_HAND_TYPES := 4
@@ -157,7 +157,7 @@ func test_solve_assinatura_tem_as_5_chaves() -> void:
 
 
 ## Fase sorteada (seed fixa) para comparar a busca rápida com a direta.
-func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3, 9), with_curupira := false, with_batatao := false, fixed_hand := [], with_garimpeiro := false) -> Dictionary:
+func _rand_level(rng: RandomNumberGenerator, max_hand: int, rocks := Vector2i(3, 9), with_curupira := false, with_batatao := false, fixed_hand := [], with_garimpeiro := false, with_drone := false) -> Dictionary:
 	var grid := []
 	for y in 6:
 		grid.append([".", ".", ".", ".", ".", "."])
@@ -295,7 +295,7 @@ func test_solve_rapido_igual_a_busca_direta_com_galafuz_e_garimpeiro() -> void:
 	var hands := [["galafuz"], ["iara", "galafuz"], ["caramelo", "galafuz"], ["iara"], ["caramelo", "iara", "galafuz"]]
 	for k in 10:
 		var hand: Array = hands[k % hands.size()]
-		# pares: com Garimpeiro (busca direta); ímpares: sem, para a busca incremental e as podas rodarem com Galafuz+Iara
+		# pares: com Garimpeiro (desde o P10, fase 0 dele em base0 e busca incremental); ímpares: sem
 		var lv := _rand_level(rng, 3, Vector2i(2, 6), false, false, hand, k % 2 == 0)
 		var direct: Dictionary = Rules._solve(lv, 1, 99, 0, Rules.SEARCH_DIRECT)
 		var fast := Rules.solve(lv, 1)
@@ -307,6 +307,330 @@ func test_solve_rapido_igual_a_busca_direta_com_galafuz_e_garimpeiro() -> void:
 		eq(str(fast["example"]), str(direct["example"]), "exemplo, " + where)
 	ok(wins > 0, "há vitórias com Galafuz/Garimpeiro para comparar (%d)" % wins)
 	ok(wins_sem_garimpeiro > 0, "há vitórias sem Garimpeiro (busca incremental com Galafuz+Iara) (%d)" % wins_sem_garimpeiro)
+
+
+# ---------------------------------------------------------------- P10: fase 0 de invasor em base0
+
+## Fase sorteada do P10: rio vertical torto, pedras, Garimpeiro e drone sempre; Influencer em
+## metade das fases; os demais da lista comum. Gerador próprio (não mexe nos outros testes).
+func _rand_p10_level(rng: RandomNumberGenerator, hand: Array, rocks: Vector2i, n_enemies: int) -> Dictionary:
+	var grid := []
+	for y in 6:
+		grid.append([".", ".", ".", ".", ".", "."])
+	var rx := rng.randi_range(0, 5)
+	for y in 6:
+		grid[y][clampi(rx + rng.randi_range(-1, 1), 0, 5)] = "~"
+	for i in rng.randi_range(rocks.x, rocks.y):
+		grid[rng.randi_range(0, 5)][rng.randi_range(0, 5)] = "#"
+	var types: Array = ["garimpeiro", "drone", "influencer" if rng.randi() % 2 == 0 else "lenhador", "grileiro", "turista", "lenhador"]
+	types = types.slice(0, n_enemies)
+	var enemies := []
+	var used := {}
+	for t in types:
+		for k in 100:
+			var c := Vector2i(rng.randi_range(0, 5), rng.randi_range(0, 5))
+			if used.has(c) or grid[c.y][c.x] == "#":
+				continue
+			used[c] = true
+			enemies.append({"type": t, "x": c.x, "y": c.y})
+			break
+	var rows := []
+	for y in 6:
+		rows.append("".join(grid[y]))
+	return {"name": "sorteada p10", "map": rows, "enemies": enemies, "hand": hand, "par": 1, "period": "dia"}
+
+
+func _phase0_enemy_bodies() -> Dictionary:
+	var src := FileAccess.get_file_as_string("res://scripts/rules/actions.gd")
+	var out := {}
+	var at := src.find("static func phase0_enemy_")
+	while at != -1:
+		var name_end := src.find("(", at)
+		var fname := src.substr(at + 12, name_end - at - 12)
+		var next := src.find("\nstatic func ", at + 1)
+		var sep := src.find("\n# ---", at + 1)
+		if next == -1 or (sep != -1 and sep < next):
+			next = sep
+		out[fname] = src.substr(at, (next if next != -1 else src.length()) - at)
+		at = src.find("static func phase0_enemy_", at + 1)
+	return out
+
+
+func test_fase0_de_invasor_nao_depende_dos_guardioes() -> void:
+	# Contrato da otimização 7 (Rules._phase0_in_base0): phase0_enemy_<id> não lê placements
+	# nem a ocupação. (1) No código: nada de occ, is_free, move, placements. (2) Executando:
+	# com guardiões no mapa (OccView) ela não pergunta casa nenhuma e chega ao mesmo estado
+	# que sem guardião nenhum.
+	var bodies := _phase0_enemy_bodies()
+	ok(bodies.size() == Rules._phase0_enemy.size() and bodies.size() >= 2, "fase 0 de invasor no código: %s" % str(bodies.keys()))
+	for fname in bodies:
+		var body: String = bodies[fname]
+		for bad in ["occ", "is_free", "move(", "placements"]:
+			ok(not body.contains(bad), "%s usa '%s' (fase 0 de invasor não pode depender dos guardiões)" % [fname, bad])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1010
+	var dirty := 0
+	var shielded := 0
+	for k in 300:
+		var lv := _rand_p10_level(rng, ["saci"], Vector2i(0, 6), 2 + k % 5)
+		var with_g := ResolveState.new(lv, [], 1)
+		with_g.enemies = Rules.new_enemies(lv)
+		var view := ResolveState.OccView.new()
+		var fake: Array = []
+		for i in rng.randi_range(1, 4):
+			var c := Vector2i(rng.randi_range(0, 5), rng.randi_range(0, 5))
+			view.cells[c] = true
+			fake.append({"type": "saci", "cell": c, "dir": 0})
+		with_g.occ = view
+		with_g.placements = fake
+		Rules._run_phase0_enemies(with_g)
+		var none := ResolveState.new(lv, [], 1)
+		none.enemies = Rules.new_enemies(lv)
+		Rules._run_phase0_enemies(none)
+		var where := "mapa %s, invasores %s" % [str(lv["map"]), str(lv["enemies"])]
+		eq(view.reads.size(), 0, "fase 0 de invasor perguntou a ocupação: %s" % where)
+		for f in ["enemies", "sujo", "escudos", "shield_by", "pegadas", "fogo", "period", "combo", "events"]:
+			eq(str(with_g.get(f)), str(none.get(f)), "%s depende dos guardiões, %s" % [f, where])
+		if not none.sujo.is_empty():
+			dirty += 1
+		if not none.escudos.is_empty():
+			shielded += 1
+	ok(dirty > 30 and shielded > 15, "casos com rio sujo (%d) e com escudo (%d)" % [dirty, shielded])
+
+
+## Mãos do teste abaixo: Boto antes e depois de outros guardiões, com Saci (único que, com o
+## Batatão, acerta o drone), Iara e Galafuz (leem o rio sujo da fase 0) e Caramelo (latido
+## passa pelo drone). Uma de 4 em mapa com mais pedra (tempo da busca direta).
+const P10_HANDS := [
+	["boto", "saci"], ["caramelo", "boto", "saci"], ["boto", "saci", "iara"],
+	["saci", "galafuz", "boto"], ["caramelo", "saci", "iara"], ["boto", "boto", "saci"],
+	["caramelo", "saci", "iara", "boto"],
+]
+
+
+func test_solve_rapido_igual_a_busca_direta_com_boto_garimpeiro_influencer_e_drone() -> void:
+	# P10: com a fase 0 dos invasores em base0 (otimização 7), fases com Garimpeiro e
+	# Influencer passam a usar a busca incremental e as podas 4 e 6. Compara com a busca direta
+	# (by_size, par, count, exemplo e limit), e o mesmo com FORCE_REPLAY.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 101025  # escolhida entre 101010..101029: vitórias com Boto, Influencer e mão de 4; busca direta ~5 s
+	var wins := 0
+	var shield_wins := 0
+	var four_wins := 0
+	for k in 8:  # cada mão uma vez (a de 4 em k = 6) e a 1a de novo; mais pedra com Caramelo (busca direta lenta)
+		var hand: Array = P10_HANDS[k % P10_HANDS.size()]
+		var four := hand.size() > 3
+		var rocks := Vector2i(11, 15) if four else (Vector2i(7, 11) if "caramelo" in hand else Vector2i(2, 7))
+		var lv := _rand_p10_level(rng, hand, rocks, 2 + k % 3)
+		var power: Variant = 1 + k % 3
+		if k % 4 == 3:
+			power = {"saci": 2, "boto": 3}
+		eq(Rules._new_ctx(lv, power, 0, Rules.SEARCH_FAST).phase0_leaf, false, "fase 0 de invasor em base0 (sorteada %d)" % k)
+		var direct: Dictionary = Rules._solve(lv, power, 99, 0, Rules.SEARCH_DIRECT)
+		var fast := Rules.solve(lv, power)
+		var where := "sorteada %d (mapa %s, mão %s, invasores %s)" % [k, str(lv["map"]), str(hand), str(lv["enemies"])]
+		eq(str(fast["by_size"]), str(direct["by_size"]), "by_size, " + where)
+		eq(fast["par"], direct["par"], "par, " + where)
+		eq(fast["count"], direct["count"], "count, " + where)
+		eq(str(fast["example"]), str(direct["example"]), "exemplo, " + where)
+		if not four and not "caramelo" in hand:  # _replay a partir de base0 já com a fase 0 (as mãos baratas)
+			var forced: Dictionary = Rules._solve(lv, power, 99, 0, Rules.SEARCH_FORCE_REPLAY)
+			eq(str(forced["by_size"]), str(direct["by_size"]), "by_size refazendo, " + where)
+			eq(str(forced["example"]), str(direct["example"]), "exemplo refazendo, " + where)
+		var tot := _total(direct)
+		wins += tot
+		if four:
+			four_wins += tot
+		for e in lv["enemies"]:
+			if e["type"] == "influencer":
+				shield_wins += tot
+				break
+		if tot > 1:
+			var lim := rng.randi_range(1, tot - 1)
+			var cut := Rules.solve(lv, power, 99, lim)
+			eq(_total(cut), lim, "limit %d, %s" % [lim, where])
+			eq(str(cut["example"]), str(direct["example"]), "limit %d mesmo exemplo, %s" % [lim, where])
+	ok(wins > 50, "há vitórias para comparar (%d)" % wins)
+	ok(shield_wins > 0, "há vitórias com Influencer para comparar (%d)" % shield_wins)
+	ok(four_wins > 0, "há vitórias com mão de 4 para comparar (%d)" % four_wins)
+	# Fixa (mapa de sandbox/boto_1): a única vitória com 2 precisa do encantado acertar DOIS
+	# vizinhos com o Boto penúltimo (poda (i)+(j)) e o Saci terminar o alvo; Boto sozinho é folha (j).
+	var fixed := fase(["######", "###L##", "###LL#", "##.#.#", "##.#.#", "######"], ["caramelo", "boto", "saci"])
+	var fd: Dictionary = Rules._solve(fixed, 1, 99, 0, Rules.SEARCH_DIRECT)
+	var ff := Rules.solve(fixed, 1)
+	eq(fd["par"], 2, "fase fixa do Boto: par 2")
+	eq(str(ff), str(fd), "fase fixa do Boto: rápido = direto")
+	eq(str(Rules._solve(fixed, 1, 99, 0, Rules.SEARCH_FORCE_REPLAY)), str(fd), "fase fixa do Boto: refazendo = direto")
+	# Fixa: o Boto por último só "fecha" fase já ganha (k): o latido derruba o lenhador e o
+	# Boto (sem alvo) vence em qualquer casa; a 2a, com um grileiro a mais, compara o caso podado.
+	for rows in [["......", "..L...", "......", "......", "......", "......"], ["......", "..L...", "......", "......", "....G.", "......"]]:
+		var closing := fase(rows, ["caramelo", "boto"])
+		var cd: Dictionary = Rules._solve(closing, 1, 99, 0, Rules.SEARCH_DIRECT)
+		eq(str(Rules.solve(closing, 1)), str(cd), "Boto por último, %s: rápido = direto" % str(rows))
+		eq(str(Rules._solve(closing, 1, 99, 0, Rules.SEARCH_FORCE_REPLAY)), str(cd), "Boto por último, %s: refazendo = direto" % str(rows))
+		if rows[4] == "......":
+			ok(int(cd["by_size"].get(2, 0)) > 20, "Boto por último fecha fase já ganha (%s)" % str(cd["by_size"]))
+
+
+func test_touch_cobre_tudo_que_a_acao_altera() -> void:
+	# Contrato de touch_<id> usado pela otimização 8 (Rules._search_inc (j)): com o estado do
+	# começo da ação, quem está vivo fora de touch sai da ação igual (casa, vida, vivo), com
+	# qualquer ocupação; touch não pergunta a ocupação nem escreve no estado. Estados sorteados
+	# como em test_acao_so_altera_invasores_no_alcance (feridos, derrotados, fora do início).
+	var types: Array = Rules._touch.keys()
+	ok(types.has("boto"), "guardiões com touch: %s" % str(types))
+	var bodies := FileAccess.get_file_as_string("res://scripts/rules/actions.gd")
+	for gtype in types:
+		var at := bodies.find("static func touch_%s(" % gtype)
+		var body := bodies.substr(at, bodies.find("\n\n\n", at) - at)
+		for bad in ["occ", "placements", "damage(", "move(", "emit("]:
+			ok(not body.contains(bad), "touch_%s usa '%s'" % [gtype, bad])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2020
+	var checked := 0
+	var touched := 0
+	var no_target := 0
+	for k in 300:
+		var lv := _rand_p10_level(rng, ["boto"], Vector2i(0, 7), 2 + k % 5)
+		var gtype: String = types[k % types.size()]
+		var free: Array = []
+		for y in 6:
+			for x in 6:
+				if lv["map"][y][x] != "#":
+					free.append(Vector2i(x, y))
+		var st := ResolveState.new(lv, [], rng.randi_range(1, 3))
+		st.enemies = Rules.new_enemies(lv)
+		Rules._run_phase0_enemies(st)  # sujo e escudos, como na resolução
+		var taken := {}
+		for e in st.enemies:
+			if rng.randi() % 3 == 0:
+				var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+				if not taken.has(c):
+					e["pos"] = c
+			taken[e["pos"]] = true
+			e["hp"] = rng.randi_range(1, 3)
+			if rng.randi() % 6 == 0:
+				e["alive"] = false
+		var spots: Array = []
+		for c in free:
+			if not taken.has(c) and Rules._cell_error(lv, gtype, c) == "":
+				spots.append(c)
+		if spots.is_empty():
+			continue
+		var p := {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var view := ResolveState.OccView.new()
+		view.cells[p["cell"]] = true
+		for i in rng.randi_range(0, 3):
+			var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+			if not taken.has(c):
+				view.cells[c] = true
+		st.placements = [p]
+		st.occ = view
+		var snapshot := str([st.enemies, st.escudos, st.shield_by, st.sujo, st.combo, st.events])
+		var fn: Callable = Rules._touch[gtype]
+		var cells: Array = fn.call(st, p)
+		var where := "%s em %s, mapa %s, invasores %s" % [gtype, str(p["cell"]), str(lv["map"]), str(st.enemies)]
+		eq(view.reads.size(), 0, "touch perguntou a ocupação, " + where)
+		eq(str([st.enemies, st.escudos, st.shield_by, st.sujo, st.combo, st.events]), snapshot, "touch escreveu no estado, " + where)
+		if cells.is_empty():
+			no_target += 1
+		var before: Array = st.enemies.duplicate(true)
+		Rules._act_with(st, p, Rules._reach_of(lv, view, p))
+		for i in before.size():
+			var b: Dictionary = before[i]
+			var a: Dictionary = st.enemies[i]
+			if b["alive"] and cells.has(b["pos"]):
+				if str(a) != str(b):
+					touched += 1
+				continue
+			checked += 1
+			eq(str(a), str(b), "fora do touch mudou: %s -> %s, %s" % [str(b), str(a), where])
+	ok(checked > 300 and touched > 30 and no_target > 10, "casos (%d fora do touch, %d alterados dentro, %d sem alvo)" % [checked, touched, no_target])
+
+
+func test_never_clears_nunca_derruba_o_ultimo_invasor() -> void:
+	# Contrato de never_clears_<id> usado pela otimização 8 (Rules._search_inc (k)): começando
+	# com algum invasor vivo, a ação nunca termina com todos derrotados (qualquer casa, ocupação
+	# e estado). Estados com poucos vivos e pouca vida, onde "derrubar todos" seria fácil.
+	var types: Array = Rules._never_clears.keys()
+	ok(types.has("boto"), "guardiões never_clears: %s" % str(types))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3030
+	var acted := 0
+	var lone := 0
+	for k in 400:
+		var lv := _rand_p10_level(rng, ["boto"], Vector2i(0, 6), 2 + k % 4)
+		var gtype: String = types[k % types.size()]
+		var st := ResolveState.new(lv, [], rng.randi_range(1, 3))
+		st.enemies = Rules.new_enemies(lv)
+		Rules._run_phase0_enemies(st)
+		var alive := 0
+		var taken := {}
+		for e in st.enemies:
+			taken[e["pos"]] = true
+		for i in range(1, st.enemies.size()):  # agrupa em volta do 1o: o encantado tem vizinhos
+			var e: Dictionary = st.enemies[i]
+			var e0: Dictionary = st.enemies[0]
+			var c: Vector2i = e0["pos"] + Rules.ORTHO[rng.randi_range(0, 3)]
+			if Rules.inside(c) and Rules.tile(lv, c) != Rules.PEDRA and not taken.has(c):
+				taken.erase(e["pos"])
+				e["pos"] = c
+				taken[c] = true
+		for e in st.enemies:
+			e["hp"] = rng.randi_range(1, 2)
+			if rng.randi() % 3 == 0:
+				e["alive"] = false
+			if e["alive"]:
+				alive += 1
+		if alive == 0:
+			continue
+		var spots: Array = []
+		for y in 6:
+			for x in 6:
+				var c := Vector2i(x, y)
+				if Rules._cell_error(lv, gtype, c) == "":
+					spots.append(c)
+		if spots.is_empty():
+			continue
+		var p := {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var occ := {p["cell"]: true}
+		if rng.randi() % 2 == 0:
+			occ[Vector2i(rng.randi_range(0, 5), rng.randi_range(0, 5))] = true
+		st.placements = [p]
+		st.occ = occ
+		var before := str(st.enemies)
+		Rules._act_with(st, p, Rules._reach_of(lv, occ, p))
+		ok(Rules._any_alive(st), "%s derrubou o último: %s -> %s, p %s, mapa %s" % [gtype, before, str(st.enemies), str(p), str(lv["map"])])
+		if str(st.enemies) != before:
+			acted += 1
+		if alive == 1:
+			lone += 1
+	ok(acted > 30 and lone > 50, "casos (%d com efeito, %d com um só vivo)" % [acted, lone])
+
+
+## Fase 0 de invasor de mentira que pergunta a ocupação (só para o teste abaixo): o
+## Garimpeiro cai se há guardião colado nele.
+static func _spy_phase0(st: ResolveState, e: Dictionary) -> void:
+	for d in [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+		if st.occ.has(e["pos"] + d):
+			e["alive"] = false
+
+
+func test_fase0_de_invasor_que_le_ocupacao_volta_para_a_busca_direta() -> void:
+	# Rede de segurança da otimização 7: se uma fase 0 de invasor perguntar a ocupação, o
+	# solucionador não a põe em base0 (phase0_leaf continua true) e o resultado é o da busca direta.
+	var saved: Callable = Rules._phase0_enemy["garimpeiro"]
+	Rules._phase0_enemy["garimpeiro"] = Callable(get_script(), "_spy_phase0")
+	var lv := fase(["......", "..D...", "......", "..L...", "......", "......"], ["caramelo", "saci"])
+	var ctx = Rules._new_ctx(lv, 1, 0, Rules.SEARCH_FAST)
+	var leaf: bool = ctx.phase0_leaf
+	var direct: Dictionary = Rules._solve(lv, 1, 99, 0, Rules.SEARCH_DIRECT)
+	var fast := Rules.solve(lv, 1)
+	Rules._phase0_enemy["garimpeiro"] = saved
+	eq(leaf, true, "fase 0 que lê occ fica na folha")
+	eq(direct["par"], 1, "a fase 0 de mentira importa: caramelo(2,2)v colado no Garimpeiro vence sozinho")
+	eq(str(fast), str(direct), "rápido = direto com fase 0 que lê occ")
+	eq(str(Rules.solve(lv, 1)), str(Rules._solve(lv, 1, 99, 0, Rules.SEARCH_DIRECT)), "de volta ao Garimpeiro real")
 
 
 func test_solve_refazendo_sempre_a_parte_resolvida_da_o_mesmo() -> void:
@@ -420,8 +744,8 @@ func test_acao_so_altera_invasores_no_alcance() -> void:
 	ok(acting.size() >= 5, "guardiões que agem: %s" % str(acting))
 	var checked := 0
 	var touched := 0
-	for k in 150:
-		var lv := _rand_level(rng, 1, Vector2i(2, 8), false, false, [], k % 2 == 0)
+	for k in 400:  # P10: era 150; boto/drone mudaram o sorteio e a estatística ficou no limite
+		var lv := _rand_level(rng, 1, Vector2i(2, 8), false, false, [], k % 2 == 0, k % 3 == 0)
 		var gtype: String = acting[k % acting.size()]
 		var free: Array = []
 		for y in 6:
@@ -481,7 +805,7 @@ func test_alcance_so_encolhe_com_ocupacao() -> void:
 	var shrunk := 0
 	var checked := 0
 	for k in 300:
-		var lv := _rand_level(rng, 1, Vector2i(1, 6), false, false, [], k % 2 == 0)
+		var lv := _rand_level(rng, 1, Vector2i(1, 6), false, false, [], k % 2 == 0, k % 3 == 0)
 		var gtype: String = types[k % types.size()]
 		var spots: Array = []
 		for y in 6:
