@@ -19,7 +19,7 @@ const GUARDIANS := {
 	},
 	"cobra": {
 		"name": "Cobra Grande", "article": "a", "order": 3, "aquatic": true, "directional": false,
-		"passive": false, "letter": "CO", "color": Color(0.10, 0.55, 0.35), "shout": "Ssss!", "enabled": false,
+		"passive": false, "letter": "CO", "color": Color(0.10, 0.55, 0.35), "shout": "Ssss!", "enabled": true,
 	},
 	"boto": {
 		"name": "Boto", "article": "o", "order": 4, "aquatic": false, "directional": false,

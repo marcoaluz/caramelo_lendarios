@@ -34,7 +34,7 @@ Siga as etapas em ordem. Cada etapa tem um dono (agente) e uma saída que a pró
      vez no estado inicial (otimização 7). Se a regra nova precisar da ocupação na fase 0, a
      busca volta sozinha para a direta (lenta): avise o `solver-engineer`.
      `test_fase0_de_invasor_nao_depende_dos_guardioes` confere.
-   - **Alcance largo** (como o Boto): se `reach_<id>` cobre quase o mapa, as podas não cortam
+   - **Alcance largo** (como o Boto e a Cobra Grande): se `reach_<id>` cobre quase o mapa, as podas não cortam
      nada. Crie `touch_<id>(st, p)` (opcional): com o estado do começo da ação, as casas cujos
      invasores a ação pode alterar, com qualquer ocupação; sem ler `occ` nem escrever em `st`,
      e usando as MESMAS funções auxiliares da ação (nunca uma cópia da regra).
@@ -42,6 +42,19 @@ Siga as etapas em ordem. Cada etapa tem um dono (agente) e uma saída que a pró
    - **Nunca derruba o último** (como o Boto, cujo alvo não leva dano): declare
      `never_clears_<id>() -> true` com a prova ao lado da ação; o solucionador poda a folha.
      `test_never_clears_nunca_derruba_o_ultimo_invasor` confere. Mudou a ação? Revise a prova.
+   - **Teto de dano** (P11; declare sempre que der): `max_dmg_<id>(power, etype) -> int` = o máximo
+     de vida que um invasor do tipo `etype` perde numa ação do guardião (num passivo, na fase 0),
+     com qualquer casa, ocupação e estado; `-1` = sem teto (ex.: empurrão que soma Bateu/Tonto).
+     Não pode olhar estado, casa nem ocupação. Conte tudo que a ação causa, inclusive dano de
+     ambiente de quem ela move. O solucionador pula subconjunto/folha/penúltimo quando algum vivo
+     não cai nem somando os tetos (otimização 9). `test_max_dmg_e_teto_da_vida_perdida_numa_acao`
+     confere. Mudou a ação ou o dano de ambiente? Revise o teto.
+   - **Fase 0 de passivo** (como o Curupira): `phase0_<id>` não altera invasores (casa, vida,
+     vivo), só marca o mapa. A otimização 4 depende disso; o mesmo teste confere.
+   - **Ação por classe** (P11, opcional, hoje a Cobra): `act_class_<id>(level, p)` quando a ação
+     só depende da casa por meio de algo maior (a Cobra: a região de rio) e `reach_<id>` não lê
+     `occ`. Folhas e passos da mesma classe reaproveitam o resultado (otimização 10).
+     `test_act_class_mesma_acao_na_mesma_classe` confere.
 5. **Fase de vitrine** — `level-designer` cria 2 fases de teste em
    `data/levels/sandbox/<mecanica>_*.json` que só se resolvem usando a mecânica nova.
 6. **Gate** — `qa-runner` (Haiku) roda `/gate-validacao`. Precisa `GATE: OK`.
@@ -55,6 +68,6 @@ Siga as etapas em ordem. Cada etapa tem um dono (agente) e uma saída que a pró
 - [ ] ≥ 8 testes novos, todos verdes
 - [ ] Todos os testes antigos verdes, goldens intocados (ou mudança registrada)
 - [ ] 2 fases sandbox validadas
-- [ ] Contratos do solucionador respeitados: `reach_<id>` só depende de mapa, casa e `occ.has`, é superconjunto das casas que a ação fere/move/derrota e só encolhe com mais ocupação (ou otimização desligada/alcance ampliado); `test_acao_so_altera_invasores_no_alcance` e `test_alcance_so_encolhe_com_ocupacao` verdes; `phase0_enemy_<id>` não depende dos guardiões; `touch_<id>` (se houver) cobre tudo que a ação altera; `never_clears_<id>` (se houver) é verdade
+- [ ] Contratos do solucionador respeitados: `reach_<id>` só depende de mapa, casa e `occ.has`, é superconjunto das casas que a ação fere/move/derrota e só encolhe com mais ocupação (ou otimização desligada/alcance ampliado); `test_acao_so_altera_invasores_no_alcance` e `test_alcance_so_encolhe_com_ocupacao` verdes; `phase0_enemy_<id>` não depende dos guardiões; `touch_<id>` (se houver) cobre tudo que a ação altera; `never_clears_<id>` (se houver) é verdade; `max_dmg_<id>` declarado (ou `-1`) e verde no teste; `phase0_<id>` de passivo não altera invasores; `act_class_<id>` (se houver) verde no teste; caso de pior tempo no `tools/bench_solver.gd`
 - [ ] Interface mostra a mecânica (texto/cor) sem erro
 - [ ] `GATE: OK` e `APROVADO`

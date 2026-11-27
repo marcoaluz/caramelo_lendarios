@@ -20,7 +20,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 ## Fase C — Capítulo 2 (O Rio)
 - [x] P09 — Galafuz + Garimpeiro de Draga (rio sujo) · depende: P04 — concluído 2026-10-23
 - [x] P10 — Boto + Caçador de Drone (voo) · depende: P07, P09 — concluído 2026-11-27
-- [ ] P11 — Cobra Grande · depende: P09
+- [x] P11 — Cobra Grande · depende: P09 — concluído 2026-11-27
 - [ ] P12 — 20 fases do Capítulo 2 · depende: P08, P10, P11
 
 ## Fase D — Capítulo 3 (O Interior)
@@ -71,9 +71,16 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - (f) A fase 0 por tipo/etapa (pendência (b) do P06) segue pendente para P09/P10/P14. — RESOLVIDA (ver abaixo)
   - (g) `.claude/skills/nova-fase/SKILL.md` ainda cita `playtest <id` (válido).
 - **(e) Pendências para P09–P11:** ver a seção "Pendências para P09–P11" em `docs/ARQUITETURA.md`.
+- **P11 — pendências:**
+  - (1) Limite do solucionador: em mapa de muito rio, algumas mãos cobra+3 em contagem completa ainda levam 5 a 8 s (50 a 75 mil soluções). Fases assim não passam na regra 10 (o gerador as descarta).
+  - (2) Para o P14: revisar `max_dmg_cobra`; sortear `st.fogo` em Mata/Trilha no `test_max_dmg`; declarar `max_dmg_mula`; pôr a Mula em `P11_HANDS`; testar que `fire_trail` nunca inclui Rio.
+  - (3) Falta contador que prove que a otimização 10 (memória por classe) dispara nos testes.
+  - (4) O comentário de `HAND_TYPES` em `tests/test_solver.gd:25` pode enganar: a cobra no fim não entra no sorteio.
+  - (5) `test_touch_cobre_tudo_que_a_acao_altera` agora divide a amostra entre Boto e Cobra: conferir a folga.
+  - (6) Caso 8 do P14 cobre o puxão saindo do fogo.
 - **tools/_rev_tmp/ (P08 (b), P10):** a pasta entrou no commit 40a889f e continua no repositório. A remoção depende de confirmação do Marco.
 - **P04 — pendências (a)–(e):**
-  - (a) Mão de 4 guardiões com 2 direcionais leva ~12 s (sint_d: 67,9 s antes → 12,0 s depois). Tratar antes da primeira fase de capítulo com 4 guardiões. Ideias: podar também o 2º Caramelo; poda sem exigir agir primeiro.
+  - (a) Mão de 4 guardiões com 2 direcionais leva ~12 s (sint_d: 67,9 s antes → 12,0 s depois). Tratar antes da primeira fase de capítulo com 4 guardiões. Ideias: podar também o 2º Caramelo; poda sem exigir agir primeiro. — RESOLVIDA no P11 (sint_d mede 0,8 s antes e 0,6 s depois, ver docs/DECISOES.md P11)
   - (b) Bench: as sintéticas não têm vitória. Considerar uma 4ª sintética com vitórias.
   - (c) `complete=false` também quando limit == total (comentário em `solve`).
   - (d) Ao habilitar Curupira/Garimpeiro (P06/P09), incluir esses tipos em ENEMY_TYPES/HAND_TYPES dos testes de comparação rápida vs direta em `tests/test_solver.gd`.

@@ -4,7 +4,7 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.5 (P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
+Versão: 1.6 (P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
 Fora do escopo v1: arte, loja, chefes (ver P21), guardiões de temporada
 (Loira, Homem do Saco, Chupa-cabra, Cuca, ET de Varginha).
 
@@ -116,7 +116,8 @@ Antes de entrar, nesta ordem:
 3. Se `destino` tem **pegada** do Curupira: não entra, leva **1 (Tonto)**, movimento termina.
    Como o passo 2 vem antes, pegada com invasor vivo em cima dá **Bateu**, não Tonto.
    Pegada só existe em Mata ou Trilha, então nunca para quem entra no rio (puxão da Cobra).
-4. Entra em `destino` (evento `move`).
+4. Entra em `destino` (evento `move`; no puxão da Cobra o evento é `pull`, no lugar do
+   `move`, 4.9).
 5. Se `destino` tem **fogo** da Mula: leva **1 (Queimou)** e continua.
 6. Se `destino` é rio: se o invasor é **Garimpeiro** e a casa ainda não está suja, ela fica
    suja (evento `dirty` com `cells: [destino]`, 5.1); depois evento `splash`, movimento
@@ -125,6 +126,10 @@ Antes de entrar, nesta ordem:
 
 Um invasor derrotado no meio do movimento para na hora.
 Trilha não muda nada nesta regra: é casa de terra comum (seção 1).
+**Puxão da Cobra** (4.9): o destino é sempre uma casa de Rio já conferida como livre, então
+os passos 2, 3 e 5 nunca acontecem (sem Bateu, Tonto nem Queimou: pegada e fogo só existem
+em Mata ou Trilha) e o passo 6 sempre encerra (o Turista não desliza). Sem casa livre não
+há movimento nenhum (nem Bateu, nem `firm`).
 
 ---
 
@@ -339,13 +344,59 @@ Aquático (só fica em Rio, seção 2), **não direcional**, sem passivo (nada n
    da tabela na casa dele; `hit` mostra `-P` no invasor.
 
 ### 4.9 Cobra Grande — puxão e aperto (ordem 3)
-`R` = região de rio conectada (ortogonal) que contém a Cobra.
-1. **Puxão**: em ordem de leitura, cada invasor terrestre (exceto Tratorzão) numa casa
-   de terra (Mata ou Trilha) ortogonalmente vizinha a `R` é puxado para a primeira casa livre de `R`
-   vizinha a ele, testando cima, direita, baixo, esquerda. É um movimento normal
-   (regra 3.4), então pode encontrar fogo; pegadas não existem em rio.
-2. **Aperto**: cada invasor terrestre dentro de `R` leva `P`.
-3. **Drone** (5.3): não é puxado nem apertado; casa de `R` com drone não é livre.
+Aquática (só fica em Rio, seção 2), **não direcional**, sem passivo (nada na fase 0).
+1. **Região `R`** = as casas de Rio ligadas à casa da Cobra por Rio em vizinhança
+   ortogonal (inclui a casa dela). Depende **só do mapa**: guardiões (Iara, Galafuz),
+   invasores, drone e rio sujo não cortam nem ligam; Mata, Trilha, Pedra e borda separam;
+   diagonal não liga. Como só depende do mapa, `R` é a mesma do começo ao fim da ação.
+2. **Margem `M`** = as casas de terra (Mata ou Trilha) ortogonalmente vizinhas a alguma
+   casa de `R`. Pedra nunca é margem; terra só na diagonal de `R` não é margem. Invasor em
+   Rio nunca está na margem (um rio vizinho de `R` faz parte de `R`).
+3. **Puxão**: no começo da ação, fixa-se a lista dos invasores terrestres vivos em casas
+   de `M`, em **ordem de leitura da casa** (não na ordem da lista `id`). Para cada um, em
+   ordem:
+   1. **Destino** = a primeira das vizinhas ortogonais dele, testando **cima, direita, baixo,
+      esquerda**, que está em `R` e está **livre naquele momento**: sem guardião (nem a
+      própria Cobra, nem Iara/Galafuz) e sem invasor vivo (inclusive drone e quem já foi
+      puxado nesta ação). Fora do grid, Pedra e terra são puladas.
+   2. **Sem destino**: nada acontece com ele (sem Bateu, sem `firm`, sem evento).
+   3. **Com destino**: é um movimento (3.4) até o destino, com `pull` no lugar do `move`.
+      Tratorzão: `firm` (3.4.1), não sai, e o destino continua livre para os seguintes.
+      Os outros entram: `pull`; Garimpeiro em rio limpo: `dirty` (5.1.4); `splash`; fim do
+      movimento (Turista não desliza). Nunca há Bateu, Tonto nem Queimou (3.4, nota).
+   4. O puxão **não causa dano** (em Poder nenhum) e não gasta escudo; o escudo vai junto
+      com o invasor (5.2.4). Sair de pegada ou de fogo não faz nada. Como ninguém é ferido
+      nem derrotado no puxão, a lista fixada dá o mesmo que olhar casa a casa: o primeiro
+      puxado pode ocupar a casa que o seguinte queria.
+4. **Aperto**: depois de todos os puxões, percorrendo `R` em ordem de leitura, cada invasor
+   terrestre vivo que está naquela casa **naquele momento** (os que já estavam no rio e os
+   recém-puxados) leva `P` (evento `hit`, `source: "cobra"`). Vale para Tratorzão (que
+   começou no rio; sem `firm`), Turista, Garimpeiro e Influencer, em rio sujo ou não.
+   Escudo absorve 1 normalmente (em Poder 1 só `shield_block`). Influencer derrotado aqui:
+   os escudos que ele deu somem na hora (5.2.5), antes das casas seguintes de `R`.
+5. **Não afetados**: invasor fora de `R` ∪ `M` (outra região de rio e a margem dela,
+   diagonal de `R`); Tratorzão na margem (só `firm`, não leva aperto); **drone** (5.3): não
+   é puxado nem apertado, sem evento, mas ocupa a casa (casa de `R` com drone não é livre).
+6. **Rio sujo** não muda nada para a Cobra (região, destino, aperto); só a Iara o lê (5.1.6).
+7. **Ordem 3**: depois de Mula (1) e Caramelo (2), a Cobra vê as casas do momento: quem foi
+   empurrado para a margem é puxado; quem saiu dela escapa. Boto (4), Saci, Batatão,
+   Boitatá, Galafuz (8) e Iara (9) já veem o puxado no rio (Galafuz acerta; Iara afoga se o
+   rio estiver limpo).
+8. **Eventos**: `act` (sempre; `cells` = alcance, item 9). Depois, para cada invasor da
+   lista do puxão **com destino**, em ordem: `firm` (Tratorzão) ou `pull` (`id`, `from`,
+   `to`) → `dirty` (só Garimpeiro em rio limpo) → `splash` (`id`, `pos` = destino). Depois o
+   aperto, na ordem de `R`: `shield_block`, `hit`, `defeat`, `shield_lost` de cada casa.
+   Não há evento próprio do aperto. Sem invasor em `R` ∪ `M`: só o `act`.
+9. **Alcance** (`reach_cells` e `act.cells`) = (`R` sem a casa da Cobra) ∪ `M`, em ordem de
+   leitura, sem repetição (pode ser `[]`: Cobra cercada de Pedra e borda). Depende só do
+   mapa e da casa da Cobra: não depende de guardiões (`occ`), invasores nem sujeira. É
+   superconjunto de todo invasor que a ação move ou fere (contrato do solucionador): o
+   puxado começa em `M`; o apertado começou em `R` ou foi puxado de `M`. `shield_lost` fora
+   do alcance não é dano, movimento nem derrota (como no Boto).
+10. **Interface**: letra `CO`, cor verde provisória. Pré-visualização: as casas de
+    `act.cells` que são Rio (aperto) e as de terra (margem, puxão) com marcas diferentes.
+    Mensagem ao posicionar: `Cobra Grande posicionada.`. Na resolução: `act` mostra o
+    grito `Ssss!` na casa dela; `pull` mostra `Puxou!` em `to`; `hit` mostra `-P`.
 
 ### 4.10 Lobisomem — ataque em volta (ordem 10)
 Acerta as 8 casas vizinhas. Dano: `P` de dia, `3 × P` à noite. Não acerta drone.
@@ -371,7 +422,7 @@ Invasores parados em casas de fogo não queimam; só quem **entra** queima.
 | Lenhador Lenhoso | `lenhador` | 1 | 1 | — |
 | Grileiro de Terno | `grileiro` | 2 | 1 | — |
 | Turista do Pau de Selfie | `turista` | 2 | 1 | Desliza ao ser movido (3.4.7) |
-| Tratorzão do Desmate | `trator` | 3 | 1 | Não se move: empurrão e puxão geram `firm`, sem dano |
+| Tratorzão do Desmate | `trator` | 3 | 1 | Não se move: empurrão e puxão (com destino livre, 4.9) geram `firm`, sem dano |
 | Garimpeiro de Draga | `garimpeiro` | 2 | 2 | Suja o rio (5.1): fase 0, a casa de início (se for rio) e as de rio ortogonalmente vizinhas a ela; e cada rio em que ele entra |
 | Caçador de Drone | `drone` | 1 | 2 | **Voa** (5.3): só leva dano de Saci e Batatão; nunca se move; não fica "na água"; bloqueia movimento de outros (Bateu) |
 | Influencer do Mato | `influencer` | 1 | 3 | Fase 0: invasores ortogonalmente vizinhos ao início dele ganham escudo 1. Ao ser derrotado, os escudos não gastos que ele deu somem (evento `shield_lost`). Sem empilhar (5.2) |
@@ -462,7 +513,8 @@ Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invas
 Todo guardião posicionado (não passivo) emite `act` ao agir, mesmo sem efeito
 (`cells` pode ser `[]`). O Curupira (passivo) não emite `act`: emite `pegadas` na fase 0,
 antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"batatao"`,
-`"galafuz"`, `"iara"`, `"boto"`; o golpe do encantado sai com `"boto"`).
+`"galafuz"`, `"iara"`, `"boto"`, `"cobra"`; o golpe do encantado sai com `"boto"`; o
+aperto da Cobra, com `"cobra"`).
 
 | `kind` | Quando | Campos extras |
 | --- | --- | --- |
@@ -478,9 +530,9 @@ antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"bat
 | `shield_block` | escudo absorveu | — |
 | `shield_lost` | escudo não gasto removido porque o Influencer que o deu foi derrotado (logo depois do `defeat` dele, 5.2) | — (`id`/`pos` = quem perdeu) |
 | `move` | invasor andou | `from`, `to` |
-| `pull` | Cobra puxou | `from`, `to` |
-| `splash` | entrou no rio | — |
-| `firm` | Tratorzão não se mexe | — |
+| `pull` | Cobra puxou (no lugar do `move`; depois vêm `dirty`, se houver, e `splash`; 4.9) | `from`, `to` (sem `pos`) |
+| `splash` | entrou no rio | — (`pos` = casa de rio) |
+| `firm` | Tratorzão não se mexe (empurrão, ou puxão com destino livre, 4.9) | — |
 | `fire_trail` | Mula deixou fogo | `cells` |
 | `blaze` | Boitatá incendiou a trilha (logo após o `act`, só se `F` não vazia) | `cells` (ordem de leitura) |
 | `ricochet` | Batatão girou (no máximo um por Batatão) | `cell` (casa onde a bola estava ao girar: último passo, ou a do Batatão), `dir` (direção nova, 0–3) |

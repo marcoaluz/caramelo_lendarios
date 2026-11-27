@@ -168,7 +168,11 @@ func _draw() -> void:
 			for c in Rules.reach_cells(level, placements, p):
 				if p["type"] == "boto" and abs(c.x - p["cell"].x) + abs(c.y - p["cell"].y) > 3:
 					continue  # RULES 4.7 item 8: a faixa 4 não aparece
-				draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-2), col)
+				var cell_rect := Rect2(o + Vector2(c) * cs, Vector2(cs, cs))
+				if p["type"] == "cobra":
+					_draw_cobra_mark(c, cell_rect, col)
+				else:
+					draw_rect(cell_rect.grow(-2), col)
 	# pegadas do Curupira (pré-visualização e resolução; RULES 4.3)
 	for p in placements:
 		if p["type"] == "curupira":
@@ -219,6 +223,18 @@ func _draw() -> void:
 		var cpos := o + Vector2(0, cs * Rules.SIZE * 0.5 + fs * 0.35)
 		draw_string_outline(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, 10, Color(0, 0, 0, ca * 0.85))
 		draw_string(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, Color(1, 0.88, 0.3, ca))
+
+
+## Pré-visualização da Cobra (RULES 4.9 item 10): rio (aperto) preenchido; margem (puxão)
+## só com moldura e um ponto.
+func _draw_cobra_mark(c: Vector2i, r: Rect2, col: Color) -> void:
+	if Rules.tile(level, c) == Rules.RIO:
+		draw_rect(r.grow(-2), Color(col, 0.5))
+		return
+	var mark := col.lightened(0.7)
+	mark.a = 0.85
+	draw_rect(r.grow(-r.size.x * 0.1), mark, false, 4.0)
+	draw_circle(r.position + r.size * Vector2(0.8, 0.8), r.size.x * 0.06, mark)
 
 
 func _draw_guardian(p: Dictionary, o: Vector2, cs: float) -> void:

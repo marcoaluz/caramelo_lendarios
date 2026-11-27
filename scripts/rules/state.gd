@@ -127,19 +127,23 @@ func damage(e: Dictionary, dmg: int, kind: String, source: String = "") -> void:
 	var shield: int = escudos.get(e["id"], 0)
 	if shield > 0:
 		escudos[e["id"]] = shield - 1
-		emit("shield_block", {"id": e["id"], "pos": e["pos"]})
+		if record_events:
+			emit("shield_block", {"id": e["id"], "pos": e["pos"]})
 		dmg -= 1
 		if dmg <= 0:
 			return
 	e["hp"] -= dmg
-	var data := {"id": e["id"], "dmg": dmg, "hp": max(e["hp"], 0), "pos": e["pos"]}
-	if kind == "hit":
-		data["source"] = source
-	emit(kind, data)
+	# Os eventos só são montados se vão ser gravados (emit não faria nada; P11, desempenho).
+	if record_events:
+		var data := {"id": e["id"], "dmg": dmg, "hp": max(e["hp"], 0), "pos": e["pos"]}
+		if kind == "hit":
+			data["source"] = source
+		emit(kind, data)
 	combo += 1
 	if e["hp"] <= 0:
 		e["alive"] = false
-		emit("defeat", {"id": e["id"], "pos": e["pos"]})
+		if record_events:
+			emit("defeat", {"id": e["id"], "pos": e["pos"]})
 		_drop_shields(e)
 
 
@@ -159,7 +163,8 @@ func _drop_shields(e: Dictionary) -> void:
 func move(e: Dictionary, dir: Vector2i, kind := "move") -> void:
 	var row: Dictionary = Enemies.ENEMIES[e["type"]]
 	if row["immovable"]:
-		emit("firm", {"id": e["id"], "pos": e["pos"]})
+		if record_events:
+			emit("firm", {"id": e["id"], "pos": e["pos"]})
 		return
 	if row["flying"]:
 		return
@@ -171,7 +176,8 @@ func move(e: Dictionary, dir: Vector2i, kind := "move") -> void:
 		if pegadas.has(nxt):
 			damage(e, 1, "tonto")
 			return
-		emit(kind, {"id": e["id"], "from": e["pos"], "to": nxt})
+		if record_events:
+			emit(kind, {"id": e["id"], "from": e["pos"], "to": nxt})
 		e["pos"] = nxt
 		if fogo.has(nxt):
 			damage(e, 1, "burn")
@@ -180,8 +186,10 @@ func move(e: Dictionary, dir: Vector2i, kind := "move") -> void:
 		if Grid.tile(level, nxt) == Grid.RIO:
 			if row["dirties_river"] and not sujo.has(nxt):  # RULES 5.1 item 4
 				sujo[nxt] = true
-				emit("dirty", {"id": e["id"], "pos": nxt, "cells": [nxt]})
-			emit("splash", {"id": e["id"], "pos": nxt})
+				if record_events:
+					emit("dirty", {"id": e["id"], "pos": nxt, "cells": [nxt]})
+			if record_events:
+				emit("splash", {"id": e["id"], "pos": nxt})
 			return
 		if not row["slides"]:
 			return

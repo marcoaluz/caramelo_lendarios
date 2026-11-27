@@ -292,6 +292,7 @@ func _rebuild_hand() -> void:
 		var b := _button("", func(): _select(gtype))
 		b.toggle_mode = true
 		b.custom_minimum_size = Vector2(190, 76)
+		b.add_theme_font_size_override("font_size", 26)  # 3 nomes longos cabem em uma linha
 		b.add_theme_color_override("font_color", _gcolor(gtype).lightened(0.35))
 		hand_buttons[gtype] = b
 		hand_box.add_child(b)
@@ -519,11 +520,15 @@ func _animate(events: Array) -> void:
 					board.show_combo(combo)
 				board.queue_redraw()
 				await _wait(STEP)
-			"move":
+			"move", "pull":
+				if ev["kind"] == "pull":  # RULES 4.9 item 10
+					board.add_floater("Puxou!", Vector2(ev["to"]), Color(0.6, 1.0, 0.75), 28)
 				var e: Dictionary = board.enemy(ev["id"])
 				var tw := create_tween()
 				tw.tween_method(func(v: Vector2): e["vis"] = v; board.queue_redraw(), Vector2(ev["from"]), Vector2(ev["to"]), 0.14)
 				await tw.finished
+				if ev["kind"] == "pull":
+					await _wait(STEP * 0.6)  # o "Puxou!" sobe antes do "Splash!" na mesma casa
 			"splash":
 				board.add_floater("Splash!", Vector2(ev["pos"]), Color(0.5, 0.85, 1.0), 28)
 				await _wait(STEP * 0.6)

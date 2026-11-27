@@ -22,7 +22,7 @@ const BASE_WINS := {
 	3: [3, 1, 1, 1, 19, 1, 1, 63, 71, 84],
 }
 const ENEMY_TYPES := ["lenhador", "grileiro", "turista", "trator"]
-const HAND_TYPES := ["caramelo", "saci", "iara", "boitata", "curupira", "galafuz", "boto"]
+const HAND_TYPES := ["caramelo", "saci", "iara", "boitata", "curupira", "galafuz", "boto", "cobra"]
 ## O sorteio da mão usa só os 4 primeiros (a seed fixa dá os mesmos mapas de antes do Curupira);
 ## o Curupira entra por `with_curupira`, sem consumir o gerador.
 const DRAWN_HAND_TYPES := 4
@@ -479,7 +479,8 @@ func test_touch_cobre_tudo_que_a_acao_altera() -> void:
 	# como em test_acao_so_altera_invasores_no_alcance (feridos, derrotados, fora do início).
 	var types: Array = Rules._touch.keys()
 	ok(types.has("boto"), "guardiões com touch: %s" % str(types))
-	var bodies := FileAccess.get_file_as_string("res://scripts/rules/actions.gd")
+	# CRLF (Windows) normalizado: o recorte do corpo procura "\n\n\n".
+	var bodies := FileAccess.get_file_as_string("res://scripts/rules/actions.gd").replace("\r\n", "\n")
 	for gtype in types:
 		var at := bodies.find("static func touch_%s(" % gtype)
 		var body := bodies.substr(at, bodies.find("\n\n\n", at) - at)
@@ -865,3 +866,284 @@ func test_idle_caramelo_garante_acao_nula() -> void:
 					elif not nothing:
 						busy_seen += 1
 	ok(idle_seen > 100 and busy_seen > 100, "casos dos dois tipos (%d parados, %d com efeito)" % [idle_seen, busy_seen])
+
+
+# ---------------------------------------------------------------- P11: Cobra Grande e teto de dano
+
+## Fase sorteada do P11: rio grande (retângulo 2x2 a 3x3 e um braço), pedras, todos os tipos de
+## invasor, metade deles colada no rio (margem). Gerador próprio (não mexe nos outros testes).
+const P11_ENEMY_TYPES := ["lenhador", "grileiro", "turista", "trator", "garimpeiro", "drone", "influencer"]
+
+
+func _rand_cobra_level(rng: RandomNumberGenerator, hand: Array, rocks: Vector2i, n_enemies: int) -> Dictionary:
+	var grid := []
+	for y in 6:
+		grid.append([".", ".", ".", ".", ".", "."])
+	var w := rng.randi_range(2, 3)
+	var h := rng.randi_range(2, 3)
+	var x0 := rng.randi_range(0, 6 - w)
+	var y0 := rng.randi_range(0, 6 - h)
+	for y in h:
+		for x in w:
+			grid[y0 + y][x0 + x] = "~"
+	var c := Vector2i(x0, y0)
+	for i in rng.randi_range(0, 4):
+		c += Rules.ORTHO[rng.randi() % 4]
+		c = Vector2i(clampi(c.x, 0, 5), clampi(c.y, 0, 5))
+		grid[c.y][c.x] = "~"
+	for i in rng.randi_range(rocks.x, rocks.y):
+		grid[rng.randi_range(0, 5)][rng.randi_range(0, 5)] = "#"
+	for i in rng.randi_range(0, 2):
+		var t := Vector2i(rng.randi_range(0, 5), rng.randi_range(0, 5))
+		if grid[t.y][t.x] == ".":
+			grid[t.y][t.x] = "="
+	var enemies := []
+	var used := {}
+	for n in n_enemies:
+		var etype: String = P11_ENEMY_TYPES[rng.randi() % P11_ENEMY_TYPES.size()]
+		for k in 100:
+			var e := Vector2i(rng.randi_range(0, 5), rng.randi_range(0, 5))
+			if used.has(e) or grid[e.y][e.x] == "#":
+				continue
+			var near := false
+			for d in Rules.ORTHO:
+				var nb: Vector2i = e + d
+				if Rules.inside(nb) and grid[nb.y][nb.x] == "~":
+					near = true
+			if n % 2 == 0 and not near and k < 60:  # metade na margem (ou no rio colado nela)
+				continue
+			used[e] = true
+			enemies.append({"type": etype, "x": e.x, "y": e.y})
+			break
+	var rows := []
+	for y in 6:
+		rows.append("".join(grid[y]))
+	return {"name": "sorteada p11", "map": rows, "enemies": enemies, "hand": hand, "par": 1, "period": "dia"}
+
+
+func test_max_dmg_e_teto_da_vida_perdida_numa_acao() -> void:
+	# Contrato de max_dmg_<id> usado pela otimização 9 (Rules._search_inc (l) e Rules._hopeless):
+	# numa ação (num passivo, na fase 0 dele), com qualquer casa, ocupação e estado que as regras
+	# produzem, um invasor perde no máximo max_dmg_<id>(Poder, tipo) de vida (-1 = sem teto); quem
+	# começa com mais vida que o teto termina vivo. Estados sorteados: rio grande, invasores
+	# feridos, derrotados e fora do início, pegadas em Mata/Trilha, ocupação com outros guardiões.
+	var types: Array = Rules._max_dmg.keys()
+	for g in ["cobra", "saci", "curupira", "caramelo", "iara", "galafuz", "boto", "boitata", "batatao"]:
+		ok(types.has(g), "max_dmg_%s existe (guardiões com teto: %s)" % [g, str(types)])
+	var bodies := FileAccess.get_file_as_string("res://scripts/rules/actions.gd").replace("\r\n", "\n")
+	for gtype in types:  # o teto só depende de Poder e tipo: não olha estado, ocupação nem casa
+		var at := bodies.find("static func max_dmg_%s(" % gtype)
+		var body := bodies.substr(at, bodies.find("\n\n\n", at) - at)
+		for bad in ["st.", "occ", "placements", "cell"]:
+			ok(not body.contains(bad), "max_dmg_%s usa '%s'" % [gtype, bad])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 111111
+	var checked := 0
+	var tight := 0
+	var spared := 0
+	var phase0_checked := 0
+	for k in 900:
+		var gtype: String = types[k % types.size()]
+		var lv := _rand_cobra_level(rng, [gtype], Vector2i(0, 5), 2 + k % 5)
+		var free: Array = []
+		for y in 6:
+			for x in 6:
+				if lv["map"][y][x] != "#":
+					free.append(Vector2i(x, y))
+		var pw := rng.randi_range(1, 3)
+		var st := ResolveState.new(lv, [], pw)
+		st.enemies = Rules.new_enemies(lv)
+		Rules._run_phase0_enemies(st)  # sujo e escudos, como na resolução
+		var taken := {}
+		for e in st.enemies:
+			if rng.randi() % 3 == 0:
+				var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+				if not taken.has(c):
+					e["pos"] = c
+			taken[e["pos"]] = true
+			e["hp"] = rng.randi_range(1, 4)
+			if rng.randi() % 6 == 0:
+				e["alive"] = false
+		for i in rng.randi_range(0, 4):  # pegadas só em Mata/Trilha (as que phase0_curupira escreve)
+			var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+			if Rules.tile(lv, c) != Rules.RIO:
+				st.pegadas[c] = true
+		var spots: Array = []
+		for c in free:
+			if not taken.has(c) and Rules._cell_error(lv, gtype, c) == "":
+				spots.append(c)
+		if spots.is_empty():
+			continue
+		var p := {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var occ := {p["cell"]: true}
+		for i in rng.randi_range(0, 3):
+			var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+			if not taken.has(c):
+				occ[c] = true
+		st.placements = [p]
+		st.occ = occ
+		var before: Array = st.enemies.duplicate(true)
+		if Rules._phase0.has(gtype):
+			var fp: Callable = Rules._phase0[gtype]
+			fp.call(st, p)
+			# Contrato de phase0_<id> de passivo (Rules._search_inc (d)): não altera invasores.
+			eq(str(st.enemies), str(before), "phase0_%s alterou invasores, mapa %s" % [gtype, str(lv["map"])])
+			phase0_checked += 1
+		else:
+			Rules._act_with(st, p, Rules._reach_of(lv, occ, p))
+		var fn: Callable = Rules._max_dmg[gtype]
+		for i in before.size():
+			var b: Dictionary = before[i]
+			var a: Dictionary = st.enemies[i]
+			if not b["alive"]:
+				continue
+			var cap: int = fn.call(pw, b["type"])
+			if cap < 0:
+				continue
+			checked += 1
+			var lost: int = int(b["hp"]) - int(a["hp"])
+			var where := "%s em %s, Poder %d, %s -> %s, mapa %s" % [gtype, str(p["cell"]), pw, str(b), str(a), str(lv["map"])]
+			ok(lost <= cap, "perdeu %d > teto %d: %s" % [lost, cap, where])
+			if b["hp"] > cap:
+				ok(a["alive"], "teto %d menor que a vida e mesmo assim caiu: %s" % [cap, where])
+			if cap > 0 and lost == cap:
+				tight += 1
+			if cap == 0:
+				spared += 1
+	ok(checked > 1500 and tight > 150 and spared > 100, "casos (%d com teto, %d no teto, %d com teto 0)" % [checked, tight, spared])
+	ok(phase0_checked > 50, "fases 0 de passivo conferidas (%d)" % phase0_checked)
+
+
+## Mãos do teste abaixo: a Cobra sozinha, repetida, antes e depois de quem age (Caramelo, que
+## empurra para a margem; Boto, never_clears; Saci e Batatão, que acertam o drone; Iara e
+## Galafuz, no mesmo rio), com o Curupira (passivo) e três de 3.
+const P11_HANDS := [
+	["cobra"], ["cobra", "saci"], ["caramelo", "cobra"], ["cobra", "iara"], ["cobra", "galafuz"],
+	["cobra", "boto"], ["curupira", "cobra"], ["cobra", "cobra"], ["cobra", "batatao"],
+	["caramelo", "cobra", "saci"], ["cobra", "boto", "iara"], ["curupira", "caramelo", "cobra"],
+]
+
+
+func test_solve_rapido_igual_a_busca_direta_com_cobra() -> void:
+	# P11: rio grande, onde R + M cobre quase o mapa e as podas por alcance cortam pouco; as
+	# podas da Cobra (touch_cobra, otimização 8) e o teto de dano (otimização 9) entram aqui.
+	# Compara com a busca direta (by_size, par, count, exemplo, limit) e com FORCE_REPLAY.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261127
+	var wins := 0
+	var three_wins := 0
+	var hopeless := 0
+	var beyond := 0
+	for k in 36:
+		var hand: Array = P11_HANDS[k % P11_HANDS.size()]
+		var three := hand.size() > 2
+		var lv := _rand_cobra_level(rng, hand, Vector2i(7, 11) if three else Vector2i(1, 5), 1 + k % 4)
+		var power: Variant = 1 + k % 3
+		if k % 5 == 4:
+			power = {"cobra": 2, "saci": 1, "caramelo": 3}
+		var direct: Dictionary = Rules._solve(lv, power, 99, 0, Rules.SEARCH_DIRECT)
+		var fast := Rules.solve(lv, power)
+		var where := "sorteada %d (mapa %s, mão %s, invasores %s, Poder %s)" % [k, str(lv["map"]), str(hand), str(lv["enemies"]), str(power)]
+		eq(str(fast["by_size"]), str(direct["by_size"]), "by_size, " + where)
+		eq(fast["par"], direct["par"], "par, " + where)
+		eq(fast["count"], direct["count"], "count, " + where)
+		eq(str(fast["example"]), str(direct["example"]), "exemplo, " + where)
+		var forced: Dictionary = Rules._solve(lv, power, 99, 0, Rules.SEARCH_FORCE_REPLAY)
+		eq(str(forced), str(direct), "refazendo = direto, " + where)
+		var tot := _total(direct)
+		wins += tot
+		if three:
+			three_wins += tot
+		if tot > 1:
+			var lim := rng.randi_range(1, tot - 1)
+			var cut := Rules.solve(lv, power, 99, lim)
+			eq(_total(cut), lim, "limit %d, %s" % [lim, where])
+			eq(str(cut["example"]), str(direct["example"]), "limit %d mesmo exemplo, %s" % [lim, where])
+		# As podas novas acontecem (mão inteira, na ordem de ação):
+		var ctx = Rules._new_ctx(lv, power, 0, Rules.SEARCH_FAST)
+		var sorted: Array = hand.duplicate()
+		sorted.sort_custom(func(a, b): return Rules.order_index(a) < Rules.order_index(b))
+		if Rules._hopeless(ctx, sorted):
+			hopeless += 1
+		elif Rules._beyond_cap(ctx, ctx.base0, sorted[sorted.size() - 1]):
+			beyond += 1
+	ok(wins > 100 and three_wins > 0, "há vitórias para comparar (%d; %d com mão de 3)" % [wins, three_wins])
+	ok(hopeless > 3 and beyond > 3, "podas do teto exercitadas (%d mãos sem saída, %d com o último sem teto)" % [hopeless, beyond])
+
+
+func test_act_class_mesma_acao_na_mesma_classe() -> void:
+	# Contrato de act_class_<id> usado pela otimização 10 (Rules._search_inc (m)): reach_<id> não
+	# pergunta a ocupação; e duas casas da mesma classe, a partir do mesmo estado, com a ocupação
+	# só diferente nelas, dão a mesma ação (mesmas perguntas, mesmo estado) se nenhuma das duas foi
+	# perguntada. Estados sorteados como no teste de max_dmg (rio grande, pegadas, feridos).
+	var types: Array = Rules._act_class.keys()
+	ok(types.has("cobra"), "guardiões com act_class: %s" % str(types))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 121212
+	var same := 0
+	var asked := 0
+	var changed := 0
+	for k in 500:
+		var gtype: String = types[k % types.size()]
+		var lv := _rand_cobra_level(rng, [gtype], Vector2i(0, 5), 2 + k % 5)
+		var free: Array = []
+		for y in 6:
+			for x in 6:
+				if lv["map"][y][x] != "#":
+					free.append(Vector2i(x, y))
+		var st := ResolveState.new(lv, [], rng.randi_range(1, 3))
+		st.enemies = Rules.new_enemies(lv)
+		Rules._run_phase0_enemies(st)
+		var taken := {}
+		for e in st.enemies:
+			if rng.randi() % 3 == 0:
+				var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+				if not taken.has(c):
+					e["pos"] = c
+			taken[e["pos"]] = true
+			e["hp"] = rng.randi_range(1, 3)
+			if rng.randi() % 6 == 0:
+				e["alive"] = false
+		var spots: Array = []
+		for c in free:
+			if not taken.has(c) and Rules._cell_error(lv, gtype, c) == "":
+				spots.append(c)
+		if spots.size() < 2:
+			continue
+		var p1 := {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var fn: Callable = Rules._act_class[gtype]
+		var mates: Array = []
+		for c in spots:
+			if c != p1["cell"] and fn.call(lv, {"type": gtype, "cell": c, "dir": 0}) == fn.call(lv, p1):
+				mates.append(c)
+		if mates.is_empty():
+			continue
+		var p2 := {"type": gtype, "cell": mates[rng.randi_range(0, mates.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var others := {}
+		for i in rng.randi_range(0, 3):
+			var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+			if not taken.has(c) and c != p1["cell"] and c != p2["cell"]:
+				others[c] = true
+		var runs: Array = []
+		for p in [p1, p2]:
+			var s2 := ResolveState.new(lv, [p], st.power)
+			s2.copy_from(st)
+			s2.placements = [p]
+			var view := ResolveState.OccView.new()
+			view.cells = others.duplicate()
+			view.cells[p["cell"]] = true
+			s2.occ = view
+			var reach := Rules._reach_of(lv, view, p)
+			eq(view.reads.size(), 0, "reach_%s perguntou a ocupação, mapa %s" % [gtype, str(lv["map"])])
+			Rules._act_with(s2, p, reach)
+			runs.append([view.reads, str([s2.enemies, s2.escudos, s2.shield_by, s2.sujo, s2.pegadas, s2.combo])])
+		var q1: Dictionary = runs[0][0]
+		if q1.has(p1["cell"]) or q1.has(p2["cell"]):
+			asked += 1
+			continue
+		same += 1
+		eq(str(runs[1][0].keys()), str(q1.keys()), "perguntas diferentes na mesma classe: %s e %s, mapa %s" % [str(p1["cell"]), str(p2["cell"]), str(lv["map"])])
+		eq(runs[1][1], runs[0][1], "estado diferente na mesma classe: %s e %s, mapa %s" % [str(p1["cell"]), str(p2["cell"]), str(lv["map"])])
+		if runs[0][1] != str([st.enemies, st.escudos, st.shield_by, st.sujo, st.pegadas, st.combo]):
+			changed += 1
+	ok(same > 150 and changed > 50 and asked > 10, "casos (%d comparados, %d com efeito, %d com casa perguntada)" % [same, changed, asked])

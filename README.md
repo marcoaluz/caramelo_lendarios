@@ -2,7 +2,7 @@
 
 Puzzle tático por turnos: posicione os guardiões num grid 6×6, aperte **Resolver**
 e assista à reação em cadeia que expulsa os invasores. Hoje estão implementados
-Curupira, Caramelo, Boto, Saci, Batatão, Boitatá, Galafuz e Iara, com as 20 fases do
+Curupira, Caramelo, Cobra Grande, Boto, Saci, Batatão, Boitatá, Galafuz e Iara, com as 20 fases do
 Capítulo 1 (A Mata); o Capítulo 2 (O Rio) ainda não tem fases próprias.
 Feito em **Godot 4.7** (GDScript), arte provisória em formas e letras.
 
@@ -22,7 +22,7 @@ O objetivo deste protótipo é responder a uma pergunta só:
 - Toque em outro guardião já posicionado para devolvê-lo à mão.
 - As casas coloridas mostram o alcance de cada guardião antes de resolver.
 - Regras de posição: **um guardião por linha e por coluna**; a Iara só fica no rio; ninguém fica na pedra.
-- Os guardiões agem sempre na ordem **Caramelo → Boto → Saci → Batatão → Boitatá → Galafuz → Iara** (campo `order` em `scripts/data/guardians.gd`). O Curupira é passivo: as pegadas já valem antes da primeira ação. Mula sem Cabeça, Cobra Grande, Lobisomem e Mãe-de-Ouro ainda não estão implementados.
+- Os guardiões agem sempre na ordem **Caramelo → Cobra Grande → Boto → Saci → Batatão → Boitatá → Galafuz → Iara** (campo `order` em `scripts/data/guardians.gd`). O Curupira é passivo e fica fora da ordem: as pegadas já valem antes da primeira ação. Mula sem Cabeça, Lobisomem e Mãe-de-Ouro ainda não estão implementados.
 
 | Guardião | Ação |
 | --- | --- |
@@ -33,6 +33,7 @@ O objetivo deste protótipo é responder a uma pergunta só:
 | Galafuz | Aquático, não direcional. Só fica no rio. Acerta todo invasor terrestre que está em qualquer casa de rio (suja ou não), com 1 de dano. |
 | Boitatá | Terrestre, não direcional. Incendeia a trilha (`=`) alcançável a partir das casas de trilha ortogonalmente vizinhas a ele; invasores terrestres nessas casas levam 2× o dano. |
 | Batatão | Terrestre, não direcional. Lança uma bola de fogo que percorre a linha ou, se bater numa pedra, gira 90° no sentido horário e segue; para na 2ª pedra, em guardião ou na borda. Dá 1 de dano em cada casa por onde passa, incluindo invasores. |
+| Cobra Grande | Aquática, não direcional. Só fica no rio. Puxa para o rio da sua região (rios ligados por rio, sem pedra ou terra no meio) os invasores terrestres da margem que tiverem casa livre nele; depois dá dano `P` em todo invasor terrestre que está nessa região, inclusive os puxados. O puxão não causa dano; drone não é afetado. |
 | Boto | Terrestre, não direcional. Encanta o invasor terrestre mais próximo, a até 3 casas (distância Manhattan). O encantado golpeia os invasores terrestres nas 4 casas ortogonais vizinhas a ele, com dano igual ao Poder; o próprio encantado não leva dano. O encanto dura só a ação. Sem invasor a até 3 casas, não acontece nada. |
 
 | Terreno | Símbolo | Regra |

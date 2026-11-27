@@ -1,5 +1,12 @@
 # Changelog
 
+## P11 — Cobra Grande (2026-11-27)
+- Cobra Grande (aquática, não direcional, ordem 3) detalhada na RULES 4.9: puxa para o rio da sua região os invasores terrestres da margem que têm casa livre nele e depois aperta com `P` todo invasor terrestre da região, com eventos `pull` ("Puxou!"), `act` e `hit`
+- Pré-visualização de alcance distingue rio (aperto) e margem (puxão)
+- Solucionador muito mais rápido com contratos `touch_cobra`, `max_dmg_<id>`, `act_class_<id>` e memória de geometria por casa (`docs/DECISOES.md`, P11): pior caso de mão de 4 em rio grande de 272,7 s para 2,7 s, com resultados idênticos
+- Fases sandbox `cobra_1` e `cobra_2`; novo `tests/test_cobra.gd` (25 testes)
+- Suíte com 322 testes e 42 fases; gate `tools/check_all.sh` com `GATE: OK`; `playtest` das 2 fases da Cobra com vitória; revisor `APROVADO` na 1ª revisão
+
 ## P10 — Boto + Caçador de Drone (voo) (2026-11-27)
 - Boto (terrestre, não direcional, ordem 4) detalhado na RULES 4.7: encanta o invasor terrestre mais próximo até distância Manhattan 3 e, no golpe, fere os vizinhos ortogonais; o encanto dura só a ação, com eventos `charm` e textos "Encantado!" e "Ninguém perto!"
 - Caçador de Drone (voa, vida 1) detalhado na RULES 5.3: só Saci e Batatão o acertam, nunca se move nem entra no rio, e bloqueia a casa; o latido do Caramelo não fere nem empurra drone

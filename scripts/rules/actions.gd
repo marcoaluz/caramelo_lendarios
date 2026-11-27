@@ -2,6 +2,9 @@ extends RefCounted
 ## Ações dos guardiões (RULES 4). Uma dupla reach_<id>/act_<id> por guardião;
 ## o despacho por tabela fica em scripts/rules.gd. Puro e determinístico.
 ## Passivos usam phase0_<id>(st, p); invasores com passivo, phase0_enemy_<id>(st, e).
+## phase0_<id> de guardião passivo não altera invasores (casa, vida, vivo), com qualquer ocupação:
+## só marca o mapa (pegadas). O solucionador depende disso (Rules, otimização 4 depois de um
+## passivo, _search_inc (d)); tests/test_solver.gd confere.
 ## idle_<id>(level, enemy_cells, p) é opcional e só serve à poda do solucionador.
 ## Ocupação: `occ` (em reach_<id> e st.occ) pode ser Dictionary ou ResolveState.OccView;
 ## só pergunte `occ.has(c)`. Ações não leem `st.placements` (o solucionador roda ações com
@@ -10,7 +13,7 @@ extends RefCounted
 ## quando a ação começa, estão numa casa de `cells` (o reach_<id> com a mesma ocupação).
 ## E reach_<id>(level, occ, p) ⊆ reach_<id>(level, {}, p): outros guardiões só encurtam o
 ## alcance. O solucionador depende dos dois (Rules, otimização 6); tests/test_solver.gd confere.
-## touch_<id>(st, p) é opcional (P10, hoje só o Boto, de alcance largo): com o estado `st` do
+## touch_<id>(st, p) é opcional (P10; hoje Boto e Cobra, de alcance largo): com o estado `st` do
 ## começo da ação, as casas cujos invasores act_<id> pode alterar (dano, movimento, derrota),
 ## com QUALQUER ocupação. Não lê `occ` nem placements e não escreve em `st`. Pode ser bem menor
 ## que reach_<id>, porque olha os invasores do momento. Usada só nas podas (Rules, otimização 8);
@@ -19,6 +22,18 @@ extends RefCounted
 ## os invasores derrotados se começou com algum vivo (qualquer p, ocupação e estado). Então esse
 ## guardião só "fecha" uma fase que já estava ganha antes dele (Rules, otimização 8 (k));
 ## tests/test_solver.gd confere.
+## act_class_<id>(level, p) é opcional (P11, hoje só a Cobra): act_<id> só depende de `p` (e do
+## `cells` que recebe) por meio dessa classe, e reach_<id> não pergunta a ocupação. Dois
+## posicionamentos com a mesma classe, a partir do mesmo estado, fazem exatamente a mesma ação
+## (mesmas perguntas, mesmo estado final) sempre que as perguntas de ocupação (occ.has) da ação
+## tiverem as mesmas respostas. Usada só nas podas (Rules, otimização 10); tests/test_solver.gd
+## confere.
+## max_dmg_<id>(power, etype) -> int é opcional (P11): teto da vida que um invasor do tipo `etype`
+## perde numa act_<id> (num passivo, na phase0_<id>) com o Poder `power` daquele guardião, com
+## qualquer casa, ocupação e estado que as regras produzem; -1 = sem teto. Dano só sai de
+## st.damage, que tira no máximo o dano pedido (escudo só reduz) e derruba só quando a vida chega a
+## 0; nenhuma regra cura. Então quem começa a ação com vida > teto termina vivo. Usada só nas
+## podas (Rules, otimização 9); tests/test_solver.gd confere.
 ## Fase 0 de invasor: phase0_enemy_<id>(st, e) não depende dos guardiões: não chama
 ## `st.occ.has`, nem `st.is_free`/`st.move` (que perguntam a ocupação), nem lê placements; só
 ## mapa, invasores e o estado que a fase 0 escreve (sujo, escudos...). O solucionador a roda
@@ -27,6 +42,34 @@ extends RefCounted
 
 const Grid = preload("res://scripts/rules/grid.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
+
+
+# ---------------------------------------------------------------- auxiliares
+
+## Casas de um conjunto (Vector2i -> true) em ordem de leitura (RULES 1).
+static func _reading_order(cell_set: Dictionary) -> Array:
+	var cells := []
+	for y in Grid.SIZE:
+		for x in Grid.SIZE:
+			if cell_set.has(Vector2i(x, y)):
+				cells.append(Vector2i(x, y))
+	return cells
+
+
+## Invasores terrestres vivos nas casas de `cells`, na ordem das casas. Em cada casa vale o
+## mesmo invasor de st.enemy_at (o 1o vivo da lista nela); o mapa casa -> invasor é montado uma
+## vez (P11, desempenho) e nada muda no estado enquanto a lista é feita.
+static func _land_enemies_in(st: ResolveState, cells: Array) -> Array:
+	var at := {}
+	for e in st.enemies:
+		if e["alive"] and not at.has(e["pos"]):
+			at[e["pos"]] = e
+	var out := []
+	for c in cells:
+		var e: Dictionary = at.get(c, {})
+		if not e.is_empty() and not Enemies.ENEMIES[e["type"]]["flying"]:
+			out.append(e)
+	return out
 
 
 # ---------------------------------------------------------------- Caramelo (RULES 4.1)
@@ -72,6 +115,13 @@ static func idle_caramelo(level: Dictionary, enemy_cells: Dictionary, p: Diction
 	return true
 
 
+## Contrato max_dmg_<id> (cabeçalho). Drone: 0. Prova: act_caramelo pula quem voa (sem dano, sem
+## empurrão), e Bateu/Tonto/Queimou de um empurrão só ferem quem está sendo movido (ResolveState.move),
+## nunca o drone em que ele bate. Terrestre: sem teto aqui (-1; o empurrão pode somar ambiente).
+static func max_dmg_caramelo(_power: int, etype: String) -> int:
+	return 0 if Enemies.ENEMIES[etype]["flying"] else -1
+
+
 # ---------------------------------------------------------------- Saci (RULES 4.2)
 
 ## Quatro diagonais, até 2 casas; o raio para em pedra ou borda.
@@ -93,6 +143,12 @@ static func act_saci(st: ResolveState, _p: Dictionary, cells: Array) -> void:
 		var e := st.enemy_at(c)
 		if not e.is_empty():
 			st.damage(e, pw, "hit", "saci")
+
+
+## Contrato max_dmg_<id> (cabeçalho): P, inclusive no drone. Prova: as casas de reach_saci são
+## distintas, ninguém se move na ação e cada casa dá um damage(P) no invasor dela: no máximo um por invasor.
+static func max_dmg_saci(power: int, _etype: String) -> int:
+	return power
 
 
 # ---------------------------------------------------------------- Batatão (RULES 4.4)
@@ -165,6 +221,165 @@ static func idle_batatao(level: Dictionary, enemy_cells: Dictionary, p: Dictiona
 		if enemy_cells.has(c):
 			return false
 	return true
+
+
+## Contrato max_dmg_<id> (cabeçalho): P, inclusive no drone. Prova: ninguém se move na ação e cada
+## passo dá um damage(P) no invasor da casa. Os passos não repetem casa: até o giro a bola anda em
+## linha reta; depois do giro (no máximo um) anda na perpendicular a partir da casa onde girou, que
+## é a última do 1o trecho, então nunca volta a uma casa já pisada.
+static func max_dmg_batatao(power: int, _etype: String) -> int:
+	return power
+
+
+# ---------------------------------------------------------------- Cobra Grande (RULES 4.9)
+
+## R: a casa da Cobra e o Rio ortogonalmente ligado a ela, em ordem de leitura. Só o mapa conta.
+static func _cobra_region(level: Dictionary, cell: Vector2i) -> Array:
+	var seen := {cell: true}
+	var stack: Array = [cell]
+	while not stack.is_empty():
+		var c: Vector2i = stack.pop_back()
+		for d in Grid.ORTHO:
+			var n: Vector2i = c + d
+			if Grid.inside(n) and Grid.tile(level, n) == Grid.RIO and not seen.has(n):
+				seen[n] = true
+				stack.append(n)
+	return _reading_order(seen)
+
+
+## M: casas de terra (Mata ou Trilha) ortogonalmente vizinhas a `region`, em ordem de leitura.
+static func _cobra_margin(level: Dictionary, region: Array) -> Array:
+	var seen := {}
+	for c in region:
+		for d in Grid.ORTHO:
+			var n: Vector2i = c + d
+			if not Grid.inside(n):
+				continue
+			var t := Grid.tile(level, n)
+			if t == Grid.MATA or t == Grid.TRILHA:
+				seen[n] = true
+	return _reading_order(seen)
+
+
+## Geometria da Cobra numa casa: {region, region_set, margin, margin_set, reach} (R e M em
+## ordem de leitura, R e M como conjuntos, e o alcance). Tudo vem de _cobra_region e
+## _cobra_margin, que só leem level["map"] e a casa (RULES 4.9 itens 1, 2 e 9). Guardar o
+## resultado por (mapa inteiro, casa) não muda nada: mesma entrada, mesma saída. É só
+## desempenho (P11): o flood fill custava ~400 us por ação e o solucionador age a Cobra centenas
+## de milhares de vezes. Quem recebe estes Arrays/Dictionaries só lê; o que sai para fora
+## (reach_cobra) é uma cópia. Até COBRA_CACHE_MAX mapas (o gerador testa muitos); ao passar, esvazia.
+## Atalho: o último mapa (cópia, comparada por conteúdo) e as casas dele, sem montar a chave.
+static var _cobra_cache := {}
+static var _last_rows: Array = []
+static var _last_by_cell := {}
+const COBRA_CACHE_MAX := 256
+
+
+static func _cobra_geo(level: Dictionary, cell: Vector2i) -> Dictionary:
+	var rows: Array = level["map"]
+	var by_cell: Dictionary
+	if rows == _last_rows:  # Array == compara o conteúdo
+		by_cell = _last_by_cell
+	else:
+		var key := "|".join(PackedStringArray(rows))
+		by_cell = _cobra_cache.get(key, {})
+		if by_cell.is_empty():
+			if _cobra_cache.size() >= COBRA_CACHE_MAX:
+				_cobra_cache.clear()
+			_cobra_cache[key] = by_cell
+		_last_rows = rows.duplicate()
+		_last_by_cell = by_cell
+	if by_cell.has(cell):
+		return by_cell[cell]
+	var region := _cobra_region(level, cell)
+	var margin := _cobra_margin(level, region)
+	var region_set := {}
+	for c in region:
+		region_set[c] = true
+	var margin_set := {}
+	for c in margin:
+		margin_set[c] = true
+	var seen := region_set.merged(margin_set)
+	seen.erase(cell)
+	var geo := {"region": region, "region_set": region_set, "margin": margin,
+		"margin_set": margin_set, "reach": _reading_order(seen)}
+	by_cell[cell] = geo
+	return geo
+
+
+## (R sem a casa da Cobra) ∪ M, em ordem de leitura (RULES 4.9 item 9). Não lê `occ`.
+static func reach_cobra(level: Dictionary, _occ, p: Dictionary) -> Array:
+	var reach: Array = _cobra_geo(level, p["cell"])["reach"]
+	return reach.duplicate()
+
+
+## Puxa da margem para o rio (sem dano) e depois aperta R inteira com P. RULES 4.9.
+static func act_cobra(st: ResolveState, p: Dictionary, _cells: Array) -> void:
+	var geo := _cobra_geo(st.level, p["cell"])
+	var region: Array = geo["region"]
+	var region_set: Dictionary = geo["region_set"]
+	# A lista do puxão é fixada antes de alguém se mover (RULES 4.9 item 3).
+	for e in _land_enemies_in(st, geo["margin"]):
+		_cobra_pull(st, e, region_set)
+	var pw := st.power_of("cobra")
+	for e in _land_enemies_in(st, region):
+		st.damage(e, pw, "hit", "cobra")
+
+
+## Destino = 1a vizinha em R (`region_set`) livre agora (cima, direita, baixo, esquerda); sem ela, nada.
+static func _cobra_pull(st: ResolveState, e: Dictionary, region_set: Dictionary) -> void:
+	var pos: Vector2i = e["pos"]
+	for d in Grid.ORTHO:
+		if region_set.has(pos + d) and st.is_free(pos + d):
+			st.move(e, d, "pull")
+			return
+
+
+## Para o solucionador (contrato touch_<id>, ver o cabeçalho): casas cujos invasores act_cobra
+## pode alterar, com o estado `st` do começo da ação: as dos terrestres vivos em R e as dos
+## terrestres vivos e móveis em M. Prova (RULES 4.9): R e M só dependem do mapa e da casa (não da
+## ocupação nem do estado). O puxão só move invasores da lista fixada no começo = terrestres vivos
+## em M; o Tratorzão dessa lista só emite `firm` (não se move nem leva dano: 3.4.1) e continua em
+## M, fora do aperto. O aperto só fere quem está em R depois dos puxões: quem já estava em R no
+## começo (terrestre e vivo, ou não seria apertado) ou quem foi puxado de M (já contado). Drone
+## (voa) não é puxado nem apertado. Ninguém de fora de R ∪ M entra em R durante a ação. Escudo
+## perdido por um Influencer derrotado (5.2.5) não é dano, movimento nem derrota. Não lê `occ`.
+static func touch_cobra(st: ResolveState, p: Dictionary) -> Array:
+	var geo := _cobra_geo(st.level, p["cell"])
+	var region_set: Dictionary = geo["region_set"]
+	var margin_set: Dictionary = geo["margin_set"]
+	var cells := []
+	for e in st.enemies:
+		if not e["alive"]:
+			continue
+		var row: Dictionary = Enemies.ENEMIES[e["type"]]
+		if row["flying"]:
+			continue
+		var pos: Vector2i = e["pos"]
+		if region_set.has(pos) or (margin_set.has(pos) and not row["immovable"]):
+			cells.append(pos)
+	return cells
+
+
+## Contrato max_dmg_<id> (cabeçalho): P no terrestre, 0 no drone (nem puxado nem apertado). Prova
+## (RULES 4.9 itens 3 e 4): cada invasor aparece no máximo uma vez na lista do puxão e uma vez na do
+## aperto (cada lista tem um invasor por casa). O puxão não fere: o destino é uma casa de Rio que
+## is_free acabou de aprovar, então move() não dá Bateu; pegadas só são escritas por phase0_curupira
+## nas casas de reach_curupira, que pula Rio, então não há Tonto; e fogo só existe em Mata/Trilha
+## (RULES 3.4, nota do puxão; hoje nenhuma regra escreve fogo), então não há Queimou; ao entrar no
+## Rio o movimento acaba. O aperto é um damage(P).
+static func max_dmg_cobra(power: int, etype: String) -> int:
+	return 0 if Enemies.ENEMIES[etype]["flying"] else power
+
+
+## Contrato act_class_<id> (cabeçalho): a 1a casa (ordem de leitura) de R. Prova: act_cobra ignora
+## `cells` e só lê `p` em _cobra_geo(level, p["cell"]) e só usa dali R, o conjunto de R e M. R é a componente de Rio
+## que contém a casa (a Cobra só fica em Rio), igual para toda casa dela (e identificada pela 1a casa, porque componentes
+## diferentes não se tocam); R em ordem de leitura e M (calculada de R) saem iguais. O resto (Poder
+## da Cobra, estado, occ.has) não depende da casa. reach_cobra não lê `occ`.
+static func act_class_cobra(level: Dictionary, p: Dictionary) -> Vector2i:
+	var region: Array = _cobra_geo(level, p["cell"])["region"]
+	return region[0]
 
 
 # ---------------------------------------------------------------- Boto (RULES 4.7)
@@ -250,6 +465,13 @@ static func never_clears_boto() -> bool:
 	return true
 
 
+## Contrato max_dmg_<id> (cabeçalho): P no terrestre, 0 no drone. Prova: há no máximo um encantado
+## por ação e ele dá um damage(P) em cada uma das 4 vizinhas (casas distintas), pulando quem voa;
+## ninguém se move na ação, então cada invasor leva no máximo um golpe.
+static func max_dmg_boto(power: int, etype: String) -> int:
+	return 0 if Enemies.ENEMIES[etype]["flying"] else power
+
+
 # ---------------------------------------------------------------- Boitatá (RULES 4.5)
 
 ## F: trilhas ligadas por Trilha às brasas (vizinhas ortogonais), em ordem de leitura.
@@ -269,12 +491,7 @@ static func reach_boitata(level: Dictionary, _occ, p: Dictionary) -> Array:
 			if Grid.inside(n) and Grid.tile(level, n) == Grid.TRILHA and not seen.has(n):
 				seen[n] = true
 				stack.append(n)
-	var cells := []
-	for y in Grid.SIZE:
-		for x in Grid.SIZE:
-			if seen.has(Vector2i(x, y)):
-				cells.append(Vector2i(x, y))
-	return cells
+	return _reading_order(seen)
 
 
 ## Cada invasor terrestre em F leva 2 x P, em ordem de leitura; não move nem deixa fogo.
@@ -288,6 +505,12 @@ static func act_boitata(st: ResolveState, _p: Dictionary, cells: Array) -> void:
 		if e.is_empty() or Enemies.ENEMIES[e["type"]]["flying"]:
 			continue
 		st.damage(e, 2 * pw, "hit", "boitata")
+
+
+## Contrato max_dmg_<id> (cabeçalho): 2 x P no terrestre, 0 no drone. Prova: as casas de F são
+## distintas, ninguém se move na ação e cada casa dá um damage(2P) no terrestre dela; quem voa é pulado.
+static func max_dmg_boitata(power: int, etype: String) -> int:
+	return 0 if Enemies.ENEMIES[etype]["flying"] else 2 * power
 
 
 # ---------------------------------------------------------------- Curupira (RULES 4.3)
@@ -314,6 +537,13 @@ static func phase0_curupira(st: ResolveState, p: Dictionary) -> void:
 		st.pegadas[c] = true
 	if st.record_events:
 		st.emit("pegadas", {"cell": p["cell"], "cells": cells})
+
+
+## Contrato max_dmg_<id> (cabeçalho), para o passivo: phase0_curupira só escreve pegadas e emite
+## evento; não chama damage. O Tonto de uma pegada acontece depois, dentro da ação de quem move o
+## invasor, e conta no teto dela.
+static func max_dmg_curupira(_power: int, _etype: String) -> int:
+	return 0
 
 
 # ---------------------------------------------------------------- Rio sujo (RULES 5.1)
@@ -404,6 +634,12 @@ static func act_iara(st: ResolveState, p: Dictionary, _cells: Array) -> void:
 			st.damage(e, pw, "hit", "iara")
 
 
+## Contrato max_dmg_<id> (cabeçalho): 2 x P no terrestre, 0 no drone. Prova: um laço pela lista de
+## invasores, ninguém se move, e cada terrestre leva no máximo um damage (2P afogado ou P colado).
+static func max_dmg_iara(power: int, etype: String) -> int:
+	return 0 if Enemies.ENEMIES[etype]["flying"] else 2 * power
+
+
 # ---------------------------------------------------------------- Galafuz (RULES 4.8)
 
 ## Todo rio do mapa menos a casa dele, em ordem de leitura. Depende só do mapa e da casa.
@@ -430,3 +666,9 @@ static func act_galafuz(st: ResolveState, p: Dictionary, _cells: Array) -> void:
 		var pos: Vector2i = e["pos"]
 		if pos != p["cell"] and Grid.tile(st.level, pos) == Grid.RIO:
 			st.damage(e, pw, "hit", "galafuz")
+
+
+## Contrato max_dmg_<id> (cabeçalho): P no terrestre, 0 no drone. Prova: um laço pela lista de
+## invasores, ninguém se move, e cada terrestre em rio leva no máximo um damage(P).
+static func max_dmg_galafuz(power: int, etype: String) -> int:
+	return 0 if Enemies.ENEMIES[etype]["flying"] else power
