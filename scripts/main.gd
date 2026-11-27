@@ -449,7 +449,8 @@ func _on_resolve() -> void:
 
 func _animate(events: Array) -> void:
 	var combo := 0
-	for ev in events:
+	for i in events.size():
+		var ev: Dictionary = events[i]
 		match ev["kind"]:
 			"act":
 				board.beam_cells = ev["cells"]
@@ -459,10 +460,16 @@ func _animate(events: Array) -> void:
 				if ev["guardian"] == "boitata":
 					shout = "Sem trilha!" if (ev["cells"] as Array).is_empty() else "Boitatá!"
 				board.add_floater(shout, Vector2(ev["cell"]), Color.WHITE, 34)
+				if ev["guardian"] == "boto" and (i + 1 >= events.size() or events[i + 1]["kind"] != "charm"):
+					board.add_floater("Ninguém perto!", Vector2(ev["cell"]), Color(1, 0.75, 0.88), 26)  # RULES 4.7 item 8
 				board.queue_redraw()
 				await _wait(STEP * 1.4)
 				if ev["guardian"] == "batatao" and not (ev["cells"] as Array).is_empty():
 					await _roll_ball(ev["cell"], ev["cells"])
+			"charm":
+				board.add_floater("Encantado!", Vector2(ev["pos"]), Color(1, 0.75, 0.88), 28)
+				board.queue_redraw()
+				await _wait(STEP)
 			"ricochet":
 				board.add_floater("Ricochete!", Vector2(ev["cell"]), Color(1, 0.6, 0.2), 30)
 				board.queue_redraw()

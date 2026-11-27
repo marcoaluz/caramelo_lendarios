@@ -4,7 +4,7 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.4 (P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
+Versão: 1.5 (P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
 Fora do escopo v1: arte, loja, chefes (ver P21), guardiões de temporada
 (Loira, Homem do Saco, Chupa-cabra, Cuca, ET de Varginha).
 
@@ -108,7 +108,9 @@ não o número global. Curupira mostra "P".
 Um movimento leva um invasor de uma casa para a casa vizinha `destino`.
 Antes de entrar, nesta ordem:
 
-1. Se o invasor é **Tratorzão** ou **voa** (Caçador de Drone): não se move. Evento `firm` só para o Tratorzão.
+1. Se o invasor é **Tratorzão** ou **voa** (Caçador de Drone): não se move. Evento `firm` só para o Tratorzão;
+   drone: nenhum evento. (Na v1 nenhuma regra chega a mover o drone: o latido o ignora e a
+   Cobra não o puxa, 5.3; o passo fica como trava.)
 2. Se `destino` está fora do grid, é pedra, tem guardião ou tem invasor vivo:
    não entra, leva **1 (Bateu)**, movimento termina.
 3. Se `destino` tem **pegada** do Curupira: não entra, leva **1 (Tonto)**, movimento termina.
@@ -134,7 +136,9 @@ Trilha não muda nada nesta regra: é casa de terra comum (seção 1).
 Linha a partir da casa vizinha na direção dele, até pedra, guardião ou borda
 (invasores **não** param a linha). Processa os invasores da linha do **mais distante
 para o mais próximo**: cada um leva `P` e depois é empurrado 1 casa na direção do latido.
-Drone: o latido passa sem efeito.
+Drone na linha (5.3): o latido passa sem efeito: sem dano, sem empurrão, sem evento, e a
+linha continua além dele (os outros invasores da linha são processados normalmente; quem
+é empurrado contra o drone leva Bateu).
 
 ### 4.2 Saci — redemoinho (ordem 5)
 Quatro diagonais, até 2 casas cada; um raio para ao encontrar pedra ou borda
@@ -270,9 +274,46 @@ Aquática, **não direcional**, sem passivo (não faz nada na fase 0).
 6. **Interface**: `drown` mostra `Afogou! -2P` no invasor; `hit` mostra `-P`.
 
 ### 4.7 Boto — encanto (ordem 4)
-Alvo = invasor terrestre mais próximo dele por distância de Manhattan ≤ 3
-(empate: ordem de leitura). O alvo fica encantado e acerta **`P`** em cada outro
-invasor terrestre ortogonalmente vizinho a ele. O alvo não leva dano. Sem alvo: nada.
+Terrestre, **não direcional**, sem passivo (não faz nada na fase 0).
+1. **Alvo**: no começo da ação, entre os invasores vivos **terrestres** (drone nunca, 5.3),
+   o de menor distância de Manhattan (`|dx| + |dy|`) até o Boto, se essa distância for
+   **≤ 3**. Empate: ordem de leitura da casa atual (y, depois x). Vale a casa **do momento**:
+   quem foi empurrado ou puxado antes (Mula 1, Caramelo 2, Cobra 3) conta na casa nova.
+   A distância ignora tudo: Pedra, Rio, Trilha, guardiões, outros invasores e drone não
+   bloqueiam nem desviam. É **sempre o mais próximo**, mesmo que ele não tenha vizinho
+   nenhum (o encanto pode não ferir ninguém). Pode ser Tratorzão, Turista, Garimpeiro,
+   Influencer, com ou sem escudo, em Mata, Trilha ou Rio (sujo ou não).
+2. **Sem alvo** (nenhum invasor terrestre a ≤ 3): só o `act`, sem `charm`, nada acontece.
+3. **Encanto**: evento `charm` (`id`/`pos` = alvo, `cell` = casa do Boto, `cells` = as
+   vizinhas ortogonais do alvo dentro do grid que não são Pedra, em ordem de leitura).
+   O alvo **não leva dano**, não se move e não gasta escudo (só pode perdê-lo por 5.2.5).
+   O encanto dura só esta ação: depois o alvo é um invasor comum (Saci, Batatão etc. o
+   acertam normalmente).
+4. **Golpe do encantado**: percorre as 4 casas vizinhas ortogonais do alvo em **ordem de
+   leitura** (cima, esquerda, direita, baixo). Em cada uma, o invasor vivo **terrestre** que
+   está nela **naquele momento** leva `P` (evento `hit`, `source: "boto"`). Fora do grid,
+   Pedra, casa vazia, guardião ou drone: nada, sem evento. Vale para todo invasor terrestre
+   (Tratorzão sem `firm`, Turista sem deslize), em Mata, Trilha ou Rio (sujo ou não).
+   Escudo absorve 1 normalmente (em Poder 1 só `shield_block`). Influencer derrotado aqui:
+   os escudos que ele deu somem na hora (5.2.5), antes das casas seguintes, inclusive o
+   escudo do próprio alvo.
+5. É **dano de guardião** (`P`, cresce com o Poder), não de ambiente. Não move ninguém (sem
+   `move`, `firm`, Bateu, `splash`), não deixa fogo, não suja nem limpa rio, ignora pegadas.
+6. **Geometria** (vale sempre): o vizinho do alvo que fica num caminho mais curto até o
+   Boto está mais perto do Boto que o alvo; se tivesse invasor terrestre, ele seria o alvo.
+   Então o encantado acerta **no máximo 3** invasores por ação (olha 4 casas). Boto colado
+   no alvo: a casa do Boto é uma das 4 (nada acontece nela).
+7. **Alcance** (`reach_cells` e `act.cells`) = casas a distância de Manhattan **1 a 4** do
+   Boto, dentro do grid, que não são Pedra, em ordem de leitura (alvo até 3 + vizinho dele
+   até 4). Depende só do mapa e da casa do Boto: não depende de guardiões (`occ`) nem de
+   invasores. É superconjunto de todo invasor que a ação pode ferir (contrato do
+   solucionador, `docs/DECISOES.md` 2026-10-22).
+8. **Interface**: letra `BO`, cor rosa provisória (precisa contrastar com o Turista). A
+   pré-visualização pinta só as casas de `reach_cells` a distância ≤ 3 (zona de encanto);
+   a faixa 4 não aparece. Mensagem ao posicionar: `Boto posicionado.`. Na resolução: `act`
+   mostra o grito `Hmmm!` na casa dele; `charm` mostra `Encantado!` no alvo; `hit` mostra
+   `-P` no invasor atingido; `act` do Boto **sem** `charm` logo depois mostra
+   `Ninguém perto!` na casa dele.
 
 ### 4.8 Galafuz — fogo no rio (ordem 8)
 Aquático (só fica em Rio, seção 2), **não direcional**, sem passivo (nada na fase 0).
@@ -304,6 +345,7 @@ Aquático (só fica em Rio, seção 2), **não direcional**, sem passivo (nada n
    vizinha a ele, testando cima, direita, baixo, esquerda. É um movimento normal
    (regra 3.4), então pode encontrar fogo; pegadas não existem em rio.
 2. **Aperto**: cada invasor terrestre dentro de `R` leva `P`.
+3. **Drone** (5.3): não é puxado nem apertado; casa de `R` com drone não é livre.
 
 ### 4.10 Lobisomem — ataque em volta (ordem 10)
 Acerta as 8 casas vizinhas. Dano: `P` de dia, `3 × P` à noite. Não acerta drone.
@@ -315,7 +357,8 @@ leva `P` (é o "finalizador"). Cada derrota causada por ela gera evento `gold`
 
 ### 4.12 Mula sem Cabeça — investida (ordem 1)
 Linha a partir da casa vizinha na direção dela, até pedra, guardião ou borda,
-atravessando invasores. Cada invasor terrestre na linha leva `P`. Depois, cada casa
+atravessando invasores. Cada invasor terrestre na linha leva `P` (drone não, e não para
+a linha; 5.3). Depois, cada casa
 de Mata ou Trilha da linha vira **fogo** até o fim da resolução (regra 3.4.5).
 Invasores parados em casas de fogo não queimam; só quem **entra** queima.
 
@@ -330,7 +373,7 @@ Invasores parados em casas de fogo não queimam; só quem **entra** queima.
 | Turista do Pau de Selfie | `turista` | 2 | 1 | Desliza ao ser movido (3.4.7) |
 | Tratorzão do Desmate | `trator` | 3 | 1 | Não se move: empurrão e puxão geram `firm`, sem dano |
 | Garimpeiro de Draga | `garimpeiro` | 2 | 2 | Suja o rio (5.1): fase 0, a casa de início (se for rio) e as de rio ortogonalmente vizinhas a ela; e cada rio em que ele entra |
-| Caçador de Drone | `drone` | 1 | 2 | **Voa**: só leva dano de Saci e Batatão; nunca se move; não fica "na água"; bloqueia movimento de outros |
+| Caçador de Drone | `drone` | 1 | 2 | **Voa** (5.3): só leva dano de Saci e Batatão; nunca se move; não fica "na água"; bloqueia movimento de outros (Bateu) |
 | Influencer do Mato | `influencer` | 1 | 3 | Fase 0: invasores ortogonalmente vizinhos ao início dele ganham escudo 1. Ao ser derrotado, os escudos não gastos que ele deu somem (evento `shield_lost`). Sem empilhar (5.2) |
 
 ### 5.1 Garimpeiro de Draga — rio sujo
@@ -379,6 +422,28 @@ Invasores parados em casas de fogo não queimam; só quem **entra** queima.
    perdeu o escudo continua com os escudos que ele mesmo deu. Escudo nunca é dado de novo.
 6. **Interface**: letra `IN`.
 
+### 5.3 Caçador de Drone — voo
+1. Vida 1. **Voa**: não é "invasor terrestre" (seção 4). Pode começar em Mata, Trilha ou
+   Rio; no Rio **não fica na água** (para ninguém é "invasor no rio"). Ocupa a casa dele
+   como qualquer invasor vivo (guardião não pode ser posto lá, 2.3).
+2. **Dano**: só **Saci** (4.2) e **Batatão** (4.4) o acertam, com `P` como qualquer
+   invasor. Escudo do Influencer vale normalmente (5.2). Nenhum outro guardião o afeta, e
+   sem evento nenhum para ele: Caramelo (o latido passa sem dano e sem empurrão; a linha
+   continua, 4.1), Mula (sem dano; a linha continua; fogo na casa dele não muda nada), Cobra
+   (não é puxado nem apertado, 4.9), Boto (nunca é alvo nem é acertado pelo encantado, 4.7),
+   Boitatá, Galafuz, Iara, Lobisomem, Mãe-de-Ouro.
+3. **Nunca se move** (3.4.1): nunca leva Bateu, Tonto nem Queimou, nunca entra no rio (sem
+   `splash`), nunca suja rio. Começar numa pegada, fogo, Trilha ou rio (sujo ou não) não
+   faz nada.
+4. **Bloqueia movimento**: é invasor vivo, então quem é empurrado, puxado ou desliza contra
+   a casa dele leva **1 (Bateu)** e para (3.4.2); o drone não leva nada. Bateu vem antes de
+   Tonto: drone parado numa pegada dá Bateu. **Não bloqueia** linhas (Caramelo, Mula), raios
+   (Saci), bola (Batatão), encanto (Boto), pegadas (Curupira) nem trilha (Boitatá).
+5. Conta para a vitória como qualquer invasor: fase com drone precisa de Saci ou Batatão
+   na mão (o validador acusa se não houver solução).
+6. **Interface**: letra `DR`, cor cinza-azulada provisória. Latido passando por ele: nenhuma
+   mensagem.
+
 ---
 
 ## 6. Período
@@ -397,7 +462,7 @@ Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invas
 Todo guardião posicionado (não passivo) emite `act` ao agir, mesmo sem efeito
 (`cells` pode ser `[]`). O Curupira (passivo) não emite `act`: emite `pegadas` na fase 0,
 antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"batatao"`,
-`"galafuz"`, `"iara"`).
+`"galafuz"`, `"iara"`, `"boto"`; o golpe do encantado sai com `"boto"`).
 
 | `kind` | Quando | Campos extras |
 | --- | --- | --- |
@@ -419,7 +484,7 @@ antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"bat
 | `fire_trail` | Mula deixou fogo | `cells` |
 | `blaze` | Boitatá incendiou a trilha (logo após o `act`, só se `F` não vazia) | `cells` (ordem de leitura) |
 | `ricochet` | Batatão girou (no máximo um por Batatão) | `cell` (casa onde a bola estava ao girar: último passo, ou a do Batatão), `dir` (direção nova, 0–3) |
-| `charm` | Boto encantou | `target` |
+| `charm` | Boto encantou (logo após o `act` dele, só se houver alvo, 4.7) | `id`/`pos` = alvo, `cell` (casa do Boto), `cells` (vizinhas ortogonais do alvo dentro do grid e sem Pedra, ordem de leitura) |
 | `gold` | Mãe-de-Ouro derrotou | — |
 | `defeat` | invasor derrotado | — |
 

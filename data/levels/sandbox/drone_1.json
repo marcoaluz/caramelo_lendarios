@@ -1,0 +1,23 @@
+{
+  "id": "drone_1",
+  "chapter": 0,
+  "name": "Drone na jogada",
+  "hint": "O drone voa: só Saci e Batatão o acertam, mas ele ainda bloqueia o caminho.",
+  "period": "dia",
+  "map": [
+    "######",
+    "#.#.##",
+    "...###",
+    "#.#.##",
+    "######",
+    "######"
+  ],
+  "enemies": [
+    {"type": "grileiro", "x": 1, "y": 2},
+    {"type": "drone", "x": 2, "y": 2}
+  ],
+  "hand": ["caramelo", "saci"],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {}
+}

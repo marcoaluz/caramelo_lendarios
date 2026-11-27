@@ -29,6 +29,19 @@ Siga as etapas em ordem. Cada etapa tem um dono (agente) e uma saída que a pró
      vizinhos à região de rio R); Influencer (`shield_lost` mexe em escudos fora do alcance, mas não
      derrota). Os testes `test_acao_so_altera_invasores_no_alcance` e
      `test_alcance_so_encolhe_com_ocupacao` pegam a violação.
+   - **Fase 0 de invasor** (`phase0_enemy_<id>(st, e)`, P10): não pode depender dos guardiões
+     (nada de `st.occ.has`, `st.is_free`, `st.move`, `placements`). O solucionador a roda uma
+     vez no estado inicial (otimização 7). Se a regra nova precisar da ocupação na fase 0, a
+     busca volta sozinha para a direta (lenta): avise o `solver-engineer`.
+     `test_fase0_de_invasor_nao_depende_dos_guardioes` confere.
+   - **Alcance largo** (como o Boto): se `reach_<id>` cobre quase o mapa, as podas não cortam
+     nada. Crie `touch_<id>(st, p)` (opcional): com o estado do começo da ação, as casas cujos
+     invasores a ação pode alterar, com qualquer ocupação; sem ler `occ` nem escrever em `st`,
+     e usando as MESMAS funções auxiliares da ação (nunca uma cópia da regra).
+     `test_touch_cobre_tudo_que_a_acao_altera` confere.
+   - **Nunca derruba o último** (como o Boto, cujo alvo não leva dano): declare
+     `never_clears_<id>() -> true` com a prova ao lado da ação; o solucionador poda a folha.
+     `test_never_clears_nunca_derruba_o_ultimo_invasor` confere. Mudou a ação? Revise a prova.
 5. **Fase de vitrine** — `level-designer` cria 2 fases de teste em
    `data/levels/sandbox/<mecanica>_*.json` que só se resolvem usando a mecânica nova.
 6. **Gate** — `qa-runner` (Haiku) roda `/gate-validacao`. Precisa `GATE: OK`.
@@ -42,6 +55,6 @@ Siga as etapas em ordem. Cada etapa tem um dono (agente) e uma saída que a pró
 - [ ] ≥ 8 testes novos, todos verdes
 - [ ] Todos os testes antigos verdes, goldens intocados (ou mudança registrada)
 - [ ] 2 fases sandbox validadas
-- [ ] Contratos do solucionador respeitados: `reach_<id>` só depende de mapa, casa e `occ.has`, é superconjunto das casas que a ação fere/move/derrota e só encolhe com mais ocupação (ou otimização desligada/alcance ampliado); `test_acao_so_altera_invasores_no_alcance` e `test_alcance_so_encolhe_com_ocupacao` verdes
+- [ ] Contratos do solucionador respeitados: `reach_<id>` só depende de mapa, casa e `occ.has`, é superconjunto das casas que a ação fere/move/derrota e só encolhe com mais ocupação (ou otimização desligada/alcance ampliado); `test_acao_so_altera_invasores_no_alcance` e `test_alcance_so_encolhe_com_ocupacao` verdes; `phase0_enemy_<id>` não depende dos guardiões; `touch_<id>` (se houver) cobre tudo que a ação altera; `never_clears_<id>` (se houver) é verdade
 - [ ] Interface mostra a mecânica (texto/cor) sem erro
 - [ ] `GATE: OK` e `APROVADO`

@@ -23,7 +23,7 @@ const GUARDIANS := {
 	},
 	"boto": {
 		"name": "Boto", "article": "o", "order": 4, "aquatic": false, "directional": false,
-		"passive": false, "letter": "BO", "color": Color(0.90, 0.55, 0.70), "shout": "Hmmm!", "enabled": false,
+		"passive": false, "letter": "BO", "color": Color(1.00, 0.78, 0.88), "shout": "Hmmm!", "enabled": true,
 	},
 	"saci": {
 		"name": "Saci", "article": "o", "order": 5, "aquatic": false, "directional": false,

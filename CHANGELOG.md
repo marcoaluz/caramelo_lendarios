@@ -1,5 +1,12 @@
 # Changelog
 
+## P10 — Boto + Caçador de Drone (voo) (2026-11-27)
+- Boto (terrestre, não direcional, ordem 4) detalhado na RULES 4.7: encanta o invasor terrestre mais próximo até distância Manhattan 3 e, no golpe, fere os vizinhos ortogonais; o encanto dura só a ação, com eventos `charm` e textos "Encantado!" e "Ninguém perto!"
+- Caçador de Drone (voa, vida 1) detalhado na RULES 5.3: só Saci e Batatão o acertam, nunca se move nem entra no rio, e bloqueia a casa; o latido do Caramelo não fere nem empurra drone
+- Solucionador com contratos novos (`phase0_enemy`, `touch_<id>`, `never_clears_<id>`), registrados em `docs/DECISOES.md`
+- Fases sandbox `boto_1` e `drone_1`; novos `tests/test_boto.gd` (11 testes) e `tests/test_drone.gd` (15 testes)
+- Suíte com 294 testes e 40 fases; gate `tools/check_all.sh` com `GATE: OK`; `playtest all` com 20/20 (inclui o sandbox); revisor `APROVADO` na 1ª revisão
+
 ## P09 — Galafuz + Garimpeiro de Draga (rio sujo) (2026-10-23)
 - Galafuz (aquático, não direcional, ordem 8) detalhado na RULES 4.8: acerta todo invasor terrestre em qualquer casa de rio, suja ou não, com evento `galafuz`
 - Garimpeiro de Draga e rio sujo (RULES 5.1, evento `dirty`): suja os rios colados ao Garimpeiro na fase 0; a Iara não afoga em rio sujo, que conta como terra para ela

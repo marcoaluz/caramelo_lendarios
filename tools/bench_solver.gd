@@ -1,8 +1,9 @@
 extends SceneTree
 ## Mede o solucionador (Rules.solve) em todas as fases reais e em 3 fases sintéticas
 ## de pior caso (mapa aberto, 6 invasores, mão caramelo/saci/iara).
-## Uso: bash tools/godot.sh bench [<arquivo.md>] [--reps N] [--quatro]
+## Uso: bash tools/godot.sh bench [<arquivo.md>] [--reps N] [--quatro] [--p10]
 ## --quatro inclui sint_d (4 guardiões; informativa, demora).
+## --p10 inclui as fases de pior caso do P10 (Boto, Garimpeiro, drone; meta < 5 s cada).
 ## Imprime uma tabela Markdown; com <arquivo.md> grava também no arquivo (ex.: reports/bench_depois.md).
 ## Tempo = melhor de N execuções (padrão 2) de solve(lv, 1) e de solve(lv, 2).
 ## Fases sintéticas fixas (sem sorteio): o resultado é determinístico.
@@ -33,6 +34,31 @@ const SYNTHETIC_4 := [
 		"enemies": [["lenhador", 1, 0], ["grileiro", 4, 1], ["turista", 2, 2],
 			["lenhador", 0, 4], ["trator", 3, 4], ["grileiro", 5, 5]]},
 ]
+## P10 (--p10): mão caramelo/saci/iara/boto (par 4), 6x6 com rio, 5 invasores com Garimpeiro
+## e drone (antes do P10 a fase 0 do Garimpeiro forçava a busca direta: 6–13 s cada); e o pior
+## caso achado com o Boto penúltimo (curupira/caramelo/boto/saci).
+const P10_HAND := ["caramelo", "saci", "iara", "boto"]
+const SYNTHETIC_P10 := [
+	{"id": "p10_a", "name": "Rio torto, 5 invasores", "hand": P10_HAND,
+		"map": ["......", "..~...", "..~...", "..~~..", "......", "......"],
+		"enemies": [["grileiro", 0, 0], ["lenhador", 5, 1], ["turista", 4, 4], ["garimpeiro", 1, 3], ["drone", 4, 2]]},
+	{"id": "p10_b", "name": "Rio na linha 3, 5 invasores", "hand": P10_HAND,
+		"map": ["......", "......", "......", "~~~~~~", "......", "......"],
+		"enemies": [["grileiro", 1, 1], ["lenhador", 4, 0], ["turista", 2, 5], ["garimpeiro", 3, 2], ["drone", 0, 5]]},
+	{"id": "p10_c", "name": "Rio curto e pedras, 5 invasores", "hand": P10_HAND,
+		"map": ["......", ".#....", "...~..", "...~..", "....#.", "......"],
+		"enemies": [["grileiro", 0, 2], ["lenhador", 5, 5], ["turista", 2, 0], ["garimpeiro", 4, 3], ["drone", 1, 4]]},
+	{"id": "p10_d", "name": "Rio no alto, 5 invasores", "hand": P10_HAND,
+		"map": ["...~..", "...~..", "...~..", "......", ".#....", "......"],
+		"enemies": [["grileiro", 5, 0], ["lenhador", 0, 4], ["turista", 4, 2], ["garimpeiro", 2, 2], ["drone", 5, 4]]},
+	# Piores mapas achados numa varredura de mãos de 4 com Boto (antes da otimização 8: ~26 s e ~8 s).
+	{"id": "p10_e", "name": "Boto por último, 3 direcionais", "hand": ["curupira", "caramelo", "caramelo", "boto"],
+		"map": [".....~", ".....~", ".....~", ".....~", "....~.", "....#."],
+		"enemies": [["grileiro", 4, 0], ["lenhador", 3, 4], ["turista", 4, 1], ["garimpeiro", 0, 2], ["drone", 1, 2]]},
+	{"id": "p10_f", "name": "Boto penúltimo, Influencer", "hand": ["curupira", "caramelo", "boto", "saci"],
+		"map": ["..~...", "...~..", "...~..", "...~..", "...~..", "....~."],
+		"enemies": [["grileiro", 0, 3], ["influencer", 4, 5], ["turista", 1, 3], ["garimpeiro", 4, 3], ["drone", 2, 0]]},
+]
 
 
 func _init() -> void:
@@ -40,6 +66,7 @@ func _init() -> void:
 	var out_path := ""
 	var reps := 2
 	var four := false
+	var p10 := false
 	var i := 0
 	while i < args.size():
 		if args[i] == "--reps" and i + 1 < args.size():
@@ -48,6 +75,10 @@ func _init() -> void:
 			continue
 		if args[i] == "--quatro":
 			four = true
+			i += 1
+			continue
+		if args[i] == "--p10":
+			p10 = true
 			i += 1
 			continue
 		out_path = args[i]
@@ -60,6 +91,9 @@ func _init() -> void:
 		levels.append(_synthetic(s))
 	if four:
 		for s in SYNTHETIC_4:
+			levels.append(_synthetic(s))
+	if p10:
+		for s in SYNTHETIC_P10:
 			levels.append(_synthetic(s))
 	var lines: Array = []
 	lines.append("# Benchmark do solucionador")

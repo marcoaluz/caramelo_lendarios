@@ -25,7 +25,7 @@ const ENEMIES := {
 	},
 	"drone": {
 		"name": "Caçador de Drone", "hp": 1, "slides": false, "immovable": false, "flying": true, "dirties_river": false,
-		"letter": "DR", "color": Color(0.40, 0.45, 0.55), "enabled": false,
+		"letter": "DR", "color": Color(0.40, 0.45, 0.55), "enabled": true,
 	},
 	"influencer": {
 		"name": "Influencer", "hp": 1, "slides": false, "immovable": false, "flying": false, "dirties_river": false,
