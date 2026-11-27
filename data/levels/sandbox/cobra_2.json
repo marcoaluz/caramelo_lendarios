@@ -1,0 +1,43 @@
+{
+  "id": "cobra_2",
+  "chapter": 0,
+  "name": "Puxa que eu queimo",
+  "hint": "A Cobra puxa, o Galafuz termina. Deixe livre o rio onde os invasores vão cair.",
+  "period": "dia",
+  "map": [
+    "......",
+    ".~....",
+    ".~~...",
+    "..~~..",
+    "......",
+    "....#."
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 3,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "cobra",
+    "galafuz"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "combo: a Cobra puxa para o rio e aperta; o Galafuz finaliza quem foi puxado",
+    "solutions_nv1": 2,
+    "recommended_power": 1
+  }
+}

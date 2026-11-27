@@ -1,0 +1,43 @@
+{
+  "id": "cobra_1",
+  "chapter": 0,
+  "name": "Abraço de cobra",
+  "hint": "A Cobra puxa quem está na beira do rio dela. Veja onde cada um vai parar.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "..~~..",
+    "..~...",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 0,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "saci",
+    "cobra"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "puxão da margem: a Cobra leva o invasor para o rio e para o alcance do Saci",
+    "solutions_nv1": 1,
+    "recommended_power": 1
+  }
+}

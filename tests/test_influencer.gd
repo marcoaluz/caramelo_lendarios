@@ -1,7 +1,8 @@
 extends "res://tests/base_test.gd"
 ## Influencer do Mato (RULES 5.2, 3.1, 3.3, 8). Casos do designer (P09).
 ## Invasores entram sempre por `enemies` (extras) para o `id` ser a ordem da lista.
-## O caso 11 (combo com Cobra Grande) fica de fora: a Cobra ainda não existe.
+## O caso 11 (combo com Cobra Grande) não está aqui: os escudos com a Cobra são testados em
+## tests/test_cobra.gd (C13).
 
 
 func _inim(tipo: String, x: int, y: int) -> Dictionary:

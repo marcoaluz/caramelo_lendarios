@@ -1,9 +1,10 @@
 extends SceneTree
 ## Mede o solucionador (Rules.solve) em todas as fases reais e em 3 fases sintéticas
 ## de pior caso (mapa aberto, 6 invasores, mão caramelo/saci/iara).
-## Uso: bash tools/godot.sh bench [<arquivo.md>] [--reps N] [--quatro] [--p10]
+## Uso: bash tools/godot.sh bench [<arquivo.md>] [--reps N] [--quatro] [--p10] [--p11]
 ## --quatro inclui sint_d (4 guardiões; informativa, demora).
 ## --p10 inclui as fases de pior caso do P10 (Boto, Garimpeiro, drone; meta < 5 s cada).
+## --p11 inclui as fases de pior caso do P11 (Cobra Grande em rio grande; meta < 5 s cada).
 ## Imprime uma tabela Markdown; com <arquivo.md> grava também no arquivo (ex.: reports/bench_depois.md).
 ## Tempo = melhor de N execuções (padrão 2) de solve(lv, 1) e de solve(lv, 2).
 ## Fases sintéticas fixas (sem sorteio): o resultado é determinístico.
@@ -59,6 +60,21 @@ const SYNTHETIC_P10 := [
 		"map": ["..~...", "...~..", "...~..", "...~..", "...~..", "....~."],
 		"enemies": [["grileiro", 0, 3], ["influencer", 4, 5], ["turista", 1, 3], ["garimpeiro", 4, 3], ["drone", 2, 0]]},
 ]
+## P11 (--p11): Cobra Grande em rio grande, onde R ∪ M cobre quase o mapa. Piores casos de uma
+## varredura de mãos de 4 com a Cobra (pior tempo antes do P11-solver, entre Nv1 e Nv2, no nome).
+const LAGOA := ["......", ".~~~..", ".~~~..", ".~~~..", "......", "......"]
+const SERPENTE := ["~~~~~.", "....~.", ".~~~~.", ".~....", ".~~~~~", "......"]
+const P11_SEIS := [["lenhador", 1, 0], ["grileiro", 4, 1], ["turista", 2, 2], ["lenhador", 0, 4], ["trator", 3, 4], ["grileiro", 5, 5]]
+const SYNTHETIC_P11 := [
+	{"id": "p11_a", "name": "Cobra última, lagoa, drone (antes 47 s)", "hand": ["curupira", "caramelo", "caramelo", "cobra"], "map": LAGOA,
+		"enemies": [["grileiro", 0, 2], ["influencer", 5, 5], ["turista", 1, 0], ["garimpeiro", 4, 3], ["drone", 2, 0]]},
+	{"id": "p11_b", "name": "Cobra última, serpente, 6 invasores (antes ~4 min)", "hand": ["curupira", "caramelo", "caramelo", "cobra"], "map": SERPENTE,
+		"enemies": P11_SEIS},
+	{"id": "p11_c", "name": "Cobra penúltima, Saci, serpente (antes 16 s)", "hand": ["caramelo", "caramelo", "cobra", "saci"], "map": SERPENTE,
+		"enemies": P11_SEIS},
+	{"id": "p11_d", "name": "Cobra antes do Boto, serpente (antes 22 s)", "hand": ["curupira", "caramelo", "cobra", "boto"], "map": SERPENTE,
+		"enemies": [["grileiro", 0, 0], ["lenhador", 5, 1], ["turista", 4, 4], ["garimpeiro", 1, 3], ["drone", 4, 2]]},
+]
 
 
 func _init() -> void:
@@ -67,6 +83,7 @@ func _init() -> void:
 	var reps := 2
 	var four := false
 	var p10 := false
+	var p11 := false
 	var i := 0
 	while i < args.size():
 		if args[i] == "--reps" and i + 1 < args.size():
@@ -79,6 +96,10 @@ func _init() -> void:
 			continue
 		if args[i] == "--p10":
 			p10 = true
+			i += 1
+			continue
+		if args[i] == "--p11":
+			p11 = true
 			i += 1
 			continue
 		out_path = args[i]
@@ -94,6 +115,9 @@ func _init() -> void:
 			levels.append(_synthetic(s))
 	if p10:
 		for s in SYNTHETIC_P10:
+			levels.append(_synthetic(s))
+	if p11:
+		for s in SYNTHETIC_P11:
 			levels.append(_synthetic(s))
 	var lines: Array = []
 	lines.append("# Benchmark do solucionador")
