@@ -10,7 +10,7 @@ const Guardians = preload("res://scripts/data/guardians.gd")
 
 const ROOT := "res://data/levels"
 const SIZE := 6
-const REQUIRED := ["id", "chapter", "name", "hint", "period", "map", "enemies", "hand", "par"]
+const REQUIRED := ["id", "chapter", "name", "hint", "map", "enemies", "hand", "par"]
 const PERIODS := ["dia", "noite"]
 const DEFAULT_MARGIN_CAP := 25
 ## Capítulos do jogo normal, em ordem (sandbox fica de fora). Lista única: jogo, teste e playtest usam esta.
@@ -139,7 +139,8 @@ static func validate(d: Dictionary) -> String:
 		return "'name' e 'hint' precisam ser texto."
 	if not _is_int(d["chapter"]):
 		return "'chapter' precisa ser um número inteiro."
-	if not d["period"] is String or not PERIODS.has(d["period"]):
+	# RULES 6.1: opcional; ausente = "dia".
+	if d.has("period") and (not d["period"] is String or not PERIODS.has(d["period"])):
 		return "período inválido '%s' (use dia ou noite)." % str(d["period"])
 	var err := _check_map(d["map"])
 	if err != "":
@@ -165,6 +166,7 @@ static func normalize(d: Dictionary, path: String) -> Dictionary:
 	var lv: Dictionary = d.duplicate(true)
 	lv["chapter"] = int(d["chapter"])
 	lv["par"] = int(d["par"])
+	lv["period"] = str(d.get("period", "dia"))
 	var enemies: Array = []
 	var src: Array = d["enemies"]
 	for e in src:

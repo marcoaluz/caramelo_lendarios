@@ -4,7 +4,7 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.6 (P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
+Versão: 1.7 (P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
 Fora do escopo v1: arte, loja, chefes (ver P21), guardiões de temporada
 (Loira, Homem do Saco, Chupa-cabra, Cuca, ET de Varginha).
 
@@ -65,7 +65,8 @@ A resolução é **determinística**: mesma fase + mesmo posicionamento + mesmo 
 
 ### 3.1 Fases da resolução
 
-1. **Fase 0 — passivos**, nesta ordem: período (dia/noite), rio sujo do Garimpeiro,
+1. **Fase 0 — passivos**, nesta ordem: período (dia/noite; só lido da fase, sem evento,
+   seção 6), rio sujo do Garimpeiro,
    escudos do Influencer, pegadas do Curupira. Cada etapa termina antes da seguinte
    (todos os `dirty`, depois todos os `shield`, depois todos os `pegadas`). Vários
    Garimpeiros: na ordem da lista de invasores da fase (`id`), 5.1. Vários
@@ -399,7 +400,73 @@ Aquática (só fica em Rio, seção 2), **não direcional**, sem passivo (nada n
     grito `Ssss!` na casa dela; `pull` mostra `Puxou!` em `to`; `hit` mostra `-P`.
 
 ### 4.10 Lobisomem — ataque em volta (ordem 10)
-Acerta as 8 casas vizinhas. Dano: `P` de dia, `3 × P` à noite. Não acerta drone.
+Terrestre (só fica em Mata, seção 2: Pedra, Trilha e Rio recusam), **não direcional**, sem
+passivo (nada na fase 0).
+1. **Vizinhas** = as casas a distância de Chebyshev 1 do Lobisomem (inclui as 4 diagonais)
+   que estão dentro do grid; fora do grid é ignorada (meio: 8; borda: 5; canto: 3). Não é
+   linha nem raio: Pedra, Rio, Trilha, guardiões, invasores, drone, pegadas, fogo e rio sujo
+   não bloqueiam nada.
+2. **Dano** `D` = `P` de **dia**, `3 × P` à **noite** (período da fase, seção 6). É dano de
+   guardião (cresce com o Poder), não de ambiente. Poder como nos outros guardiões: número
+   único ou Dictionary por id (`{"lobisomem": 2}` → `D` = 2 de dia, 6 à noite).
+3. **Efeito**: percorre as vizinhas em **ordem de leitura** — `(x−1,y−1)`, `(x,y−1)`,
+   `(x+1,y−1)`, `(x−1,y)`, `(x+1,y)`, `(x−1,y+1)`, `(x,y+1)`, `(x+1,y+1)` — pulando as de
+   fora do grid. Em cada uma, o invasor vivo **terrestre** que está nela **naquele momento**
+   leva `D` (evento `hit`, `source: "lobisomem"`). Casa vazia, Pedra, guardião ou drone:
+   nada, sem evento. Vale para todo invasor terrestre (Lenhador, Grileiro, Turista sem
+   deslize, Tratorzão sem `firm`, Garimpeiro, Influencer), em Mata, Trilha ou Rio (sujo ou
+   não): o terreno da vizinha não muda nada (não afoga, sem `splash`, sem `dirty`).
+   Garimpeiro e Grileiro são tratados igual.
+4. **Escudo**: regra geral (3.3, 5.2.4): absorve 1 (leva `D − 1`; de dia em Poder 1, só
+   `shield_block`, sem `hit`). Influencer derrotado aqui: os escudos que ele deu e ainda não
+   foram gastos somem na hora (5.2.5), antes das vizinhas seguintes.
+5. Cada invasor leva **no máximo um golpe** por ação (ninguém se move). Não move ninguém
+   (sem `move`, `firm`, Bateu, `splash`), não deixa fogo, não suja nem limpa rio, ignora
+   pegadas. Não olha a vida do invasor (acerta mesmo quem já está com 1).
+6. **Não acerta**: drone (5.3; nenhum evento, nem de dia nem à noite), guardiões (nenhum
+   guardião fere guardião; com posicionamento válido só as 4 diagonais podem ter guardião),
+   invasor a 2 casas ou mais.
+7. **Ordem 10**: vê casa, vida e escudo **do momento**: depois de Mula (1), Caramelo (2) e
+   Cobra (3) — quem foi empurrado ou puxado para uma vizinha é acertado na casa nova; quem
+   saiu escapa — e depois de Boto, Saci, Batatão, Boitatá, Galafuz e **Iara (9)**: quem eles
+   derrotaram já saiu do grid (sem evento); quem eles feriram chega com a vida que sobrou.
+   Age antes da Mãe-de-Ouro (11), que vê a vida que ele deixou.
+8. **Eventos**: `act` (sempre; `cells` = alcance, item 9). Depois, vizinha por vizinha, na
+   ordem do item 3: `shield_block`, `hit`, `defeat`, `shield_lost` daquele invasor. Não há
+   evento próprio do golpe. Sem invasor terrestre vivo nas vizinhas: só o `act`.
+9. **Alcance** (`reach_cells` e `act.cells`) = as vizinhas dentro do grid que **não são
+   Pedra**, em ordem de leitura (0 a 8 casas). Depende só do mapa e da casa do Lobisomem:
+   não lê guardiões (`occ`), invasores nem período. Casa de guardião vizinho entra no
+   alcance (nada acontece nela).
+10. **Solucionador** (contratos da skill `nova-mecanica`, passo 4):
+    - `reach_lobisomem` = item 9. Superconjunto (só fere invasores nas vizinhas, e invasor
+      nunca está em Pedra) e só-encolhe trivialmente (não lê `occ`).
+    - Sem `idle_` (não é direcional), sem `touch_` (alcance já é pequeno), sem
+      `never_clears_` (o golpe pode derrubar o último), sem `act_class_` (a ação depende da
+      casa exata).
+    - `max_dmg_lobisomem(power, etype)` = **`3 × power`** no terrestre, **0** no drone. É o
+      teto **em qualquer período**: o contrato não pode olhar fase nem estado, e `3P ≥ P`.
+      Prova: um laço pelas vizinhas, ninguém se move, cada terrestre leva no máximo um
+      `damage(D)` com `D ≤ 3P`. Custo: em fase de dia a otimização 9 fica mais frouxa
+      quando há Lobisomem na mão (perde poda, nunca solução). Se o bench mostrar fase de
+      dia lenta por isso, o `solver-engineer` pode propor um teto que receba o período —
+      é mudança de contrato e vai para `docs/DECISOES.md`.
+    - O `test_max_dmg_e_teto_da_vida_perdida_numa_acao` deve sortear fases de dia **e** de
+      noite quando sortear o Lobisomem.
+11. **Gerador** (nota para o `level-designer` do cap. 3; não exige mudar o gerador agora):
+    `_dirt_decides` (`tools/generate_levels.gd`) assume que mais dano da Iara no "gêmeo de
+    rio limpo" nunca atrapalha quem age depois dela e que nenhum guardião trata Garimpeiro
+    diferente de Grileiro. O Lobisomem age depois da Iara, mas a garantia **continua
+    valendo**: ele não lê sujeira, não move ninguém, não olha vida nem tipo (Garimpeiro =
+    Grileiro, mesma vida 2) e acerta todo terrestre vivo vizinho; mais dano antes dele só
+    tira invasores do grid ou gasta/derruba escudos (Influencer derrotado antes), nunca
+    salva alguém. Toda vitória real continua vencendo no gêmeo. Rever no P15 (Mãe-de-Ouro,
+    ordem 11, olha a vida) e em qualquer guardião futuro que aja depois da Iara.
+12. **Interface**: letra `LO`, cor roxo-acinzentada provisória. Pré-visualização: as casas
+    de `reach_cells`. Mensagem ao posicionar: de dia `Lobisomem posicionado.`; à noite
+    `Lobisomem posicionado. De noite ele bate triplo!`. Na resolução: `act` mostra o grito
+    `Auuu!` na casa dele (dia e noite, também sem ninguém em volta); `hit` mostra `-D` (o
+    `dmg` do evento) no invasor.
 
 ### 4.11 Mãe-de-Ouro — garimpo (ordem 11)
 Cada invasor terrestre a distância de Chebyshev ≤ 2 dela **cuja vida atual seja ≤ P**
@@ -501,6 +568,25 @@ Invasores parados em casas de fogo não queimam; só quem **entra** queima.
 
 `"period": "dia"` (padrão) ou `"noite"`. Na v1 só afeta o Lobisomem.
 
+1. **Valores**: exatamente `"dia"` ou `"noite"` (texto, minúsculas, sem acento). O campo é
+   **opcional**: ausente = `"dia"` (o carregador preenche `period` na fase normalizada).
+2. **Carregador** (seção 9): qualquer outro valor presente (outro texto, maiúscula como
+   `"Noite"`, número, `null`) recusa a fase com `período inválido '<valor>' (use dia ou noite).`;
+   a fase entra como erro e não é jogada.
+3. **Fixo**: vale para a fase inteira; não muda durante a resolução. A fase 0 o lê primeiro
+   (3.1), **sem evento**.
+4. **Resolução chamada direto** (testes, solucionador, sem carregador): é noite só se
+   `period == "noite"`; ausente ou qualquer outro valor = dia.
+5. **Efeito na v1: só o Lobisomem** (4.10: `P` de dia, `3 × P` à noite). Nenhum outro
+   guardião, invasor, terreno, posicionamento, estrela ou regra de qualidade muda: a mesma
+   fase e o mesmo posicionamento sem Lobisomem dão **os mesmos eventos** de dia e de noite.
+   O solucionador não precisa do período em nenhum contrato (4.10 item 10).
+6. **Interface**: faixa curta no topo, sempre visível em toda fase (inclusive as de dia):
+   `☀ Dia` ou `☾ Noite`. À noite o grid (casas do mapa) fica um pouco mais escuro
+   (`modulate` provisório ≈ `Color(0.70, 0.70, 0.85)`); letras, números flutuantes e
+   mensagens continuam legíveis (não escurecem). Se o símbolo não aparecer na captura do
+   playtest (fonte sem o glifo), usar só `Dia`/`Noite` e registrar em `docs/DECISOES.md`.
+
 ## 7. Estrelas
 
 - ★ vencer.
@@ -513,8 +599,9 @@ Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invas
 Todo guardião posicionado (não passivo) emite `act` ao agir, mesmo sem efeito
 (`cells` pode ser `[]`). O Curupira (passivo) não emite `act`: emite `pegadas` na fase 0,
 antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"batatao"`,
-`"galafuz"`, `"iara"`, `"boto"`, `"cobra"`; o golpe do encantado sai com `"boto"`; o
-aperto da Cobra, com `"cobra"`).
+`"galafuz"`, `"iara"`, `"boto"`, `"cobra"`, `"lobisomem"`; o golpe do encantado sai com
+`"boto"`; o aperto da Cobra, com `"cobra"`). O período (seção 6) não gera evento: a
+interface o lê da fase.
 
 | `kind` | Quando | Campos extras |
 | --- | --- | --- |
@@ -559,6 +646,8 @@ aperto da Cobra, com `"cobra"`).
 ```
 
 `meta` é preenchido pelas ferramentas (`validate_levels`), nunca à mão.
+`period` é opcional (`"dia"` ou `"noite"`; ausente = `"dia"`; outro valor recusa a fase,
+seção 6). As demais chaves do exemplo, menos `margin_cap` e `meta`, são obrigatórias.
 Símbolos do mapa: `. ~ # =`. Invasores podem começar em Mata, Rio ou Trilha; nunca em Pedra.
 
 ## 10. Regras de qualidade de fase

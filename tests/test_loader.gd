@@ -114,6 +114,33 @@ func test_periodo_invalido_e_rejeitado() -> void:
 	_erro(d, "período inválido 'tarde'", "período")
 
 
+## P13 (RULES 6.1-6.2): só "dia" ou "noite" exatos; maiúscula, número e null são recusados
+func test_periodo_fora_de_dia_ou_noite_e_rejeitado() -> void:
+	for v in ["tarde", "Noite", 1, null]:
+		var d := _base()
+		d["period"] = v
+		_erro(d, "período inválido", "período %s" % str(v))
+
+
+## P13 (RULES 6.1): a chave é opcional; ausente vira "dia" na fase normalizada
+func test_periodo_ausente_vira_dia() -> void:
+	var d := _base()
+	d.erase("period")
+	var lv := Loader.load_file(_escreve("x", d))
+	_limpa()
+	ok(not lv.has("error"), "fase sem period carrega (%s)" % str(lv.get("error", "")))
+	eq(lv.get("period"), "dia", "period preenchido com dia")
+
+
+func test_periodo_noite_carrega_e_fica_noite() -> void:
+	var d := _base()
+	d["period"] = "noite"
+	var lv := Loader.load_file(_escreve("x", d))
+	_limpa()
+	ok(not lv.has("error"), "fase de noite carrega")
+	eq(lv.get("period"), "noite", "period noite")
+
+
 func test_chave_obrigatoria_ausente_e_rejeitada() -> void:
 	var d := _base()
 	d.erase("hint")

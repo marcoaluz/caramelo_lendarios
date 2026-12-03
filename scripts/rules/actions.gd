@@ -640,6 +640,38 @@ static func max_dmg_iara(power: int, etype: String) -> int:
 	return 0 if Enemies.ENEMIES[etype]["flying"] else 2 * power
 
 
+# ---------------------------------------------------------------- Lobisomem (RULES 4.10)
+
+## Vizinhas (Chebyshev 1) dentro do grid que não são Pedra, em ordem de leitura. Só mapa e casa.
+static func reach_lobisomem(level: Dictionary, _occ, p: Dictionary) -> Array:
+	var cells := []
+	var cell: Vector2i = p["cell"]
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			if dx == 0 and dy == 0:
+				continue
+			var c := cell + Vector2i(dx, dy)
+			if Grid.inside(c) and Grid.tile(level, c) != Grid.PEDRA:
+				cells.append(c)
+	return cells
+
+
+## Terrestre vivo em cada vizinha, no momento, leva P de dia e 3 x P à noite (RULES 4.10, 6).
+static func act_lobisomem(st: ResolveState, _p: Dictionary, cells: Array) -> void:
+	var dmg := st.power_of("lobisomem") * (3 if st.period == "noite" else 1)
+	for c in cells:
+		var e := st.enemy_at(c)
+		if not e.is_empty() and not Enemies.ENEMIES[e["type"]]["flying"]:
+			st.damage(e, dmg, "hit", "lobisomem")
+
+
+## Contrato max_dmg_<id> (cabeçalho): 3 x P no terrestre, 0 no drone, valendo em qualquer período
+## (3P >= P). Prova: ninguém se move, as casas de reach_lobisomem são distintas e cada terrestre
+## leva no máximo um damage(D) com D <= 3P.
+static func max_dmg_lobisomem(power: int, etype: String) -> int:
+	return 0 if Enemies.ENEMIES[etype]["flying"] else 3 * power
+
+
 # ---------------------------------------------------------------- Galafuz (RULES 4.8)
 
 ## Todo rio do mapa menos a casa dele, em ordem de leitura. Depende só do mapa e da casa.

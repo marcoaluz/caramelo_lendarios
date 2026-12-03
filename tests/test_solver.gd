@@ -22,7 +22,7 @@ const BASE_WINS := {
 	3: [3, 1, 1, 1, 19, 1, 1, 63, 71, 84],
 }
 const ENEMY_TYPES := ["lenhador", "grileiro", "turista", "trator"]
-const HAND_TYPES := ["caramelo", "saci", "iara", "boitata", "curupira", "galafuz", "boto", "cobra"]
+const HAND_TYPES := ["caramelo", "saci", "iara", "boitata", "curupira", "galafuz", "boto", "cobra", "lobisomem"]
 ## O sorteio da mão usa só os 4 primeiros (a seed fixa dá os mesmos mapas de antes do Curupira);
 ## o Curupira entra por `with_curupira`, sem consumir o gerador.
 const DRAWN_HAND_TYPES := 4
@@ -743,11 +743,14 @@ func test_acao_so_altera_invasores_no_alcance() -> void:
 	rng.seed = 808
 	var acting: Array = Rules._order.duplicate()  # todo guardião habilitado que age
 	ok(acting.size() >= 5, "guardiões que agem: %s" % str(acting))
+	ok(acting.has("lobisomem"), "P13: Lobisomem age (%s)" % str(acting))
 	var checked := 0
 	var touched := 0
 	for k in 400:  # P10: era 150; boto/drone mudaram o sorteio e a estatística ficou no limite
 		var lv := _rand_level(rng, 1, Vector2i(2, 8), false, false, [], k % 2 == 0, k % 3 == 0)
 		var gtype: String = acting[k % acting.size()]
+		@warning_ignore("integer_division")
+		lv["period"] = "noite" if (k / acting.size()) % 2 == 1 else "dia"  # P13: dia e noite
 		var free: Array = []
 		for y in 6:
 			for x in 6:
@@ -803,6 +806,7 @@ func test_alcance_so_encolhe_com_ocupacao() -> void:
 	rng.seed = 909
 	var types: Array = Rules._reach.keys()  # todo guardião habilitado com reach_<id>
 	ok(types.size() >= 6, "guardiões com alcance: %s" % str(types))
+	ok(types.has("lobisomem"), "P13: reach_lobisomem existe (%s)" % str(types))
 	var shrunk := 0
 	var checked := 0
 	for k in 300:
@@ -928,7 +932,7 @@ func test_max_dmg_e_teto_da_vida_perdida_numa_acao() -> void:
 	# começa com mais vida que o teto termina vivo. Estados sorteados: rio grande, invasores
 	# feridos, derrotados e fora do início, pegadas em Mata/Trilha, ocupação com outros guardiões.
 	var types: Array = Rules._max_dmg.keys()
-	for g in ["cobra", "saci", "curupira", "caramelo", "iara", "galafuz", "boto", "boitata", "batatao"]:
+	for g in ["cobra", "saci", "curupira", "caramelo", "iara", "galafuz", "boto", "boitata", "batatao", "lobisomem"]:
 		ok(types.has(g), "max_dmg_%s existe (guardiões com teto: %s)" % [g, str(types)])
 	var bodies := FileAccess.get_file_as_string("res://scripts/rules/actions.gd").replace("\r\n", "\n")
 	for gtype in types:  # o teto só depende de Poder e tipo: não olha estado, ocupação nem casa
@@ -945,6 +949,8 @@ func test_max_dmg_e_teto_da_vida_perdida_numa_acao() -> void:
 	for k in 900:
 		var gtype: String = types[k % types.size()]
 		var lv := _rand_cobra_level(rng, [gtype], Vector2i(0, 5), 2 + k % 5)
+		@warning_ignore("integer_division")
+		lv["period"] = "noite" if (k / types.size()) % 2 == 1 else "dia"  # P13: o teto vale nos dois períodos
 		var free: Array = []
 		for y in 6:
 			for x in 6:
@@ -1147,3 +1153,55 @@ func test_act_class_mesma_acao_na_mesma_classe() -> void:
 		if runs[0][1] != str([st.enemies, st.escudos, st.shield_by, st.sujo, st.pegadas, st.combo]):
 			changed += 1
 	ok(same > 150 and changed > 50 and asked > 10, "casos (%d comparados, %d com efeito, %d com casa perguntada)" % [same, changed, asked])
+
+
+# ---------------------------------------------------------------- P13: Lobisomem e período
+
+## Mãos do teste abaixo: o Lobisomem sozinho, repetido e junto de quem age antes dele (Caramelo e
+## Cobra movem, Saci e Boto/Iara/Galafuz ferem) e de um passivo.
+const P13_HANDS := [
+	["lobisomem"], ["lobisomem", "lobisomem"], ["caramelo", "lobisomem"], ["cobra", "lobisomem"],
+	["saci", "lobisomem"], ["lobisomem", "iara"], ["boto", "lobisomem"], ["galafuz", "lobisomem"],
+	["curupira", "caramelo", "lobisomem"], ["caramelo", "cobra", "lobisomem"],
+	["saci", "lobisomem", "iara"], ["lobisomem", "lobisomem", "caramelo"],
+]
+
+
+func test_solve_rapido_igual_a_busca_direta_com_lobisomem_de_dia_e_de_noite() -> void:
+	# P13: compara a busca rápida (podas por alcance e teto de dano, que recebe 3 x Poder em qualquer
+	# período) com a direta e com FORCE_REPLAY, em fases de dia e de noite com Lobisomem na mão.
+	ok(Rules._order.has("lobisomem"), "Lobisomem age (%s)" % str(Rules._order))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261203
+	var wins := 0
+	var night_wins := 0
+	for k in 48:
+		var hand: Array = P13_HANDS[k % P13_HANDS.size()]
+		var three := hand.size() > 2
+		var lv := _rand_cobra_level(rng, hand, Vector2i(7, 11) if three else Vector2i(1, 5), 1 + k % 4)
+		@warning_ignore("integer_division")
+		var night := (k / P13_HANDS.size()) % 2 == 1
+		lv["period"] = "noite" if night else "dia"
+		var power: Variant = 1 + k % 3
+		if k % 5 == 4:
+			power = {"lobisomem": 2, "saci": 1, "caramelo": 3}
+		var direct: Dictionary = Rules._solve(lv, power, 99, 0, Rules.SEARCH_DIRECT)
+		var fast := Rules.solve(lv, power)
+		var where := "sorteada %d (%s, mapa %s, mão %s, invasores %s, Poder %s)" % [k, lv["period"], str(lv["map"]), str(hand), str(lv["enemies"]), str(power)]
+		eq(str(fast["by_size"]), str(direct["by_size"]), "by_size, " + where)
+		eq(fast["par"], direct["par"], "par, " + where)
+		eq(fast["count"], direct["count"], "count, " + where)
+		eq(str(fast["example"]), str(direct["example"]), "exemplo, " + where)
+		var forced: Dictionary = Rules._solve(lv, power, 99, 0, Rules.SEARCH_FORCE_REPLAY)
+		eq(str(forced), str(direct), "refazendo = direto, " + where)
+		var tot := _total(direct)
+		wins += tot
+		if night:
+			night_wins += tot
+		if tot > 1:
+			var lim := rng.randi_range(1, tot - 1)
+			var cut := Rules.solve(lv, power, 99, lim)
+			eq(_total(cut), lim, "limit %d, %s" % [lim, where])
+			eq(str(cut["example"]), str(direct["example"]), "limit %d mesmo exemplo, %s" % [lim, where])
+	# Limiares estimados sem o Lobisomem implementado: o dev-gdscript confere com a regra pronta.
+	ok(wins > 30 and night_wins > 0, "há vitórias para comparar (%d; %d de noite)" % [wins, night_wins])
