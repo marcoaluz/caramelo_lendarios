@@ -1,0 +1,63 @@
+{
+  "id": "c2-10",
+  "chapter": 2,
+  "name": "Baile na beira",
+  "hint": "Encante alguém que esteja bem acompanhado e deixe a água para o canto.",
+  "period": "dia",
+  "map": [
+    "......",
+    "~~....",
+    "...~~.",
+    "....~.",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "turista",
+      "x": 1,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "boto",
+    "iara"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 2,
+    "wins_nv2": 3,
+    "par_nv2": 2,
+    "events": [
+      "charm",
+      "charm_hit",
+      "defeat",
+      "drown",
+      "hit"
+    ],
+    "difficulty": 3,
+    "teaches": "O encantado fere os vizinhos e a Iara termina na água e colada",
+    "recommended_power": 1
+  }
+}

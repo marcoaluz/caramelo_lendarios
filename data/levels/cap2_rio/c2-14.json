@@ -1,0 +1,53 @@
+{
+  "id": "c2-14",
+  "chapter": 2,
+  "name": "A Cobra acordou",
+  "hint": "A Cobra puxa quem está na beira do rio dela e depois aperta o rio todo.",
+  "period": "dia",
+  "map": [
+    "......",
+    "....~.",
+    "....~.",
+    "...~~.",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "cobra"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 1,
+    "wins_nv2": 1,
+    "par_nv2": 1,
+    "events": [
+      "defeat",
+      "hit",
+      "pull",
+      "pull_hit",
+      "splash"
+    ],
+    "difficulty": 2,
+    "teaches": "A Cobra puxa quem está na margem e aperta todo o rio dela",
+    "recommended_power": 1
+  },
+  "tutorial": true
+}

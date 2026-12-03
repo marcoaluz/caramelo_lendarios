@@ -1,0 +1,64 @@
+{
+  "id": "c2-15",
+  "chapter": 2,
+  "name": "Puxa e queima",
+  "hint": "Um golpe só não derruba todo mundo. Puxe para a água e complete a conta.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "~..~~~",
+    "~....~",
+    "~~....",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "turista",
+      "x": 1,
+      "y": 5
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "cobra",
+    "saci",
+    "galafuz"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 3,
+    "wins_nv2": 7,
+    "par_nv2": 3,
+    "events": [
+      "defeat",
+      "hit",
+      "pull",
+      "pull_hit",
+      "splash"
+    ],
+    "difficulty": 3,
+    "teaches": "A Cobra puxa para a água; a diagonal e o fogo no rio terminam quem tem 2 de vida",
+    "recommended_power": 1
+  }
+}

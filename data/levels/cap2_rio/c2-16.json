@@ -1,0 +1,69 @@
+{
+  "id": "c2-16",
+  "chapter": 2,
+  "name": "Abraço apertado",
+  "hint": "Quem age primeiro? Pense na margem antes do puxão e deixe o canto para o fim.",
+  "period": "dia",
+  "map": [
+    "...~~.",
+    "......",
+    "......",
+    "......",
+    ".....~",
+    "....~~"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "type": "turista",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 5
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "cobra",
+    "iara"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 1,
+    "wins_nv2": 1,
+    "par_nv2": 3,
+    "events": [
+      "bump",
+      "defeat",
+      "drown",
+      "hit",
+      "move",
+      "move_then_hit",
+      "pull",
+      "pull_hit",
+      "push_drown",
+      "splash"
+    ],
+    "difficulty": 4,
+    "teaches": "Ordem das ações: o latido limpa a margem, a Cobra puxa e a Iara afoga",
+    "recommended_power": 1
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "c2-09",
+  "chapter": 2,
+  "name": "Chega mais perto",
+  "hint": "O Boto escolhe sempre o mais perto. A bola vem depois e fecha a conta.",
+  "period": "dia",
+  "map": [
+    ".~....",
+    "......",
+    "......",
+    "....~.",
+    "..~...",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 0
+    }
+  ],
+  "hand": [
+    "boto",
+    "batatao"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 4,
+    "wins_nv2": 4,
+    "par_nv2": 2,
+    "events": [
+      "charm",
+      "charm_hit",
+      "defeat",
+      "hit"
+    ],
+    "difficulty": 2,
+    "teaches": "O encantado sai ileso: a bola do Batatão passa depois e termina quem sobrou",
+    "recommended_power": 1
+  }
+}

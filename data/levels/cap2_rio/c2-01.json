@@ -1,0 +1,51 @@
+{
+  "id": "c2-01",
+  "chapter": 2,
+  "name": "Canto da Iara",
+  "hint": "O canto afoga quem está na água e também acerta quem está colado nela.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    ".~~...",
+    ".~~...",
+    "..~...",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 3
+    }
+  ],
+  "hand": [
+    "iara"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 1,
+    "wins_nv2": 1,
+    "par_nv2": 1,
+    "events": [
+      "defeat",
+      "drown",
+      "hit"
+    ],
+    "difficulty": 1,
+    "teaches": "A Iara afoga (2 de dano) quem está no rio e acerta quem está colado nela",
+    "recommended_power": 1
+  },
+  "tutorial": true
+}

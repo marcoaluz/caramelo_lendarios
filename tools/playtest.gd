@@ -2,7 +2,7 @@ extends SceneTree
 ## Playtest automático pela interface real: posiciona a solução do solucionador,
 ## aperta Resolver e salva 3 capturas por fase.
 ## Uso: godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- <id|número|all> <pasta> [falha]
-## <alvo>: id (p05, c1-05, sandbox), número, "cap0", "cap1" (as 20 fases do Capítulo 1) ou "all" (cap0 + sandbox).
+## <alvo>: id (p05, c1-05, sandbox), número, "cap0", "cap1" ou "cap2" (as 20 fases do capítulo) ou "all" (cap0 + sandbox).
 ## "falha" posiciona errado de propósito para testar a tela de derrota.
 
 const Rules = preload("res://scripts/rules.gd")
@@ -23,11 +23,13 @@ func _run() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	# só o playtest enxerga sandbox e cap1 (válidas); o jogo normal segue só com cap0
+	# só o playtest enxerga sandbox, cap1 e cap2 (válidas); o jogo normal segue só com cap0
 	var n0: int = main.levels.size()
 	main.levels.append_array(LevelLoader.valid_only(LevelLoader.load_chapter("res://data/levels/sandbox")))
 	var n1: int = main.levels.size()
 	main.levels.append_array(LevelLoader.valid_only(LevelLoader.load_chapter("res://data/levels/cap1_mata")))
+	var n2: int = main.levels.size()
+	main.levels.append_array(LevelLoader.valid_only(LevelLoader.load_chapter("res://data/levels/cap2_rio")))
 	main.unlocked = main.levels.size() - 1
 	var lista := []
 	if alvo == "all":
@@ -35,7 +37,9 @@ func _run() -> void:
 	elif alvo == "cap0":
 		lista = range(n0)
 	elif alvo == "cap1":
-		lista = range(n1, main.levels.size())
+		lista = range(n1, n2)
+	elif alvo == "cap2":
+		lista = range(n2, main.levels.size())
 	else:
 		lista = [_index_of(alvo)]
 	var falhas := 0

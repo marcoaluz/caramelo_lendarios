@@ -1,0 +1,67 @@
+{
+  "id": "c2-19",
+  "chapter": 2,
+  "name": "Mata ciliar",
+  "hint": "A pegada segura, o latido castiga e o rio faz o resto. Cuidado com a lama.",
+  "period": "dia",
+  "map": [
+    "......",
+    ".~....",
+    ".~...~",
+    "....#~",
+    ".....~",
+    "..#.#."
+  ],
+  "enemies": [
+    {
+      "type": "garimpeiro",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "type": "turista",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 4
+    }
+  ],
+  "hand": [
+    "curupira",
+    "caramelo",
+    "galafuz",
+    "iara"
+  ],
+  "par": 4,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 2,
+    "wins_nv2": 29,
+    "par_nv2": 3,
+    "events": [
+      "bump",
+      "defeat",
+      "dirty",
+      "dirty_hit",
+      "drown",
+      "hit",
+      "tonto"
+    ],
+    "difficulty": 4,
+    "teaches": "Quatro guardiões: pegada, latido, fogo no rio e canto contra a lama",
+    "recommended_power": 2
+  }
+}

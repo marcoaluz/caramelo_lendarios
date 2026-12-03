@@ -1,0 +1,64 @@
+{
+  "id": "c2-12",
+  "chapter": 2,
+  "name": "Bola no ar",
+  "hint": "Drone aqui só cai com a bola. A pedra pode fazer a curva por você.",
+  "period": "dia",
+  "map": [
+    "...#..",
+    "......",
+    ".#...~",
+    ".....~",
+    ".....#",
+    "~~...."
+  ],
+  "enemies": [
+    {
+      "type": "drone",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "type": "drone",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "batatao",
+    "iara"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 1,
+    "wins_nv2": 5,
+    "par_nv2": 3,
+    "events": [
+      "bump",
+      "defeat",
+      "drown",
+      "hit",
+      "ricochet"
+    ],
+    "difficulty": 3,
+    "teaches": "Ricochete até o drone: a bola gira na pedra e alcança o que voa",
+    "recommended_power": 2
+  }
+}
