@@ -13,6 +13,13 @@ const SIZE := 6
 const REQUIRED := ["id", "chapter", "name", "hint", "period", "map", "enemies", "hand", "par"]
 const PERIODS := ["dia", "noite"]
 const DEFAULT_MARGIN_CAP := 25
+## Capítulos do jogo normal, em ordem (sandbox fica de fora). Lista única: jogo, teste e playtest usam esta.
+## O cap0 vem primeiro: o progresso salvo é um índice (fases 0-9).
+const GAME_CHAPTERS := [
+	{"dir": "res://data/levels/cap0_prototipo", "name": "Protótipo", "win": "A mata está a salvo!"},
+	{"dir": "res://data/levels/cap1_mata", "name": "A Mata", "win": "A mata está a salvo!"},
+	{"dir": "res://data/levels/cap2_rio", "name": "O Rio", "win": "O rio está a salvo!"},
+]
 
 
 ## Lê e valida uma fase. `path` pode ser caminho (res://..., user://... ou relativo) ou id (`p05`).
@@ -70,6 +77,21 @@ static func valid_only(levels: Array) -> Array:
 	var out: Array = []
 	for lv in levels:
 		if not lv.has("error"):
+			out.append(lv)
+	return out
+
+
+## Fases válidas do jogo, na ordem de GAME_CHAPTERS. Cada fase ganha "book" (índice em
+## GAME_CHAPTERS) e "number" (posição 1-based dentro do capítulo).
+static func load_game() -> Array:
+	var out: Array = []
+	for b in GAME_CHAPTERS.size():
+		var ch: Dictionary = GAME_CHAPTERS[b]
+		var n := 0
+		for lv in valid_only(load_chapter(ch["dir"])):
+			n += 1
+			lv["book"] = b
+			lv["number"] = n
 			out.append(lv)
 	return out
 

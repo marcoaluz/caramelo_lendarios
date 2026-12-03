@@ -1,5 +1,12 @@
 # Changelog
 
+## P12b — Capítulos 1 e 2 jogáveis no jogo (2026-12-03)
+- O jogo normal carrega 50 fases: protótipo (cap0, fases 1–10), A Mata (cap1, fases 11–30) e O Rio (cap2, fases 31–50), pela lista única `LevelLoader.GAME_CHAPTERS` e `LevelLoader.load_game()`
+- Progresso salvo continua valendo (cap0 nos índices 0–9)
+- Título em duas linhas ("O Rio · Fase 20" / nome da fase); vitória por capítulo ("O rio está a salvo!"); "Fim dos capítulos disponíveis. Obrigado por testar!" só na última fase
+- `tools/playtest.gd` não duplica fases: acrescenta só o sandbox e calcula as faixas cap0/cap1/cap2 pela lista; novo teste `tests/test_capitulos.gd`
+- Gate `tools/check_all.sh` com `GATE: OK` (330 testes); playtest cap0 10/10, cap1 20/20, cap2 20/20 e all 22/22; revisor `APROVADO`
+
 ## P12 — 20 fases do Capítulo 2 (O Rio) (2026-12-03)
 - 20 fases do Rio em `data/levels/cap2_rio/c2-01..c2-20.json`, com o plano e a tabela final em `docs/capitulos/cap2.md`; ideias adiadas em `docs/IDEIAS.md`
 - Requisitos do capítulo: rio sujo decisivo em 7 fases, drone em 5 e puxão da Cobra Grande em 6; rio de 3 a 8 casas; par de 1 a 2 nas fases 1 a 5 e de 3 a 4 nas fases 15 a 20
