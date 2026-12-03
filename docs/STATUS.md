@@ -22,6 +22,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 - [x] P10 — Boto + Caçador de Drone (voo) · depende: P07, P09 — concluído 2026-11-27
 - [x] P11 — Cobra Grande · depende: P09 — concluído 2026-11-27
 - [x] P12 — 20 fases do Capítulo 2 · depende: P08, P10, P11 — concluído 2026-12-03
+- [x] P12b — Capítulos 1 e 2 jogáveis no jogo · depende: P12 — concluído 2026-12-03
 
 ## Fase D — Capítulo 3 (O Interior)
 - [ ] P13 — Dia e noite + Lobisomem · depende: P04
@@ -110,5 +111,10 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - (2) Duplicação no gerador: `_audit` repete o cálculo de eventos comuns de `_evaluate`, e `_wins` repete o laço `wins2`. Extrair `_common_features(lv, sols)` e usar `_wins(r2)`.
   - (3) `docs/capitulos/cap2.md`: a c2-11 diz "bump (no drone)", mas a auditoria só confere `bump:grileiro`. Ajustar o texto ou criar exigência de bump no drone.
   - (4) `to_river` não passa por `_enemy_ok`: o validador, não o gerador, barra tipos inválidos em `river_types`.
-  - (5) Achado do orquestrador: o jogo normal (`scripts/main.gd:40`) só carrega `cap0_prototipo`; cap1 e cap2 só aparecem no playtest. Resolver no P19 ou antes, para permitir teste humano.
-  - (6) Achado do orquestrador: a mensagem de vitória diz "A mata está a salvo!" também nas fases do rio.
+  - (5) Achado do orquestrador: o jogo normal (`scripts/main.gd:40`) só carrega `cap0_prototipo`; cap1 e cap2 só aparecem no playtest. Resolver no P19 ou antes, para permitir teste humano. — RESOLVIDO no P12b.
+  - (6) Achado do orquestrador: a mensagem de vitória diz "A mata está a salvo!" também nas fases do rio. — RESOLVIDO no P12b (frase por capítulo).
+- **P12b — pendências do revisor:**
+  - (1) `tools/playtest.gd:37`: o sandbox recebe `book = 0`, então mostra título "Protótipo · Fase N" e vitória da mata no playtest. Só afeta o playtest.
+  - (2) As capturas `faseNN` usam o índice global, que mudou: cap1 agora é fase11–30 (antes 12–31), cap2 fase31–50, sandbox fase51+. Relatórios antigos que citem números ficam desatualizados.
+  - (3) `tests/test_capitulos.gd:24`: `number` só é conferido na última fase; conferir 1..n em cada capítulo e `book` contra `GAME_CHAPTERS`.
+  - (4) Quem abre o jogo passa pelas 10 fases do protótipo antes do Capítulo 1 (decisão pendente com o Marco).

@@ -456,6 +456,36 @@ Arquivos em `data/levels/cap2_rio/c2-01.json` … `c2-20.json`; tabela em `docs/
 
 ---
 
+## P12b — Capítulos 1 e 2 jogáveis no jogo
+
+**Agentes:** `dev-gdscript` (Sonnet) → `/gate-validacao` → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P12
+
+### Objetivo
+Hoje `scripts/main.gd` só carrega `cap0_prototipo`; as 40 fases dos capítulos 1 e 2 só aparecem
+no playtest automático. Tornar os capítulos jogáveis para permitir teste com pessoas antes do P19.
+Sem arte e sem menu de capítulos (isso é do P19).
+
+### Tarefas
+1. `main.gd`: lista constante de capítulos (pasta, nome, frase de vitória) no lugar do carregamento
+   fixo; o jogo carrega, em ordem, `cap0_prototipo`, `cap1_mata`, `cap2_rio`. Sandbox fica fora.
+2. Progresso salvo (`liberada`) continua valendo: as fases do cap0 mantêm os mesmos índices.
+3. Título da fase mostra o capítulo (ex.: "Cap. 2 · Fase 20 · Prova do Rio").
+4. Frase de vitória por capítulo ("A mata está a salvo!" / "O rio está a salvo!" etc.);
+   "Fim do protótipo" só na última fase do último capítulo.
+5. `tools/playtest.gd`: não duplicar fases que o jogo já carrega; alvos `cap0`, `cap1`, `cap2`,
+   `all` e id continuam funcionando.
+
+### Testes exigidos
+- Teste novo: a lista de capítulos do jogo carrega todas as fases válidas, na ordem dos capítulos,
+  sem ids repetidos, e o cap0 continua nos índices 0–9.
+- Playtest `cap1` e `cap2`: 20/20 cada.
+
+### Pronto quando
+- [ ] `GATE: OK`, playtest cap1 e cap2 20/20, revisor `APROVADO`
+
+---
+
 ## P13 — Dia e noite + Lobisomem
 
 **Agentes:** `/nova-mecanica lobisomem-noite`

@@ -37,7 +37,7 @@ var overlay_next: Button
 
 
 func _ready() -> void:
-	levels = LevelLoader.valid_only(LevelLoader.load_chapter("res://data/levels/cap0_prototipo"))
+	levels = LevelLoader.load_game()
 	_build_theme()
 	_build_ui()
 	_load_progress()
@@ -232,7 +232,8 @@ func _load_level(i: int) -> void:
 	level = levels[level_index]
 	board.set_level(level)
 	selected = ""
-	title_label.text = "Fase %d · %s" % [level_index + 1, level["name"]]
+	var book: Dictionary = LevelLoader.GAME_CHAPTERS[int(level["book"])]
+	title_label.text = "%s · Fase %d\n%s" % [book["name"], int(level["number"]), level["name"]]
 	hint_label.text = level["hint"]
 	_set_msg(_enemy_summary())
 	_rebuild_hand()
@@ -574,10 +575,11 @@ func _show_result(result: Dictionary, s: int, used: int) -> void:
 			why = "Solução pura. Dá para vencer com %d guardião(ões)." % level["par"]
 		else:
 			why = "Venceu com poder Nv%d. Tente no Nv1 para mais estrelas." % power
-		overlay_text.text = "A mata está a salvo!\n%s\nCombo: %d golpes." % [why, result["combo"]]
+		var book: Dictionary = LevelLoader.GAME_CHAPTERS[int(level["book"])]
+		overlay_text.text = "%s\n%s\nCombo: %d golpes." % [book["win"], why, result["combo"]]
 		overlay_next.visible = level_index < levels.size() - 1
 		if level_index == levels.size() - 1:
-			overlay_text.text += "\n\nFim do protótipo. Obrigado por testar!"
+			overlay_text.text += "\n\nFim dos capítulos disponíveis. Obrigado por testar!"
 	else:
 		var left := 0
 		for e in result["enemies"]:

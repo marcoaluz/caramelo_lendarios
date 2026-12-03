@@ -3,7 +3,7 @@
 Puzzle tático por turnos: posicione os guardiões num grid 6×6, aperte **Resolver**
 e assista à reação em cadeia que expulsa os invasores. Hoje estão implementados
 Curupira, Caramelo, Cobra Grande, Boto, Saci, Batatão, Boitatá, Galafuz e Iara, com as 20 fases do
-Capítulo 1 (A Mata) e as 20 fases do Capítulo 2 (O Rio).
+Capítulo 1 (A Mata) e as 20 fases do Capítulo 2 (O Rio). O jogo carrega 50 fases: protótipo (cap0), Capítulo 1 e Capítulo 2.
 Feito em **Godot 4.7** (GDScript), arte provisória em formas e letras.
 
 O objetivo deste protótipo é responder a uma pergunta só:
@@ -79,6 +79,7 @@ tools/check_level.gd      lista todas as soluções de uma fase e o que acontece
 tools/margin_report.gd    mede quantas posições vencem em Poder Nv1, Nv2 e Nv3
 tools/make_golden.gd      regenera tests/golden/prototipo.json (usado pelo test_golden)
 tools/bench_solver.gd     mede o tempo do solucionador (subcomando `bench` do godot.sh)
+tests/test_capitulos.gd   confere a lista de capítulos do jogo (`LevelLoader.GAME_CHAPTERS`) e as 50 fases carregadas
 ```
 
 ## Ferramentas (linha de comando)
