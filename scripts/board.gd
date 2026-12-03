@@ -138,27 +138,28 @@ func _draw() -> void:
 	var o := origin()
 	if shake > 0.0:
 		o += Vector2(sin(Time.get_ticks_msec() * 0.08), cos(Time.get_ticks_msec() * 0.11)) * shake * 6.0
-	# terreno
+	# terreno (à noite as casas ficam mais escuras; textos não, RULES 6.3)
+	var tint := Color(0.70, 0.70, 0.85) if level.get("period", "dia") == "noite" else Color.WHITE
 	for y in Rules.SIZE:
 		for x in Rules.SIZE:
 			var c := Vector2i(x, y)
 			var r := Rect2(o + Vector2(x, y) * cs, Vector2(cs, cs))
 			var t := Rules.tile(level, c)
 			var base := COL_MATA_A if (x + y) % 2 == 0 else COL_MATA_B
-			draw_rect(r, base)
+			draw_rect(r, base * tint)
 			if t == Rules.RIO:
-				draw_rect(r, COL_RIO_SUJO if dirty_cells.has(c) else COL_RIO)
+				draw_rect(r, (COL_RIO_SUJO if dirty_cells.has(c) else COL_RIO) * tint)
 				for k in 3:
 					var yy := r.position.y + cs * (0.28 + 0.22 * k)
 					draw_line(Vector2(r.position.x + cs * 0.18, yy), Vector2(r.position.x + cs * 0.42, yy - cs * 0.05), Color(1, 1, 1, 0.35), 2.0)
 					draw_line(Vector2(r.position.x + cs * 0.42, yy - cs * 0.05), Vector2(r.position.x + cs * 0.7, yy), Color(1, 1, 1, 0.35), 2.0)
 			elif t == Rules.PEDRA:
 				var pr := r.grow(-cs * 0.12)
-				draw_rect(pr, COL_PEDRA)
+				draw_rect(pr, COL_PEDRA * tint)
 				draw_rect(Rect2(pr.position, Vector2(pr.size.x, pr.size.y * 0.25)), Color(1, 1, 1, 0.15))
 				draw_rect(pr, Color(0, 0, 0, 0.35), false, 3.0)
 			if t == Rules.TRILHA:
-				draw_rect(r, COL_TRILHA)
+				draw_rect(r, COL_TRILHA * tint)
 			draw_rect(r, Color(0, 0, 0, 0.12), false, 1.0)
 	# alcance dos guardiões posicionados
 	if show_reach and beam_cells.is_empty():

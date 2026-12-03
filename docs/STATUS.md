@@ -25,7 +25,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 - [x] P12b — Capítulos 1 e 2 jogáveis no jogo · depende: P12 — concluído 2026-12-03
 
 ## Fase D — Capítulo 3 (O Interior)
-- [ ] P13 — Dia e noite + Lobisomem · depende: P04
+- [x] P13 — Dia e noite + Lobisomem · depende: P04 — concluído 2026-12-03
 - [ ] P14 — Mula sem Cabeça (fogo) + Influencer (escudo) · depende: P06, P11
 - [ ] P15 — Mãe-de-Ouro · depende: P14
 - [ ] P16 — 20 fases do Capítulo 3 · depende: P12, P13, P15
@@ -118,3 +118,9 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - (2) As capturas `faseNN` usam o índice global, que mudou: cap1 agora é fase11–30 (antes 12–31), cap2 fase31–50, sandbox fase51+. Relatórios antigos que citem números ficam desatualizados.
   - (3) `tests/test_capitulos.gd:24`: `number` só é conferido na última fase; conferir 1..n em cada capítulo e `book` contra `GAME_CHAPTERS`.
   - (4) Quem abre o jogo passa pelas 10 fases do protótipo antes do Capítulo 1 (decisão pendente com o Marco).
+- **P13 — pendências do revisor:**
+  - (1) `scripts/main.gd:244` e `scripts/board.gd:142` repetem `level.get("period", "dia") == "noite"`; se um terceiro lugar precisar, criar `Rules.is_night(level)`.
+  - (2) De dia o teto 3P deixa a poda mais frouxa; bench `--p13` com pior caso 2,0 s. Medir de novo com fases reais de dia com Lobisomem no cap3 (P16).
+  - (3) `--write-meta` geral preenche o `meta` vazio de `sandbox/boto_1.json` e `drone_1.json` (vazios desde o P10); não foi gravado no P13 para não misturar. Gravar num commit à parte.
+  - (4) Fases sandbox aparecem com título "Protótipo · Fase N" no playtest (pendência (1) do P12b).
+  - (5) Gerador (`_dirt_decides`): o designer confirmou que o Lobisomem não quebra a garantia; rever no P15 (Mãe-de-Ouro).

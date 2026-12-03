@@ -47,7 +47,7 @@ const GUARDIANS := {
 	},
 	"lobisomem": {
 		"name": "Lobisomem", "article": "o", "order": 10, "aquatic": false, "directional": false,
-		"passive": false, "letter": "LO", "color": Color(0.45, 0.35, 0.55), "shout": "Auuu!", "enabled": false,
+		"passive": false, "letter": "LO", "color": Color(0.45, 0.35, 0.55), "shout": "Auuu!", "enabled": true,
 	},
 	"mae_de_ouro": {
 		"name": "Mãe-de-Ouro", "article": "a", "order": 11, "aquatic": false, "directional": false,

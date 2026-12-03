@@ -1,10 +1,11 @@
 extends SceneTree
 ## Mede o solucionador (Rules.solve) em todas as fases reais e em 3 fases sintéticas
 ## de pior caso (mapa aberto, 6 invasores, mão caramelo/saci/iara).
-## Uso: bash tools/godot.sh bench [<arquivo.md>] [--reps N] [--quatro] [--p10] [--p11]
+## Uso: bash tools/godot.sh bench [<arquivo.md>] [--reps N] [--quatro] [--p10] [--p11] [--p13]
 ## --quatro inclui sint_d (4 guardiões; informativa, demora).
 ## --p10 inclui as fases de pior caso do P10 (Boto, Garimpeiro, drone; meta < 5 s cada).
 ## --p11 inclui as fases de pior caso do P11 (Cobra Grande em rio grande; meta < 5 s cada).
+## --p13 inclui as fases de pior caso do P13 (Lobisomem em mão de 4; meta < 5 s cada).
 ## Imprime uma tabela Markdown; com <arquivo.md> grava também no arquivo (ex.: reports/bench_depois.md).
 ## Tempo = melhor de N execuções (padrão 2) de solve(lv, 1) e de solve(lv, 2).
 ## Fases sintéticas fixas (sem sorteio): o resultado é determinístico.
@@ -75,6 +76,21 @@ const SYNTHETIC_P11 := [
 	{"id": "p11_d", "name": "Cobra antes do Boto, serpente (antes 22 s)", "hand": ["curupira", "caramelo", "cobra", "boto"], "map": SERPENTE,
 		"enemies": [["grileiro", 0, 0], ["lenhador", 5, 1], ["turista", 4, 4], ["garimpeiro", 1, 3], ["drone", 4, 2]]},
 ]
+## P13 (--p13): Lobisomem na mão de 4 (meta < 5 s cada). De dia o teto 3P fica frouxo (RULES 4.10, item 10).
+const SYNTHETIC_P13 := [
+	{"id": "p13_a", "name": "Lobisomem, mapa aberto, dia", "hand": ["curupira", "caramelo", "saci", "lobisomem"],
+		"map": ["......", "......", "......", "......", "......", "......"], "period": "dia",
+		"enemies": [["lenhador", 1, 0], ["grileiro", 4, 1], ["turista", 2, 2], ["lenhador", 0, 4], ["trator", 3, 4], ["grileiro", 5, 5]]},
+	{"id": "p13_b", "name": "Lobisomem, rio e Influencer, dia", "hand": ["caramelo", "caramelo", "iara", "lobisomem"],
+		"map": ["......", "..~...", "..~...", "..~~..", "......", "......"], "period": "dia",
+		"enemies": [["grileiro", 0, 0], ["influencer", 5, 1], ["turista", 4, 4], ["garimpeiro", 1, 3], ["drone", 4, 2]]},
+	{"id": "p13_c", "name": "Lobisomem, Saci e Boto, noite", "hand": ["caramelo", "saci", "boto", "lobisomem"],
+		"map": ["......", "......", "......", "~~~~~~", "......", "......"], "period": "noite",
+		"enemies": [["grileiro", 1, 1], ["lenhador", 4, 0], ["turista", 2, 5], ["garimpeiro", 3, 2], ["drone", 0, 5]]},
+	{"id": "p13_d", "name": "Lobisomem duplo, Batatao, dia", "hand": ["batatao", "caramelo", "lobisomem", "lobisomem"],
+		"map": ["......", ".#....", "......", "....#.", "......", "......"], "period": "dia",
+		"enemies": [["lenhador", 1, 0], ["grileiro", 4, 1], ["trator", 2, 2], ["lenhador", 0, 4], ["trator", 3, 4], ["grileiro", 5, 5]]},
+]
 
 
 func _init() -> void:
@@ -84,6 +100,7 @@ func _init() -> void:
 	var four := false
 	var p10 := false
 	var p11 := false
+	var p13 := false
 	var i := 0
 	while i < args.size():
 		if args[i] == "--reps" and i + 1 < args.size():
@@ -102,6 +119,10 @@ func _init() -> void:
 			p11 = true
 			i += 1
 			continue
+		if args[i] == "--p13":
+			p13 = true
+			i += 1
+			continue
 		out_path = args[i]
 		i += 1
 	var levels: Array = []
@@ -118,6 +139,9 @@ func _init() -> void:
 			levels.append(_synthetic(s))
 	if p11:
 		for s in SYNTHETIC_P11:
+			levels.append(_synthetic(s))
+	if p13:
+		for s in SYNTHETIC_P13:
 			levels.append(_synthetic(s))
 	var lines: Array = []
 	lines.append("# Benchmark do solucionador")
@@ -163,7 +187,7 @@ func _synthetic(s: Dictionary) -> Dictionary:
 	for e in s["enemies"]:
 		enemies.append({"type": e[0], "x": e[1], "y": e[2]})
 	return {"id": s["id"], "name": s["name"], "map": s["map"], "enemies": enemies,
-		"hand": s.get("hand", ["caramelo", "saci", "iara"]), "par": 3, "period": "dia", "tutorial": false,
+		"hand": s.get("hand", ["caramelo", "saci", "iara"]), "par": 3, "period": s.get("period", "dia"), "tutorial": false,
 		"margin_cap": 25}
 
 

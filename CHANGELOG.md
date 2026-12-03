@@ -1,5 +1,13 @@
 # Changelog
 
+## P13 — Dia e noite + Lobisomem (2026-12-03)
+- Período do dia por fase (campo `period` opcional; ausente = "dia"; aceita só "dia" ou "noite"), com faixa "☀ Dia" / "☾ Noite" na interface e terreno mais escuro à noite; regra em `docs/RULES.md` v1.7 e decisão em `docs/DECISOES.md`
+- Lobisomem (terrestre, não direcional, ordem 10) acerta as 8 casas vizinhas em ordem de leitura: dano `P` de dia e `3×P` à noite; não acerta drone nem guardião e só fica em Mata
+- Solucionador com `reach_lobisomem` e `max_dmg_lobisomem` = 3P; bench `--p13` com pior caso de mão de 4 em 2,0 s
+- Testes novos em `tests/test_lobisomem.gd` (20), +3 em `tests/test_loader.gd` e contratos do Lobisomem de dia e de noite em `tests/test_solver.gd`
+- Fases sandbox `lobisomem_1` (dia) e `lobisomem_2` (noite)
+- Gate `tools/check_all.sh` com `GATE: OK` (350 testes, 0 falhas); `validate` com todas as fases OK; playtest all 22/22 e as duas sandbox vencem; revisor `APROVADO`
+
 ## P12b — Capítulos 1 e 2 jogáveis no jogo (2026-12-03)
 - O jogo normal carrega 50 fases: protótipo (cap0, fases 1–10), A Mata (cap1, fases 11–30) e O Rio (cap2, fases 31–50), pela lista única `LevelLoader.GAME_CHAPTERS` e `LevelLoader.load_game()`
 - Progresso salvo continua valendo (cap0 nos índices 0–9)

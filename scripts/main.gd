@@ -21,6 +21,7 @@ var unlocked := 0
 var board: Control
 var title_label: Label
 var stars_label: Label
+var period_label: Label
 var hint_label: Label
 var msg_label: Label
 var hand_box: GridContainer
@@ -118,6 +119,11 @@ func _build_ui() -> void:
 	stars_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stars_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
 	col.add_child(stars_label)
+
+	period_label = Label.new()  # RULES 6.3: faixa Dia/Noite
+	period_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	period_label.add_theme_font_size_override("font_size", 22)
+	col.add_child(period_label)
 
 	hint_label = Label.new()
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -235,6 +241,9 @@ func _load_level(i: int) -> void:
 	var book: Dictionary = LevelLoader.GAME_CHAPTERS[int(level["book"])]
 	title_label.text = "%s · Fase %d\n%s" % [book["name"], int(level["number"]), level["name"]]
 	hint_label.text = level["hint"]
+	var night: bool = level.get("period", "dia") == "noite"
+	period_label.text = "☾ Noite" if night else "☀ Dia"
+	period_label.add_theme_color_override("font_color", Color(0.65, 0.72, 1.0) if night else Color(1.0, 0.85, 0.4))
 	_set_msg(_enemy_summary())
 	_rebuild_hand()
 	_refresh()
@@ -386,6 +395,8 @@ func _on_cell_tapped(c: Vector2i) -> void:
 	var extra: String = " Toque nele para girar." if gsel["directional"] else ""
 	if selected == "boitata" and Rules.reach_cells(level, board.placements, p).is_empty():
 		extra = " Sem trilha do lado: ele não vai agir."
+	if selected == "lobisomem" and level.get("period", "dia") == "noite":
+		extra = " De noite ele bate triplo!"  # RULES 4.10 item 12
 	_set_msg("%s %s.%s" % [gsel["name"], placed_word, extra])
 	# seleciona o próximo guardião ainda fora do grid
 	for gtype in hand_buttons:

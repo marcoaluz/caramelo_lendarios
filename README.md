@@ -2,7 +2,7 @@
 
 Puzzle tático por turnos: posicione os guardiões num grid 6×6, aperte **Resolver**
 e assista à reação em cadeia que expulsa os invasores. Hoje estão implementados
-Curupira, Caramelo, Cobra Grande, Boto, Saci, Batatão, Boitatá, Galafuz e Iara, com as 20 fases do
+Curupira, Caramelo, Cobra Grande, Boto, Saci, Batatão, Boitatá, Galafuz, Iara e Lobisomem, com as 20 fases do
 Capítulo 1 (A Mata) e as 20 fases do Capítulo 2 (O Rio). O jogo carrega 50 fases: protótipo (cap0), Capítulo 1 e Capítulo 2.
 Feito em **Godot 4.7** (GDScript), arte provisória em formas e letras.
 
@@ -22,7 +22,7 @@ O objetivo deste protótipo é responder a uma pergunta só:
 - Toque em outro guardião já posicionado para devolvê-lo à mão.
 - As casas coloridas mostram o alcance de cada guardião antes de resolver.
 - Regras de posição: **um guardião por linha e por coluna**; a Iara só fica no rio; ninguém fica na pedra.
-- Os guardiões agem sempre na ordem **Caramelo → Cobra Grande → Boto → Saci → Batatão → Boitatá → Galafuz → Iara** (campo `order` em `scripts/data/guardians.gd`). O Curupira é passivo e fica fora da ordem: as pegadas já valem antes da primeira ação. Mula sem Cabeça, Lobisomem e Mãe-de-Ouro ainda não estão implementados.
+- Os guardiões agem sempre na ordem **Caramelo → Cobra Grande → Boto → Saci → Batatão → Boitatá → Galafuz → Iara → Lobisomem** (campo `order` em `scripts/data/guardians.gd`). O Curupira é passivo e fica fora da ordem: as pegadas já valem antes da primeira ação. Mula sem Cabeça e Mãe-de-Ouro ainda não estão implementados.
 
 | Guardião | Ação |
 | --- | --- |
@@ -35,6 +35,7 @@ O objetivo deste protótipo é responder a uma pergunta só:
 | Batatão | Terrestre, não direcional. Lança uma bola de fogo que percorre a linha ou, se bater numa pedra, gira 90° no sentido horário e segue; para na 2ª pedra, em guardião ou na borda. Dá 1 de dano em cada casa por onde passa, incluindo invasores. |
 | Cobra Grande | Aquática, não direcional. Só fica no rio. Puxa para o rio da sua região (rios ligados por rio, sem pedra ou terra no meio) os invasores terrestres da margem que tiverem casa livre nele; depois dá dano `P` em todo invasor terrestre que está nessa região, inclusive os puxados. O puxão não causa dano; drone não é afetado. |
 | Boto | Terrestre, não direcional. Encanta o invasor terrestre mais próximo, a até 3 casas (distância Manhattan). O encantado golpeia os invasores terrestres nas 4 casas ortogonais vizinhas a ele, com dano igual ao Poder; o próprio encantado não leva dano. O encanto dura só a ação. Sem invasor a até 3 casas, não acontece nada. |
+| Lobisomem | Terrestre, não direcional, só fica em Mata. Acerta os invasores terrestres nas 8 casas ao redor dele, em ordem de leitura, com dano `P` de dia e `3×P` à noite. Não acerta o Caçador de Drone nem guardiões. |
 
 | Terreno | Símbolo | Regra |
 | --- | --- | --- |
@@ -55,6 +56,8 @@ O objetivo deste protótipo é responder a uma pergunta só:
 
 Empurrão contra pedra, borda, guardião ou outro invasor = **Bateu!** (1 de dano).
 Empurrão para o rio = o invasor cai na água (e a Iara agradece).
+
+**Dia e noite:** cada fase é de dia (padrão) ou de noite (faixa "☾ Noite" na tela). À noite o terreno fica mais escuro e o Lobisomem bate com o triplo do Poder.
 
 **Estrelas:** ★ vencer · ★★ vencer no Poder Nv1 · ★★★ Nv1 com o mínimo de guardiões.
 O seletor **Poder Nv1–3** simula guardiões evoluídos (o que seria comprado no jogo final):
@@ -80,6 +83,7 @@ tools/margin_report.gd    mede quantas posições vencem em Poder Nv1, Nv2 e Nv3
 tools/make_golden.gd      regenera tests/golden/prototipo.json (usado pelo test_golden)
 tools/bench_solver.gd     mede o tempo do solucionador (subcomando `bench` do godot.sh)
 tests/test_capitulos.gd   confere a lista de capítulos do jogo (`LevelLoader.GAME_CHAPTERS`) e as 50 fases carregadas
+tests/test_lobisomem.gd   testes do Lobisomem (dia, noite, alcance e terreno)
 ```
 
 ## Ferramentas (linha de comando)
@@ -107,6 +111,8 @@ bash tools/godot.sh playtest cap2
 ```
 
 As ferramentas aceitam o id da fase (ex.: `9`) ou o caminho do arquivo JSON (ex.: `res://data/levels/cap0_prototipo/p09.json`).
+
+A suíte atual tem 350 testes, e `bash tools/godot.sh validate` confere as 64 fases (as 50 do jogo e as do sandbox).
 
 **Regra de ouro:** nenhuma fase entra no jogo sem passar no `validate_levels.gd`.
 

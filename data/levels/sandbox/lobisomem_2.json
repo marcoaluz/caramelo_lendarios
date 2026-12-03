@@ -1,0 +1,37 @@
+{
+  "id": "lobisomem_2",
+  "chapter": 0,
+  "name": "Lua cheia, pancada tripla",
+  "hint": "De noite o Lobisomem bate triplo, mas o drone voa. Quem alcança o drone?",
+  "period": "noite",
+  "map": [
+    "#.#...",
+    "....##",
+    "#.#.##",
+    "######",
+    "######",
+    "######"
+  ],
+  "enemies": [
+    {
+      "type": "trator",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "type": "drone",
+      "x": 3,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "lobisomem",
+    "saci"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 3,
+    "recommended_power": 1
+  }
+}
