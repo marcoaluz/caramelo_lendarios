@@ -1,0 +1,56 @@
+{
+  "id": "c2-03",
+  "chapter": 2,
+  "name": "Roda na lagoa",
+  "hint": "O Saci pega na diagonal; deixe a água por conta de quem canta.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    ".....~",
+    ".....~",
+    "....~~",
+    ".....~"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 0
+    }
+  ],
+  "hand": [
+    "saci",
+    "iara"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 2,
+    "wins_nv2": 2,
+    "par_nv2": 2,
+    "events": [
+      "defeat",
+      "drown",
+      "hit"
+    ],
+    "difficulty": 2,
+    "teaches": "Dividir alvos: o Saci pega as diagonais e a Iara cuida da água",
+    "recommended_power": 1
+  }
+}

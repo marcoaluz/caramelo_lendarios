@@ -1,0 +1,68 @@
+{
+  "id": "c2-20",
+  "chapter": 2,
+  "name": "Prova do Rio",
+  "hint": "Prova final: junte puxão, redemoinho, fogo e canto. Olho na lama!",
+  "period": "dia",
+  "map": [
+    "~.....",
+    "~~....",
+    ".#....",
+    "......",
+    "~~~...",
+    ".~...."
+  ],
+  "enemies": [
+    {
+      "type": "garimpeiro",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "drone",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "type": "turista",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "type": "grileiro",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "cobra",
+    "saci",
+    "galafuz",
+    "iara"
+  ],
+  "par": 4,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 2,
+    "wins_nv2": 5,
+    "par_nv2": 3,
+    "events": [
+      "defeat",
+      "dirty",
+      "dirty_hit",
+      "drown",
+      "hit",
+      "pull",
+      "pull_hit",
+      "splash"
+    ],
+    "difficulty": 5,
+    "teaches": "Prova final: puxão, drone, rio sujo, fogo no rio e canto juntos",
+    "recommended_power": 1
+  }
+}

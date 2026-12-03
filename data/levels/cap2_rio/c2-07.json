@@ -1,0 +1,60 @@
+{
+  "id": "c2-07",
+  "chapter": 2,
+  "name": "Lamaçal",
+  "hint": "Dois garimpeiros, muita lama: some golpes onde o canto não afoga.",
+  "period": "dia",
+  "map": [
+    "......",
+    "...#..",
+    "......",
+    "......",
+    "...~~.",
+    "...~~~"
+  ],
+  "enemies": [
+    {
+      "type": "garimpeiro",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "type": "garimpeiro",
+      "x": 3,
+      "y": 5
+    },
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "galafuz",
+    "iara"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 2,
+    "wins_nv2": 12,
+    "par_nv2": 2,
+    "events": [
+      "bump",
+      "defeat",
+      "dirty",
+      "dirty_hit",
+      "drown",
+      "hit"
+    ],
+    "difficulty": 3,
+    "teaches": "Dois garimpeiros: um cai com latido e Bateu, o outro com fogo no rio e golpe colado",
+    "recommended_power": 2
+  }
+}

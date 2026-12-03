@@ -3,7 +3,7 @@
 Puzzle tático por turnos: posicione os guardiões num grid 6×6, aperte **Resolver**
 e assista à reação em cadeia que expulsa os invasores. Hoje estão implementados
 Curupira, Caramelo, Cobra Grande, Boto, Saci, Batatão, Boitatá, Galafuz e Iara, com as 20 fases do
-Capítulo 1 (A Mata); o Capítulo 2 (O Rio) ainda não tem fases próprias.
+Capítulo 1 (A Mata) e as 20 fases do Capítulo 2 (O Rio).
 Feito em **Godot 4.7** (GDScript), arte provisória em formas e letras.
 
 O objetivo deste protótipo é responder a uma pergunta só:
@@ -67,12 +67,13 @@ project.godot
 scenes/main.tscn          cena principal (só aponta para main.gd)
 scripts/rules.gd          REGRAS PURAS + solucionador (usado pelo jogo e pelas ferramentas)
 scripts/level_loader.gd   carrega as fases de data/levels/*/*.json
-data/levels/              fases em JSON: cap0_prototipo/p01..p10 e cap1_mata/c1-01..c1-20 (Capítulo 1, A Mata)
+data/levels/              fases em JSON: cap0_prototipo/p01..p10, cap1_mata/c1-01..c1-20 (Capítulo 1, A Mata) e cap2_rio/c2-01..c2-20 (Capítulo 2, O Rio)
 docs/capitulos/cap1.md    specs das 20 fases do Capítulo 1
+docs/capitulos/cap2.md    plano e specs das 20 fases do Capítulo 2
 scripts/board.gd          desenho do tabuleiro e efeitos
 scripts/main.gd           interface, animação da resolução, estrelas, progresso salvo
 tools/validate_levels.gd  confere que toda fase tem solução pura e o "par" certo
-tools/generate_levels.gd  gera fases candidatas com solução única e o combo pedido (specs do cap1 com `generate cap1`)
+tools/generate_levels.gd  gera fases candidatas com solução única e o combo pedido (specs do cap1 com `generate cap1`, do cap2 com `generate cap2`; `--audit` confere as fases do cap2)
 tools/playtest.gd         joga uma fase sozinho e salva capturas de tela
 tools/check_level.gd      lista todas as soluções de uma fase e o que acontece em cada uma
 tools/margin_report.gd    mede quantas posições vencem em Poder Nv1, Nv2 e Nv3
@@ -99,6 +100,9 @@ bash tools/godot.sh generate cap1 [--only c1-07[,c1-08]] [--tries N] [--seconds 
 
 # Jogar as 20 fases do Capítulo 1 pela interface (~87 s; `playtest all` não inclui o cap1)
 bash tools/godot.sh playtest cap1
+
+# Jogar as 20 fases do Capítulo 2 pela interface (`playtest all` não inclui o cap2)
+bash tools/godot.sh playtest cap2
 ```
 
 As ferramentas aceitam o id da fase (ex.: `9`) ou o caminho do arquivo JSON (ex.: `res://data/levels/cap0_prototipo/p09.json`).

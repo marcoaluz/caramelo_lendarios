@@ -1,0 +1,53 @@
+{
+  "id": "c2-05",
+  "chapter": 2,
+  "name": "Água barrenta",
+  "hint": "Água suja não afoga. Ali, o canto só alcança quem está colado.",
+  "period": "dia",
+  "map": [
+    "......",
+    "~..~..",
+    "~..~..",
+    "~.....",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "garimpeiro",
+      "x": 0,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 0,
+      "y": 4
+    }
+  ],
+  "hand": [
+    "galafuz",
+    "iara"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 1,
+    "wins_nv2": 2,
+    "par_nv2": 1,
+    "events": [
+      "defeat",
+      "dirty",
+      "dirty_hit",
+      "drown",
+      "hit"
+    ],
+    "difficulty": 2,
+    "teaches": "Rio sujo não afoga: o fogo no rio e o golpe colado da Iara somam 2",
+    "recommended_power": 1
+  }
+}

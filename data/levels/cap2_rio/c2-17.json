@@ -1,0 +1,67 @@
+{
+  "id": "c2-17",
+  "chapter": 2,
+  "name": "Rio sem lei",
+  "hint": "A Cobra age primeiro. Veja onde cada um estará quando o canto chegar.",
+  "period": "dia",
+  "map": [
+    "...~~~",
+    "...~.~",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "garimpeiro",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "type": "drone",
+      "x": 3,
+      "y": 4
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "cobra",
+    "saci",
+    "iara"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 1,
+    "wins_nv2": 4,
+    "par_nv2": 2,
+    "events": [
+      "defeat",
+      "dirty",
+      "dirty_hit",
+      "drown",
+      "hit",
+      "pull",
+      "pull_hit",
+      "splash"
+    ],
+    "difficulty": 4,
+    "teaches": "Cobra puxa e aperta, Saci derruba o drone e a Iara lida com água limpa e suja",
+    "recommended_power": 1
+  }
+}

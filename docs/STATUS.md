@@ -21,7 +21,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 - [x] P09 — Galafuz + Garimpeiro de Draga (rio sujo) · depende: P04 — concluído 2026-10-23
 - [x] P10 — Boto + Caçador de Drone (voo) · depende: P07, P09 — concluído 2026-11-27
 - [x] P11 — Cobra Grande · depende: P09 — concluído 2026-11-27
-- [ ] P12 — 20 fases do Capítulo 2 · depende: P08, P10, P11
+- [x] P12 — 20 fases do Capítulo 2 · depende: P08, P10, P11 — concluído 2026-12-03
 
 ## Fase D — Capítulo 3 (O Interior)
 - [ ] P13 — Dia e noite + Lobisomem · depende: P04
@@ -105,3 +105,10 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - (f) Repassar explicitamente: T20 (escudo do Influencer; `ResolveState.damage` hoje não remove escudos quando o Influencer morre) fica para P14; Garimpeiro com o Batatão fica para P09.
   - (g) Fases sandbox `batatao_1` e `batatao_2` têm mão só `['batatao']`, então a exigência 'só com o Batatão' é vacuosa. Aceitável em sandbox.
   - (h) `curupira_1.json` e `curupira_2.json` aparecem modificados só por fim de linha (LF/CRLF).
+- **P12 — pendências do revisor:**
+  - (1) `tools/generate_levels.gd` `_dirt_decides`: a garantia "toda vitória real vence no gêmeo de rio limpo" só vale enquanto a Iara for a última a agir e nenhum guardião diferenciar Garimpeiro de Grileiro. Rever no cap3 (Lobisomem ordem 10, Mãe-de-Ouro ordem 11); dizer isso no comentário ou conferir cada solução real no gêmeo.
+  - (2) Duplicação no gerador: `_audit` repete o cálculo de eventos comuns de `_evaluate`, e `_wins` repete o laço `wins2`. Extrair `_common_features(lv, sols)` e usar `_wins(r2)`.
+  - (3) `docs/capitulos/cap2.md`: a c2-11 diz "bump (no drone)", mas a auditoria só confere `bump:grileiro`. Ajustar o texto ou criar exigência de bump no drone.
+  - (4) `to_river` não passa por `_enemy_ok`: o validador, não o gerador, barra tipos inválidos em `river_types`.
+  - (5) Achado do orquestrador: o jogo normal (`scripts/main.gd:40`) só carrega `cap0_prototipo`; cap1 e cap2 só aparecem no playtest. Resolver no P19 ou antes, para permitir teste humano.
+  - (6) Achado do orquestrador: a mensagem de vitória diz "A mata está a salvo!" também nas fases do rio.

@@ -1,0 +1,53 @@
+{
+  "id": "c2-08",
+  "chapter": 2,
+  "name": "Encanto do Boto",
+  "hint": "O encantado bate nos vizinhos, mas sai ileso. Alguém precisa pegá-lo depois.",
+  "period": "dia",
+  "map": [
+    "....~.",
+    "...#~~",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 3
+    }
+  ],
+  "hand": [
+    "boto",
+    "saci"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 2,
+    "wins_nv2": 2,
+    "par_nv2": 2,
+    "events": [
+      "charm",
+      "charm_hit",
+      "defeat",
+      "hit"
+    ],
+    "difficulty": 2,
+    "teaches": "O Boto encanta o mais próximo, que bate nos vizinhos; o Saci derruba o encantado",
+    "recommended_power": 1
+  },
+  "tutorial": true
+}

@@ -1,0 +1,50 @@
+{
+  "id": "c2-04",
+  "chapter": 2,
+  "name": "Fogo de rio",
+  "hint": "O fogo do Galafuz corre por todos os rios do mapa, não só pelo dele.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    ".~~...",
+    "......",
+    ".~...~",
+    ".~...~"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "galafuz"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 3,
+    "wins_nv2": 3,
+    "par_nv2": 1,
+    "events": [
+      "defeat",
+      "hit"
+    ],
+    "difficulty": 1,
+    "teaches": "O Galafuz acerta quem está em qualquer rio do mapa, mesmo longe dele",
+    "recommended_power": 1
+  },
+  "tutorial": true
+}

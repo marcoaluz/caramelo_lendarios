@@ -1,0 +1,56 @@
+{
+  "id": "c2-02",
+  "chapter": 2,
+  "name": "Banho forçado",
+  "hint": "A terra seca atrapalha o canto. Quem pode dar um empurrãozinho?",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......",
+    ".~~...",
+    "..~..."
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 4
+    },
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "type": "turista",
+      "x": 1,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "iara"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 1,
+    "wins_nv2": 6,
+    "par_nv2": 2,
+    "events": [
+      "bump",
+      "defeat",
+      "drown",
+      "hit",
+      "move",
+      "move_then_hit",
+      "push_drown",
+      "splash"
+    ],
+    "difficulty": 2,
+    "teaches": "Combo: o latido empurra para o rio e a Iara afoga quem chegou",
+    "recommended_power": 2
+  }
+}

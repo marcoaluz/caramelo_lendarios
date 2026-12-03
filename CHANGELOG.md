@@ -1,5 +1,12 @@
 # Changelog
 
+## P12 — 20 fases do Capítulo 2 (O Rio) (2026-12-03)
+- 20 fases do Rio em `data/levels/cap2_rio/c2-01..c2-20.json`, com o plano e a tabela final em `docs/capitulos/cap2.md`; ideias adiadas em `docs/IDEIAS.md`
+- Requisitos do capítulo: rio sujo decisivo em 7 fases, drone em 5 e puxão da Cobra Grande em 6; rio de 3 a 8 casas; par de 1 a 2 nas fases 1 a 5 e de 3 a 4 nas fases 15 a 20
+- Gerador `tools/generate_levels.gd` com specs do cap2, exigências novas (`pull_hit`, `charm_hit`, `push_drown`, `dirty_hit`, `src_<guardião>`, `dirt_decides` via gêmeo de rio limpo), chaves `water`, `water_blobs` e `enemies_on_river`, e modo `--audit`
+- Playtest com alvo `cap2`: 20/20 vitórias
+- Gate `tools/check_all.sh` com `GATE: OK` (322 testes, 0 falhas; todas as fases [OK] no validate); auditoria das 20 fases com 0 falhas; revisor `APROVADO`
+
 ## P11 — Cobra Grande (2026-11-27)
 - Cobra Grande (aquática, não direcional, ordem 3) detalhada na RULES 4.9: puxa para o rio da sua região os invasores terrestres da margem que têm casa livre nele e depois aperta com `P` todo invasor terrestre da região, com eventos `pull` ("Puxou!"), `act` e `hit`
 - Pré-visualização de alcance distingue rio (aperto) e margem (puxão)

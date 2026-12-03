@@ -16,6 +16,10 @@ extends SceneTree
 ##   --keep    para a fase depois de K candidatas aceitas (padrão 3).
 ##   --seed    semente base (padrão 20261016).
 ##   --random  desliga o modo construtivo (sorteio puro de invasores, como no P03).
+##   --audit PASTA  não gera nada: confere, nas fases prontas da PASTA (ex.:
+##             res://data/levels/cap2_rio) que têm spec nos alvos, se TODA solução em Poder 1
+##             cumpre as need_events, e mostra eventos comuns, soluções, rio, dica e o
+##             "gêmeo de rio limpo" (ver dirt_decides). Sai com código 1 se algo falhar.
 ## O wrapper usa GT=86400 s de teto para o generate (sobrescreva com GT=...).
 ##
 ## Fonte das specs: `capN` lê o PRIMEIRO bloco ```json de docs/capitulos/capN.md
@@ -28,6 +32,17 @@ extends SceneTree
 ## river_len [min,max] (padrão [2,4]), enemies_on_trail (mínimo de invasores que começam
 ## na trilha), need_events, par_target, tutorial, sol_nv1 [min,max], margin_cap,
 ## difficulty, chapter (padrão: número de `capN`).
+## P12 (só mudam o sorteio quando a chave existe, então o cap1 sorteia igual a antes):
+## water [min,max] (total de casas de rio em manchas conectadas, somadas às faixas de
+## `river`), water_blobs [min,max] (manchas separadas; padrão 1), enemies_on_river
+## [min,max] (quantos invasores COMEÇAM no rio; sem a chave, nenhum), river_types (tipos
+## que podem começar no rio; padrão: todos menos o trator), teaches (vai para meta.teaches).
+##
+## need_events: qualquer `kind` de evento com invasor (`pull`, `dirty`, `charm`, `drown`...),
+## com `:tipo` opcional (`hit:drone`), as derivadas de _features (`pull_hit`, `charm_hit`,
+## `push_drown`, `dirty_move`, `dirty_hit`, `src_<guardião>`...) e a exigência de FASE
+## `dirt_decides` (o rio sujo decide: trocando cada Garimpeiro por um Grileiro, que tem a
+## mesma vida e não suja, passam a existir MAIS vitórias em Poder 1; ver _clean_twin).
 ##
 ## Determinismo: cada tentativa t de uma fase usa um RandomNumberGenerator próprio com
 ## seed = FNV-1a("<id>:<seed base>:<t>"). Mesma spec + mesma seed base = mesma fase na
@@ -72,6 +87,8 @@ const TIGHTEN_MAX_SOLS := 30  # aperto: só tenta com até tantas soluções
 const TIGHTEN_TRIES := 3  # aperto: casas testadas por nível
 const PLACEMENT_DRAWS := 20  # modo construtivo: posicionamentos sorteados por tentativa
 const ENEMY_DRAWS := 25  # modo construtivo: sorteios de invasores por posicionamento
+const LEVEL_NEEDS := ["dirt_decides"]  # exigências da fase inteira, não de cada solução
+const RIVER_TYPES := ["lenhador", "grileiro", "turista", "garimpeiro", "drone"]
 
 ## Specs antigas do protótipo (P03), no formato novo. Diferenças: as exigências agora valem
 ## para TODA solução (antes, só a de exemplo); "trator" (trator derrotado) saiu porque toda
@@ -95,10 +112,11 @@ func _initialize() -> void:
 	var opts := {"tries": DEFAULT_TRIES, "keep": DEFAULT_KEEP, "seconds": 0.0, "seed": DEFAULT_SEED, "construct": true}
 	var only: Array = []
 	var targets: Array = []
+	var audit := ""
 	var i := 0
 	while i < args.size():
 		var a: String = args[i]
-		if a in ["--only", "--tries", "--seconds", "--keep", "--seed"] and i + 1 < args.size():
+		if a in ["--only", "--tries", "--seconds", "--keep", "--seed", "--audit"] and i + 1 < args.size():
 			var v: String = args[i + 1]
 			match a:
 				"--only":
@@ -112,6 +130,8 @@ func _initialize() -> void:
 					opts["keep"] = maxi(1, int(v))
 				"--seed":
 					opts["seed"] = int(v)
+				"--audit":
+					audit = v
 			i += 2
 			continue
 		if a == "--random":
@@ -124,6 +144,9 @@ func _initialize() -> void:
 	if specs.is_empty():
 		print("ERRO: nenhuma spec encontrada para ", targets)
 		quit(2)
+		return
+	if audit != "":
+		quit(_audit(specs, audit, only))
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	var summary: Array = []
@@ -348,12 +371,19 @@ func _evaluate(lv: Dictionary, spec: Dictionary, reasons: Dictionary, stages: Di
 				if not f.has(k):
 					common.erase(k)
 		for n in need:
-			if not _has_need(f, String(n)):
+			if not LEVEL_NEEDS.has(String(n)) and not _has_need(f, String(n)):
 				_count(reasons, "falta_" + String(n))
 				return {}
+	var wins1 := sols.size()
+	if need.has("dirt_decides"):
+		t0 = Time.get_ticks_msec()
+		var decides := _dirt_decides(lv, wins1)
+		_stage(stages, "4_rio_limpo", t0)
+		if not decides:
+			_count(reasons, "falta_dirt_decides")
+			return {}
 	# 5. RULES 10.4: margem em Poder 2 (para cedo no teto) e economia de no máximo 1 guardião.
 	var cap := float(spec.get("margin_cap", 25))
-	var wins1 := sols.size()
 	t0 = Time.get_ticks_msec()
 	var r2 := Rules.solve(lv, 2, 99, int(floor(cap * wins1)) + 1)
 	_stage(stages, "5_nv2", t0)
@@ -368,7 +398,8 @@ func _evaluate(lv: Dictionary, spec: Dictionary, reasons: Dictionary, stages: Di
 		wins2 += int(r2["by_size"][k])
 	var ev: Array = []
 	for k in common:
-		if not String(k).contains(":") and not String(k).begins_with("_"):
+		# `src_*` só serve para need_events e para a auditoria; não vai para meta.events.
+		if not String(k).contains(":") and not String(k).begins_with("_") and not String(k).begins_with("src_"):
 			ev.append(k)
 	ev.sort()
 	return {"count": wins1, "wins2": wins2, "par2": r2["par"], "events": ev, "example": sols[0]}
@@ -430,22 +461,35 @@ func _has_need(f: Dictionary, need: String) -> bool:
 
 
 ## O que acontece numa solução, lido dos eventos de Rules.resolve (Poder 1). Cada `kind` de
-## evento com invasor vira uma feature (`bump`, `tonto`, `splash`, `drown`, `firm`, `defeat`...),
-## também na forma `kind:tipo` (ex.: `splash:turista`). Features derivadas:
+## evento com invasor vira uma feature (`bump`, `tonto`, `splash`, `drown`, `firm`, `defeat`,
+## `pull`, `dirty`, `charm`...), também na forma `kind:tipo` (ex.: `splash:turista`).
+## Features derivadas:
 ## - `ricochet`: a bola do Batatão gira E acerta alguém depois do giro (ricochete que importa);
 ## - `blaze`: o Boitatá incendeia a trilha E acerta alguém nela (hit com source boitata);
-## - `move_then_hit`: invasor que já se moveu leva `hit` ou `drown` depois.
+## - `move_then_hit`: invasor que já se moveu (`move`) leva `hit` ou `drown` depois;
+## - `push_drown`: invasor que já se moveu (`move`) é afogado depois;
+## - `pull_hit`: invasor puxado pela Cobra leva `hit` ou `drown` depois;
+## - `src_<guardião>`: o guardião fere alguém (`hit.source`; a Iara também por `drown`);
+## - `charm_hit`: o encantado do Boto acerta alguém (o mesmo que `src_boto`);
+## - `dirty_move`: um rio fica sujo durante as ações (Garimpeiro entrou nele), não na fase 0;
+## - `dirty_hit`: invasor parado em casa de rio sujo leva `hit` ou `bump` (a solução resolve
+##   quem a Iara não pode afogar).
 ## (Os eventos `ricochet` e `blaze` crus não viram feature: sem acerto eles não ensinam nada.)
 func _features(lv: Dictionary, sol: Array) -> Dictionary:
 	var r := Rules.resolve(lv, sol, 1)
 	var types := {}
+	var where := {}
 	for e in Rules.new_enemies(lv):
 		types[e["id"]] = e["type"]
+		where[e["id"]] = e["pos"]
 	var f := {}
 	if r["win"]:
 		f["_win"] = true  # não é evento: marca de vitória para o modo construtivo
 	var moved := {}
+	var pulled := {}
+	var dirt := {}
 	var ric_open := false
+	var acted := false
 	for ev in r["events"]:
 		var kind: String = ev["kind"]
 		var who := ""
@@ -454,24 +498,151 @@ func _features(lv: Dictionary, sol: Array) -> Dictionary:
 		match kind:
 			"act":
 				ric_open = false
+				acted = true
 			"ricochet":
 				ric_open = true
 			"move":
 				moved[ev["id"]] = true
+				where[ev["id"]] = ev["to"]
+			"pull":
+				pulled[ev["id"]] = true
+				where[ev["id"]] = ev["to"]
+			"dirty":
+				for c in ev["cells"]:
+					dirt[c] = true
+				if acted:
+					_feat(f, "dirty_move", who)
 			"hit":
 				var src: String = ev.get("source", "")
+				if src != "":
+					f["src_" + src] = true
+				if src == "boto":
+					_feat(f, "charm_hit", who)
 				if src == "batatao" and ric_open:
 					_feat(f, "ricochet", who)
 				if src == "boitata":
 					_feat(f, "blaze", who)
 				if moved.has(ev["id"]):
 					_feat(f, "move_then_hit", who)
+				if pulled.has(ev["id"]):
+					_feat(f, "pull_hit", who)
+				if dirt.has(where[ev["id"]]):
+					_feat(f, "dirty_hit", who)
 			"drown":
+				f["src_iara"] = true
 				if moved.has(ev["id"]):
 					_feat(f, "move_then_hit", who)
+					_feat(f, "push_drown", who)
+				if pulled.has(ev["id"]):
+					_feat(f, "pull_hit", who)
+			"bump":
+				if dirt.has(where[ev["id"]]):
+					_feat(f, "dirty_hit", who)
 		if who != "":
 			_feat(f, kind, who)
 	return f
+
+
+## O "gêmeo de rio limpo": a mesma fase com cada Garimpeiro trocado por um Grileiro (mesma
+## vida, sem poder nenhum). Nenhuma regra é copiada: é só outra fase para o solucionador.
+func _clean_twin(lv: Dictionary) -> Dictionary:
+	var twin: Dictionary = lv.duplicate(true)
+	for e in twin["enemies"]:
+		if e["type"] == "garimpeiro":
+			e["type"] = "grileiro"
+	return twin
+
+
+## `dirt_decides`: há Garimpeiro e o gêmeo de rio limpo tem MAIS vitórias em Poder 1 do que as
+## `wins1` da fase. Só a Iara lê a sujeira e, com os guardiões do cap. 2, afogar nunca
+## atrapalha ninguém depois dela: toda vitória real também vence no gêmeo, e as que sobram
+## são jogadas que só o rio sujo faz perder.
+func _dirt_decides(lv: Dictionary, wins1: int) -> bool:
+	var has_digger := false
+	for e in lv["enemies"]:
+		if e["type"] == "garimpeiro":
+			has_digger = true
+	if not has_digger:
+		return false
+	var r := Rules.solve(_clean_twin(lv), 1, 99, wins1 + 1)
+	return _wins(r) > wins1
+
+
+## Vitórias somando todos os tamanhos de um resultado de Rules.solve.
+func _wins(r: Dictionary) -> int:
+	var total := 0
+	for k in r["by_size"]:
+		total += int(r["by_size"][k])
+	return total
+
+
+# ---------------------------------------------------------------- auditoria
+
+## --audit: confere as fases prontas contra as exigências das specs. Devolve o código de saída.
+func _audit(specs: Array, dir: String, only: Array) -> int:
+	var by_id := {}
+	for s in specs:
+		by_id[String(s["id"])] = s
+	var bad := 0
+	var n := 0
+	for lv in LevelLoader.load_chapter(dir):
+		if lv.has("error"):
+			print(lv["error"])
+			bad += 1
+			continue
+		var id: String = lv["id"]
+		if not by_id.has(id) or (not only.is_empty() and not only.has(id)):
+			continue
+		n += 1
+		var spec: Dictionary = by_id[id]
+		var t0 := Time.get_ticks_msec()
+		var sols := Rules.solutions(lv, 1)
+		var common := {}
+		for si in sols.size():
+			var f := _features(lv, sols[si])
+			if si == 0:
+				common = f
+			else:
+				for k in common.keys():
+					if not f.has(k):
+						common.erase(k)
+		var missing: Array = []
+		for need in spec.get("need_events", []):
+			var ns := String(need)
+			if LEVEL_NEEDS.has(ns):
+				if not _dirt_decides(lv, sols.size()):
+					missing.append(ns)
+			elif sols.is_empty() or not _has_need(common, ns):
+				missing.append(ns)
+		var water := 0
+		for row in lv["map"]:
+			water += String(row).count(Grid.RIO)
+		var extra := ""
+		for e in lv["enemies"]:
+			if e["type"] == "garimpeiro":
+				extra = " vitorias_nv1_rio_limpo=%d" % _wins(Rules.solve(_clean_twin(lv), 1))
+				break
+		var hint: String = lv["hint"]
+		if hint.length() > 90:
+			missing.append("dica_longa")
+		if int(lv["chapter"]) == 2 and (water < 2 or water > 10):
+			missing.append("rio_fora_de_2_a_10")
+		var nv2 := Rules.solve(lv, 2)
+		print("%s sols_nv1=%d vitorias_nv2=%d par_nv2=%d rio=%d dica=%d%s %d ms %s" % [id, sols.size(),
+			_wins(nv2), nv2["par"], water, hint.length(), extra, Time.get_ticks_msec() - t0,
+			"[OK]" if missing.is_empty() else "[FALTA %s]" % ", ".join(missing)])
+		var ev: Array = []
+		for k in common:
+			if not String(k).begins_with("_"):
+				ev.append(k)
+		ev.sort()
+		print("    em toda solução: ", ", ".join(ev))
+		for sol in sols:
+			print("    sol ", _fmt_ex(sol))
+		if not missing.is_empty():
+			bad += 1
+	print("AUDITORIA: %d fases, %d com falha" % [n, bad])
+	return 0 if bad == 0 else 1
 
 
 func _feat(f: Dictionary, name: String, who: String) -> void:
@@ -503,6 +674,9 @@ func _random_level(rng: RandomNumberGenerator, spec: Dictionary, construct: bool
 		var y := rng.randi_range(0, Grid.SIZE - (1 if horizontal else n))
 		for k in n:
 			grid[y + (0 if horizontal else k)][x + (k if horizontal else 0)] = Grid.RIO
+	# Rio em manchas conectadas (P12); só sorteia se a spec tem a chave.
+	if spec.has("water") and not _grow_water(rng, spec, grid):
+		return {}
 	# Trilha: caminho ortogonal conectado (passeio sem repetir casa) em casas de Mata.
 	var trail: Array = []
 	var tr := _range_of(spec.get("trail", 0))
@@ -565,7 +739,7 @@ func _random_level(rng: RandomNumberGenerator, spec: Dictionary, construct: bool
 				continue
 			var good := true
 			for n in need:
-				if not _has_need(f, String(n)):
+				if not LEVEL_NEEDS.has(String(n)) and not _has_need(f, String(n)):
 					good = false
 			# Necessário para a regra 10.2: se o posicionamento sem um dos guardiões já
 			# vence, existe solução menor e o passo 2 recusaria a fase.
@@ -618,6 +792,16 @@ func _random_enemies(rng: RandomNumberGenerator, spec: Dictionary, grid: Array, 
 	var to_trail := {}
 	for k in on_trail:
 		to_trail[order[k]] = true
+	var to_river := {}
+	if spec.has("enemies_on_river"):
+		var rr := _range_of(spec["enemies_on_river"])
+		var want := rng.randi_range(rr.x, rr.y)
+		var river_types: Array = spec.get("river_types", RIVER_TYPES)
+		for k in order:
+			if to_river.size() < want and not to_trail.has(k) and river_types.has(types[k]):
+				to_river[k] = true
+		if to_river.size() < want:
+			return []
 	var used := forbidden.duplicate()
 	var enemies: Array = []
 	for k in types.size():
@@ -626,8 +810,10 @@ func _random_enemies(rng: RandomNumberGenerator, spec: Dictionary, grid: Array, 
 		var total := 0
 		var hp: int = Rules.Enemies.ENEMIES[types[k]]["hp"]
 		var syms: Array = [Grid.TRILHA] if to_trail.has(k) else [Grid.MATA, Grid.TRILHA]
+		if to_river.has(k):
+			syms = [Grid.RIO]
 		for c in _cells_of(grid, syms):
-			if not used.has(c) and _enemy_ok(String(types[k]), grid[c.y][c.x]) and (allowed.is_empty() or allowed.has(c)):
+			if not used.has(c) and (to_river.has(k) or _enemy_ok(String(types[k]), grid[c.y][c.x])) and (allowed.is_empty() or allowed.has(c)):
 				# Heurística de amostragem (não é regra): com vida > 1, casas alcançadas por
 				# mais guardiões pesam mais (peso = cobertura ^ (vida - 1)).
 				var w := 1
@@ -673,7 +859,8 @@ func _enemy_list(spec: Dictionary) -> Array:
 
 
 ## Invasor pode começar na casa pela tabela de terrenos (RULES 9) e, por escolha do
-## gerador, só em terra: o rio fica livre para o deslize/splash.
+## gerador, só em terra: o rio fica livre para o deslize/splash (a spec pede invasores
+## começando no rio com `enemies_on_river`).
 func _enemy_ok(_etype: String, sym: String) -> bool:
 	return Terrain.TERRAIN[sym]["enemy"] and sym != Grid.RIO
 
@@ -685,6 +872,42 @@ func _cells_of(grid: Array, syms: Array) -> Array:
 			if syms.has(grid[y][x]):
 				out.append(Vector2i(x, y))
 	return out
+
+
+## `water` casas de rio em `water_blobs` manchas conectadas que não se encostam (nem nas
+## faixas de `river`), crescidas casa a casa em Mata. false se não couber.
+func _grow_water(rng: RandomNumberGenerator, spec: Dictionary, grid: Array) -> bool:
+	var wr := _range_of(spec["water"])
+	var total := rng.randi_range(wr.x, wr.y)
+	var br := _range_of(spec.get("water_blobs", 1))
+	var blobs := clampi(rng.randi_range(br.x, br.y), 1, maxi(1, total))
+	for b in blobs:
+		var size := int(total / float(blobs)) + (1 if b < total % blobs else 0)
+		var blob := {}
+		for _k in size:
+			var from: Array = _cells_of(grid, [Grid.MATA])
+			if not blob.is_empty():
+				from = []
+				for c in blob:
+					for d in Grid.ORTHO:
+						var n: Vector2i = c + d
+						if Grid.inside(n) and grid[n.y][n.x] == Grid.MATA and not from.has(n):
+							from.append(n)
+			var pool: Array = []
+			for c in from:
+				var touches := false
+				for d in Grid.ORTHO:
+					var n: Vector2i = c + d
+					if Grid.inside(n) and grid[n.y][n.x] == Grid.RIO and not blob.has(n):
+						touches = true
+				if not touches:
+					pool.append(c)
+			if pool.is_empty():
+				return false
+			var pick: Vector2i = pool[rng.randi_range(0, pool.size() - 1)]
+			grid[pick.y][pick.x] = Grid.RIO
+			blob[pick] = true
+	return true
 
 
 ## Passeio aleatório sem repetir casa, só por Mata, com `n` casas (conectado por construção).
@@ -738,6 +961,8 @@ func _save(spec: Dictionary, lv: Dictionary, res: Dictionary, t: int, base_seed:
 			"generator": {"source": spec.get("source", ""), "seed": base_seed, "try": t},
 		},
 	}
+	if spec.has("teaches"):
+		data["meta"]["teaches"] = spec["teaches"]
 	if spec.get("tutorial", false):
 		data["tutorial"] = true
 	var path := OUT_DIR + "/%s_%d.json" % [id, t]

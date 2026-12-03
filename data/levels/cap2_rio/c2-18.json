@@ -1,0 +1,67 @@
+{
+  "id": "c2-18",
+  "chapter": 2,
+  "name": "Boto, brasa e Cobra",
+  "hint": "Junte a turma: quem apanha do encantado ainda pode queimar na trilha.",
+  "period": "dia",
+  "map": [
+    "~.....",
+    "..~..=",
+    "~.~..=",
+    "....==",
+    ".....#",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "trator",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "turista",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "cobra",
+    "boto",
+    "boitata"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 3,
+    "wins_nv2": 52,
+    "par_nv2": 2,
+    "events": [
+      "blaze",
+      "charm",
+      "charm_hit",
+      "defeat",
+      "hit",
+      "pull",
+      "pull_hit",
+      "splash"
+    ],
+    "difficulty": 4,
+    "teaches": "Puxão, encanto e trilha em chamas na mesma jogada",
+    "recommended_power": 2
+  }
+}

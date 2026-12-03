@@ -1,0 +1,56 @@
+{
+  "id": "c2-11",
+  "chapter": 2,
+  "name": "Zum-zum no céu",
+  "hint": "O latido não pega drone, mas quem é empurrado contra ele se machuca.",
+  "period": "dia",
+  "map": [
+    "......",
+    ".~~~..",
+    ".~~...",
+    "......",
+    ".....~",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "drone",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "saci",
+    "caramelo"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 3,
+    "wins_nv2": 3,
+    "par_nv2": 2,
+    "events": [
+      "bump",
+      "defeat",
+      "hit"
+    ],
+    "difficulty": 2,
+    "teaches": "Drone: o latido não o fere, mas empurrar alguém contra ele dá Bateu; o Saci o derruba",
+    "recommended_power": 1
+  }
+}

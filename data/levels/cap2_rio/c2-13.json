@@ -1,0 +1,61 @@
+{
+  "id": "c2-13",
+  "chapter": 2,
+  "name": "Drone na lama",
+  "hint": "Drone é com o Saci. Antes do canto, veja onde a lama não deixa afogar.",
+  "period": "dia",
+  "map": [
+    "..~...",
+    ".~~...",
+    "....#.",
+    "....~.",
+    "....#.",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "drone",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "type": "garimpeiro",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "turista",
+      "x": 2,
+      "y": 0
+    }
+  ],
+  "hand": [
+    "saci",
+    "caramelo",
+    "iara"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 2,
+    "wins_nv2": 15,
+    "par_nv2": 3,
+    "events": [
+      "defeat",
+      "dirty",
+      "dirty_hit",
+      "drown",
+      "hit",
+      "move",
+      "move_then_hit"
+    ],
+    "difficulty": 3,
+    "teaches": "Drone e rio sujo: o latido ajusta o garimpeiro, o Saci acerta dois e a Iara afoga o resto",
+    "recommended_power": 2
+  }
+}
