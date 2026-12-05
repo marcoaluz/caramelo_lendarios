@@ -1,0 +1,1014 @@
+extends Control
+## Tela Jogo (P19): tabuleiro, mão, Poder/Evolução, dica, resolução animada e o painel de
+## Resultado (campanha e Desafio do Dia). Só lê eventos de Rules e desenha.
+
+const Rules = preload("res://scripts/rules.gd")
+const BoardScript = preload("res://scripts/board.gd")
+const Econ = preload("res://scripts/progress/economy.gd")
+const Daily = preload("res://scripts/daily/daily.gd")
+const DailyCalendar = preload("res://scripts/daily/calendar.gd")
+const Guardians = preload("res://scripts/data/guardians.gd")
+const Enemies = preload("res://scripts/data/enemies.gd")
+const Kit = preload("res://scripts/ui/ui_kit.gd")
+const EventFx = preload("res://scripts/ui/event_fx.gd")
+const HintExamples = preload("res://scripts/ui/hint_examples.gd")
+
+const STEP := 0.32
+const DIR_NAMES := ["cima", "a direita", "baixo", "a esquerda"]
+
+var app: Control
+var level: Dictionary = {}
+var level_index := 0
+var selected := ""
+var busy := false
+var instant := false         # testes: resolve sem animação nenhuma (sem esperar timers)
+var skipping := false        # "Pular animação" apertado nesta resolução
+var speed := 1               # velocidade da resolução atual (1× ou 2×)
+var last_reward: Dictionary = {}
+var hint_cache := {}         # id da fase -> exemplo de solução (Rules.solve)
+## Desafio do Dia (DESAFIO §7)
+var daily_mode := false
+var daily_saved := false     # painel "já jogado hoje" aberto
+var daily_date := ""
+var daily_attempt: Dictionary = {}
+
+var board: Control
+var title_label: Label
+var coins_label: Label
+var band: PanelContainer
+var band_label: Label
+var hint_label: Label
+var msg_label: Label
+var hand_scroll: ScrollContainer
+var hand_box: HBoxContainer
+var hand_buttons := {}
+var power_row: HBoxContainer
+var power_buttons: Array = []
+var evo_row: HBoxContainer
+var evo_btn: Button
+var hand_power_label: Label
+var action_row: HBoxContainer
+var anim_row: HBoxContainer
+var back_btn: Button
+var clear_btn: Button
+var hint_btn: Button
+var resolve_btn: Button
+var speed_btn: Button
+var skip_btn: Button
+var overlay: Control
+var overlay_title: Label
+var overlay_text: Label
+var retry_btn: Button
+var overlay_next: Button
+var list_btn: Button
+var campaign_box: VBoxContainer
+var daily_row: HBoxContainer
+
+
+func setup(main: Control) -> void:
+	app = main
+	var col := Kit.frame(self, 10)
+	_build_top(col)
+	_build_band(col)
+	hint_label = Kit.label("", 22, Kit.SOFT)
+	hint_label.custom_minimum_size = Vector2(0, 56)
+	col.add_child(hint_label)
+	board = BoardScript.new()
+	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	board.custom_minimum_size = Vector2(440, 440)
+	board.cell_tapped.connect(tap_cell)
+	col.add_child(board)
+	msg_label = Kit.label("", 24)
+	msg_label.custom_minimum_size = Vector2(0, 36)
+	col.add_child(msg_label)
+	_build_hand(col)
+	_build_power_rows(col)
+	_build_actions(col)
+	_build_overlay()
+
+
+func _build_top(col: VBoxContainer) -> void:
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	back_btn = Kit.button("Voltar", func(): app.go_back(), 26, 130)
+	top.add_child(back_btn)
+	title_label = Kit.label("", 26)
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title_label)
+	coins_label = Kit.label("", 22, Kit.GOLD)
+	coins_label.custom_minimum_size = Vector2(130, 0)
+	coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top.add_child(coins_label)
+	col.add_child(top)
+
+
+## RULES 6.3: faixa do período (Dia/Noite) com o recorde da fase.
+func _build_band(col: VBoxContainer) -> void:
+	band = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	band.add_theme_stylebox_override("panel", sb)
+	band_label = Kit.label("", 22)
+	band.add_child(band_label)
+	col.add_child(band)
+
+
+## Mão com N guardiões em fichas de duas linhas (ordem e nome curto): até 4 cabem em
+## 720 px de largura; acima disso, rolagem horizontal com a barra visível.
+func _build_hand(col: VBoxContainer) -> void:
+	hand_scroll = ScrollContainer.new()
+	hand_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	hand_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	hand_scroll.custom_minimum_size = Vector2(0, 96)
+	col.add_child(hand_scroll)
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hand_scroll.add_child(center)
+	hand_box = HBoxContainer.new()
+	hand_box.add_theme_constant_override("separation", 10)
+	center.add_child(hand_box)
+
+
+func _build_power_rows(col: VBoxContainer) -> void:
+	power_row = HBoxContainer.new()
+	power_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	power_row.add_theme_constant_override("separation", 10)
+	power_row.add_child(Kit.label("Poder:", 26, Color(0.95, 0.95, 0.9), false))
+	var group := ButtonGroup.new()
+	for lvl in [1, 2, 3]:
+		var v: int = lvl
+		var b := Kit.button("Nv%d" % v, func(): _set_power(v), 26, 100)
+		b.toggle_mode = true
+		b.button_group = group
+		power_buttons.append(b)
+		power_row.add_child(b)
+	col.add_child(power_row)
+	evo_row = HBoxContainer.new()  # PROGRESSAO §12: no lugar da fileira de Nv, mesma altura
+	evo_row.add_theme_constant_override("separation", 12)
+	evo_btn = Kit.button("", _toggle_evolution, 24, 320)
+	evo_row.add_child(evo_btn)
+	hand_power_label = Kit.label("", 20, Kit.SOFT)
+	hand_power_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	evo_row.add_child(hand_power_label)
+	col.add_child(evo_row)
+
+
+func _build_actions(col: VBoxContainer) -> void:
+	action_row = HBoxContainer.new()
+	action_row.add_theme_constant_override("separation", 12)
+	clear_btn = Kit.button("Limpar", _on_clear, 26)
+	clear_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_btn = Kit.button("Dica", use_hint, 26)
+	hint_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	resolve_btn = Kit.button("RESOLVER", resolve, 34)
+	resolve_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	resolve_btn.size_flags_stretch_ratio = 1.6
+	resolve_btn.custom_minimum_size = Vector2(0, 84)
+	for b in [clear_btn, hint_btn, resolve_btn]:
+		action_row.add_child(b)
+	col.add_child(action_row)
+	anim_row = HBoxContainer.new()  # aparece no lugar das ações durante a resolução
+	anim_row.add_theme_constant_override("separation", 12)
+	speed_btn = Kit.button("", toggle_speed, 26)
+	speed_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	skip_btn = Kit.button("Pular animação", skip_animation, 26)
+	skip_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	skip_btn.size_flags_stretch_ratio = 1.4
+	anim_row.add_child(speed_btn)
+	anim_row.add_child(skip_btn)
+	anim_row.custom_minimum_size = Vector2(0, 84)
+	anim_row.visible = false
+	col.add_child(anim_row)
+
+
+## Painel de Resultado (sobre o tabuleiro).
+func _build_overlay() -> void:
+	overlay = Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.visible = false
+	add_child(overlay)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(640, 0)
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 18)
+	panel.add_child(box)
+	overlay_title = Kit.label("", 52)
+	box.add_child(overlay_title)
+	overlay_text = Kit.label("", 26)
+	box.add_child(overlay_text)
+	campaign_box = VBoxContainer.new()
+	campaign_box.add_theme_constant_override("separation", 12)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	retry_btn = Kit.button("Tentar de novo", retry, 26)
+	retry_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	overlay_next = Kit.button("Próxima fase", next_level, 26)
+	overlay_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(retry_btn)
+	row.add_child(overlay_next)
+	campaign_box.add_child(row)
+	list_btn = Kit.button("Lista de fases", func(): app.go_back(), 26)
+	campaign_box.add_child(list_btn)
+	box.add_child(campaign_box)
+	daily_row = HBoxContainer.new()  # DESAFIO §7: sem Tentar de novo e sem Próxima
+	daily_row.add_theme_constant_override("separation", 12)
+	var copy := Kit.button("Copiar resultado", copy_daily, 26)
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var back := Kit.button("Voltar", func(): app.go_back(), 26)
+	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	daily_row.add_child(copy)
+	daily_row.add_child(back)
+	daily_row.visible = false
+	box.add_child(daily_row)
+
+
+# ------------------------------------------------------------------ abrir e sair
+
+func start_level(i: int) -> void:
+	daily_mode = false
+	daily_saved = false
+	level_index = i
+	_show_level(app.levels[i])
+	var info: Dictionary = app.chapter_info(int(level["book"]))
+	title_label.text = "%s · Fase %d\n%s" % [info["name"], int(level["number"]), level["name"]]
+
+
+func start_daily(date_str: String, lv: Dictionary) -> void:
+	daily_mode = true
+	daily_saved = false
+	daily_date = date_str
+	daily_attempt = {}
+	_show_level(lv)
+	_daily_title(lv)
+
+
+## Painel do dia já jogado: texto salvo, Copiar resultado e Voltar (sem jogada nova).
+func show_daily_saved(date_str: String, lv: Dictionary) -> void:
+	daily_mode = false
+	daily_saved = true
+	daily_date = date_str
+	_show_level(lv)
+	_daily_title(lv)
+	var entry: Dictionary = app.profile.daily[date_str]
+	_set_overlay_daily(true)
+	overlay_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
+	overlay_title.text = "Desafio #%d · já jogado hoje" % DailyCalendar.challenge_number(date_str)
+	overlay_text.text = _daily_saved_text(entry)
+	overlay.visible = true
+
+
+## Resumo do dia já jogado só com letras e formas (os emojis do texto de compartilhamento
+## dependem da fonte do aparelho; o texto completo vai pelo botão Copiar resultado).
+func _daily_saved_text(entry: Dictionary) -> String:
+	var lines: Array = []
+	if bool(entry.get("won", false)):
+		lines.append("Vencido: %s" % Kit.stars_text(int(entry.get("stars", 0))))
+	else:
+		lines.append("Invadiram a vila.")
+	lines.append("Combo: %d golpes." % int(entry.get("combo", 0)))
+	lines.append("Sequência: %d · Melhor: %d" % [Daily.current_streak(app.profile, daily_date), app.profile.best_streak])
+	lines.append("Volte amanhã para um desafio novo.")
+	return "\n".join(lines)
+
+
+func _daily_title(lv: Dictionary) -> void:
+	var wd: String = DailyCalendar.WEEKDAY_NAMES[int(lv["weekday"])]
+	title_label.text = "Desafio do Dia · #%d\n%s %s" % [int(lv["n"]), wd, Daily.br_date(daily_date)]
+
+
+func leave() -> void:
+	overlay.visible = false
+	daily_mode = false
+	daily_saved = false
+
+
+## Parte comum a campanha e desafio: tabuleiro, dica, faixa do período, mão.
+func _show_level(lv: Dictionary) -> void:
+	level = lv
+	overlay.visible = false
+	board.set_level(level)
+	board.show_reach = app.settings.show_reach
+	board.hint = {}
+	selected = ""
+	hint_label.text = level["hint"]
+	speed = app.settings.speed
+	_set_msg(_enemy_summary())
+	_rebuild_hand()
+	_apply_mode_ui()
+	_refresh()
+
+
+func _apply_mode_ui() -> void:
+	var testing: bool = app.testing()
+	power_row.visible = testing and not _daily_any()
+	evo_row.visible = not testing and not _daily_any()
+	for i in power_buttons.size():
+		var b: Button = power_buttons[i]
+		b.set_pressed_no_signal(i + 1 == app.profile.test_power)
+	evo_btn.text = "Evolução: ligada" if app.profile.evolution else "Evolução: desligada"
+	hint_btn.visible = not _daily_any()
+
+
+func _daily_any() -> bool:
+	return daily_mode or daily_saved
+
+
+# ------------------------------------------------------------------ mão e textos
+
+func _gname(gid: String) -> String:
+	var row: Dictionary = Guardians.GUARDIANS[gid]
+	return row["name"]
+
+
+## Primeira palavra do nome ("Mula sem Cabeça" -> "Mula"): cabe na ficha da mão.
+func _short_name(gid: String) -> String:
+	return _gname(gid).split(" ")[0]
+
+
+func _gcolor(gid: String) -> Color:
+	var row: Dictionary = Guardians.GUARDIANS[gid]
+	return row["color"]
+
+
+func _is_directional(gid: String) -> bool:
+	var row: Dictionary = Guardians.GUARDIANS[gid]
+	return row["directional"]
+
+
+func _enemy_summary() -> String:
+	var counts := {}
+	for e in level["enemies"]:
+		counts[e["type"]] = counts.get(e["type"], 0) + 1
+	var parts := []
+	for t in counts:
+		var row: Dictionary = Enemies.ENEMIES[t]
+		parts.append("%d %s" % [counts[t], row["name"]])
+	return "Invasores: " + ", ".join(parts)
+
+
+func _rebuild_hand() -> void:
+	for c in hand_box.get_children():
+		hand_box.remove_child(c)
+		c.queue_free()
+	hand_buttons = {}
+	var hand: Array = level["hand"].duplicate()
+	hand.sort_custom(func(a, b): return Rules.order_index(a) < Rules.order_index(b))
+	for gtype in hand:
+		var gid: String = gtype
+		var b := Kit.button("", func(): select(gid), 22, 130)
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(130, 84)
+		b.add_theme_color_override("font_color", _gcolor(gid).lightened(0.35))
+		b.add_theme_color_override("font_pressed_color", Color.WHITE)
+		hand_buttons[gid] = b
+		hand_box.add_child(b)
+	if hand.size() > 0:
+		selected = hand[0]
+	hand_scroll.scroll_horizontal = 0
+
+
+func _refresh() -> void:
+	var night: bool = level.get("period", "dia") == "noite"
+	var period := "Noite" if night else "Dia"  # sem símbolo: depende da fonte do aparelho
+	var sb: StyleBoxFlat = band.get_theme_stylebox("panel")
+	sb.bg_color = Color(0.16, 0.18, 0.36) if night else Color(0.45, 0.36, 0.10)
+	if _daily_any():
+		band_label.text = "%s · Poder 1 para todos · uma tentativa · 3★ = Nv1 com %d" % [period, int(level["par"])]
+	else:
+		var s: int = int(app.profile.stars.get(level["id"], 0))
+		band_label.text = "%s · Recorde %s · 3★ = Nv1 com %d" % [period, Kit.stars_text(s), int(level["par"])]
+	for gtype in hand_buttons:
+		var b: Button = hand_buttons[gtype]
+		var placed := placement_index(gtype) >= 0
+		b.text = "%s%s
+%s" % [Rules.relative_order(level["hand"], gtype), " ✓" if placed else "", _short_name(gtype)]
+		b.set_pressed_no_signal(gtype == selected)
+		b.disabled = busy
+	action_row.visible = not busy
+	anim_row.visible = busy
+	resolve_btn.disabled = busy
+	clear_btn.disabled = busy
+	back_btn.disabled = busy
+	evo_btn.disabled = busy
+	for pb in power_buttons:
+		(pb as Button).disabled = busy
+	speed_btn.text = "Velocidade %d×" % speed
+	if app.testing():
+		hint_btn.text = "Dica (grátis)"
+	else:
+		hint_btn.text = "Dica (%d)" % app.hints_left
+	coins_label.text = "Moedas\n%d" % app.profile.coins
+	hand_power_label.text = _hand_power_text()
+	board.queue_redraw()
+
+
+func _set_msg(t: String, warn := false) -> void:
+	msg_label.text = t
+	msg_label.add_theme_color_override("font_color", Kit.WARN if warn else Color(0.85, 0.9, 0.8))
+
+
+func _set_power(lvl: int) -> void:
+	app.profile.test_power = lvl
+	app.save()
+	if lvl > 1:
+		_set_msg("Poder Nv%d simula guardiões evoluídos: vale 1★ no máximo." % lvl)
+	else:
+		_set_msg("Poder Nv1: a solução pura, que vale 3★.")
+
+
+func _toggle_evolution() -> void:
+	if busy:
+		return
+	app.profile.evolution = not app.profile.evolution
+	app.save()
+	_apply_mode_ui()
+	if app.profile.evolution:
+		_set_msg("Evolução ligada: guardião com Poder 2+ vale 1★ no máximo.")
+	else:
+		_set_msg("Evolução desligada: todos em Poder 1, vale 3★.")
+	_refresh()
+
+
+## PROGRESSAO §8: Poder passado para Rules.resolve.
+func _resolve_power() -> Variant:
+	if app.testing():
+		return app.profile.test_power
+	if app.profile.evolution:
+		return app.profile.power_dict(level["hand"])
+	return 1
+
+
+## Linha "C P2 · S P1" com o Poder que a mão vai usar (Progressão).
+func _hand_power_text() -> String:
+	var pw: Variant = _resolve_power()
+	var parts: Array = []
+	for gtype in hand_buttons:
+		var row: Dictionary = Guardians.GUARDIANS[gtype]
+		var p := int(pw[gtype]) if pw is Dictionary else int(pw)
+		parts.append("%s P%d" % [row["letter"], p])
+	return " · ".join(parts)
+
+
+# ------------------------------------------------------------------ posicionar
+
+func placement_index(gtype: String) -> int:
+	for i in board.placements.size():
+		if board.placements[i]["type"] == gtype:
+			return i
+	return -1
+
+
+func _placement_at(c: Vector2i) -> int:
+	for i in board.placements.size():
+		if board.placements[i]["cell"] == c:
+			return i
+	return -1
+
+
+func select(gtype: String) -> void:
+	if busy:
+		return
+	selected = gtype
+	_refresh()
+
+
+func tap_cell(c: Vector2i) -> void:
+	if busy or overlay.visible:
+		return
+	var here := _placement_at(c)
+	if here >= 0:
+		var p: Dictionary = board.placements[here]
+		if _is_directional(p["type"]) and selected == p["type"]:
+			p["dir"] = (p["dir"] + 1) % 4
+			_set_msg(_gname(p["type"]) + " virou para " + DIR_NAMES[p["dir"]] + ".")
+			_clear_hint_if_followed(p)
+		else:
+			board.placements.remove_at(here)
+			_set_msg("%s voltou para a mão." % _gname(p["type"]))
+			selected = p["type"]
+		_refresh()
+		return
+	if selected == "":
+		_set_msg("Escolha um guardião embaixo.", true)
+		return
+	var existing := placement_index(selected)
+	var err := Rules.placement_error(level, board.placements, selected, c, existing)
+	if err != "":
+		_set_msg(err, true)
+		board.flash_error(c)
+		return
+	var p := {"type": selected, "cell": c, "dir": 0}
+	if _is_directional(selected):
+		p["dir"] = _best_dir(c, selected)
+	if existing >= 0:
+		board.placements[existing] = p
+	else:
+		board.placements.append(p)
+	_set_msg(_placed_text(p))
+	_clear_hint_if_followed(p)
+	# seleciona o próximo guardião ainda fora do grid
+	for gtype in hand_buttons:
+		if placement_index(gtype) < 0:
+			selected = gtype
+			break
+	_refresh()
+
+
+## A marca da Dica some quando o guardião vai para a casa (e direção) indicada.
+func _clear_hint_if_followed(p: Dictionary) -> void:
+	if not board.hint.is_empty() and _same_spot(p, board.hint):
+		board.hint = {}
+
+
+## Mesmo tipo e casa; para direcionais, também a mesma direção.
+func _same_spot(p: Dictionary, q: Dictionary) -> bool:
+	if p["type"] != q["type"] or p["cell"] != q["cell"]:
+		return false
+	return not _is_directional(p["type"]) or int(p["dir"]) == int(q["dir"])
+
+
+func _placed_text(p: Dictionary) -> String:
+	var gid: String = p["type"]
+	var gsel: Dictionary = Guardians.GUARDIANS[gid]
+	var placed_word := "posicionada" if gsel["article"] == "a" else "posicionado"
+	var pronoun := "nela" if gsel["article"] == "a" else "nele"
+	var extra: String = " Toque %s para girar." % pronoun if gsel["directional"] else ""
+	if gid == "boitata" and Rules.reach_cells(level, board.placements, p).is_empty():
+		extra = " Sem trilha do lado: ele não vai agir."
+	if gid == "lobisomem" and level.get("period", "dia") == "noite":
+		extra = " De noite ele bate triplo!"  # RULES 4.10 item 12
+	return "%s %s.%s" % [gsel["name"], placed_word, extra]
+
+
+## Direção inicial de um guardião direcional: a que mira mais invasores.
+func _best_dir(c: Vector2i, gtype: String) -> int:
+	var best := 0
+	var best_n := -1
+	for d in 4:
+		var probe: Array = board.placements.duplicate()
+		probe.append({"type": gtype, "cell": c, "dir": d})
+		var n := 0
+		for cell in Rules.reach_cells(level, probe, probe[-1]):
+			for e in level["enemies"]:
+				if Vector2i(e["x"], e["y"]) == cell:
+					n += 1
+		if n > best_n:
+			best_n = n
+			best = d
+	return best
+
+
+func _on_clear() -> void:
+	if busy:
+		return
+	board.placements = []
+	board.hint = {}
+	selected = ""
+	if hand_buttons.size() > 0:
+		selected = hand_buttons.keys()[0]
+	_set_msg(_enemy_summary())
+	_refresh()
+
+
+# ------------------------------------------------------------------ dica
+
+## Mostra a casa de 1 guardião de uma solução (Rules.solve). Na Progressão gasta 1 dica
+## (contador só em memória: o perfil não muda de formato); no Teste é grátis.
+func use_hint() -> void:
+	if busy or overlay.visible or _daily_any():
+		return
+	var id: String = level["id"]
+	var example := _hint_example(id)
+	if example.is_empty():
+		_set_msg("Sem dica para esta fase.", true)
+		return
+	var target := _hint_target(example)
+	var blocker := _hint_blocker(example, target)
+	if blocker != "":  # não gasta dica: primeiro tire quem atrapalha a solução
+		var row: Dictionary = Guardians.GUARDIANS[blocker]
+		_set_msg("Dica: tire %s %s do tabuleiro." %[row["article"], row["name"]], true)
+		return
+	if target.is_empty():
+		_set_msg("Tudo no lugar: aperte RESOLVER.")
+		return
+	if not app.testing():
+		if app.hints_left <= 0:
+			_set_msg("Acabaram as dicas desta sessão.", true)
+			return
+		app.hints_left -= 1
+	board.hint = target.duplicate()
+	selected = target["type"]
+	var where := "na casa marcada"
+	if _is_directional(target["type"]):
+		where += ", virado para " + DIR_NAMES[int(target["dir"])]
+	_set_msg("Dica: %s %s." % [_gname(target["type"]), where])
+	_refresh()
+
+
+## Exemplo da dica: o pré-calculado em data/hint_examples.json (Rules.solve leva até
+## ~200 ms nas fases grandes); fora dele (sandbox), calcula na hora e guarda.
+func _hint_example(id: String) -> Array:
+	if not hint_cache.has(id):
+		var pre: Dictionary = HintExamples.load_all()
+		if pre.has(id):
+			hint_cache[id] = pre[id]
+		else:
+			var sol: Dictionary = Rules.solve(level, 1, 99, 1)
+			hint_cache[id] = sol["example"]
+	var example: Array = hint_cache[id]
+	return example
+
+
+## Primeiro guardião da solução que ainda não está no lugar ({} se todos estão).
+func _hint_target(example: Array) -> Dictionary:
+	for q in example:
+		var i := placement_index(q["type"])
+		if i < 0 or not _same_spot(board.placements[i], q):
+			return q
+	return {}
+
+
+## Guardião em campo que impede seguir a solução: fora dela ou ocupando a casa do alvo.
+func _hint_blocker(example: Array, target: Dictionary) -> String:
+	var in_solution := {}
+	for q in example:
+		in_solution[q["type"]] = true
+	for p in board.placements:
+		if not in_solution.has(p["type"]):
+			return p["type"]
+	if not target.is_empty():
+		var here := _placement_at(target["cell"])
+		if here >= 0 and board.placements[here]["type"] != target["type"]:
+			return board.placements[here]["type"]
+	return ""
+
+
+# ------------------------------------------------------------------ resolver
+
+func resolve() -> void:
+	if busy:
+		return
+	if board.placements.is_empty():
+		_set_msg("Posicione pelo menos um guardião.", true)
+		return
+	if daily_mode:
+		await _resolve_daily()
+		return
+	_begin_anim()
+	var pw: Variant = _resolve_power()
+	var result := Rules.resolve(level, board.placements, pw)
+	board.reset_enemies()
+	await _animate(result["events"])
+	var used: int = board.placements.size()
+	# RULES 7: estrelas só com o Poder dos posicionados (PROGRESSAO §8)
+	var s := Rules.stars(result["win"], Econ.power_in_use(pw, board.placements), used, level["par"])
+	last_reward = {}
+	if _records():
+		last_reward = _record(result, s)
+	_end_anim()
+	_show_result(result, s)
+
+
+## Grava no perfil só na Progressão, só fases do jogo (o sandbox nunca é salvo) e só fases
+## já liberadas: fase bloqueada aberta pelo modo debug não grava nada.
+func _records() -> bool:
+	if app.testing() or app.is_sandbox(level_index):
+		return false
+	return app.profile.liberadas.has(level["id"])
+
+
+func _begin_anim() -> void:
+	busy = true
+	skipping = instant
+	board.hint = {}
+	board.resolving = true
+	Engine.time_scale = float(speed)
+	_refresh()
+
+
+func _end_anim() -> void:
+	busy = false
+	skipping = false
+	board.resolving = false
+	board.resolved = true  # invasores na posição final até reset_enemies
+	Engine.time_scale = 1.0
+	_refresh()
+
+
+func toggle_speed() -> void:
+	speed = 2 if speed == 1 else 1
+	if busy:
+		Engine.time_scale = float(speed)
+	_refresh()
+
+
+func skip_animation() -> void:
+	if busy:
+		skipping = true
+
+
+func _animate(events: Array) -> void:
+	var combo := 0
+	for i in events.size():
+		var ev: Dictionary = events[i]
+		var kind: String = ev["kind"]
+		match kind:
+			"act":
+				await _on_act(ev, i + 1 < events.size() and events[i + 1]["kind"] == "charm")
+			"hit", "drown", "bump", "tonto", "burn":
+				combo += 1
+				var e: Dictionary = board.enemy(ev["id"])
+				e["hp"] = ev["hp"]
+				_floater(EventFx.text_for(ev), e["vis"], kind)
+				if kind == "bump" and not skipping:
+					board.shake = 1.0
+				if combo >= 2 and not skipping:
+					board.show_combo(combo)
+				await _step(STEP)
+			"move", "pull":
+				var e: Dictionary = board.enemy(ev["id"])
+				_floater(EventFx.text_for(ev), Vector2(ev["to"]), kind)
+				await _slide(e, Vector2(ev["from"]), Vector2(ev["to"]))
+				if kind == "pull":
+					await _step(STEP * 0.6)  # o "Puxou!" sobe antes do "Splash!" na mesma casa
+			"dirty", "fire_trail", "blaze":
+				for c in ev["cells"]:
+					if kind == "dirty":
+						board.dirty_cells[c] = true
+					elif kind == "fire_trail":  # RULES 4.12 item 13: fogo até o fim da resolução
+						board.fire_cells[c] = true
+					_floater(EventFx.text_for(ev), Vector2(c), kind)
+				await _step(STEP * (0.6 if kind == "dirty" else 1.0))
+			"pegadas":
+				var none := (ev["cells"] as Array).is_empty()
+				_floater("Sem pegadas!" if none else EventFx.text_for(ev), Vector2(ev["cell"]), kind)
+				await _step(STEP)
+			"ricochet":
+				_floater(EventFx.text_for(ev), Vector2(ev["cell"]), kind)
+				await _step(STEP)
+			"defeat":
+				var e: Dictionary = board.enemy(ev["id"])
+				e["alive"] = false
+				_floater(EventFx.text_for(ev), e["vis"] + Vector2(0, 0.35), kind)
+				await _fade(e)
+			_:  # charm, shield, shield_block, shield_lost, splash, firm, gold e qualquer novo
+				_floater(EventFx.text_for(ev), _event_pos(ev), kind)
+				await _step(STEP * (0.4 if kind.begins_with("shield") else 0.6 if kind in ["splash", "gold"] else 1.0))
+	board.beam_cells = []
+	board.active_cell = Vector2i(-1, -1)
+	if skipping:
+		board.floaters = []
+		board.combo_text = ""
+		board.shake = 0.0
+	board.queue_redraw()
+	await _step(0.3)
+
+
+func _on_act(ev: Dictionary, charmed: bool) -> void:
+	var gid: String = ev["guardian"]
+	board.beam_cells = ev["cells"]
+	board.beam_color = _gcolor(gid)
+	board.active_cell = ev["cell"]
+	var row: Dictionary = Guardians.GUARDIANS[gid]
+	var shout: String = row["shout"]
+	if gid == "boitata":
+		shout = "Sem trilha!" if (ev["cells"] as Array).is_empty() else shout
+	if not skipping:
+		board.add_floater(shout, Vector2(ev["cell"]), _gcolor(gid).lightened(0.5), 34)
+		if gid == "boto" and not charmed:
+			board.add_floater("Ninguém perto!", Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of("charm")["color"], 26)  # RULES 4.7 item 8
+	board.queue_redraw()
+	await _step(STEP * 1.4)
+	if gid == "batatao" and not (ev["cells"] as Array).is_empty():
+		await _roll_ball(ev["cell"], ev["cells"])
+
+
+func _event_pos(ev: Dictionary) -> Vector2:
+	if ev.has("pos"):
+		return Vector2(ev["pos"])
+	if ev.has("id"):
+		var e: Dictionary = board.enemy(ev["id"])
+		if not e.is_empty():
+			return e["vis"]
+	return Vector2(ev.get("cell", Vector2i.ZERO))
+
+
+func _floater(text: String, cell: Vector2, kind: String) -> void:
+	if skipping:
+		return
+	var fx := EventFx.of(kind)
+	board.add_floater(text, cell, fx["color"], int(fx["size"]))
+	board.queue_redraw()
+
+
+func _step(t: float) -> void:
+	if skipping:
+		return
+	await get_tree().create_timer(t).timeout
+
+
+func _slide(e: Dictionary, from: Vector2, to: Vector2) -> void:
+	if skipping:
+		e["vis"] = to
+		return
+	var tw := create_tween()
+	tw.tween_method(func(v: Vector2): e["vis"] = v; board.queue_redraw(), from, to, 0.14)
+	await tw.finished
+	if skipping:
+		e["vis"] = to
+
+
+func _fade(e: Dictionary) -> void:
+	if skipping:
+		e["alpha"] = 0.0
+		return
+	var tw := create_tween()
+	tw.tween_method(func(v: float): e["alpha"] = v; board.queue_redraw(), 1.0, 0.0, 0.25)
+	await tw.finished
+
+
+## Círculo laranja percorrendo as casas do caminho do Batatão (só visual).
+func _roll_ball(start: Vector2i, cells: Array) -> void:
+	if skipping:
+		return
+	board.ball_pos = Vector2(start)
+	for c in cells:
+		if skipping:
+			break
+		var tw := create_tween()
+		tw.tween_method(func(v: Vector2): board.ball_pos = v; board.queue_redraw(), board.ball_pos, Vector2(c), 0.07)
+		await tw.finished
+	board.ball_pos = Vector2(-9, -9)
+	board.queue_redraw()
+
+
+# ------------------------------------------------------------------ resultado
+
+func _show_result(result: Dictionary, s: int) -> void:
+	_set_overlay_daily(false)
+	overlay.visible = true
+	var info: Dictionary = app.chapter_info(int(level["book"]))
+	if result["win"]:
+		overlay_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
+		overlay_title.text = Kit.stars_text(s)
+		var why := ""
+		if s == 3:
+			why = "Solução pura e enxuta!"
+		elif s == 2:
+			why = "Solução pura. Dá para vencer com %d guardião(ões)." % level["par"]
+		elif not app.testing():
+			why = "Venceu com guardião evoluído. Desligue a evolução para mais estrelas."
+		else:
+			why = "Venceu com poder Nv%d. Tente no Nv1 para mais estrelas." % app.profile.test_power
+		overlay_text.text = "%s\n%s\nCombo: %d golpes." % [info["win"], why, result["combo"]]
+		if _records():
+			overlay_text.text += "\n\n" + _reward_text(last_reward)
+		elif app.is_sandbox(level_index):
+			overlay_text.text += "\n\nSandbox: nada é salvo."
+		elif not app.testing():
+			overlay_text.text += "\n\nModo debug: progresso não salvo."
+		overlay_next.visible = _has_next()
+		if level_index == app.game_count - 1:
+			overlay_text.text += "\n\nFim dos capítulos disponíveis. Obrigado por testar!"
+	else:
+		var left := 0
+		for e in result["enemies"]:
+			if e["alive"]:
+				left += 1
+		overlay_title.add_theme_color_override("font_color", Kit.WARN)
+		overlay_title.text = "Invadiram a vila!"
+		overlay_text.text = "Sobrou %d invasor(es) de pé.\nMude a posição ou a ordem do combo." % left
+		overlay_next.visible = false
+
+
+func _has_next() -> bool:
+	var n := level_index + 1
+	if n >= app.levels.size() or app.is_sandbox(n) != app.is_sandbox(level_index):
+		return false
+	return app.is_open(n)
+
+
+func next_level() -> void:
+	if not _has_next():
+		return
+	app.play_level(level_index + 1)
+
+
+func retry() -> void:
+	overlay.visible = false
+	board.reset_enemies()
+	_set_msg(_enemy_summary())
+	_refresh()
+
+
+## Alterna os botões do painel entre campanha e desafio (e o tamanho do título).
+func _set_overlay_daily(on: bool) -> void:
+	campaign_box.visible = not on
+	daily_row.visible = on
+	overlay_title.add_theme_font_size_override("font_size", 40 if on else 52)
+
+
+## PROGRESSAO §7: grava o resultado no perfil (só na Progressão) e salva.
+func _record(result: Dictionary, s: int) -> Dictionary:
+	var id: String = level["id"]
+	var used: Array = []
+	for p in board.placements:
+		used.append(p["type"])
+	var prof: Profile = app.profile
+	var level_result := {
+		"id": id, "mode": Econ.MODE_PROGRESSION, "win": result["win"], "stars": s,
+		"best_stars": int(prof.stars.get(id, 0)), "used": used,
+		"gold": Econ.gold_count(result["events"]), "best_gold": int(prof.gold.get(id, 0)),
+	}
+	var next_id := ""
+	var chapter_done := -1
+	var n: int = app.game_count
+	var last_of_book: bool = level_index == n - 1 or int(app.levels[level_index + 1]["book"]) != int(level["book"])
+	if level_index + 1 < n:
+		next_id = app.levels[level_index + 1]["id"]
+	if last_of_book:
+		chapter_done = int(level["book"])
+	var ret := prof.record_result(level_result, next_id, chapter_done)
+	app.save()
+	return ret
+
+
+## PROGRESSAO §12: "+20 moedas · +2 fragmentos (Caramelo, Saci)" e uma linha por desbloqueio.
+func _reward_text(r: Dictionary) -> String:
+	var parts: Array = []
+	var coins := int(r.get("coins", 0))
+	if coins > 0:
+		parts.append("+%d moedas" % coins)
+	var frags: Dictionary = r.get("fragments", {})
+	if not frags.is_empty():
+		var names: Array = []
+		var amount := 0
+		for gid in frags:
+			names.append(_gname(gid))
+			amount = int(frags[gid])
+		parts.append("+%d %s (%s)" % [amount, "fragmento" if amount == 1 else "fragmentos", ", ".join(names)])
+	var lines: Array = [" · ".join(parts) if not parts.is_empty() else "Sem recompensa nova."]
+	var unlocked: Array = r.get("unlocked", [])
+	for gid in unlocked:
+		var row: Dictionary = Guardians.GUARDIANS[gid]
+		lines.append("%s %s!" % [row["name"], "desbloqueada" if row["article"] == "a" else "desbloqueado"])
+	return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ desafio do dia
+
+## DESAFIO §7: make_result -> record_attempt -> salva ANTES da animação -> anima.
+func _resolve_daily() -> void:
+	_begin_anim()
+	var result: Dictionary = Daily.make_result(level, board.placements)
+	daily_attempt = Daily.record_attempt(app.profile, daily_date, result)
+	app.save()
+	board.reset_enemies()
+	await _animate(result["events"])
+	_end_anim()
+	_show_daily_result(result)
+
+
+func _show_daily_result(result: Dictionary) -> void:
+	_set_overlay_daily(true)
+	var n := DailyCalendar.challenge_number(daily_date)
+	var lines: Array = []
+	if result["win"]:
+		var s := int(result["stars"])
+		overlay_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
+		overlay_title.text = Kit.stars_text(s)
+		lines.append("Desafio #%d vencido!" % n)
+	else:
+		var alive: Array = result["alive"]
+		overlay_title.add_theme_color_override("font_color", Kit.WARN)
+		overlay_title.text = "Invadiram a vila!"
+		lines.append("Sobrou %d invasor(es) de pé." % alive.size())
+	lines.append("Combo: %d golpes." % int(result["combo"]))
+	var coins := int(daily_attempt.get("coins", 0))
+	if coins > 0:
+		lines.append("+%d moedas" % coins)
+	lines.append("Sequência: %d · Melhor: %d" % [Daily.current_streak(app.profile, daily_date), app.profile.best_streak])
+	overlay_text.text = "\n".join(lines)
+	overlay.visible = true
+
+
+func copy_daily() -> void:
+	var entry: Dictionary = app.profile.daily.get(daily_date, {})
+	if entry.is_empty():
+		return
+	DisplayServer.clipboard_set(str(entry["text"]))
+	if not overlay_text.text.ends_with("Resultado copiado!"):
+		overlay_text.text += "\n\nResultado copiado!"

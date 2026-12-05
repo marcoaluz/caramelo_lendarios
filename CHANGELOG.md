@@ -1,5 +1,13 @@
 # Changelog
 
+## P19 — Interface funcional completa (sem arte) (2026-12-05)
+- Telas em `scripts/ui/`: Início, Capítulos (sandbox só no modo debug), Fases com estrelas, Jogo + Resultado, Guardiões e Ajustes (salvos em `user://ajustes.cfg`); `scripts/main.gd` passa a cuidar só da navegação
+- Mão com rolagem e fichas em duas linhas com nome curto; badges de ordem; Curupira com "P"; faixa Dia/Noite
+- Pré-visualização de alcance de todos os guardiões, incluindo o alvo provável do Boto (calculado por `Rules`)
+- Dica: uma por sessão na Progressão, grátis no Teste; lida de `data/hint_examples.json`, gerado por `bash tools/godot.sh hints` (`tests/test_dicas.gd` falha o gate se estiver desatualizado)
+- EventFx com texto e cor para os 21 tipos de evento; velocidade 1×/2× e "Pular animação"; modo debug não grava progresso de fase bloqueada
+- Playtest com `all-chapters` e tamanho LxA (`tools/ui_driver.gd` compartilhado); 70/70 em 720x1280 e 1080x2400 (`reports/p19_*`); gate `tools/check_all.sh` com `GATE: OK` (550 testes); revisor `APROVADO` na 2ª volta
+
 ## P18 — Desafio do Dia (offline) (2026-12-05)
 - Uma fase por dia, igual para todos, gerada a partir da seed da data: `data/daily/2027.json` (90 dias a partir de 2027-01-01); especificação em `docs/DESAFIO.md`
 - Gerador `tools/generate_daily.gd` (`bash tools/godot.sh daily 2027-01-01 90`, conferência com `daily --check`): mão de 3 entre os 12 guardiões, 1 a 3 soluções em Poder 1, dificuldade por dia da semana, nenhum mapa+mão repetido em 30 dias; determinístico (mesmo sha256 em duas rodadas)

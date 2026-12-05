@@ -6,6 +6,13 @@ const TEST_DIR := "res://tests"
 
 
 func _initialize() -> void:
+	_run()
+
+
+## Espera um quadro: com a árvore já rodando, os testes de interface (test_navegacao)
+## podem pôr a cena na raiz e o _ready roda na hora.
+func _run() -> void:
+	await process_frame
 	var args := OS.get_cmdline_user_args()
 	var filtro: String = args[0] if args.size() > 0 else ""
 	var files := []

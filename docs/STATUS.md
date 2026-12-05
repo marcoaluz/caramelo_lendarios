@@ -36,7 +36,13 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - **P18 — observações para o P19:**
     - (a) Emojis dependem da fonte de fallback de cada plataforma (no Windows aparecem coloridos); conferir no celular.
     - (b) Gerar mais dias antes de 2027-04-01 (`bash tools/godot.sh daily <data> <n>`).
-- [ ] P19 — Interface funcional completa (sem arte) · depende: P18
+- [x] P19 — Interface funcional completa (sem arte) · depende: P18 — concluído 2026-12-05
+  - **P19 — observações para o P20:**
+    - (a) ★ ☆ ✓ ↶ dependem da fonte de fallback de cada plataforma; conferir no celular.
+    - (b) Pré-visualização de alcance está fraca (tinta 22%); pode reforçar.
+    - (c) Caches estáticos em `scripts/rules/actions.gd` não são thread-safe; avisar o solver-engineer.
+    - (d) `tests/test_dicas.gd` roda o solucionador nas 70 fases a cada gate; olhar se o gate ficar lento.
+    - (e) Comentário em `tests/test_navegacao.gd:378` promete checagem de pegadas que o teste não faz.
 
 ## Fase F — Validação
 - [ ] P20 — Validação final e roteiro de teste humano · depende: P19

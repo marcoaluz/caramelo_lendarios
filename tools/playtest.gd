@@ -1,19 +1,30 @@
 extends SceneTree
-## Playtest automático pela interface real: posiciona a solução do solucionador,
-## aperta Resolver e salva 3 capturas por fase.
-## Uso: godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- <id|número|all> <pasta> [falha]
-## <alvo>: id (p05, c1-05, sandbox), número, "cap0" … "cap3" (fases do capítulo) ou "all" (todas as fases do jogo + sandbox).
+## Playtest automático pela interface real (P19): navega Início → Capítulos → Fases → Jogo,
+## posiciona a solução do solucionador, aperta Resolver e salva 3 capturas por fase
+## (<id>_1_posicionado.png, <id>_2_resolvendo.png, <id>_3_resultado.png).
+## Uso: godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- <alvo> <pasta> [falha] [tamanho LxA]
+## <alvo>: id (p05, c1-05), número na lista do jogo, "cap0" … "cap3", "all-chapters" (as 70
+##   fases do jogo, em ordem, liberando pela Progressão) ou "all" (as 70 + o sandbox).
 ## "falha" posiciona errado de propósito para testar a tela de derrota.
-## `daily <AAAA-MM-DD> <pasta>` (P18): abre o Desafio do Dia dessa data, joga a solução do
-## solucionador em Poder 1, captura o resultado e depois o painel "já jogado" (sem jogada nova).
-## Joga no modo Progressão com um perfil isolado (PROFILE_PATH, apagado no começo): nunca
-## toca no user://perfil.cfg real. No fim captura a tela Guardiões (guardioes_1/2.png).
+## "tamanho LxA" (padrão 720x1280): a tela é desenhada num SubViewport desse tamanho em pixels,
+##   com o mesmo esticamento do projeto (canvas_items + expand, base 720×1280). Ex.: 1080x2400.
+## `daily <AAAA-MM-DD> <pasta> [tamanho LxA]`: abre o Desafio do Dia dessa data, joga a solução
+## em Poder 1, captura o resultado e depois o painel "já jogado" (sem jogada nova).
+## Joga no modo Progressão com perfil e ajustes isolados (apagados no começo e no fim): nunca
+## toca em user://perfil.cfg nem user://ajustes.cfg. Fase avulsa, capítulo avulso e o sandbox
+## ligam o debug (libera as fases); all-chapters/cap0 jogam só o que a Progressão libera.
+## No fim captura Início, Capítulos, Fases, Ajustes e Guardiões (tela_*.png, guardioes_*.png).
 
 const Rules = preload("res://scripts/rules.gd")
+const UiDriver = preload("res://tools/ui_driver.gd")
 const PROFILE_PATH := "user://playtest_perfil.cfg"
+const SETTINGS_PATH := "user://playtest_ajustes.cfg"
 const LEGACY_PATH := "user://playtest_sem_legado.cfg"  # nunca existe: sem migração
+const BASE := Vector2i(720, 1280)
 
 var main: Control
+var game: Control
+var view: SubViewport
 
 
 func _initialize() -> void:
@@ -21,18 +32,23 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args: Array = Array(OS.get_cmdline_user_args())
+	var px := BASE
+	var k := args.find("tamanho")
+	if k >= 0:
+		var parsed := _parse_size(args[k + 1] if k + 1 < args.size() else "")
+		if parsed == Vector2i.ZERO:
+			print("Tamanho inválido (use LxA, ex.: 1080x2400).")
+			quit(2)
+			return
+		px = parsed
+		args.remove_at(k + 1)
+		args.remove_at(k)
 	var alvo: String = args[0] if args.size() > 0 else "p01"
-	var out: String = args[1] if args.size() > 1 else "user://"
-	var tag: String = args[2] if args.size() > 2 else ""
-	DirAccess.make_dir_recursive_absolute(out)
-	if FileAccess.file_exists(PROFILE_PATH):
-		DirAccess.remove_absolute(PROFILE_PATH)
-	main = load("res://scenes/main.tscn").instantiate()
-	main.profile_path = PROFILE_PATH
-	main.legacy_path = LEGACY_PATH
-	root.add_child(main)
-	await process_frame
+	_clean()
+	_mount(px)
+	await _frames(2)
+	game = main.game  # o _ready do main só roda quando a árvore começa
 	if alvo == "daily":
 		var dia: String = args[1] if args.size() > 1 else "2027-01-04"
 		var pasta: String = args[2] if args.size() > 2 else "user://"
@@ -41,111 +57,176 @@ func _run() -> void:
 		print("PLAYTEST DESAFIO: %s" % ("OK" if ok else "FALHOU"))
 		_finish(0 if ok else 1)
 		return
-	# o jogo já carrega os capítulos de GAME_CHAPTERS; o playtest acrescenta só o sandbox ao fim
-	var ranges: Array = []  # faixa [início, fim) de cada capítulo em main.levels
-	var start := 0
-	for b in LevelLoader.GAME_CHAPTERS.size():
-		var end := start
-		while end < main.levels.size() and int(main.levels[end]["book"]) == b:
-			end += 1
-		ranges.append([start, end])
-		start = end
-	var n_game: int = main.levels.size()
-	for lv in LevelLoader.valid_only(LevelLoader.load_chapter("res://data/levels/sandbox")):
-		lv["book"] = 0
-		lv["number"] = main.levels.size() - n_game + 1
-		main.levels.append(lv)
-	var lista := []
-	if alvo == "all":
-		lista = range(main.levels.size())  # as fases do jogo + o sandbox
-	elif alvo.begins_with("cap") and alvo.substr(3).is_valid_int() and int(alvo.substr(3)) >= 0 and int(alvo.substr(3)) < ranges.size():
-		lista = range(ranges[int(alvo.substr(3))][0], ranges[int(alvo.substr(3))][1])
-	else:
-		lista = [_index_of(alvo)]
+	var out: String = args[1] if args.size() > 1 else "user://"
+	var tag: String = args[2] if args.size() > 2 else ""
+	DirAccess.make_dir_recursive_absolute(out)
+	var lista := _targets(alvo)
+	if lista.is_empty():
+		print("Fase não encontrada no jogo: ", alvo)
+		_finish(2)
+		return
+	main.settings.debug = not (alvo == "all-chapters" or alvo == "all" or alvo == "cap0")
 	var falhas := 0
-	for lvl in lista:
-		var esperado_vitoria := tag != "falha"
-		var venceu := await _play(lvl, out, tag)
-		if venceu != esperado_vitoria:
+	for i in lista:
+		if main.is_sandbox(i):
+			main.settings.debug = true  # o sandbox só aparece no debug
+		var esperado := tag != "falha"
+		var venceu := await _play(i, out, tag)
+		if venceu != esperado:
 			falhas += 1
-			print("FALHOU playtest fase %d (vitória=%s, esperado=%s)" % [lvl + 1, venceu, esperado_vitoria])
+			print("FALHOU playtest %s (vitória=%s, esperado=%s)" % [main.levels[i]["id"], venceu, esperado])
 	if tag != "falha":
-		await _guardians_shots(out)
-	print("PLAYTEST: %d fases, %d falhas" % [lista.size(), falhas])
+		await _screen_shots(out)
+	print("PLAYTEST: %d fases, %d falhas (%dx%d)" % [lista.size(), falhas, px.x, px.y])
 	_finish(0 if falhas == 0 else 1)
 
 
-func _play(lvl: int, out: String, tag: String) -> bool:
-	main._hide_overlay()
-	main._load_level(lvl)
+func _parse_size(s: String) -> Vector2i:
+	var parts := s.split("x")
+	if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+		return Vector2i.ZERO
+	return Vector2i(int(parts[0]), int(parts[1]))
+
+
+## SubViewport do tamanho pedido com o esticamento do projeto (canvas_items + expand):
+## a largura ou a altura lógica fica na base 720×1280 e a outra cresce.
+func _mount(px: Vector2i) -> void:
+	view = SubViewport.new()
+	view.size = px
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var logical := Vector2(BASE)
+	var aspect := float(px.y) / float(px.x)
+	var base_aspect := float(BASE.y) / float(BASE.x)
+	if aspect >= base_aspect:
+		logical = Vector2(BASE.x, round(BASE.x * aspect))
+	else:
+		logical = Vector2(round(BASE.y / aspect), BASE.y)
+	if Vector2i(logical) != px:
+		view.size_2d_override = Vector2i(logical)
+		view.size_2d_override_stretch = true
+	root.add_child(view)
+	main = load("res://scenes/main.tscn").instantiate()
+	main.profile_path = PROFILE_PATH
+	main.legacy_path = LEGACY_PATH
+	main.settings_path = SETTINGS_PATH
+	view.add_child(main)
+	print("Tela %dx%d px (lógica %dx%d)" % [px.x, px.y, int(logical.x), int(logical.y)])
+
+
+func _targets(alvo: String) -> Array:
+	var n_game: int = main.game_count
+	if alvo == "all":
+		return range(main.levels.size())
+	if alvo == "all-chapters":
+		return range(n_game)
+	if alvo.begins_with("cap") and alvo.substr(3).is_valid_int():
+		var b := int(alvo.substr(3))
+		if b >= 0 and b < main.game_chapter_count():
+			var r: Array = main.chapter_range(b)
+			return range(r[0], r[1])
+		return []
+	if alvo.is_valid_int() and int(alvo) >= 1 and int(alvo) <= main.levels.size():
+		return [int(alvo) - 1]
+	var lv: Dictionary = LevelLoader.load_file(alvo)
+	for i in main.levels.size():
+		if lv.get("id", "") == main.levels[i]["id"]:
+			return [i]
+	return []
+
+
+## Navega até a fase pelos botões das telas e joga.
+func _play(i: int, out: String, tag: String) -> bool:
+	var lv: Dictionary = main.levels[i]
+	var id: String = lv["id"]
+	main.open_home()
+	main.open_chapters()
+	main.open_levels(int(lv["book"]))
+	main.play_level(i)
+	if main.current != "game":
+		print("Fase %s bloqueada: não abriu." % id)
+		return false
 	await _frames(5)
-	var sol: Array = Rules.solve(main.levels[lvl], 1)["example"]
+	var sol: Array = Rules.solve(lv, 1)["example"]
 	if tag == "falha":
-		sol = [_wrong_placement(main.levels[lvl], sol[0])]
+		sol = [_wrong_placement(lv, sol[0])]
 	_place(sol)
 	await _frames(10)
-	_shot(out + "/fase%02d%s_1_posicionado.png" % [lvl + 1, tag])
-	main._on_resolve()
+	await _shot(out + "/%s%s_1_posicionado.png" % [id, tag])
+	game.resolve()
 	await create_timer(1.3).timeout
-	_shot(out + "/fase%02d%s_2_resolvendo.png" % [lvl + 1, tag])
-	while main.busy:
+	await _shot(out + "/%s%s_2_resolvendo.png" % [id, tag])
+	while game.busy:
 		await process_frame
 	await _frames(10)
-	_shot(out + "/fase%02d%s_3_resultado.png" % [lvl + 1, tag])
-	var titulo: String = main.overlay_title.text
-	print("Fase %d — Vitória: %s | %s" % [lvl + 1, titulo, main.overlay_text.text.replace("\n", " / ")])
+	if not game.overlay.visible:
+		print("ERRO %s: painel de Resultado não abriu." % id)
+		return tag == "falha"  # o oposto do esperado: conta como falha nos dois casos
+	await _shot(out + "/%s%s_3_resultado.png" % [id, tag])
+	var titulo: String = game.overlay_title.text
+	print("Fase %s — Vitória: %s | %s" % [id, titulo, game.overlay_text.text.replace("\n", " / ")])
 	return titulo.contains("★")
 
 
 ## Posiciona pela interface (toques), girando os direcionais até a direção certa.
 func _place(sol: Array) -> void:
-	for p in sol:
-		main._select(p["type"])
-		main._on_cell_tapped(p["cell"])
-		var guard := 0
-		while _directional(p["type"]) and main.board.placements[main._placement_index(p["type"])]["dir"] != p["dir"] and guard < 4:
-			main._select(p["type"])
-			main._on_cell_tapped(p["cell"])
-			guard += 1
+	UiDriver.place(game, sol)
 
 
 ## Desafio do Dia (DESAFIO §7): abre, joga, captura o resultado e o painel "já jogado".
 func _play_daily(dia: String, out: String) -> bool:
 	main.today_override = dia
-	main._open_daily()
-	if not main.daily_mode:
-		print("Desafio não abriu: ", main.msg_label.text)
+	main.open_daily()
+	if not game.daily_mode:
+		print("Desafio não abriu: ", main.home.msg_label.text)
 		return false
 	await _frames(10)
-	_shot(out + "/desafio_1_aberto.png")
-	_place(Rules.solve(main.level, 1)["example"])
+	await _shot(out + "/desafio_1_aberto.png")
+	_place(Rules.solve(game.level, 1)["example"])
 	await _frames(10)
-	main._on_resolve()
-	while main.busy:
+	game.resolve()
+	while game.busy:
 		await process_frame
 	await _frames(10)
-	_shot(out + "/desafio_2_resultado.png")
-	var venceu: bool = main.overlay_title.text.contains("★")
-	print("Desafio %s — %s | %s" % [dia, main.overlay_title.text, main.overlay_text.text.replace("\n", " / ")])
-	main._copy_daily()
+	await _shot(out + "/desafio_2_resultado.png")
+	var venceu: bool = game.overlay_title.text.contains("★")
+	print("Desafio %s — %s | %s" % [dia, game.overlay_title.text, game.overlay_text.text.replace("\n", " / ")])
+	game.copy_daily()
 	print("Texto copiado:\n", main.profile.daily[dia]["text"])
-	main._leave_daily()
+	main.go_back()
 	await _frames(5)
-	main._open_daily()  # já jogado: só o painel com o resultado guardado
+	main.open_daily()  # já jogado: só o painel com o resultado guardado
 	await _frames(10)
-	_shot(out + "/desafio_3_ja_jogado.png")
-	var painel_ok: bool = main.overlay.visible and not main.daily_mode and main.overlay_title.text.contains("já jogado")
-	print("Painel: ", main.overlay_title.text)
-	return venceu and painel_ok
+	await _shot(out + "/desafio_3_ja_jogado.png")
+	var painel_ok: bool = game.overlay.visible and game.daily_saved and game.overlay_title.text.contains("já jogado")
+	print("Painel: ", game.overlay_title.text)
+	main.go_back()
+	return venceu and painel_ok and main.current == "home"
 
 
-## Índice na lista do jogo a partir de id (`p05`), número ("5") ou caminho.
-## Tela Guardiões antes e depois de evoluir o Caramelo (e tentar o primeiro bloqueado).
-func _guardians_shots(out: String) -> void:
-	main._hide_overlay()
-	main._open_guardians()
+## Capturas das telas de menu e da tela Guardiões (antes e depois de evoluir o Caramelo).
+func _screen_shots(out: String) -> void:
+	main.open_home()
 	await _frames(10)
-	_shot(out + "/guardioes_1.png")
+	await _shot(out + "/tela_inicio.png")
+	main.open_chapters()
+	await _frames(10)
+	await _shot(out + "/tela_capitulos.png")
+	main.open_levels(1)
+	await _frames(10)
+	await _shot(out + "/tela_fases_cap1.png")
+	main.open_settings()
+	await _frames(10)
+	await _shot(out + "/tela_ajustes.png")
+	main.play_level(main.chapter_range(1)[0])  # dica na primeira fase do cap1
+	if main.current == "game":
+		game.use_hint()
+		await _frames(10)
+		await _shot(out + "/tela_dica.png")
+		print("Dica: ", game.msg_label.text)
+		main.go_back()
+	main.open_guardians()
+	await _frames(10)
+	await _shot(out + "/guardioes_1.png")
 	for i in 3:
 		main.guardians_screen.evolve("caramelo")
 	var blocked := ""
@@ -156,38 +237,28 @@ func _guardians_shots(out: String) -> void:
 	if blocked != "":
 		main.guardians_screen.evolve(blocked)
 	await _frames(10)
-	_shot(out + "/guardioes_2.png")
+	await _shot(out + "/guardioes_2.png")
 	print("Guardiões: ", main.guardians_screen.msg_label.text, " | ", main.guardians_screen.coins_label.text)
-	main._close_guardians()
-	main._set_mode("teste")  # tela só de consulta (PROGRESSAO §12)
-	main._open_guardians()
+	main.go_back()
+	main.set_mode("teste")  # tela só de consulta (PROGRESSAO §12)
+	main.open_guardians()
 	await _frames(10)
-	_shot(out + "/guardioes_3_teste.png")
-	main._close_guardians()
-	main._set_mode("progressao")
-	if FileAccess.file_exists(PROFILE_PATH):
-		DirAccess.remove_absolute(PROFILE_PATH)
+	await _shot(out + "/guardioes_3_teste.png")
+	main.go_back()
+	main.set_mode("progressao")
 
 
-## Sai sempre apagando o perfil isolado (vale também para "falha" e alvo inválido).
+func _clean() -> void:
+	for f in [PROFILE_PATH, SETTINGS_PATH]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(f)
+
+
+## Sai sempre apagando perfil e ajustes isolados (vale também para "falha" e alvo inválido).
 func _finish(code: int) -> void:
-	if FileAccess.file_exists(PROFILE_PATH):
-		DirAccess.remove_absolute(PROFILE_PATH)
+	Engine.time_scale = 1.0
+	_clean()
 	quit(code)
-
-
-func _index_of(alvo: String) -> int:
-	var lv: Dictionary = LevelLoader.load_file(alvo)
-	for i in main.levels.size():
-		if lv.get("id", "") == main.levels[i]["id"]:
-			return i
-	print("Fase não encontrada no jogo: ", alvo)
-	_finish(2)
-	return 0
-
-
-func _directional(t: String) -> bool:
-	return t in ["caramelo", "curupira", "batatao", "mula"]
 
 
 func _wrong_placement(lv: Dictionary, right: Dictionary) -> Dictionary:
@@ -206,7 +277,10 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
+## Espera um quadro desenhado de fato antes de ler a textura (sem isso a captura pode
+## sair com um quadro velho, como o p10 no meio da animação).
 func _shot(path: String) -> void:
-	var img := root.get_texture().get_image()
+	await RenderingServer.frame_post_draw
+	var img := view.get_texture().get_image()
 	img.save_png(path)
 	print("captura: ", path)
