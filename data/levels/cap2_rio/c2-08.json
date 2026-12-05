@@ -47,7 +47,8 @@
     ],
     "difficulty": 2,
     "teaches": "O Boto encanta o mais próximo, que bate nos vizinhos; o Saci derruba o encantado",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   },
   "tutorial": true
 }

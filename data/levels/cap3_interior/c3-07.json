@@ -39,6 +39,7 @@
     "difficulty": 2,
     "teaches": "O Turista desliza pelo fogo e queima",
     "solutions_nv1": 2,
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

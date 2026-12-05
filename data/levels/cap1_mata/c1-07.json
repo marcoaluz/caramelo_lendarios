@@ -41,7 +41,8 @@
     ],
     "difficulty": 2,
     "teaches": "Pegada barra a entrada: o invasor fica Tonto",
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   },
   "tutorial": true
 }

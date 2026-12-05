@@ -49,6 +49,7 @@
     ],
     "difficulty": 2,
     "teaches": "Empurrar contra a borda dá Bateu; o Saci derruba o invasor no rio",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   }
 }

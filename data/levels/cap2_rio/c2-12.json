@@ -59,6 +59,7 @@
     ],
     "difficulty": 3,
     "teaches": "Ricochete até o drone: a bola gira na pedra e alcança o que voa",
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

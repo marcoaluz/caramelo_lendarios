@@ -45,6 +45,7 @@
     "difficulty": 3,
     "teaches": "A pegada segura um invasor longe; o Lobisomem cuida dos de perto",
     "solutions_nv1": 3,
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

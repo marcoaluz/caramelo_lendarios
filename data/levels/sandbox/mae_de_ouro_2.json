@@ -43,6 +43,7 @@
   "meta": {
     "teaches": "escudo do Influencer: o latido precisa derrubá-lo antes do Grileiro para a Mãe-de-Ouro finalizar",
     "solutions_nv1": 2,
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

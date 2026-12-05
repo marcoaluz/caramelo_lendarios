@@ -39,6 +39,7 @@
     "difficulty": 2,
     "teaches": "Empurrar para o fogo da Mula dá Queimou",
     "solutions_nv1": 2,
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

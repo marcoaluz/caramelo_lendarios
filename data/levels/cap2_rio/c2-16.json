@@ -64,6 +64,7 @@
     ],
     "difficulty": 4,
     "teaches": "Ordem das ações: o latido limpa a margem, a Cobra puxa e a Iara afoga",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   }
 }

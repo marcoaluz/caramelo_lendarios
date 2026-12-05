@@ -56,6 +56,7 @@
     ],
     "difficulty": 3,
     "teaches": "Drone e rio sujo: o latido ajusta o garimpeiro, o Saci acerta dois e a Iara afoga o resto",
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

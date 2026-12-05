@@ -32,7 +32,8 @@
   "margin_cap": 25,
   "meta": {
     "solutions_nv1": 2,
-    "recommended_power": 2,
-    "teaches": "a pegada barra o deslize do Turista antes do rio e o Tonto decide"
+    "recommended_power": 1,
+    "teaches": "a pegada barra o deslize do Turista antes do rio e o Tonto decide",
+    "boost_power": 2
   }
 }

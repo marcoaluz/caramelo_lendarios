@@ -39,7 +39,8 @@
     "difficulty": 2,
     "teaches": "A Mãe-de-Ouro só acerta quem já está fraco",
     "solutions_nv1": 5,
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   },
   "tutorial": true
 }

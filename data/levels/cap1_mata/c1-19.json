@@ -57,6 +57,7 @@
     ],
     "difficulty": 4,
     "teaches": "Quatro guardiões: pegada, latido (Tonto), diagonal e fogo",
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

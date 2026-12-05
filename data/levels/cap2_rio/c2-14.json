@@ -47,7 +47,8 @@
     ],
     "difficulty": 2,
     "teaches": "A Cobra puxa quem está na margem e aperta todo o rio dela",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   },
   "tutorial": true
 }

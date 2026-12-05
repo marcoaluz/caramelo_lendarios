@@ -1,0 +1,369 @@
+# Progressão — níveis, Poder, recompensas e desbloqueios (P17)
+
+Especificação do meta-jogo. Fonte única da verdade para `scripts/progress/economy.gd`,
+`scripts/progress/profile.gd`, a tela "Guardiões", o seletor de modo e a checagem
+"jogador sem gastar" do validador. As regras do tabuleiro continuam na `docs/RULES.md`
+(§3.3 Poder, §7 Estrelas, §10 qualidade). Só o `designer-regras` edita este arquivo.
+**Fora do escopo:** loja, dinheiro real, anúncios, efeitos das estrelas de guardião.
+
+Tudo aqui é **determinístico**: nenhuma função usa `randi`, `Time` ou estado global. Mesmo
+perfil + mesmo resultado = mesmo perfil novo.
+
+---
+
+## 1. Constantes
+
+| Constante | Valor | Uso |
+| --- | --- | --- |
+| `MAX_LEVEL` | 30 | nível máximo de um guardião |
+| `COST_PER_LEVEL` | 25 | custo do nível `n → n+1` = `25 × n` |
+| `COINS_PER_STAR` | 10 | moedas por estrela **nova** numa fase |
+| `COINS_PER_GOLD` | 5 | moedas por evento `gold` **novo** numa fase (RULES 4.11.6) |
+| `FRAGMENTS_TO_UNLOCK` | 10 | fragmentos que desbloqueiam um guardião |
+| `GUARDIAN_STARS_MIN/MAX` | 1 / 5 | estrelas de guardião (só dado, sem efeito no P17) |
+| `FORMAT_VERSION` | 1 | versão do arquivo `user://perfil.cfg` |
+
+## 2. Nível → Poder (`power_for_level`)
+
+| Nível | Poder |
+| --- | --- |
+| ≤ 9 (inclui valores < 1) | 1 |
+| 10–19 | 2 |
+| ≥ 20 (inclui valores > 30) | 3 |
+
+Fora da faixa 1–30 a função **satura** (não dá erro). O Poder máximo continua 3 (RULES 3.3).
+Decisão em `docs/DECISOES.md` (o GDD dizia +1 a cada 5 níveis).
+
+## 3. Custo de nível (`level_cost`)
+
+`level_cost(n)` = moedas para ir do nível `n` ao `n+1`:
+
+- `1 ≤ n ≤ 29` → `25 × n` (25, 50, 75, …, 725; cresce sempre).
+- `n ≥ 30` ou `n < 1` → `-1` (não dá para evoluir).
+
+Totais a partir do Nv1: Nv10 (Poder 2) = **1.125**; Nv20 (Poder 3) = **4.750**; Nv30 = **10.875**.
+`total_cost(a, b)` (auxiliar) = soma de `level_cost(n)` para `a ≤ n < b`; `-1` se algum termo for `-1`.
+
+## 4. Recompensas (`rewards_for(level_result) -> Dictionary`)
+
+Entrada (`level_result`, não é alterado):
+
+| Chave | Tipo | Significado |
+| --- | --- | --- |
+| `id` | String | id da fase |
+| `mode` | String | `"progressao"` ou `"teste"` |
+| `win` | bool | venceu |
+| `stars` | int 0–3 | estrelas desta resolução (`Rules.stars`, RULES 7) |
+| `best_stars` | int 0–3 | recorde anterior da fase no perfil |
+| `used` | Array[String] | tipos dos guardiões posicionados (pode repetir) |
+| `gold` | int ≥ 0 | nº de eventos `gold` desta resolução (`gold_count(events)`) |
+| `best_gold` | int ≥ 0 | recorde anterior de `gold` da fase no perfil |
+
+Saída: `{"coins": int, "fragments": Dictionary, "best_stars": int, "best_gold": int}`.
+
+1. Se `mode != "progressao"` ou `win == false`: `coins = 0`, `fragments = {}`, `best_stars` e
+   `best_gold` iguais aos da entrada.
+2. `new_stars = max(0, stars − best_stars)`; `new_gold = max(0, gold − best_gold)`.
+3. `coins = 10 × new_stars + 5 × new_gold`.
+4. `fragments`: se `new_stars > 0`, cada tipo **distinto** de `used` ganha `new_stars`
+   fragmentos (chaves em ordem alfabética); se `new_stars == 0`, `{}` (nunca chave com 0).
+5. `best_stars = max(stars, best_stars)`; `best_gold = max(gold, best_gold)`.
+
+"Só o que é novo paga": rejogar a mesma fase com o mesmo resultado não dá nada (sem farm).
+Primeira vitória com 3★ = 30 moedas + 3 fragmentos por tipo usado. O ouro só conta em vitória.
+Valores: o jogo inteiro (70 fases) dá **2.100 moedas** em 3★ + o ouro (só no cap. 3).
+
+## 5. Desbloqueio de guardiões
+
+**Desbloqueado** = o jogador é dono: pode evoluir e joga com o Poder do nível dele.
+**Bloqueado** = "emprestado": a fase que o oferece na mão o usa **sempre em Poder 1**. Toda
+fase é jogável com a mão inteira, desbloqueada ou não.
+
+1. **Inicial**: só o Caramelo (sempre desbloqueado; o carregador força `true`).
+2. **Por capítulo** — `unlocks_after(chapter: int) -> Array` (índice em
+   `LevelLoader.GAME_CHAPTERS`; devolve cópia, nesta ordem):
+
+   | `chapter` | Capítulo | Desbloqueia |
+   | --- | --- | --- |
+   | 0 | Protótipo | `saci`, `iara` |
+   | 1 | A Mata | `curupira`, `batatao`, `boitata` |
+   | 2 | O Rio | `cobra`, `boto`, `galafuz` |
+   | 3 | O Interior | `mula`, `lobisomem`, `mae_de_ouro` |
+   | outro | — | `[]` |
+
+   Vale ao **vencer (≥ 1★) a última fase** daquele capítulo no modo Progressão (como as fases
+   liberam em sequência, isso implica ter vencido todas). Caramelo + as 4 linhas = os 12.
+3. **Por fragmentos**: guardião bloqueado com `fragmentos ≥ 10` é desbloqueado na hora.
+   Fragmentos **não são gastos** (ficam para as estrelas de guardião no futuro) e continuam
+   acumulando depois do desbloqueio.
+4. Ordem ao aplicar uma vitória (seção 7): a lista `unlocked` traz **primeiro** os
+   desbloqueados por fragmentos, **depois** os desbloqueados pelo capítulo. Dentro de cada
+   grupo, a ordem é a da "ordem fixa" abaixo. Um guardião aparece uma vez só: se ele cumpre
+   os dois na mesma vitória, entra no grupo dos fragmentos. Ex.: vencer c1-20 com a Cobra
+   chegando a 10 fragmentos → `["cobra", "curupira", "batatao", "boitata"]`.
+   **Ordem fixa dos guardiões** (`Economy.GUARDIAN_ORDER`, usada aqui, na tela "Guardiões" e
+   no arquivo): `caramelo, saci, iara, curupira, batatao, boitata, cobra, boto, galafuz, mula,
+   lobisomem, mae_de_ouro` (Caramelo e depois as linhas da tabela acima, em ordem).
+
+## 6. Evoluir (gastar moedas)
+
+`Profile.evolve(gid) -> String` (texto vazio = deu certo). Checagens, nesta ordem, com estes
+textos exatos (artigo + nome de `guardians.gd`):
+
+1. bloqueado: artigo maiúsculo + nome + ` ainda está bloqueado.` ou ` ainda está bloqueada.`.
+   O gênero vem do campo `article` de `guardians.gd`: `"a"` → `bloqueada`, senão `bloqueado`
+   (o mesmo critério do "posicionada/nela" de `main.gd`). Ex.: `O Saci ainda está bloqueado.`,
+   `A Iara ainda está bloqueada.`, `A Mula sem Cabeça ainda está bloqueada.`
+2. nível 30: `Nível máximo.`
+3. moedas < `level_cost(nivel)`: `Faltam N moedas.` (N = custo − moedas)
+4. senão: `moedas -= custo`, `nivel += 1`, devolve `""`.
+
+Mensagem da interface ao evoluir: `Caramelo subiu para o Nv 10! Poder 2.` quando o Poder
+muda; `Caramelo subiu para o Nv 4.` quando não muda.
+
+## 7. Aplicar um resultado (`Profile.record_result`)
+
+`record_result(level_result, next_id: String, chapter_done: int) -> Dictionary` (só no
+modo Progressão; no Teste não é chamado). `next_id` = id da próxima fase do jogo (`""` na
+última); `chapter_done` = índice do capítulo se esta é a última fase dele, senão `-1`.
+
+1. `r = Economy.rewards_for(level_result)`.
+2. `moedas += r.coins`; soma `r.fragments`; grava `estrelas[id] = r.best_stars` (só se ≥ 1)
+   e `ouro[id] = r.best_gold` (só se ≥ 1).
+3. Se `win`: libera `next_id` (se não vazio e ainda não liberada).
+4. Desbloqueio por fragmentos, depois por capítulo (`win` e `chapter_done ≥ 0`).
+5. Devolve `{"coins", "fragments", "unlocked": Array}` para a tela de resultado.
+
+## 8. Poder usado na resolução
+
+- **Teste (Nv fixo)**: Poder = número único 1, 2 ou 3 para todos (como hoje).
+- **Progressão, evolução desligada** (padrão): Poder = `1` (número) — a solução pura, vale 3★.
+- **Progressão, evolução ligada**: `Profile.power_dict(hand) -> Dictionary` com uma chave
+  por tipo da mão: desbloqueado → `power_for_level(nivel)`; bloqueado → `1`.
+- `Rules.resolve` e `Rules.solve` **já aceitam** Dictionary (`State.power_of`: chave ausente
+  = 1). Nenhuma mudança em `scripts/rules*.gd`.
+- Estrelas (RULES 7): contam só os guardiões **posicionados**. A interface passa para
+  `Rules.stars` o resultado de `Economy.power_in_use(power, placements)`: com Dictionary,
+  só as chaves dos tipos posicionados; com número, o próprio número. Um guardião evoluído
+  que ficou na mão sem ser usado não tira estrela.
+
+A evolução desligada é o que mantém a garantia do GDD para quem evoluiu com moedas:
+desligar volta tudo a Poder 1 e as 3★ continuam possíveis.
+
+## 9. Perfil (`scripts/progress/profile.gd`, `class_name Profile`)
+
+### 9.1 Modelo
+
+| Campo | Tipo | Padrão |
+| --- | --- | --- |
+| `coins` | int ≥ 0 | 0 |
+| `mode` | `"progressao"` \| `"teste"` | `"progressao"` |
+| `test_power` | int 1–3 | 1 |
+| `evolution` | bool | false |
+| `liberadas` | Array[String] (ids, em ordem de liberação) | `[primeira fase do jogo]` |
+| `stars` | Dictionary id → 1–3 (só fases vencidas) | `{}` |
+| `gold` | Dictionary id → int ≥ 1 (recorde de `gold`) | `{}` |
+| `guardians` | Dictionary gid → `{unlocked: bool, level: 1–30, fragments: ≥ 0, stars: 1–5}` | os 12, só o Caramelo desbloqueado, todos Nv1, 0 fragmentos, 1★ |
+| `read_only` | bool (não é salvo) | false |
+
+Funções: `static fresh(first_id) -> Profile`, `to_dict() -> Dictionary` (tudo menos
+`read_only`, para comparar), `save_to(path) -> Error`, `static load_from(path, level_ids,
+legacy_path := "user://progresso.cfg") -> Dictionary`, `power_dict(hand)`, `evolve(gid)`,
+`record_result(...)`. (Nomes `save_to`/
+`load_from` e não `save`/`load` para não sombrear o `load()` global do GDScript.)
+
+### 9.2 Arquivo `user://perfil.cfg` (ConfigFile), versão 1
+
+```ini
+[perfil]
+versao=1
+moedas=137
+modo="progressao"
+nivel_teste=1
+evolucao=false
+
+[fases]
+liberadas=["p01", "p02", "p03"]
+estrelas={"p01": 3, "p02": 1}
+ouro={}
+
+[guardioes]
+caramelo={"desbloqueado": true, "nivel": 12, "fragmentos": 9, "estrelas": 1}
+saci={"desbloqueado": false, "nivel": 1, "fragmentos": 4, "estrelas": 1}
+; ... os 12, na ordem fixa (§5.4)
+```
+
+Ao carregar a v1: valor de tipo errado → padrão do campo; número fora da faixa → satura
+(nível 1–30, estrelas de guardião 1–5, estrelas de fase 0–3 e 0 é removido, moedas e
+fragmentos ≥ 0, `nivel_teste` 1–3); `modo` desconhecido → `"progressao"`; guardião ausente →
+padrão; id de guardião desconhecido → descartado; Caramelo sempre desbloqueado; a primeira fase
+do jogo sempre em `liberadas`. Ids de fase desconhecidos são mantidos (sem efeito).
+
+### 9.3 Carregar, migrar ou falhar
+
+`load_from(path, level_ids, legacy_path := "user://progresso.cfg")` só lê arquivos;
+devolve `{"ok": bool, "profile": Profile, "error": String, "migrated": bool}` (`profile`
+nunca é nulo). `level_ids` = ids do jogo na ordem de `LevelLoader.load_game()`.
+`legacy_path` = onde procurar o perfil legado "v0". Os testes passam caminhos próprios em
+`user://` (ex.: `user://teste_perfil.cfg`, `user://teste_progresso.cfg`, apagados no começo
+e no fim do teste) e **nunca** tocam em `user://perfil.cfg` nem em `user://progresso.cfg`.
+Na tabela abaixo, "`progresso.cfg`" quer dizer "o arquivo em `legacy_path`".
+
+| Situação | `ok` | `error` (texto exato) | Perfil devolvido |
+| --- | --- | --- | --- |
+| `perfil.cfg` não existe e `user://progresso.cfg` (legado, "v0") também não | true | `""` | novo |
+| `perfil.cfg` não existe e `progresso.cfg` existe e é legível | true | `""` | **migrado** (`migrated: true`) |
+| `perfil.cfg` não existe e `progresso.cfg` existe mas é ilegível (`ConfigFile.load` ≠ OK) | false | `Progresso antigo ilegível: começando um perfil novo.` | novo (`migrated: false`) |
+| `versao == 1` | true | `""` | lido (9.2) |
+| arquivo ilegível (`ConfigFile.load` ≠ OK) | false | `Perfil ilegível: começando um perfil novo.` | novo |
+| sem `versao`, ou `versao` não inteira, ou `< 1` | false | `Perfil sem versão válida: começando um perfil novo.` | novo |
+| `versao > 1` | false | `Perfil de versão mais nova (vN); atualize o jogo. Nada será salvo nesta sessão.` | novo, `read_only = true` |
+
+- **Migração v0 → v1** (`progresso.cfg` do P12b: `[progresso] liberada` = índice da maior fase
+  liberada, `[estrelas] "<índice>"` = recorde): `liberadas` = `level_ids[0..liberada]`
+  (índice saturado em `0..size−1`); `stars[level_ids[i]]` para cada índice válido com valor
+  1–3 (outros descartados); `coins = 10 × soma das estrelas migradas` (como se tivessem sido
+  ganhas); fragmentos e ouro = 0; desbloqueio por capítulo aplicado para todo capítulo cuja
+  última fase tem estrela ≥ 1. O `progresso.cfg` **não é apagado nem alterado**; a interface
+  salva o `perfil.cfg` logo depois e, daí em diante, o legado nunca mais é lido.
+- **Falha** (`ok: false`): a interface mostra o `error` numa mensagem.
+  - `Perfil ilegível` e `Perfil sem versão válida`: copia o `perfil.cfg` ruim para
+    `user://perfil_antigo.cfg` (sobrescreve) antes de salvar o novo.
+    Se a cópia falhar (`Profile.backup(path, backup_path)` devolve erro), o perfil fica
+    `read_only` e a mensagem ganha a linha `Não foi possível guardar uma cópia do perfil antigo. Nada será salvo nesta sessão.`
+  - `Progresso antigo ilegível`: não copia nada. O legado fica **intacto** (nunca é apagado
+    nem alterado) e o `perfil.cfg` novo é salvo normalmente. Como agora o `perfil.cfg` existe,
+    o legado nunca mais é lido.
+  - `versao > 1`: com `read_only`, `save_to` devolve `ERR_UNAUTHORIZED` e não toca no arquivo.
+- Versão futura: cada mudança de formato soma 1 em `FORMAT_VERSION` e ganha uma função
+  `_migrate_vN_to_vN+1`, aplicadas em cadeia.
+
+## 10. Jogador sem gastar (simulação para o validador)
+
+"Sem gastar" = **não paga dinheiro real**; gasta as moedas que ganha. Definição exata
+(`Economy.simulate_free_player(entries: Array) -> Array`, pura, sem chamar `Rules`):
+
+- Entrada: uma entrada por fase do jogo, na ordem de `load_game()`:
+  `{id, book, last_of_book: bool, hand: Array, par: int, example: Array, gold: int}`, onde
+  `example` = `Rules.solve(lv, 1)["example"]` (Array de posicionamentos `{type, cell, dir}`)
+  e `gold` = `Economy.gold_count(Rules.resolve(lv, example, 1)["events"])` (o validador monta;
+  o teste pode montar entradas falsas).
+- **`Economy.gold_count(events: Array) -> int`** (pura, em `economy.gd`): quantos eventos têm
+  `kind == "gold"`. A interface usa a mesma função para preencher `level_result.gold`.
+- Para cada fase, em ordem:
+  1. **Antes de jogar**, registra `power[g]` para cada tipo da mão (desbloqueado →
+     `power_for_level(nivel)`; bloqueado → 1), `min_power` = menor deles, `levels` (nível de
+     todos os 12), `coins` e `unlocked`.
+  2. Joga **uma vez**, com evolução **desligada** (Poder 1), o `example`: vence com
+     `stars = Rules.stars(true, 1, example.size(), par)` (3★ quando `example.size() == par`).
+     `example` vazio: `stars = 0`, sem recompensa, `three_stars = false`.
+  3. `record_result` com `best_stars = 0`, `best_gold = 0`, `used` = tipos do `example`.
+  4. **Gasta**: enquanto o Caramelo tiver nível < 30 e `coins ≥ level_cost(nivel)`, evolui o
+     Caramelo. Nunca evolui outro guardião (o Caramelo é o único dono garantido desde o início;
+     concentrar dá o **maior** Poder que um jogador sem gastar alcança).
+- Saída: Array com uma linha (Dictionary) por fase, na ordem da entrada. Estado do item 1 e
+  resultado do item 2:
+
+  | Chave | Tipo |
+  | --- | --- |
+  | `id` | String |
+  | `coins` | int: moedas antes de jogar a fase |
+  | `levels` | Dictionary id → nível (int), com os **12** guardiões |
+  | `power` | Dictionary id → Poder (int), **só** com os tipos distintos da mão |
+  | `min_power` | int: menor valor de `power` (1 se a mão estiver vazia) |
+  | `unlocked` | Array de ids desbloqueados antes de jogar, na ordem fixa (§5.4) |
+  | `stars` | int 0–3 |
+  | `three_stars` | bool (`stars == 3`) |
+
+**Tabela com as 70 fases atuais** (30 moedas por fase; ouro só no cap. 3; Nv no começo da fase):
+
+| Fases | Caramelo | Poder do Caramelo |
+| --- | --- | --- |
+| p01 | Nv1 | 1 |
+| p02–p03 · p04–p05 · p06–p09 | Nv2 · Nv3 · Nv4 | 1 |
+| p10–c1-03 · c1-04–c1-08 · c1-09–c1-14 · c1-15–c1-20 | Nv5 · Nv6 · Nv7 · Nv8 | 1 |
+| c2-01–c2-08 | Nv9 | 1 |
+| c2-09–c2-16 · c2-17–c3-05 | Nv10 · Nv11 | **2** |
+| c3-06–c3-15 · c3-16–c3-20 | Nv12 · Nv13 | 2 |
+
+Fim do cap. 3: Caramelo Nv13 (Poder 2), 2.100 moedas ganhas + ouro. O ouro (5 por `gold`) só
+pode adiantar o Nv13 de c3-16 para c3-15; nunca muda o Poder (Nv20 custa 4.750). Todos os
+outros guardiões ficam em Poder 1 em todas as fases; logo `min_power = 1` em toda fase que
+tem outro guardião na mão. Se o número de fases mudar, a tabela é recalculada pela ferramenta.
+
+## 11. Validador (`tools/validate_levels.gd`)
+
+1. **`meta.recommended_power` muda de sentido**: passa a ser o **menor Poder P ∈ {1, 2, 3}
+   em que a fase tem alguma vitória** (`Rules.solve(lv, P)["par"] != -1`); `0` se nenhum.
+   Pela RULES 10.1 é `1` em toda fase válida.
+2. A medida antiga (menor P com vitórias ≥ 5× as do Poder 1; senão 1) vira
+   **`meta.boost_power`** ("Poder que facilita"): só informativa, não reprova nada; serve para
+   balancear a futura loja.
+3. `--write-meta` grava `solutions_nv1`, `recommended_power` (item 1) e `boost_power` (item 2).
+4. **Checagem nova (RULES 10.6)**, só nas fases do jogo (`GAME_CHAPTERS`; sandbox fica fora).
+   A decisão fica numa função pura de `economy.gd`; o validador só monta as entradas e
+   imprime:
+
+   `Economy.free_player_failures(rows: Array, recommended: Dictionary) -> Array`
+   - `rows` = saída de `simulate_free_player`; `recommended` = id → `meta.recommended_power`
+     (int; id ausente vale 1).
+   - Devolve um Array de `{"id": String, "tag": String}`, na ordem de `rows`. Cada linha pode
+     gerar até duas entradas, nesta ordem:
+     1. se `three_stars == false`: tag `SEM 3 ESTRELAS NO PODER 1`;
+     2. se `recommended[id] > min_power`: tag
+        `PODER ACIMA DE QUEM NAO GASTA (recomendado R, sem gastar S)`, com R e S inteiros.
+   - Nada a reprovar: `[]`.
+   A simulação precisa de todas as fases antes de decidir, então o validador **não** põe essas
+   tags na linha de cada fase. Depois da última linha de fase, imprime uma linha por entrada,
+   na ordem devolvida: `Fase <id>  [<tag>]`. Cada fase com alguma entrada conta como
+   reprovada (`RESULTADO: HA PROBLEMAS`). A linha da fase continua com as regras 1–4 como hoje.
+5. Depois dessas linhas, imprime o resumo:
+   `Jogador sem gastar: 3★ em X/Y fases; Caramelo NvN (Poder P) no fim; Poder 2 a partir de <id>.`
+   (ou `nunca`).
+6. **Linha só informativa** (não reprova): logo depois do resumo, imprime
+   `Poder que facilita acima de quem não gasta: N fases (<ids separados por espaço>).`
+   (`N = 0` → só `... : 0 fases.`). A lista vem da função pura
+   `Economy.boost_above_free(rows: Array, boost: Dictionary) -> Array`: os ids, na ordem de
+   `rows`, em que `boost[id] > min_power` (`boost` = id → `meta.boost_power`; id ausente vale 1).
+   Mostra onde o Poder mais ajudaria quem paga, para balancear a futura loja. Com as fases
+   atuais, espera-se que sejam as 35 fases do jogo com `boost_power` 2: o Caramelo de quem não
+   gasta só chega a Poder 2 em c2-09, e todos os outros ficam em Poder 1.
+7. **Honestidade sobre a regra 10.6**: enquanto as 3★ exigirem Poder 1 em todo guardião
+   posicionado (RULES 7) e toda fase precisar de solução em Poder 1 (RULES 10.1/10.2), a
+   checagem do item 4 **nunca reprova uma fase que passou na regra 1**: `recommended_power` é
+   1 e `min_power` é ≥ 1. Ela fica como trava para quando uma fase puder exigir Poder > 1
+   (ex.: chefes, P21). Quem quiser saber "onde o Poder ajuda" olha o item 6.
+
+## 12. Interface (sem arte)
+
+- **Seletor de modo** no topo da tela de jogo: dois botões `Progressão` e `Teste (Nv fixo)`
+  (o ativo destacado); salvo em `modo`.
+  - **Teste**: mostra a fileira `Poder: Nv1 Nv2 Nv3` (como hoje, mesmas mensagens); todas as
+    fases navegáveis; **nada do progresso é salvo** (estrelas, moedas, fragmentos, níveis,
+    liberação). Só as preferências `modo` e `nivel_teste` são gravadas. Mensagem ao entrar:
+    `Modo Teste: tudo aberto, nada é salvo.`
+  - **Progressão**: no lugar da fileira de Nv, o botão `Evolução: desligada` /
+    `Evolução: ligada` (salvo em `evolucao`) e uma linha com o Poder da mão, ex.:
+    `C P2 · S P1` (letras de `guardians.gd`). Ao ligar: `Evolução ligada: guardião com Poder 2+
+    vale 1★ no máximo.` Ao desligar: `Evolução desligada: todos em Poder 1, vale 3★.`
+    Fases navegáveis = `liberadas`. Topo mostra `Moedas: N`.
+- **Resultado** (Progressão): linha de recompensa `+20 moedas · +2 fragmentos (Caramelo, Saci)`
+  (omite partes zeradas; nada novo → `Sem recompensa nova.`); uma linha `Saci desbloqueado!`
+  por guardião novo. Vitória com evoluído: `Venceu com guardião evoluído. Desligue a evolução
+  para mais estrelas.`
+- **Tela "Guardiões"** (botão `Guardiões` na tela de jogo; `Voltar` retorna): `Moedas: N` no
+  topo; uma linha por guardião, na ordem fixa (§5.4): quadrado com a
+  letra e a cor, nome, `Nv N`, `Poder P`, fragmentos (`Fragmentos F/10` se bloqueado,
+  `Fragmentos F` se desbloqueado) e botão: `Evoluir (C)` (C = `level_cost`), `Bloqueado`
+  (desativado) ou `Máximo` (desativado). Tocar `Evoluir` chama `evolve` e mostra a mensagem
+  da seção 6; salva o perfil se deu certo. Estrelas de guardião não aparecem no P17.
+  - **No modo Teste** a tela abre só para consulta, com os mesmos dados do perfil. Abaixo de
+    `Moedas: N` aparece a linha `Modo Teste: evoluir só na Progressão.` O botão de cada
+    guardião fica **desativado**, com o mesmo texto que teria na Progressão (`Evoluir (C)`,
+    `Bloqueado` ou `Máximo`). Tocar não chama `evolve`, não gasta moedas e não salva nada.
+
+## 13. Fora do P17 (fica registrado)
+
+Loja, compra de moedas, efeitos das estrelas de guardião (1–5★), custo em fragmentos para
+subir estrela, recompensa diária e de capítulo, dicas pagas. O formato do perfil já guarda
+`fragmentos` e `estrelas` por guardião para isso.

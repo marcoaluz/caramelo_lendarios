@@ -1,0 +1,260 @@
+class_name Profile
+extends RefCounted
+## Perfil do jogador (docs/PROGRESSAO.md §5-9). Modelo + arquivo user://perfil.cfg
+## (ConfigFile, versão 1) + migração do progresso.cfg legado ("v0"). Sem Node e sem cena.
+
+const Econ = preload("res://scripts/progress/economy.gd")
+const GuardianData = preload("res://scripts/data/guardians.gd")
+
+const DEFAULT_PATH := "user://perfil.cfg"
+const LEGACY_PATH := "user://progresso.cfg"
+const BACKUP_PATH := "user://perfil_antigo.cfg"
+
+const ERR_UNREADABLE := "Perfil ilegível: começando um perfil novo."
+const ERR_NO_VERSION := "Perfil sem versão válida: começando um perfil novo."
+const ERR_LEGACY_UNREADABLE := "Progresso antigo ilegível: começando um perfil novo."
+const ERR_NEWER := "Perfil de versão mais nova (v%d); atualize o jogo. Nada será salvo nesta sessão."
+
+var coins: int = 0
+var mode: String = Econ.MODE_PROGRESSION
+var test_power: int = 1
+var evolution: bool = false
+var liberadas: Array = []
+var stars: Dictionary = {}
+var gold: Dictionary = {}
+var guardians: Dictionary = {}
+var read_only: bool = false
+
+
+## Perfil novo: só a primeira fase liberada, só o Caramelo desbloqueado.
+static func fresh(first_id: String) -> Profile:
+	var p := Profile.new()
+	p.liberadas = [first_id] if first_id != "" else []
+	p.guardians = Econ.fresh_guardians()
+	return p
+
+
+## Tudo menos read_only (para comparar).
+func to_dict() -> Dictionary:
+	return {
+		"coins": coins, "mode": mode, "test_power": test_power, "evolution": evolution,
+		"liberadas": liberadas.duplicate(), "stars": stars.duplicate(), "gold": gold.duplicate(),
+		"guardians": guardians.duplicate(true),
+	}
+
+
+# --- Jogo ---------------------------------------------------------------------
+
+## PROGRESSAO §8: Poder por tipo da mão (bloqueado = emprestado em Poder 1).
+func power_dict(hand: Array) -> Dictionary:
+	return Econ.hand_power(guardians, hand)
+
+
+## PROGRESSAO §6: "" se evoluiu; senão o motivo.
+func evolve(gid: String) -> String:
+	if not guardians.has(gid):
+		return "Guardião desconhecido."
+	var gd: Dictionary = guardians[gid]
+	if not bool(gd["unlocked"]):
+		return _locked_text(gid)
+	var level := int(gd["level"])
+	if level >= Econ.MAX_LEVEL:
+		return "Nível máximo."
+	var cost := Econ.level_cost(level)
+	if coins < cost:
+		return "Faltam %d moedas." % (cost - coins)
+	coins -= cost
+	gd["level"] = level + 1
+	return ""
+
+
+## PROGRESSAO §7: aplica uma resolução do modo Progressão.
+func record_result(level_result: Dictionary, next_id: String, chapter_done: int) -> Dictionary:
+	var r := Econ.rewards_for(level_result)
+	var id := str(level_result.get("id", ""))
+	var frags: Dictionary = r["fragments"]
+	coins += int(r["coins"])
+	Econ.add_fragments(guardians, frags)
+	if int(r["best_stars"]) >= 1:
+		stars[id] = int(r["best_stars"])
+	if int(r["best_gold"]) >= 1:
+		gold[id] = int(r["best_gold"])
+	var win := bool(level_result.get("win", false))
+	if win and next_id != "" and not liberadas.has(next_id):
+		liberadas.append(next_id)
+	var unlocked := Econ.apply_unlocks(guardians, chapter_done if win else -1)
+	return {"coins": int(r["coins"]), "fragments": frags, "unlocked": unlocked}
+
+
+func _locked_text(gid: String) -> String:
+	var data: Dictionary = GuardianData.GUARDIANS.get(gid, {})
+	var article := str(data.get("article", "o"))
+	var suffix := "bloqueada" if article == "a" else "bloqueado"
+	return "%s %s ainda está %s." % [article.to_upper(), str(data.get("name", gid)), suffix]
+
+
+# --- Arquivo (PROGRESSAO §9.2) --------------------------------------------------
+
+func save_to(path: String) -> Error:
+	if read_only:
+		return ERR_UNAUTHORIZED
+	var cf := ConfigFile.new()
+	cf.set_value("perfil", "versao", Econ.FORMAT_VERSION)
+	cf.set_value("perfil", "moedas", coins)
+	cf.set_value("perfil", "modo", mode)
+	cf.set_value("perfil", "nivel_teste", test_power)
+	cf.set_value("perfil", "evolucao", evolution)
+	cf.set_value("fases", "liberadas", liberadas)
+	cf.set_value("fases", "estrelas", stars)
+	cf.set_value("fases", "ouro", gold)
+	for gid in Econ.GUARDIAN_ORDER:
+		var gd: Dictionary = guardians.get(gid, Econ.fresh_guardians()[gid])
+		cf.set_value("guardioes", gid, {
+			"desbloqueado": bool(gd["unlocked"]), "nivel": int(gd["level"]),
+			"fragmentos": int(gd["fragments"]), "estrelas": int(gd["stars"]),
+		})
+	return cf.save(path)
+
+
+## PROGRESSAO §9.3: só lê. {"ok", "profile" (nunca nulo), "error", "migrated"}.
+static func load_from(path: String, level_ids: Array, legacy_path := LEGACY_PATH) -> Dictionary:
+	var first_id: String = str(level_ids[0]) if not level_ids.is_empty() else ""
+	if not FileAccess.file_exists(path):
+		if FileAccess.file_exists(legacy_path):
+			var legacy := ConfigFile.new()
+			if legacy.load(legacy_path) != OK:  # §9.3: legado intacto, sem cópia
+				return _result(false, fresh(first_id), ERR_LEGACY_UNREADABLE, false)
+			var migrated := _migrate_v0(legacy, level_ids)
+			if migrated != null:
+				return _result(true, migrated, "", true)
+		return _result(true, fresh(first_id), "", false)
+	var cf := ConfigFile.new()
+	if cf.load(path) != OK:
+		return _result(false, fresh(first_id), ERR_UNREADABLE, false)
+	var version: Variant = cf.get_value("perfil", "versao", "") if cf.has_section_key("perfil", "versao") else ""
+	if not version is int or int(version) < 1:
+		return _result(false, fresh(first_id), ERR_NO_VERSION, false)
+	if int(version) > Econ.FORMAT_VERSION:
+		var p := fresh(first_id)
+		p.read_only = true
+		return _result(false, p, ERR_NEWER % int(version), false)
+	return _result(true, _from_v1(cf, first_id), "", false)
+
+
+## PROGRESSAO §9.3: copia o perfil ruim para `backup_path` (sobrescreve). A interface só
+## salva o perfil novo se isto devolver OK; senão o arquivo ruim seria perdido.
+static func backup(path: String, backup_path := BACKUP_PATH) -> Error:
+	if not FileAccess.file_exists(path):
+		return ERR_FILE_NOT_FOUND
+	return DirAccess.copy_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(backup_path))
+
+
+static func _result(ok: bool, p: Profile, error: String, migrated: bool) -> Dictionary:
+	return {"ok": ok, "profile": p, "error": error, "migrated": migrated}
+
+
+## Lê a v1 saturando valores fora da faixa e trocando tipos errados pelo padrão (§9.2).
+static func _from_v1(cf: ConfigFile, first_id: String) -> Profile:
+	var p := fresh(first_id)
+	p.coins = maxi(0, _int_or(cf.get_value("perfil", "moedas", 0), 0))
+	var m: Variant = cf.get_value("perfil", "modo", "")
+	if m is String and str(m) in [Econ.MODE_PROGRESSION, Econ.MODE_TEST]:
+		p.mode = str(m)
+	p.test_power = clampi(_int_or(cf.get_value("perfil", "nivel_teste", 1), 1), 1, 3)
+	var ev: Variant = cf.get_value("perfil", "evolucao", false)
+	p.evolution = bool(ev) if ev is bool else false
+	p.liberadas = _read_liberadas(cf.get_value("fases", "liberadas", []), first_id)
+	p.stars = _read_counts(cf.get_value("fases", "estrelas", {}), 3)
+	p.gold = _read_counts(cf.get_value("fases", "ouro", {}), -1)
+	for gid in Econ.GUARDIAN_ORDER:
+		if not cf.has_section_key("guardioes", gid):
+			continue
+		var raw: Variant = cf.get_value("guardioes", gid)
+		if raw is Dictionary:
+			p.guardians[gid] = _read_guardian(raw)
+	var caramelo: Dictionary = p.guardians["caramelo"]
+	caramelo["unlocked"] = true
+	return p
+
+
+static func _int_or(v: Variant, fallback: int) -> int:
+	return int(v) if v is int else fallback
+
+
+static func _read_liberadas(raw: Variant, first_id: String) -> Array:
+	var out: Array = []
+	if raw is Array:
+		var list: Array = raw
+		for v in list:
+			if v is String and not out.has(v):
+				out.append(str(v))
+	if first_id != "" and not out.has(first_id):
+		out.push_front(first_id)
+	return out
+
+
+## id -> int; satura em [0, top] (top < 0 = sem teto) e remove os zeros.
+static func _read_counts(raw: Variant, top: int) -> Dictionary:
+	var out := {}
+	if not raw is Dictionary:
+		return out
+	var d: Dictionary = raw
+	for k in d:
+		var v: Variant = d[k]
+		if not v is int:
+			continue
+		var n := maxi(0, int(v))
+		if top >= 0:
+			n = mini(n, top)
+		if n > 0:
+			out[str(k)] = n
+	return out
+
+
+static func _read_guardian(raw: Dictionary) -> Dictionary:
+	var unlocked: Variant = raw.get("desbloqueado", false)
+	return {
+		"unlocked": bool(unlocked) if unlocked is bool else false,
+		"level": clampi(_int_or(raw.get("nivel", 1), 1), 1, Econ.MAX_LEVEL),
+		"fragments": maxi(0, _int_or(raw.get("fragmentos", 0), 0)),
+		"stars": clampi(_int_or(raw.get("estrelas", 1), 1), Econ.GUARDIAN_STARS_MIN, Econ.GUARDIAN_STARS_MAX),
+	}
+
+
+## PROGRESSAO §9.3: progresso.cfg do P12b (índices) -> perfil v1. Não altera o legado.
+## null se não há fases (nada para migrar).
+static func _migrate_v0(cf: ConfigFile, level_ids: Array) -> Profile:
+	if level_ids.is_empty():
+		return null
+	var p := fresh(str(level_ids[0]))
+	var top := clampi(_int_or(cf.get_value("progresso", "liberada", 0), 0), 0, level_ids.size() - 1)
+	p.liberadas = level_ids.slice(0, top + 1)
+	var total := 0
+	if cf.has_section("estrelas"):
+		for key in cf.get_section_keys("estrelas"):
+			var v: Variant = cf.get_value("estrelas", key, 0)
+			if not key.is_valid_int() or not v is int:
+				continue
+			var i := key.to_int()
+			var n := int(v)
+			if i < 0 or i >= level_ids.size() or n < 1 or n > 3:
+				continue
+			p.stars[str(level_ids[i])] = n
+			total += n
+	p.coins = Econ.COINS_PER_STAR * total
+	var last_ids := _chapter_last_ids()
+	for b in last_ids.size():
+		if int(p.stars.get(last_ids[b], 0)) >= 1:
+			Econ.apply_unlocks(p.guardians, b)
+	return p
+
+
+## Id da última fase de cada capítulo do jogo (índice = LevelLoader.GAME_CHAPTERS).
+static func _chapter_last_ids() -> Array:
+	var out: Array = []
+	for lv in LevelLoader.load_game():
+		var b := int(lv["book"])
+		while out.size() <= b:
+			out.append("")
+		out[b] = str(lv["id"])
+	return out

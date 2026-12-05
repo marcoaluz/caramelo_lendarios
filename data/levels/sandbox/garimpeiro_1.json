@@ -32,6 +32,7 @@
   "margin_cap": 30,
   "meta": {
     "solutions_nv1": 4,
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

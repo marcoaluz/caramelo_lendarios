@@ -13,12 +13,31 @@
     "######"
   ],
   "enemies": [
-    {"type": "lenhador", "x": 3, "y": 2},
-    {"type": "lenhador", "x": 3, "y": 1},
-    {"type": "lenhador", "x": 4, "y": 2}
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 2
+    }
   ],
-  "hand": ["saci", "boto"],
+  "hand": [
+    "saci",
+    "boto"
+  ],
   "par": 2,
   "margin_cap": 25,
-  "meta": {}
+  "meta": {
+    "solutions_nv1": 1,
+    "recommended_power": 1,
+    "boost_power": 1
+  }
 }

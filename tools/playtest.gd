@@ -2,10 +2,14 @@ extends SceneTree
 ## Playtest automático pela interface real: posiciona a solução do solucionador,
 ## aperta Resolver e salva 3 capturas por fase.
 ## Uso: godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- <id|número|all> <pasta> [falha]
-## <alvo>: id (p05, c1-05, sandbox), número, "cap0" … "cap3" (fases do capítulo) ou "all" (cap0 + sandbox).
+## <alvo>: id (p05, c1-05, sandbox), número, "cap0" … "cap3" (fases do capítulo) ou "all" (todas as fases do jogo + sandbox).
 ## "falha" posiciona errado de propósito para testar a tela de derrota.
+## Joga no modo Progressão com um perfil isolado (PROFILE_PATH, apagado no começo): nunca
+## toca no user://perfil.cfg real. No fim captura a tela Guardiões (guardioes_1/2.png).
 
 const Rules = preload("res://scripts/rules.gd")
+const PROFILE_PATH := "user://playtest_perfil.cfg"
+const LEGACY_PATH := "user://playtest_sem_legado.cfg"  # nunca existe: sem migração
 
 var main: Control
 
@@ -20,7 +24,11 @@ func _run() -> void:
 	var out: String = args[1] if args.size() > 1 else "user://"
 	var tag: String = args[2] if args.size() > 2 else ""
 	DirAccess.make_dir_recursive_absolute(out)
+	if FileAccess.file_exists(PROFILE_PATH):
+		DirAccess.remove_absolute(PROFILE_PATH)
 	main = load("res://scenes/main.tscn").instantiate()
+	main.profile_path = PROFILE_PATH
+	main.legacy_path = LEGACY_PATH
 	root.add_child(main)
 	await process_frame
 	# o jogo já carrega os capítulos de GAME_CHAPTERS; o playtest acrescenta só o sandbox ao fim
@@ -37,10 +45,9 @@ func _run() -> void:
 		lv["book"] = 0
 		lv["number"] = main.levels.size() - n_game + 1
 		main.levels.append(lv)
-	main.unlocked = main.levels.size() - 1
 	var lista := []
 	if alvo == "all":
-		lista = range(ranges[0][1]) + range(n_game, main.levels.size())
+		lista = range(main.levels.size())  # as fases do jogo + o sandbox
 	elif alvo.begins_with("cap") and alvo.substr(3).is_valid_int() and int(alvo.substr(3)) >= 0 and int(alvo.substr(3)) < ranges.size():
 		lista = range(ranges[int(alvo.substr(3))][0], ranges[int(alvo.substr(3))][1])
 	else:
@@ -52,8 +59,10 @@ func _run() -> void:
 		if venceu != esperado_vitoria:
 			falhas += 1
 			print("FALHOU playtest fase %d (vitória=%s, esperado=%s)" % [lvl + 1, venceu, esperado_vitoria])
+	if tag != "falha":
+		await _guardians_shots(out)
 	print("PLAYTEST: %d fases, %d falhas" % [lista.size(), falhas])
-	quit(0 if falhas == 0 else 1)
+	_finish(0 if falhas == 0 else 1)
 
 
 func _play(lvl: int, out: String, tag: String) -> bool:
@@ -86,13 +95,49 @@ func _play(lvl: int, out: String, tag: String) -> bool:
 
 
 ## Índice na lista do jogo a partir de id (`p05`), número ("5") ou caminho.
+## Tela Guardiões antes e depois de evoluir o Caramelo (e tentar o primeiro bloqueado).
+func _guardians_shots(out: String) -> void:
+	main._hide_overlay()
+	main._open_guardians()
+	await _frames(10)
+	_shot(out + "/guardioes_1.png")
+	for i in 3:
+		main.guardians_screen.evolve("caramelo")
+	var blocked := ""
+	for gid in main.Econ.GUARDIAN_ORDER:
+		if not bool(main.profile.guardians[gid]["unlocked"]):
+			blocked = gid
+			break
+	if blocked != "":
+		main.guardians_screen.evolve(blocked)
+	await _frames(10)
+	_shot(out + "/guardioes_2.png")
+	print("Guardiões: ", main.guardians_screen.msg_label.text, " | ", main.guardians_screen.coins_label.text)
+	main._close_guardians()
+	main._set_mode("teste")  # tela só de consulta (PROGRESSAO §12)
+	main._open_guardians()
+	await _frames(10)
+	_shot(out + "/guardioes_3_teste.png")
+	main._close_guardians()
+	main._set_mode("progressao")
+	if FileAccess.file_exists(PROFILE_PATH):
+		DirAccess.remove_absolute(PROFILE_PATH)
+
+
+## Sai sempre apagando o perfil isolado (vale também para "falha" e alvo inválido).
+func _finish(code: int) -> void:
+	if FileAccess.file_exists(PROFILE_PATH):
+		DirAccess.remove_absolute(PROFILE_PATH)
+	quit(code)
+
+
 func _index_of(alvo: String) -> int:
 	var lv: Dictionary = LevelLoader.load_file(alvo)
 	for i in main.levels.size():
 		if lv.get("id", "") == main.levels[i]["id"]:
 			return i
 	print("Fase não encontrada no jogo: ", alvo)
-	quit(2)
+	_finish(2)
 	return 0
 
 

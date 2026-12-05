@@ -33,6 +33,7 @@
   "meta": {
     "teaches": "fogo da Mula: o Caramelo empurra o invasor para a casa em chamas e o Queimou derruba",
     "solutions_nv1": 2,
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

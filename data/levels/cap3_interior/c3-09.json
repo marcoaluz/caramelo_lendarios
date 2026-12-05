@@ -38,7 +38,8 @@
     "difficulty": 2,
     "teaches": "Derrubar o Influencer antes tira o escudo de quem está colado nele",
     "solutions_nv1": 2,
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   },
   "tutorial": true
 }

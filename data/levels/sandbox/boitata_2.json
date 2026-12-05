@@ -33,6 +33,7 @@
   "meta": {
     "teaches": "empurrar o invasor para a trilha antes do Boitatá agir (ordem 7)",
     "solutions_nv1": 4,
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

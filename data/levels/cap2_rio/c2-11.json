@@ -51,6 +51,7 @@
     ],
     "difficulty": 2,
     "teaches": "Drone: o latido não o fere, mas empurrar alguém contra ele dá Bateu; o Saci o derruba",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   }
 }

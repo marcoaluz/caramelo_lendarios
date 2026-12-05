@@ -48,6 +48,7 @@
     ],
     "difficulty": 3,
     "teaches": "Fogo vale dobro (2 dano) e o Saci completa o trator",
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

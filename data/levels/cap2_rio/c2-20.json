@@ -63,6 +63,7 @@
     ],
     "difficulty": 5,
     "teaches": "Prova final: puxão, drone, rio sujo, fogo no rio e canto juntos",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   }
 }

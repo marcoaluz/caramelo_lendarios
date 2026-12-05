@@ -13,11 +13,26 @@
     "######"
   ],
   "enemies": [
-    {"type": "grileiro", "x": 1, "y": 2},
-    {"type": "drone", "x": 2, "y": 2}
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "type": "drone",
+      "x": 2,
+      "y": 2
+    }
   ],
-  "hand": ["caramelo", "saci"],
+  "hand": [
+    "caramelo",
+    "saci"
+  ],
   "par": 2,
   "margin_cap": 25,
-  "meta": {}
+  "meta": {
+    "solutions_nv1": 4,
+    "recommended_power": 1,
+    "boost_power": 1
+  }
 }

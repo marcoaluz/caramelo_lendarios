@@ -3,8 +3,9 @@ extends Control
 
 const Rules = preload("res://scripts/rules.gd")
 const BoardScript = preload("res://scripts/board.gd")
+const GuardiansScreen = preload("res://scripts/guardians_screen.gd")
+const Econ = preload("res://scripts/progress/economy.gd")
 
-const SAVE_PATH := "user://progresso.cfg"
 const Guardians = preload("res://scripts/data/guardians.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
 const STEP := 0.32
@@ -12,11 +13,14 @@ const STEP := 0.32
 var levels: Array = []
 var level_index := 0
 var level: Dictionary = {}
-var power := 1
 var selected := ""
 var busy := false
-var best_stars := {}
-var unlocked := 0
+## Perfil (PROGRESSAO §9). O playtest troca os caminhos antes de entrar na árvore.
+var profile: Profile
+var profile_path := Profile.DEFAULT_PATH
+var legacy_path := Profile.LEGACY_PATH
+var game_count := 0               # fases do jogo em `levels` (o playtest acrescenta o sandbox)
+var last_reward: Dictionary = {}  # retorno de record_result da última resolução
 
 var board: Control
 var title_label: Label
@@ -27,6 +31,13 @@ var msg_label: Label
 var hand_box: GridContainer
 var hand_buttons := {}
 var power_buttons := []
+var power_row: HBoxContainer
+var evo_row: HBoxContainer
+var evo_btn: Button
+var hand_power_label: Label
+var mode_buttons := {}
+var coins_label: Label
+var guardians_screen: Control
 var prev_btn: Button
 var next_btn: Button
 var resolve_btn: Button
@@ -39,10 +50,14 @@ var overlay_next: Button
 
 func _ready() -> void:
 	levels = LevelLoader.load_game()
+	game_count = levels.size()
 	_build_theme()
 	_build_ui()
-	_load_progress()
-	_load_level(min(unlocked, levels.size() - 1))
+	var startup_msg := _load_profile()
+	_apply_mode_ui()
+	_load_level(_last_open_index())
+	if startup_msg != "":
+		_set_msg(startup_msg, true)
 
 
 # ------------------------------------------------------------------ interface
@@ -102,6 +117,31 @@ func _build_ui() -> void:
 	col.add_theme_constant_override("separation", 12)
 	margin.add_child(col)
 
+	# PROGRESSAO §12: seletor de modo, Guardiões e moedas
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	var mgroup := ButtonGroup.new()
+	for m in [[Econ.MODE_PROGRESSION, "Progressão"], [Econ.MODE_TEST, "Teste (Nv fixo)"]]:
+		var mode_id: String = m[0]
+		var mb := _button(m[1], func(): _set_mode(mode_id))
+		mb.toggle_mode = true
+		mb.button_group = mgroup
+		mb.add_theme_font_size_override("font_size", 22)
+		mb.custom_minimum_size = Vector2(0, 52)
+		mode_buttons[mode_id] = mb
+		top.add_child(mb)
+	var gbtn := _button("Guardiões", _open_guardians)
+	gbtn.add_theme_font_size_override("font_size", 22)
+	gbtn.custom_minimum_size = Vector2(0, 52)
+	top.add_child(gbtn)
+	coins_label = Label.new()
+	coins_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	coins_label.add_theme_font_size_override("font_size", 22)
+	coins_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.2))
+	top.add_child(coins_label)
+	col.add_child(top)
+
 	# cabeçalho
 	var header := HBoxContainer.new()
 	prev_btn = _button("◀", func(): _change_level(-1))
@@ -135,7 +175,7 @@ func _build_ui() -> void:
 
 	board = BoardScript.new()
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	board.custom_minimum_size = Vector2(600, 600)
+	board.custom_minimum_size = Vector2(520, 520)  # cabe com a fileira de modo (PROGRESSAO §12)
 	board.cell_tapped.connect(_on_cell_tapped)
 	col.add_child(board)
 
@@ -154,7 +194,7 @@ func _build_ui() -> void:
 	hand_box.add_theme_constant_override("v_separation", 8)
 	col.add_child(hand_box)
 
-	var power_row := HBoxContainer.new()
+	power_row = HBoxContainer.new()
 	power_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	power_row.add_theme_constant_override("separation", 10)
 	var pl := Label.new()
@@ -165,10 +205,22 @@ func _build_ui() -> void:
 		var b := _button("Nv%d" % lvl, func(): _set_power(lvl))
 		b.toggle_mode = true
 		b.button_group = group
-		b.button_pressed = lvl == 1
 		power_buttons.append(b)
 		power_row.add_child(b)
 	col.add_child(power_row)
+
+	evo_row = HBoxContainer.new()  # PROGRESSAO §12: no lugar da fileira de Nv, mesma altura
+	evo_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	evo_row.add_theme_constant_override("separation", 16)
+	evo_btn = _button("", _toggle_evolution)
+	evo_btn.custom_minimum_size = Vector2(330, 72)
+	evo_btn.add_theme_font_size_override("font_size", 24)
+	evo_row.add_child(evo_btn)
+	hand_power_label = Label.new()
+	hand_power_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hand_power_label.add_theme_font_size_override("font_size", 22)
+	evo_row.add_child(hand_power_label)
+	col.add_child(evo_row)
 
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 14)
@@ -183,6 +235,11 @@ func _build_ui() -> void:
 	col.add_child(actions)
 
 	_build_overlay()
+	guardians_screen = GuardiansScreen.new()
+	guardians_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	guardians_screen.visible = false
+	guardians_screen.closed.connect(_close_guardians)
+	add_child(guardians_screen)
 
 
 func _build_overlay() -> void:
@@ -255,7 +312,7 @@ func _change_level(delta: int) -> void:
 	var target := level_index + delta
 	if target < 0 or target >= levels.size():
 		return
-	if target > unlocked:
+	if not _is_open(target):
 		_set_msg("Vença esta fase para liberar a próxima.")
 		return
 	_load_level(target)
@@ -311,7 +368,7 @@ func _rebuild_hand() -> void:
 
 
 func _refresh() -> void:
-	var s: int = best_stars.get(level_index, 0)
+	var s: int = int(profile.stars.get(level["id"], 0))
 	stars_label.text = "Recorde: " + ("★".repeat(s) + "☆".repeat(3 - s)) + "   ·   3★ = Nv1 com %d guardião(ões)" % level["par"]
 	for gtype in hand_buttons:
 		var b: Button = hand_buttons[gtype]
@@ -319,9 +376,11 @@ func _refresh() -> void:
 		b.text = "%s %s%s" % [Rules.relative_order(level["hand"], gtype), _gname(gtype), " ✓" if placed else ""]
 		b.set_pressed_no_signal(gtype == selected)
 	prev_btn.disabled = busy or level_index == 0
-	next_btn.disabled = busy or level_index >= min(unlocked, levels.size() - 1)
+	next_btn.disabled = busy or not _is_open(level_index + 1)
 	resolve_btn.disabled = busy
 	clear_btn.disabled = busy
+	coins_label.text = "Moedas: %d" % profile.coins
+	hand_power_label.text = _hand_power_text()
 	board.queue_redraw()
 
 
@@ -331,7 +390,8 @@ func _set_msg(t: String, warn := false) -> void:
 
 
 func _set_power(lvl: int) -> void:
-	power = lvl
+	profile.test_power = lvl
+	_save()
 	if lvl > 1:
 		_set_msg("Poder Nv%d simula guardiões evoluídos: vale 1★ no máximo." % lvl)
 	else:
@@ -446,16 +506,16 @@ func _on_resolve() -> void:
 		return
 	busy = true
 	_refresh()
-	var result := Rules.resolve(level, board.placements, power)
+	var pw: Variant = _resolve_power()
+	var result := Rules.resolve(level, board.placements, pw)
 	board.reset_enemies()
 	await _animate(result["events"])
 	var used: int = board.placements.size()
-	var s := Rules.stars(result["win"], power, used, level["par"])
-	if result["win"]:
-		if s > best_stars.get(level_index, 0):
-			best_stars[level_index] = s
-		unlocked = max(unlocked, level_index + 1)
-		_save_progress()
+	# RULES 7: estrelas só com o Poder dos posicionados (PROGRESSAO §8)
+	var s := Rules.stars(result["win"], Econ.power_in_use(pw, board.placements), used, level["par"])
+	last_reward = {}
+	if not _testing():
+		last_reward = _record(result, s)
 	busy = false
 	_refresh()
 	_show_result(result, s, used)
@@ -597,11 +657,15 @@ func _show_result(result: Dictionary, s: int, used: int) -> void:
 			why = "Solução pura e enxuta!"
 		elif s == 2:
 			why = "Solução pura. Dá para vencer com %d guardião(ões)." % level["par"]
+		elif not _testing():
+			why = "Venceu com guardião evoluído. Desligue a evolução para mais estrelas."
 		else:
-			why = "Venceu com poder Nv%d. Tente no Nv1 para mais estrelas." % power
+			why = "Venceu com poder Nv%d. Tente no Nv1 para mais estrelas." % profile.test_power
 		var book: Dictionary = LevelLoader.GAME_CHAPTERS[int(level["book"])]
 		overlay_text.text = "%s\n%s\nCombo: %d golpes." % [book["win"], why, result["combo"]]
-		overlay_next.visible = level_index < levels.size() - 1
+		if not _testing():
+			overlay_text.text += "\n\n" + _reward_text(last_reward)
+		overlay_next.visible = _is_open(level_index + 1)
 		if level_index == levels.size() - 1:
 			overlay_text.text += "\n\nFim dos capítulos disponíveis. Obrigado por testar!"
 	else:
@@ -626,19 +690,171 @@ func _on_retry() -> void:
 	_refresh()
 
 
-# ------------------------------------------------------------------ progresso
+# ------------------------------------------------------------------ perfil e modos
 
-func _load_progress() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) == OK:
-		unlocked = cfg.get_value("progresso", "liberada", 0)
-		for k in cfg.get_section_keys("estrelas") if cfg.has_section("estrelas") else []:
-			best_stars[int(k)] = cfg.get_value("estrelas", k, 0)
+## PROGRESSAO §9.3: carrega, migra ou começa um perfil novo. Devolve a mensagem para mostrar.
+func _load_profile() -> String:
+	var ids: Array = []
+	for lv in levels:
+		ids.append(lv["id"])
+	var res: Dictionary = Profile.load_from(profile_path, ids, legacy_path)
+	profile = res["profile"]
+	var err: String = res["error"]
+	if err == Profile.ERR_LEGACY_UNREADABLE:
+		_save()  # §9.3: o legado fica intacto e não é copiado; o perfil novo é salvo
+	elif not bool(res["ok"]) and not profile.read_only:
+		# ilegível ou sem versão: guarda o arquivo ruim antes de salvar o novo; se a cópia
+		# falhar, não salva nada nesta sessão para não perder o arquivo ruim
+		if Profile.backup(profile_path) == OK:
+			_save()
+		else:
+			profile.read_only = true
+			err += "\nNão foi possível guardar uma cópia do perfil antigo. Nada será salvo nesta sessão."
+	elif bool(res["migrated"]):
+		_save()
+	return err
 
 
-func _save_progress() -> void:
-	var cfg := ConfigFile.new()
-	cfg.set_value("progresso", "liberada", unlocked)
-	for k in best_stars:
-		cfg.set_value("estrelas", str(k), best_stars[k])
-	cfg.save(SAVE_PATH)
+func _save() -> void:
+	if profile.read_only:
+		return
+	profile.save_to(profile_path)
+
+
+func _testing() -> bool:
+	return profile.mode == Econ.MODE_TEST
+
+
+## Fase navegável: no Teste, todas; na Progressão, as liberadas.
+func _is_open(i: int) -> bool:
+	if i < 0 or i >= levels.size():
+		return false
+	return _testing() or profile.liberadas.has(levels[i]["id"])
+
+
+func _last_open_index() -> int:
+	var last := 0
+	for i in levels.size():
+		if _is_open(i):
+			last = i
+	return last
+
+
+func _set_mode(m: String) -> void:
+	if busy or m == profile.mode:
+		_apply_mode_ui()
+		return
+	profile.mode = m
+	_save()
+	_apply_mode_ui()
+	if _testing():
+		_set_msg("Modo Teste: tudo aberto, nada é salvo.")
+	else:
+		if not _is_open(level_index):
+			_load_level(_last_open_index())
+		_set_msg(_enemy_summary())
+	_refresh()
+
+
+func _apply_mode_ui() -> void:
+	var testing := _testing()
+	for mid in mode_buttons:
+		var mb: Button = mode_buttons[mid]
+		mb.set_pressed_no_signal(mid == profile.mode)
+	power_row.visible = testing
+	evo_row.visible = not testing
+	for i in power_buttons.size():
+		var b: Button = power_buttons[i]
+		b.set_pressed_no_signal(i + 1 == profile.test_power)
+	evo_btn.text = "Evolução: ligada" if profile.evolution else "Evolução: desligada"
+
+
+func _toggle_evolution() -> void:
+	if busy:
+		return
+	profile.evolution = not profile.evolution
+	_save()
+	_apply_mode_ui()
+	if profile.evolution:
+		_set_msg("Evolução ligada: guardião com Poder 2+ vale 1★ no máximo.")
+	else:
+		_set_msg("Evolução desligada: todos em Poder 1, vale 3★.")
+	_refresh()
+
+
+## PROGRESSAO §8: Poder passado para Rules.resolve.
+func _resolve_power() -> Variant:
+	if _testing():
+		return profile.test_power
+	if profile.evolution:
+		return profile.power_dict(level["hand"])
+	return 1
+
+
+## Linha "C P2 · S P1" com o Poder que a mão vai usar (Progressão).
+func _hand_power_text() -> String:
+	var pw: Variant = _resolve_power()
+	var parts: Array = []
+	for gtype in hand_buttons:
+		var row: Dictionary = Guardians.GUARDIANS[gtype]
+		var p := int(pw[gtype]) if pw is Dictionary else int(pw)
+		parts.append("%s P%d" % [row["letter"], p])
+	return " · ".join(parts)
+
+
+## PROGRESSAO §7: grava o resultado no perfil (só na Progressão) e salva.
+func _record(result: Dictionary, s: int) -> Dictionary:
+	var id: String = level["id"]
+	var used: Array = []
+	for p in board.placements:
+		used.append(p["type"])
+	var level_result := {
+		"id": id, "mode": Econ.MODE_PROGRESSION, "win": result["win"], "stars": s,
+		"best_stars": int(profile.stars.get(id, 0)), "used": used,
+		"gold": Econ.gold_count(result["events"]), "best_gold": int(profile.gold.get(id, 0)),
+	}
+	var next_id := ""
+	var chapter_done := -1
+	if level_index < game_count:
+		var last_of_book := level_index == game_count - 1 or int(levels[level_index + 1]["book"]) != int(level["book"])
+		if level_index + 1 < game_count:
+			next_id = levels[level_index + 1]["id"]
+		if last_of_book:
+			chapter_done = int(level["book"])
+	var ret := profile.record_result(level_result, next_id, chapter_done)
+	_save()
+	return ret
+
+
+## PROGRESSAO §12: "+20 moedas · +2 fragmentos (Caramelo, Saci)" e uma linha por desbloqueio.
+func _reward_text(r: Dictionary) -> String:
+	var parts: Array = []
+	var coins := int(r.get("coins", 0))
+	if coins > 0:
+		parts.append("+%d moedas" % coins)
+	var frags: Dictionary = r.get("fragments", {})
+	if not frags.is_empty():
+		var names: Array = []
+		var amount := 0
+		for gid in frags:
+			names.append(_gname(gid))
+			amount = int(frags[gid])
+		parts.append("+%d %s (%s)" % [amount, "fragmento" if amount == 1 else "fragmentos", ", ".join(names)])
+	var lines: Array = [" · ".join(parts) if not parts.is_empty() else "Sem recompensa nova."]
+	var unlocked: Array = r.get("unlocked", [])
+	for gid in unlocked:
+		var row: Dictionary = Guardians.GUARDIANS[gid]
+		lines.append("%s %s!" % [row["name"], "desbloqueada" if row["article"] == "a" else "desbloqueado"])
+	return "\n".join(lines)
+
+
+func _open_guardians() -> void:
+	if busy:
+		return
+	guardians_screen.setup(profile, _save, _testing())
+	guardians_screen.visible = true
+
+
+func _close_guardians() -> void:
+	guardians_screen.visible = false
+	_refresh()
