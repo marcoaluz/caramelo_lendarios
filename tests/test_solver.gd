@@ -744,6 +744,7 @@ func test_acao_so_altera_invasores_no_alcance() -> void:
 	var acting: Array = Rules._order.duplicate()  # todo guardião habilitado que age
 	ok(acting.size() >= 5, "guardiões que agem: %s" % str(acting))
 	ok(acting.has("lobisomem"), "P13: Lobisomem age (%s)" % str(acting))
+	ok(acting.has("mula"), "P14: Mula age (%s)" % str(acting))
 	var checked := 0
 	var touched := 0
 	for k in 400:  # P10: era 150; boto/drone mudaram o sorteio e a estatística ficou no limite
@@ -807,6 +808,7 @@ func test_alcance_so_encolhe_com_ocupacao() -> void:
 	var types: Array = Rules._reach.keys()  # todo guardião habilitado com reach_<id>
 	ok(types.size() >= 6, "guardiões com alcance: %s" % str(types))
 	ok(types.has("lobisomem"), "P13: reach_lobisomem existe (%s)" % str(types))
+	ok(types.has("mula"), "P14: reach_mula existe (%s)" % str(types))
 	var shrunk := 0
 	var checked := 0
 	for k in 300:
@@ -932,7 +934,7 @@ func test_max_dmg_e_teto_da_vida_perdida_numa_acao() -> void:
 	# começa com mais vida que o teto termina vivo. Estados sorteados: rio grande, invasores
 	# feridos, derrotados e fora do início, pegadas em Mata/Trilha, ocupação com outros guardiões.
 	var types: Array = Rules._max_dmg.keys()
-	for g in ["cobra", "saci", "curupira", "caramelo", "iara", "galafuz", "boto", "boitata", "batatao", "lobisomem"]:
+	for g in ["cobra", "saci", "curupira", "caramelo", "iara", "galafuz", "boto", "boitata", "batatao", "lobisomem", "mula"]:
 		ok(types.has(g), "max_dmg_%s existe (guardiões com teto: %s)" % [g, str(types)])
 	var bodies := FileAccess.get_file_as_string("res://scripts/rules/actions.gd").replace("\r\n", "\n")
 	for gtype in types:  # o teto só depende de Poder e tipo: não olha estado, ocupação nem casa
