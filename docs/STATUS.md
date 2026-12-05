@@ -26,7 +26,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 
 ## Fase D — Capítulo 3 (O Interior)
 - [x] P13 — Dia e noite + Lobisomem · depende: P04 — concluído 2026-12-03
-- [ ] P14 — Mula sem Cabeça (fogo) + Influencer (escudo) · depende: P06, P11
+- [x] P14 — Mula sem Cabeça (fogo) + Influencer (escudo) · depende: P06, P11 — concluído 2026-12-05
 - [ ] P15 — Mãe-de-Ouro · depende: P14
 - [ ] P16 — 20 fases do Capítulo 3 · depende: P12, P13, P15
 
@@ -124,3 +124,17 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - (3) `--write-meta` geral preenche o `meta` vazio de `sandbox/boto_1.json` e `drone_1.json` (vazios desde o P10); não foi gravado no P13 para não misturar. Gravar num commit à parte.
   - (4) Fases sandbox aparecem com título "Protótipo · Fase N" no playtest (pendência (1) do P12b).
   - (5) Gerador (`_dirt_decides`): o designer confirmou que o Lobisomem não quebra a garantia; rever no P15 (Mãe-de-Ouro).
+- **P14 — observação de desempenho:** bench `p14_a` (Mula + 2 Caramelos + Saci, busca completa sem vitória) leva 3,1 s no Nv1 e 4,6–4,85 s no Nv2, perto do limite de 5 s. Se no P16 passar de 5 s, chamar o solver-engineer.
+
+## Uso de modelos
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| dev-gdscript (Mula) | Sonnet | padrão |
+| level-designer (sandbox) | Sonnet | padrão |
+| qa-runner/gate (2x) | Haiku | padrão |
+| revisor | Opus | padrão |
+| test-writer (equivalência) | Sonnet | padrão |
+| dev-gdscript (setas nas ferramentas) | Haiku | desceu: mecânico |
+
+(designer-regras e test-writer iniciais foram feitos em sessão anterior, commit "as".)

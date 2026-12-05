@@ -2,7 +2,7 @@
 
 Puzzle tático por turnos: posicione os guardiões num grid 6×6, aperte **Resolver**
 e assista à reação em cadeia que expulsa os invasores. Hoje estão implementados
-Curupira, Caramelo, Cobra Grande, Boto, Saci, Batatão, Boitatá, Galafuz, Iara e Lobisomem, com as 20 fases do
+Curupira, Mula sem Cabeça, Caramelo, Cobra Grande, Boto, Saci, Batatão, Boitatá, Galafuz, Iara e Lobisomem, com as 20 fases do
 Capítulo 1 (A Mata) e as 20 fases do Capítulo 2 (O Rio). O jogo carrega 50 fases: protótipo (cap0), Capítulo 1 e Capítulo 2.
 Feito em **Godot 4.7** (GDScript), arte provisória em formas e letras.
 
@@ -22,10 +22,11 @@ O objetivo deste protótipo é responder a uma pergunta só:
 - Toque em outro guardião já posicionado para devolvê-lo à mão.
 - As casas coloridas mostram o alcance de cada guardião antes de resolver.
 - Regras de posição: **um guardião por linha e por coluna**; a Iara só fica no rio; ninguém fica na pedra.
-- Os guardiões agem sempre na ordem **Caramelo → Cobra Grande → Boto → Saci → Batatão → Boitatá → Galafuz → Iara → Lobisomem** (campo `order` em `scripts/data/guardians.gd`). O Curupira é passivo e fica fora da ordem: as pegadas já valem antes da primeira ação. Mula sem Cabeça e Mãe-de-Ouro ainda não estão implementados.
+- Os guardiões agem sempre na ordem **Mula sem Cabeça → Caramelo → Cobra Grande → Boto → Saci → Batatão → Boitatá → Galafuz → Iara → Lobisomem** (campo `order` em `scripts/data/guardians.gd`). O Curupira é passivo e fica fora da ordem: as pegadas já valem antes da primeira ação. Mãe-de-Ouro ainda não está implementada.
 
 | Guardião | Ação |
 | --- | --- |
+| Mula sem Cabeça | Terrestre, direcional, ordem 1. Investe em linha reta e dá dano `P` em cada invasor terrestre do caminho, do mais perto ao mais longe; não acerta drone. Deixa fogo em toda Mata e Trilha da linha: quem entra numa casa com fogo leva 1 de dano (Queimou). |
 | Caramelo | Late em linha reta até pedra, guardião ou borda. Acerta todos na linha e empurra 1 casa. Não fere nem empurra o Caçador de Drone. |
 | Saci | Redemoinho nas 4 diagonais, até 2 casas. |
 | Iara | Afoga quem está no rio (dano dobrado) e acerta quem está colado nela. |
@@ -51,7 +52,7 @@ O objetivo deste protótipo é responder a uma pergunta só:
 | Turista | 2 | Empurrado, desliza até parar em algo |
 | Tratorzão | 3 | Não é empurrado |
 | Garimpeiro de Draga | 2 | Suja o rio colado a ele na fase 0 e cada rio em que entra |
-| Influencer do Mato | 1 | Na fase 0, dá escudo 1 aos invasores ortogonalmente vizinhos (mínimo; o restante vem no P14) |
+| Influencer do Mato | 1 | Na fase 0, dá escudo aos invasores ortogonalmente vizinhos. Escudo absorve 1 ponto do próximo dano e some; os escudos dele somem se o Influencer for derrotado (regras em `docs/RULES.md` 5.2) |
 | Caçador de Drone | 1 | Voa: só Saci e Batatão o acertam; os demais guardiões não o afetam. Nunca se move nem entra no rio, e ocupa a casa como qualquer invasor (bloqueia). |
 
 Empurrão contra pedra, borda, guardião ou outro invasor = **Bateu!** (1 de dano).
@@ -112,7 +113,7 @@ bash tools/godot.sh playtest cap2
 
 As ferramentas aceitam o id da fase (ex.: `9`) ou o caminho do arquivo JSON (ex.: `res://data/levels/cap0_prototipo/p09.json`).
 
-A suíte atual tem 350 testes, e `bash tools/godot.sh validate` confere as 64 fases (as 50 do jogo e as do sandbox).
+A suíte atual tem 389 testes, e `bash tools/godot.sh validate` confere as 67 fases (as 50 do jogo e as do sandbox).
 
 **Regra de ouro:** nenhuma fase entra no jogo sem passar no `validate_levels.gd`.
 

@@ -145,6 +145,38 @@ static func act_saci(st: ResolveState, _p: Dictionary, cells: Array) -> void:
 			st.damage(e, pw, "hit", "saci")
 
 
+# ---------------------------------------------------------------- Mula sem Cabeça (RULES 4.12)
+
+## Mesma linha do latido (RULES 4.12 item 1): para em borda, pedra ou guardião; perto -> longe.
+static func reach_mula(level: Dictionary, occ, p: Dictionary) -> Array:
+	return reach_caramelo(level, occ, p)
+
+
+## Golpe P em cada terrestre vivo da linha (perto -> longe), sem mover ninguém; depois o fogo
+## nas casas de Mata/Trilha da linha e um único `fire_trail` (RULES 4.12 itens 2-5 e 10).
+static func act_mula(st: ResolveState, _p: Dictionary, cells: Array) -> void:
+	var pw := st.power_of("mula")
+	for c in cells:
+		var e := st.enemy_at(c)
+		if not e.is_empty() and not Enemies.ENEMIES[e["type"]]["flying"]:
+			st.damage(e, pw, "hit", "mula")
+	var burnt := []
+	for c in cells:
+		var t := Grid.tile(st.level, c)
+		if t == Grid.MATA or t == Grid.TRILHA:
+			st.fogo[c] = true
+			burnt.append(c)
+	if not burnt.is_empty():
+		st.emit("fire_trail", {"cells": burnt})
+
+
+## Contrato max_dmg_<id> (cabeçalho): P no terrestre, 0 no drone. Prova: as casas da linha são
+## distintas, ninguém se move na ação e cada casa dá no máximo um damage(P) no terrestre dela; o
+## fogo escrito aqui só fere quem entra num movimento depois (ninguém entra durante a ação).
+static func max_dmg_mula(power: int, etype: String) -> int:
+	return 0 if Enemies.ENEMIES[etype]["flying"] else power
+
+
 ## Contrato max_dmg_<id> (cabeçalho): P, inclusive no drone. Prova: as casas de reach_saci são
 ## distintas, ninguém se move na ação e cada casa dá um damage(P) no invasor dela: no máximo um por invasor.
 static func max_dmg_saci(power: int, _etype: String) -> int:
@@ -366,7 +398,7 @@ static func touch_cobra(st: ResolveState, p: Dictionary) -> Array:
 ## aperto (cada lista tem um invasor por casa). O puxão não fere: o destino é uma casa de Rio que
 ## is_free acabou de aprovar, então move() não dá Bateu; pegadas só são escritas por phase0_curupira
 ## nas casas de reach_curupira, que pula Rio, então não há Tonto; e fogo só existe em Mata/Trilha
-## (RULES 3.4, nota do puxão; hoje nenhuma regra escreve fogo), então não há Queimou; ao entrar no
+## (RULES 3.4, nota do puxão; fogo só é escrito por act_mula, em Mata/Trilha), então não há Queimou; ao entrar no
 ## Rio o movimento acaba. O aperto é um damage(P).
 static func max_dmg_cobra(power: int, etype: String) -> int:
 	return 0 if Enemies.ENEMIES[etype]["flying"] else power

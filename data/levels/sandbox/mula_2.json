@@ -1,0 +1,38 @@
+{
+  "id": "mula_2",
+  "chapter": 0,
+  "name": "Selfie na brasa",
+  "hint": "O Turista desliza longe. Faça o caminho dele passar pelo fogo da Mula.",
+  "period": "dia",
+  "map": [
+    "..~...",
+    "..~...",
+    "~....~",
+    "..~...",
+    "..~...",
+    "..~..."
+  ],
+  "enemies": [
+    {
+      "type": "turista",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "mula",
+    "caramelo"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "o Turista deslizando atravessa o fogo da Mula e se queima no caminho",
+    "solutions_nv1": 2,
+    "recommended_power": 2
+  }
+}

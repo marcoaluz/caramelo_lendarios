@@ -58,7 +58,7 @@ func _check(lv: Dictionary, write_meta: bool) -> bool:
 	var ex: Array = []
 	for p in r1["example"]:
 		var s: String = "%s(%d,%d)" % [p["type"], p["cell"].x, p["cell"].y]
-		if p["type"] == "caramelo":
+		if Rules.Guardians.GUARDIANS[p["type"]]["directional"]:
 			s += "^>v<"[p["dir"]]
 		ex.append(s)
 	print("Fase %s %-24s par=%d solucoes=%d nv1=%d nv2=%d ex=%s  %s %dms" % [

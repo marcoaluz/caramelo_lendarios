@@ -1207,3 +1207,92 @@ func test_solve_rapido_igual_a_busca_direta_com_lobisomem_de_dia_e_de_noite() ->
 			eq(str(cut["example"]), str(direct["example"]), "limit %d mesmo exemplo, %s" % [lim, where])
 	# Limiares estimados sem o Lobisomem implementado: o dev-gdscript confere com a regra pronta.
 	ok(wins > 30 and night_wins > 0, "há vitórias para comparar (%d; %d de noite)" % [wins, night_wins])
+
+
+# ---------------------------------------------------------------- P14: Mula sem Cabeça e fogo
+
+## Mãos do teste abaixo: a Mula (ordem 1) com cada guardião, inclusive os que movem invasor para
+## o fogo depois dela (Caramelo, Cobra, Batatão; RULES 4.12) e outra Mula; as de 3 uma vez cada,
+## em mapa com mais pedra (tempo da busca direta).
+const P14_HANDS_2 := [
+	["mula", "caramelo"], ["mula", "cobra"], ["mula", "batatao"], ["mula", "saci"],
+	["mula", "boitata"], ["curupira", "mula"], ["mula", "mula"],
+]
+const P14_HANDS_3 := [
+	["mula", "caramelo", "cobra"], ["curupira", "mula", "caramelo"],
+	["mula", "caramelo", "batatao"], ["mula", "saci", "caramelo"],
+]
+
+
+## Vitórias de `lv` em que alguém leva Queimou (evento `burn`).
+func _burn_wins(lv: Dictionary, power: Variant) -> int:
+	var n := 0
+	for sol in Rules.solutions(lv, power):
+		var r: Dictionary = Rules.resolve(lv, sol, power)
+		for e in r["events"]:
+			if e["kind"] == "burn":
+				n += 1
+				break
+	return n
+
+
+## Rápido = direto (by_size, par, count, exemplo, limit) e FORCE_REPLAY = direto. Devolve o
+## total de vitórias.
+func _mula_compare(rng: RandomNumberGenerator, lv: Dictionary, power: Variant, where: String) -> int:
+	var direct: Dictionary = Rules._solve(lv, power, 99, 0, Rules.SEARCH_DIRECT)
+	var fast := Rules.solve(lv, power)
+	eq(str(fast["by_size"]), str(direct["by_size"]), "by_size, " + where)
+	eq(fast["par"], direct["par"], "par, " + where)
+	eq(fast["count"], direct["count"], "count, " + where)
+	eq(str(fast["example"]), str(direct["example"]), "exemplo, " + where)
+	var forced: Dictionary = Rules._solve(lv, power, 99, 0, Rules.SEARCH_FORCE_REPLAY)
+	eq(str(forced), str(direct), "refazendo = direto, " + where)
+	var tot := _total(direct)
+	if tot > 1:
+		var lim := rng.randi_range(1, tot - 1)
+		var cut := Rules.solve(lv, power, 99, lim)
+		eq(_total(cut), lim, "limit %d, %s" % [lim, where])
+		eq(str(cut["example"]), str(direct["example"]), "limit %d mesmo exemplo, %s" % [lim, where])
+	return tot
+
+
+func test_solve_rapido_igual_a_busca_direta_com_mula() -> void:
+	# P14: o fogo da Mula é o primeiro estado escrito por uma ação no meio da busca que muda o
+	# resultado de uma ação posterior (Caramelo/Cobra/Batatão movem invasor para o fogo: Queimou).
+	# Compara a busca rápida com a direta e com FORCE_REPLAY, Poder int e Dictionary, todos os
+	# tipos de invasor, mapas com Mata, Trilha, Rio e Pedra.
+	ok(Rules._order.has("mula"), "Mula age (%s)" % str(Rules._order))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1411  # escolhida entre 1405..1415: há vitória com Queimou nas sorteadas; ~25 s
+	var hands: Array = []
+	for i in 3:
+		hands.append_array(P14_HANDS_2)
+	hands.append_array(P14_HANDS_3)
+	var wins := 0
+	var three_wins := 0
+	var burn_wins := 0
+	for k in hands.size():
+		var hand: Array = hands[k]
+		var three := hand.size() > 2
+		var lv := _rand_cobra_level(rng, hand, Vector2i(11, 15) if three else Vector2i(2, 6), 1 + k % 4)
+		var power: Variant = 1 + k % 3
+		if k % 5 == 4:
+			power = {"mula": 2, "caramelo": 1, "saci": 3}
+		var where := "sorteada %d (mapa %s, mão %s, invasores %s, Poder %s)" % [k, str(lv["map"]), str(hand), str(lv["enemies"]), str(power)]
+		var tot := _mula_compare(rng, lv, power, where)
+		wins += tot
+		if three:
+			three_wins += tot
+		if tot > 0 and tot <= 3000:
+			burn_wins += _burn_wins(lv, power)
+	ok(wins > 1000 and three_wins > 0, "há vitórias para comparar (%d; %d com mão de 3)" % [wins, three_wins])
+	ok(burn_wins > 0, "há vitória com Queimou nas sorteadas (%d)" % burn_wins)
+	# Fixas (casos M4 e M5 de test_mula): a Mula acende, o Caramelo empurra para o fogo; na 2a,
+	# duas Mulas e o Turista desliza por dois fogos.
+	# Pedras fora das linhas e do caminho (tempo da busca direta).
+	var m4 := fase(["######", "......", "......", "###.##", "###.##", "###.##"], ["mula", "caramelo"], {"enemies": [{"type": "grileiro", "x": 3, "y": 2}]})
+	var m5 := fase(["######", "......", "......", "###.##", "###.##", "###.##"], ["mula", "mula", "caramelo"], {"enemies": [{"type": "turista", "x": 3, "y": 4}]})
+	for fixed in [m4, m5]:
+		var where := "fixa (mão %s, invasores %s)" % [str(fixed["hand"]), str(fixed["enemies"])]
+		ok(_mula_compare(rng, fixed, 1, where) > 0, "há vitórias, " + where)
+		ok(_burn_wins(fixed, 1) > 0, "há vitória com Queimou, " + where)

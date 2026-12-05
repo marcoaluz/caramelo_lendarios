@@ -1,5 +1,14 @@
 # Changelog
 
+## P14 — Mula sem Cabeça (fogo) + Influencer (escudo) (2026-12-05)
+- Mula sem Cabeça habilitada (terrestre, direcional, ordem 1): investe em linha, dá golpe `P` de perto a longe em todo invasor terrestre (drone não) e deixa fogo em Mata e Trilha da linha (evento `fire_trail`); quem entra no fogo leva Queimou 1
+- Solucionador com `reach_mula` (linha do latido) e `max_dmg_mula` = P; sem `idle_mula`
+- Influencer (escudo): regras de escudo detalhadas em `docs/RULES.md` 5.2, com os escudos somindo quando o Influencer é derrotado; código já existia, agora coberto por testes
+- Interface: fogo pintado nas casas, "Fogo!" e "Queimou! -1", pré-visualização da linha da Mula com chama, e mensagem "Toque nela" para guardião feminino
+- Testes novos: `tests/test_mula.gd` (31) e `tests/test_influencer.gd`, mais a comparação rápido×direto com Mula em `tests/test_solver.gd`; total de 389 testes
+- Fases sandbox `mula_1` (Rastro quente), `mula_2` (Selfie na brasa) e `influencer_1` (Desliga a live); 67 fases validadas; ferramentas mostram a seta de todo guardião direcional
+- Gate `tools/check_all.sh` com `GATE: OK`; revisor `APROVADO`
+
 ## P13 — Dia e noite + Lobisomem (2026-12-03)
 - Período do dia por fase (campo `period` opcional; ausente = "dia"; aceita só "dia" ou "noite"), com faixa "☀ Dia" / "☾ Noite" na interface e terreno mais escuro à noite; regra em `docs/RULES.md` v1.7 e decisão em `docs/DECISOES.md`
 - Lobisomem (terrestre, não direcional, ordem 10) acerta as 8 casas vizinhas em ordem de leitura: dano `P` de dia e `3×P` à noite; não acerta drone nem guardião e só fica em Mata

@@ -392,7 +392,8 @@ func _on_cell_tapped(c: Vector2i) -> void:
 		board.placements.append(p)
 	var gsel: Dictionary = Guardians.GUARDIANS[selected]
 	var placed_word := "posicionada" if gsel["article"] == "a" else "posicionado"
-	var extra: String = " Toque nele para girar." if gsel["directional"] else ""
+	var pronoun := "nela" if gsel["article"] == "a" else "nele"
+	var extra: String = " Toque %s para girar." % pronoun if gsel["directional"] else ""
 	if selected == "boitata" and Rules.reach_cells(level, board.placements, p).is_empty():
 		extra = " Sem trilha do lado: ele não vai agir."
 	if selected == "lobisomem" and level.get("period", "dia") == "noite":
@@ -492,6 +493,12 @@ func _animate(events: Array) -> void:
 					board.add_floater("Fogo!", Vector2(c), Color(1, 0.6, 0.15), 26)
 				board.queue_redraw()
 				await _wait(STEP)
+			"fire_trail":  # RULES 4.12 item 13: casas em fogo até o fim da resolução
+				for c in ev["cells"]:
+					board.fire_cells[c] = true
+					board.add_floater("Fogo!", Vector2(c), Color(1, 0.45, 0.15), 26)
+				board.queue_redraw()
+				await _wait(STEP)
 			"pegadas":
 				var peg_txt := "Sem pegadas!" if (ev["cells"] as Array).is_empty() else "Pegadas!"
 				board.add_floater(peg_txt, Vector2(ev["cell"]), Color.WHITE, 30)
@@ -524,6 +531,9 @@ func _animate(events: Array) -> void:
 				elif ev["kind"] == "tonto":
 					txt = "Tonto! -1"
 					col = Color(0.9, 0.6, 1.0)
+				elif ev["kind"] == "burn":
+					txt = "Queimou! -1"
+					col = Color(1, 0.45, 0.15)
 				elif ev["kind"] == "drown":
 					txt = "Afogou! -%d" % ev["dmg"]
 					col = Color(0.5, 0.85, 1.0)

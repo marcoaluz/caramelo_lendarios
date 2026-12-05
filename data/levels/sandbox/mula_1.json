@@ -1,0 +1,38 @@
+{
+  "id": "mula_1",
+  "chapter": 0,
+  "name": "Rastro quente",
+  "hint": "A Mula deixa fogo por onde passa. Quem é empurrado para o fogo se queima.",
+  "period": "dia",
+  "map": [
+    "~~#~~~",
+    "~~~~~~",
+    "#...#~",
+    "~~..~~",
+    "~~..~~",
+    "~~#~~~"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 3
+    }
+  ],
+  "hand": [
+    "mula",
+    "caramelo"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "fogo da Mula: o Caramelo empurra o invasor para a casa em chamas e o Queimou derruba",
+    "solutions_nv1": 2,
+    "recommended_power": 2
+  }
+}

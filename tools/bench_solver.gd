@@ -91,6 +91,21 @@ const SYNTHETIC_P13 := [
 		"map": ["......", ".#....", "......", "....#.", "......", "......"], "period": "dia",
 		"enemies": [["lenhador", 1, 0], ["grileiro", 4, 1], ["trator", 2, 2], ["lenhador", 0, 4], ["trator", 3, 4], ["grileiro", 5, 5]]},
 ]
+## P14 (--p14): Mula sem Cabeça na mão de 4 (meta < 5 s cada). Ela age primeiro, sem idle_mula
+## (RULES 4.12 item 12): todas as direções viram ramos, e o fogo muda os empurrões do Caramelo.
+const SYNTHETIC_P14 := [
+	{"id": "p14_a", "name": "Mula + 2 Caramelos + Saci, aberto", "hand": ["mula", "caramelo", "caramelo", "saci"],
+		"map": ["......", "......", "......", "......", "......", "......"],
+		"enemies": [["lenhador", 1, 0], ["grileiro", 4, 1], ["turista", 2, 2], ["lenhador", 0, 4], ["trator", 3, 4], ["grileiro", 5, 5]]},
+	{"id": "p14_b", "name": "Mula dupla + Caramelo + Batatao, trilha", "hand": ["mula", "mula", "caramelo", "batatao"],
+		"map": ["......", ".====.", "......", "..~~..", "......", "......"],
+		"enemies": [["grileiro", 0, 0], ["influencer", 5, 1], ["turista", 4, 4], ["garimpeiro", 2, 3], ["drone", 4, 2]]},
+	{"id": "p14_c", "name": "Curupira + Mula + Caramelo + Cobra, serpente", "hand": ["curupira", "mula", "caramelo", "cobra"],
+		"map": SERPENTE, "enemies": P11_SEIS},
+	{"id": "p14_d", "name": "Mula + Caramelo + Boto + Lobisomem, noite", "hand": ["mula", "caramelo", "boto", "lobisomem"],
+		"map": ["......", "......", "......", "~~~~~~", "......", "......"], "period": "noite",
+		"enemies": [["grileiro", 1, 1], ["lenhador", 4, 0], ["turista", 2, 5], ["influencer", 3, 2], ["drone", 0, 5]]},
+]
 
 
 func _init() -> void:
@@ -101,6 +116,7 @@ func _init() -> void:
 	var p10 := false
 	var p11 := false
 	var p13 := false
+	var p14 := false
 	var i := 0
 	while i < args.size():
 		if args[i] == "--reps" and i + 1 < args.size():
@@ -123,6 +139,10 @@ func _init() -> void:
 			p13 = true
 			i += 1
 			continue
+		if args[i] == "--p14":
+			p14 = true
+			i += 1
+			continue
 		out_path = args[i]
 		i += 1
 	var levels: Array = []
@@ -142,6 +162,9 @@ func _init() -> void:
 			levels.append(_synthetic(s))
 	if p13:
 		for s in SYNTHETIC_P13:
+			levels.append(_synthetic(s))
+	if p14:
+		for s in SYNTHETIC_P14:
 			levels.append(_synthetic(s))
 	var lines: Array = []
 	lines.append("# Benchmark do solucionador")
@@ -213,7 +236,7 @@ func _fmt_ex(ex: Array) -> String:
 	var out: Array = []
 	for p in ex:
 		var s: String = "%s(%d,%d)" % [p["type"], p["cell"].x, p["cell"].y]
-		if p["type"] == "caramelo":
+		if Rules.Guardians.GUARDIANS[p["type"]]["directional"]:
 			s += "^>v<"[p["dir"]]
 		out.append(s)
 	return " ".join(out) if not out.is_empty() else "-"
