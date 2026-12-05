@@ -28,7 +28,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 - [x] P13 — Dia e noite + Lobisomem · depende: P04 — concluído 2026-12-03
 - [x] P14 — Mula sem Cabeça (fogo) + Influencer (escudo) · depende: P06, P11 — concluído 2026-12-05
 - [x] P15 — Mãe-de-Ouro · depende: P14 — concluído 2026-12-05
-- [ ] P16 — 20 fases do Capítulo 3 · depende: P12, P13, P15
+- [x] P16 — 20 fases do Capítulo 3 · depende: P12, P13, P15 — concluído 2026-12-05
 
 ## Fase E — Sistemas
 - [ ] P17 — Poder por guardião e progressão (sem loja) · depende: P16
@@ -127,6 +127,12 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 - **P14 — observação de desempenho:** bench `p14_a` (Mula + 2 Caramelos + Saci, busca completa sem vitória) leva 3,1 s no Nv1 e 4,6–4,85 s no Nv2, perto do limite de 5 s. Se no P16 passar de 5 s, chamar o solver-engineer.
 - **P15 — observação de desempenho:** bench `p15_b` (curupira, caramelo, mae_de_ouro ×2; 75 mil vitórias) leva 4,98 s no Nv2, colado na meta de 5 s; só na contagem completa (validate/margin), mesma classe aceita no P11. `p14_a` soma 7,4 s se rodar todos os passos do gerador sem vitória (descartado no passo 3 na prática). Se no P16 passar de 5 s, chamar o solver-engineer.
 
+- **P16 — observações para o P17:**
+  - (a) `recommended_power` = 2 em 15 de 20 fases do cap3 (10/20 no cap1, 6/20 no cap2). O P17 vai reprovar fase cujo Poder recomendado passe do Poder de quem não gasta; o cap3 pode precisar de ajuste de margem.
+  - (b) No gerador, mãos de 4 com Mula + Caramelo/Saci + Lobisomem + Mãe-de-Ouro em mapa aberto tiveram avaliações isoladas de 36–51 s (nenhuma fase salva usa essas mãos).
+  - (c) Meta do cap3 sem `wins_nv2`, `par_nv2` e `events` (cap1/cap2 têm; mínimo da RULES §9 atendido; dados em `docs/capitulos/cap3.md`).
+  - (d) Gerador sem testes para `plan`, `gold_finish` e `period`.
+
 ## Uso de modelos
 
 | Agente | Modelo | Motivo |
@@ -146,5 +152,9 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 | revisor (2 voltas, mesma instância) | Opus | padrão |
 | test-writer (testes de mutação) | Sonnet | padrão |
 | dev-gdscript (_mae_eligible + meta) | Haiku | desceu: mecânico |
+| level-designer (20 fases do cap3; interrompido por limite de uso e retomado) | Sonnet | padrão |
+| qa-runner/gate (com playtest) | Haiku | padrão |
+| revisor | Opus | padrão |
+| dev-gdscript (correções nas ferramentas) | Haiku | desceu: mecânico |
 
 (designer-regras e test-writer iniciais foram feitos em sessão anterior, commit "as".)

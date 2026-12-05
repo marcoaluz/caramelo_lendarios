@@ -5,7 +5,7 @@ const Loader = preload("res://scripts/level_loader.gd")
 
 
 func test_total_de_fases_do_jogo() -> void:
-	eq(Loader.load_game().size(), 50, "10 + 20 + 20 fases")
+	eq(Loader.load_game().size(), 70, "10 + 20 + 20 + 20 fases")
 
 
 func test_ordem_dos_capitulos_e_ids_unicos() -> void:
@@ -21,7 +21,11 @@ func test_ordem_dos_capitulos_e_ids_unicos() -> void:
 	eq(levels[0]["book"], 0, "começa no cap0")
 	eq(levels[10]["book"], 1, "fase 10 é do cap1")
 	eq(levels[30]["book"], 2, "fase 30 é do cap2")
-	eq(levels[49]["number"], 20, "última fase é a 20 do cap2")
+	eq(levels[49]["number"], 20, "fase 49 é a 20 do cap2")
+	eq(levels[50]["book"], 3, "fase 50 é do cap3")
+	eq(levels[50]["id"], "c3-01", "cap3 começa na c3-01")
+	eq(levels[69]["book"], 3, "fase 69 é do cap3")
+	eq(levels[69]["number"], 20, "última fase é a 20 do cap3")
 
 
 func test_todas_as_fases_dos_capitulos_entram() -> void:

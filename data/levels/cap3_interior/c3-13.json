@@ -1,0 +1,49 @@
+{
+  "id": "c3-13",
+  "chapter": 3,
+  "name": "Resto é ouro",
+  "hint": "De dia o Lobisomem só arranha. A Mãe-de-Ouro termina quem ficou com 1.",
+  "period": "dia",
+  "map": [
+    ".#....",
+    ".....#",
+    "...#..",
+    "#.....",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 5
+    },
+    {
+      "type": "turista",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "lobisomem",
+    "mae_de_ouro"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 3,
+    "teaches": "De dia o Lobisomem fere e a Mãe-de-Ouro termina",
+    "solutions_nv1": 4,
+    "recommended_power": 2
+  }
+}

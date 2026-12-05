@@ -19,6 +19,7 @@ const GAME_CHAPTERS := [
 	{"dir": "res://data/levels/cap0_prototipo", "name": "Protótipo", "win": "A mata está a salvo!"},
 	{"dir": "res://data/levels/cap1_mata", "name": "A Mata", "win": "A mata está a salvo!"},
 	{"dir": "res://data/levels/cap2_rio", "name": "O Rio", "win": "O rio está a salvo!"},
+	{"dir": "res://data/levels/cap3_interior", "name": "O Interior", "win": "O interior está a salvo!"},
 ]
 
 

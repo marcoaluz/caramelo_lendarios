@@ -2,7 +2,7 @@ extends SceneTree
 ## Playtest automático pela interface real: posiciona a solução do solucionador,
 ## aperta Resolver e salva 3 capturas por fase.
 ## Uso: godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- <id|número|all> <pasta> [falha]
-## <alvo>: id (p05, c1-05, sandbox), número, "cap0", "cap1" ou "cap2" (fases do capítulo) ou "all" (cap0 + sandbox).
+## <alvo>: id (p05, c1-05, sandbox), número, "cap0" … "cap3" (fases do capítulo) ou "all" (cap0 + sandbox).
 ## "falha" posiciona errado de propósito para testar a tela de derrota.
 
 const Rules = preload("res://scripts/rules.gd")
@@ -23,7 +23,7 @@ func _run() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	# o jogo já carrega cap0+cap1+cap2; o playtest acrescenta só o sandbox ao fim
+	# o jogo já carrega os capítulos de GAME_CHAPTERS; o playtest acrescenta só o sandbox ao fim
 	var ranges: Array = []  # faixa [início, fim) de cada capítulo em main.levels
 	var start := 0
 	for b in LevelLoader.GAME_CHAPTERS.size():

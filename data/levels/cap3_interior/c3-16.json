@@ -1,0 +1,50 @@
+{
+  "id": "c3-16",
+  "chapter": 3,
+  "name": "Lobisomem do rio",
+  "hint": "Na água suja a Iara não afoga. Puxe, cante e deixe o Lobisomem uivar.",
+  "period": "noite",
+  "map": [
+    ".#.~~.",
+    "...~~~",
+    "....~.",
+    "......",
+    ".#....",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "garimpeiro",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "type": "trator",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 3
+    }
+  ],
+  "hand": [
+    "cobra",
+    "iara",
+    "lobisomem"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 4,
+    "teaches": "Puxão, canto e golpe triplo contra a lama",
+    "solutions_nv1": 3,
+    "recommended_power": 1
+  }
+}

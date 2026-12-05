@@ -1,0 +1,50 @@
+{
+  "id": "c3-17",
+  "chapter": 3,
+  "name": "Encanto dourado",
+  "hint": "O encantado bate nos vizinhos e o Galafuz queima o rio. Quem sobrar vira ouro.",
+  "period": "dia",
+  "map": [
+    "..~~..",
+    "..~...",
+    ".....#",
+    "....#.",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "type": "turista",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "boto",
+    "galafuz",
+    "mae_de_ouro"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 4,
+    "teaches": "O encantado fere, o fogo no rio fere e a Mãe-de-Ouro finaliza",
+    "solutions_nv1": 4,
+    "recommended_power": 2
+  }
+}

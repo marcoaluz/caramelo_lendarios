@@ -1,0 +1,44 @@
+{
+  "id": "c3-10",
+  "chapter": 3,
+  "name": "Escudo de selfie",
+  "hint": "O escudo segura 1 golpe. Gaste o escudo antes e termine no fogo.",
+  "period": "dia",
+  "map": [
+    "......",
+    "....#.",
+    "......",
+    "......",
+    "..#...",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "influencer",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "mula",
+    "caramelo"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 2,
+    "teaches": "O escudo absorve 1 golpe: some dois para atravessar",
+    "solutions_nv1": 2,
+    "recommended_power": 2
+  }
+}

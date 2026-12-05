@@ -1,0 +1,44 @@
+{
+  "id": "c3-05",
+  "chapter": 3,
+  "name": "Mula sem Cabeça",
+  "hint": "A Mula corre a linha inteira, até por cima do rio. Ache a fila certa.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    ".....#",
+    "...~.#",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 3
+    }
+  ],
+  "hand": [
+    "mula"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "meta": {
+    "difficulty": 1,
+    "teaches": "A Mula acerta toda a linha dela, até por cima do rio",
+    "solutions_nv1": 2,
+    "recommended_power": 1
+  },
+  "tutorial": true
+}
