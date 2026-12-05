@@ -14,7 +14,7 @@ step() {  # step <nome> <comando...>
   local out code
   out="$("$@" 2>&1)"; code=$?
   printf '%s\n' "$out" >> "$LOG"
-  printf '%s\n' "$out" | grep -E "TESTES:|FALHOU|RESULTADO:|Fase .*\[(SEM|SEM 3|PODER|PAR|MUITAS|MARGEM|ERRO)|Jogador sem gastar|Poder que facilita|SCRIPT ERROR|Parse Error|Failed to load script|^Fase " | grep -v "\[OK\]$"
+  printf '%s\n' "$out" | grep -E "TESTES:|DESAFIO:|\[ERRO|FALHOU|RESULTADO:|Fase .*\[(SEM|SEM 3|PODER|PAR|MUITAS|MARGEM|ERRO)|Jogador sem gastar|Poder que facilita|SCRIPT ERROR|Parse Error|Failed to load script|^Fase " | grep -v "\[OK\]$"
   if [ $code -ne 0 ]; then echo "--- $name saiu com código $code"; fail=1; fi
   if printf '%s\n' "$out" | grep -qE "SCRIPT ERROR|Parse Error|Failed to load script"; then
     echo "--- $name teve erro de script"; fail=1
@@ -25,5 +25,6 @@ step "import"   bash tools/godot.sh import
 step "testes"   bash tools/godot.sh test
 step "fases"    bash tools/godot.sh validate
 step "margem"   bash tools/godot.sh margin
+step "desafio" bash tools/godot.sh daily --check
 
 if [ $fail -eq 0 ]; then echo "GATE: OK"; exit 0; else echo "GATE: FALHOU (log completo em $LOG)"; exit 1; fi

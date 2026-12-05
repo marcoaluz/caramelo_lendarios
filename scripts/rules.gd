@@ -416,8 +416,12 @@ static func _solve(level: Dictionary, power, max_size: int, limit: int, mode: in
 ## Todas as soluções com a mão inteira, na mesma ordem de busca de solve (para as
 ## ferramentas check e generate não repetirem a busca). Sem a otimização 4: cada direção
 ## parada vira uma solução própria na lista.
-static func solutions(level: Dictionary, power = 1) -> Array:
-	var ctx := _new_ctx(level, power, 0, SEARCH_FAST)
+## limit > 0 (P18): para na `limit`-ésima solução e devolve só as primeiras `limit` da mesma
+## ordem (um prefixo da lista completa). Não muda poda nem ordem: o limite só liga
+## ctx.stopped em _win, e toda busca já volta quando ctx.stopped (o mesmo de solve(limit)).
+## Quem precisa saber se havia mais pede limit = máximo aceito + 1.
+static func solutions(level: Dictionary, power = 1, limit := 0) -> Array:
+	var ctx := _new_ctx(level, power, limit, SEARCH_FAST)
 	ctx.idle = {}
 	ctx.collect = true
 	var subset: Array = level["hand"].duplicate()

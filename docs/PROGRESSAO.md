@@ -5,6 +5,7 @@ Especificação do meta-jogo. Fonte única da verdade para `scripts/progress/eco
 "jogador sem gastar" do validador. As regras do tabuleiro continuam na `docs/RULES.md`
 (§3.3 Poder, §7 Estrelas, §10 qualidade). Só o `designer-regras` edita este arquivo.
 **Fora do escopo:** loja, dinheiro real, anúncios, efeitos das estrelas de guardião.
+O Desafio do Dia (P18) está em `docs/DESAFIO.md`; aqui ficam só os campos dele no perfil (§9).
 
 Tudo aqui é **determinístico**: nenhuma função usa `randi`, `Time` ou estado global. Mesmo
 perfil + mesmo resultado = mesmo perfil novo.
@@ -21,7 +22,7 @@ perfil + mesmo resultado = mesmo perfil novo.
 | `COINS_PER_GOLD` | 5 | moedas por evento `gold` **novo** numa fase (RULES 4.11.6) |
 | `FRAGMENTS_TO_UNLOCK` | 10 | fragmentos que desbloqueiam um guardião |
 | `GUARDIAN_STARS_MIN/MAX` | 1 / 5 | estrelas de guardião (só dado, sem efeito no P17) |
-| `FORMAT_VERSION` | 1 | versão do arquivo `user://perfil.cfg` |
+| `FORMAT_VERSION` | 2 | versão do arquivo `user://perfil.cfg` (P18: era 1; a v2 soma a seção `[desafio]`, §9) |
 
 ## 2. Nível → Poder (`power_for_level`)
 
@@ -164,19 +165,25 @@ desligar volta tudo a Poder 1 e as 3★ continuam possíveis.
 | `stars` | Dictionary id → 1–3 (só fases vencidas) | `{}` |
 | `gold` | Dictionary id → int ≥ 1 (recorde de `gold`) | `{}` |
 | `guardians` | Dictionary gid → `{unlocked: bool, level: 1–30, fragments: ≥ 0, stars: 1–5}` | os 12, só o Caramelo desbloqueado, todos Nv1, 0 fragmentos, 1★ |
+| `daily` | Dictionary data `"AAAA-MM-DD"` → `{won: bool, stars: 0–3, combo: ≥ 0, text: String}` (P18, `docs/DESAFIO.md` §5) | `{}` |
+| `streak` | int ≥ 0 (sequência do Desafio do Dia, DESAFIO §4) | 0 |
+| `best_streak` | int ≥ 0 | 0 |
+| `daily_last` | String `"AAAA-MM-DD"` ou `""` (último dia que contou na sequência) | `""` |
 | `read_only` | bool (não é salvo) | false |
 
 Funções: `static fresh(first_id) -> Profile`, `to_dict() -> Dictionary` (tudo menos
-`read_only`, para comparar), `save_to(path) -> Error`, `static load_from(path, level_ids,
+`read_only`, para comparar; inclui os 4 campos do desafio), `save_to(path) -> Error`, `static load_from(path, level_ids,
 legacy_path := "user://progresso.cfg") -> Dictionary`, `power_dict(hand)`, `evolve(gid)`,
 `record_result(...)`. (Nomes `save_to`/
 `load_from` e não `save`/`load` para não sombrear o `load()` global do GDScript.)
 
-### 9.2 Arquivo `user://perfil.cfg` (ConfigFile), versão 1
+### 9.2 Arquivo `user://perfil.cfg` (ConfigFile), versão 2
+
+`save_to` grava sempre `versao=2`. A v1 era igual, sem a seção `[desafio]`.
 
 ```ini
 [perfil]
-versao=1
+versao=2
 moedas=137
 modo="progressao"
 nivel_teste=1
@@ -191,9 +198,22 @@ ouro={}
 caramelo={"desbloqueado": true, "nivel": 12, "fragmentos": 9, "estrelas": 1}
 saci={"desbloqueado": false, "nivel": 1, "fragmentos": 4, "estrelas": 1}
 ; ... os 12, na ordem fixa (§5.4)
+
+[desafio]
+sequencia=2
+melhor_sequencia=5
+ultimo_dia="2027-01-05"
+dias={"2027-01-04": {"venceu": true, "estrelas": 3, "combo": 2, "texto": "Caramelo #4  ★★★  2 guardiões\n..."}}
 ```
 
-Ao carregar a v1: valor de tipo errado → padrão do campo; número fora da faixa → satura
+Ao carregar `[desafio]` (só na v2): `dias` que não é Dictionary → `{}`; chave que não é data
+válida (`Calendar.is_valid`) → descartada; entrada que não é Dictionary → descartada;
+`venceu` não bool → false; `estrelas` não int → 0, satura 0–3, e vira 0 se `venceu` é false;
+`combo` não int → 0, mínimo 0; `texto` não String → `""`. `sequencia`/`melhor_sequencia` não
+int → 0, mínimo 0; `ultimo_dia` não String ou data inválida → `""` e `sequencia = 0`; por fim
+`melhor_sequencia = max(melhor_sequencia, sequencia)`.
+
+Ao carregar a v1 (e as seções comuns da v2): valor de tipo errado → padrão do campo; número fora da faixa → satura
 (nível 1–30, estrelas de guardião 1–5, estrelas de fase 0–3 e 0 é removido, moedas e
 fragmentos ≥ 0, `nivel_teste` 1–3); `modo` desconhecido → `"progressao"`; guardião ausente →
 padrão; id de guardião desconhecido → descartado; Caramelo sempre desbloqueado; a primeira fase
@@ -214,10 +234,11 @@ Na tabela abaixo, "`progresso.cfg`" quer dizer "o arquivo em `legacy_path`".
 | `perfil.cfg` não existe e `user://progresso.cfg` (legado, "v0") também não | true | `""` | novo |
 | `perfil.cfg` não existe e `progresso.cfg` existe e é legível | true | `""` | **migrado** (`migrated: true`) |
 | `perfil.cfg` não existe e `progresso.cfg` existe mas é ilegível (`ConfigFile.load` ≠ OK) | false | `Progresso antigo ilegível: começando um perfil novo.` | novo (`migrated: false`) |
-| `versao == 1` | true | `""` | lido (9.2) |
+| `versao == 1` | true | `""` | lido (9.2) e migrado v1 → v2: campos do desafio no padrão (`migrated: false`; nada a avisar) |
+| `versao == 2` | true | `""` | lido (9.2, inclusive `[desafio]`) |
 | arquivo ilegível (`ConfigFile.load` ≠ OK) | false | `Perfil ilegível: começando um perfil novo.` | novo |
 | sem `versao`, ou `versao` não inteira, ou `< 1` | false | `Perfil sem versão válida: começando um perfil novo.` | novo |
-| `versao > 1` | false | `Perfil de versão mais nova (vN); atualize o jogo. Nada será salvo nesta sessão.` | novo, `read_only = true` |
+| `versao > 2` (`> FORMAT_VERSION`) | false | `Perfil de versão mais nova (vN); atualize o jogo. Nada será salvo nesta sessão.` | novo, `read_only = true` |
 
 - **Migração v0 → v1** (`progresso.cfg` do P12b: `[progresso] liberada` = índice da maior fase
   liberada, `[estrelas] "<índice>"` = recorde): `liberadas` = `level_ids[0..liberada]`
@@ -234,7 +255,10 @@ Na tabela abaixo, "`progresso.cfg`" quer dizer "o arquivo em `legacy_path`".
   - `Progresso antigo ilegível`: não copia nada. O legado fica **intacto** (nunca é apagado
     nem alterado) e o `perfil.cfg` novo é salvo normalmente. Como agora o `perfil.cfg` existe,
     o legado nunca mais é lido.
-  - `versao > 1`: com `read_only`, `save_to` devolve `ERR_UNAUTHORIZED` e não toca no arquivo.
+  - `versao > 2`: com `read_only`, `save_to` devolve `ERR_UNAUTHORIZED` e não toca no arquivo.
+- **Migração v1 → v2** (P18, `_migrate_v1_to_v2`): lê a v1 como antes e põe `daily = {}`,
+  `streak = 0`, `best_streak = 0`, `daily_last = ""`. O arquivo só vira v2 no próximo
+  `save_to`. A migração v0 → v1 continua e é seguida da v1 → v2 (cadeia).
 - Versão futura: cada mudança de formato soma 1 em `FORMAT_VERSION` e ganha uma função
   `_migrate_vN_to_vN+1`, aplicadas em cadeia.
 
@@ -365,5 +389,6 @@ tem outro guardião na mão. Se o número de fases mudar, a tabela é recalculad
 ## 13. Fora do P17 (fica registrado)
 
 Loja, compra de moedas, efeitos das estrelas de guardião (1–5★), custo em fragmentos para
-subir estrela, recompensa diária e de capítulo, dicas pagas. O formato do perfil já guarda
+subir estrela, recompensa de capítulo, dicas pagas. (A recompensa diária saiu desta lista no
+P18: o Desafio do Dia dá 10 moedas por estrela, uma vez por data — `docs/DESAFIO.md` §5.) O formato do perfil já guarda
 `fragmentos` e `estrelas` por guardião para isso.

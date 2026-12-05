@@ -4,6 +4,8 @@ extends SceneTree
 ## Uso: godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- <id|número|all> <pasta> [falha]
 ## <alvo>: id (p05, c1-05, sandbox), número, "cap0" … "cap3" (fases do capítulo) ou "all" (todas as fases do jogo + sandbox).
 ## "falha" posiciona errado de propósito para testar a tela de derrota.
+## `daily <AAAA-MM-DD> <pasta>` (P18): abre o Desafio do Dia dessa data, joga a solução do
+## solucionador em Poder 1, captura o resultado e depois o painel "já jogado" (sem jogada nova).
 ## Joga no modo Progressão com um perfil isolado (PROFILE_PATH, apagado no começo): nunca
 ## toca no user://perfil.cfg real. No fim captura a tela Guardiões (guardioes_1/2.png).
 
@@ -31,6 +33,14 @@ func _run() -> void:
 	main.legacy_path = LEGACY_PATH
 	root.add_child(main)
 	await process_frame
+	if alvo == "daily":
+		var dia: String = args[1] if args.size() > 1 else "2027-01-04"
+		var pasta: String = args[2] if args.size() > 2 else "user://"
+		DirAccess.make_dir_recursive_absolute(pasta)
+		var ok := await _play_daily(dia, pasta)
+		print("PLAYTEST DESAFIO: %s" % ("OK" if ok else "FALHOU"))
+		_finish(0 if ok else 1)
+		return
 	# o jogo já carrega os capítulos de GAME_CHAPTERS; o playtest acrescenta só o sandbox ao fim
 	var ranges: Array = []  # faixa [início, fim) de cada capítulo em main.levels
 	var start := 0
@@ -72,14 +82,7 @@ func _play(lvl: int, out: String, tag: String) -> bool:
 	var sol: Array = Rules.solve(main.levels[lvl], 1)["example"]
 	if tag == "falha":
 		sol = [_wrong_placement(main.levels[lvl], sol[0])]
-	for p in sol:
-		main._select(p["type"])
-		main._on_cell_tapped(p["cell"])
-		var guard := 0
-		while _directional(p["type"]) and main.board.placements[main._placement_index(p["type"])]["dir"] != p["dir"] and guard < 4:
-			main._select(p["type"])
-			main._on_cell_tapped(p["cell"])
-			guard += 1
+	_place(sol)
 	await _frames(10)
 	_shot(out + "/fase%02d%s_1_posicionado.png" % [lvl + 1, tag])
 	main._on_resolve()
@@ -92,6 +95,48 @@ func _play(lvl: int, out: String, tag: String) -> bool:
 	var titulo: String = main.overlay_title.text
 	print("Fase %d — Vitória: %s | %s" % [lvl + 1, titulo, main.overlay_text.text.replace("\n", " / ")])
 	return titulo.contains("★")
+
+
+## Posiciona pela interface (toques), girando os direcionais até a direção certa.
+func _place(sol: Array) -> void:
+	for p in sol:
+		main._select(p["type"])
+		main._on_cell_tapped(p["cell"])
+		var guard := 0
+		while _directional(p["type"]) and main.board.placements[main._placement_index(p["type"])]["dir"] != p["dir"] and guard < 4:
+			main._select(p["type"])
+			main._on_cell_tapped(p["cell"])
+			guard += 1
+
+
+## Desafio do Dia (DESAFIO §7): abre, joga, captura o resultado e o painel "já jogado".
+func _play_daily(dia: String, out: String) -> bool:
+	main.today_override = dia
+	main._open_daily()
+	if not main.daily_mode:
+		print("Desafio não abriu: ", main.msg_label.text)
+		return false
+	await _frames(10)
+	_shot(out + "/desafio_1_aberto.png")
+	_place(Rules.solve(main.level, 1)["example"])
+	await _frames(10)
+	main._on_resolve()
+	while main.busy:
+		await process_frame
+	await _frames(10)
+	_shot(out + "/desafio_2_resultado.png")
+	var venceu: bool = main.overlay_title.text.contains("★")
+	print("Desafio %s — %s | %s" % [dia, main.overlay_title.text, main.overlay_text.text.replace("\n", " / ")])
+	main._copy_daily()
+	print("Texto copiado:\n", main.profile.daily[dia]["text"])
+	main._leave_daily()
+	await _frames(5)
+	main._open_daily()  # já jogado: só o painel com o resultado guardado
+	await _frames(10)
+	_shot(out + "/desafio_3_ja_jogado.png")
+	var painel_ok: bool = main.overlay.visible and not main.daily_mode and main.overlay_title.text.contains("já jogado")
+	print("Painel: ", main.overlay_title.text)
+	return venceu and painel_ok
 
 
 ## Índice na lista do jogo a partir de id (`p05`), número ("5") ou caminho.

@@ -10,7 +10,7 @@ const COINS_PER_GOLD := 5
 const FRAGMENTS_TO_UNLOCK := 10
 const GUARDIAN_STARS_MIN := 1
 const GUARDIAN_STARS_MAX := 5
-const FORMAT_VERSION := 1
+const FORMAT_VERSION := 2  # P18: v2 soma [desafio] (PROGRESSAO §9.2)
 const MODE_PROGRESSION := "progressao"
 const MODE_TEST := "teste"
 
