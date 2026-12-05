@@ -84,6 +84,7 @@ tools/check_level.gd      lista todas as soluções de uma fase e o que acontece
 tools/margin_report.gd    mede quantas posições vencem em Poder Nv1, Nv2 e Nv3
 tools/make_golden.gd      regenera tests/golden/prototipo.json (usado pelo test_golden)
 tools/bench_solver.gd     mede o tempo do solucionador (subcomando `bench` do godot.sh)
+tools/generate_daily.gd   gera o Desafio do Dia (`data/daily/2027.json`; subcomando `daily` do godot.sh, `daily --check` confere)
 tests/test_capitulos.gd   confere a lista de capítulos do jogo (`LevelLoader.GAME_CHAPTERS`) e as 50 fases carregadas
 tests/test_lobisomem.gd   testes do Lobisomem (dia, noite, alcance e terreno)
 ```

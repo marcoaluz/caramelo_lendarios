@@ -32,7 +32,10 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 
 ## Fase E — Sistemas
 - [x] P17 — Poder por guardião e progressão (sem loja) · depende: P16 — concluído 2026-12-05
-- [ ] P18 — Desafio do Dia (offline) · depende: P17
+- [x] P18 — Desafio do Dia (offline) · depende: P17 — concluído 2026-12-05
+  - **P18 — observações para o P19:**
+    - (a) Emojis dependem da fonte de fallback de cada plataforma (no Windows aparecem coloridos); conferir no celular.
+    - (b) Gerar mais dias antes de 2027-04-01 (`bash tools/godot.sh daily <data> <n>`).
 - [ ] P19 — Interface funcional completa (sem arte) · depende: P18
 
 ## Fase F — Validação
@@ -162,5 +165,12 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 | solver-engineer | — | não chamado: recommended_power novo reaproveita o Poder 1 do validador |
 | qa-runner/gate (2x, com playtest) | Haiku | padrão |
 | revisor | Opus | padrão |
+| solver-engineer (gerador diário) | Opus | padrão |
+| designer-regras (compartilhar/streak/perfil v2) | Opus | padrão |
+| test-writer (18 casos) | Sonnet | padrão |
+| dev-gdscript (daily.gd, perfil v2, interface) | Sonnet | padrão |
+| revisor | Opus | padrão |
+| dev-gdscript (desafio no gate + playtest) | Haiku | desceu: mecânico |
+| test-writer (determinismo do gerador) | Sonnet | padrão |
 
 (designer-regras e test-writer iniciais foram feitos em sessão anterior, commit "as".)

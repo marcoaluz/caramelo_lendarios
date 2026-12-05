@@ -8,7 +8,10 @@ const Terrain = preload("res://scripts/data/terrain.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
 const Guardians = preload("res://scripts/data/guardians.gd")
 
+const DailyCalendar = preload("res://scripts/daily/calendar.gd")
+
 const ROOT := "res://data/levels"
+const DAILY_ROOT := "res://data/daily"  # P18: um arquivo por ano, <AAAA>.json
 const SIZE := 6
 const REQUIRED := ["id", "chapter", "name", "hint", "map", "enemies", "hand", "par"]
 const PERIODS := ["dia", "noite"]
@@ -38,6 +41,37 @@ static func load_file(path: String) -> Dictionary:
 	if err != "":
 		return {"error": "%s: %s" % [real, err], "path": real}
 	return normalize(data, real)
+
+
+## Desafio do Dia (P18): a fase da data "AAAA-MM-DD", lida de `<root>/<AAAA>.json`
+## (formato no cabeçalho de tools/generate_daily.gd: {"format": 1, "year", "epoch",
+## "levels": [...]} com uma fase por dia, ordenadas por "date"). Procura a entrada com
+## "date" == date_str, valida o esquema (RULES 9) e normaliza como load_file; "path" fica
+## "<arquivo>#<data>". Sem `Time`: a data entra como parâmetro. Data inválida, ano sem
+## arquivo ou dia não gerado: {"error", "path"}. A fase normalizada mantém "date",
+## "weekday" (1 = segunda ... 7 = domingo) e "n" (nº do desafio) do arquivo.
+static func load_daily(date_str: String, root := DAILY_ROOT) -> Dictionary:
+	if not DailyCalendar.is_valid(date_str):
+		return {"error": "Data inválida '%s' (use AAAA-MM-DD)." % date_str, "path": root}
+	var file: String = root.path_join(date_str.substr(0, 4) + ".json")
+	if not FileAccess.file_exists(file):
+		return {"error": "%s: arquivo do Desafio do Dia não existe." % file, "path": file}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	if not parsed is Dictionary or not (parsed as Dictionary).get("levels") is Array:
+		return {"error": "%s: JSON inválido (esperava {\"levels\": [...]})." % file, "path": file}
+	var levels: Array = (parsed as Dictionary)["levels"]
+	var path := "%s#%s" % [file, date_str]
+	for entry in levels:
+		if entry is Dictionary and str((entry as Dictionary).get("date", "")) == date_str:
+			var data: Dictionary = entry
+			var err := validate(data)
+			if err != "":
+				return {"error": "%s: %s" % [path, err], "path": path}
+			var lv := normalize(data, path)
+			lv["weekday"] = int(data.get("weekday", 0))
+			lv["n"] = int(data.get("n", 0))
+			return lv
+	return {"error": "%s: sem fase para %s." % [file, date_str], "path": path}
 
 
 ## Fases de uma pasta, ordenadas por id. Fases inválidas entram como {"error", "path"};

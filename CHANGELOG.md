@@ -1,5 +1,14 @@
 # Changelog
 
+## P18 — Desafio do Dia (offline) (2026-12-05)
+- Uma fase por dia, igual para todos, gerada a partir da seed da data: `data/daily/2027.json` (90 dias a partir de 2027-01-01); especificação em `docs/DESAFIO.md`
+- Gerador `tools/generate_daily.gd` (`bash tools/godot.sh daily 2027-01-01 90`, conferência com `daily --check`): mão de 3 entre os 12 guardiões, 1 a 3 soluções em Poder 1, dificuldade por dia da semana, nenhum mapa+mão repetido em 30 dias; determinístico (mesmo sha256 em duas rodadas)
+- `scripts/daily/calendar.gd` e `scripts/daily/daily.gd`: level_for, make_result, share_text, streak, record_attempt (10 moedas por estrela, uma vez por data)
+- Perfil v2 com seção `[desafio]` (daily, streak, best_streak, daily_last); migração v1 → v2 silenciosa; MUDANÇA DE REGRA registrada em `docs/DECISOES.md`; `Rules.solutions(level, power, limit)` com limite opcional
+- Interface: botão "Desafio do Dia" (vale uma tentativa), "Copiar resultado", painel "já jogado hoje"; fonte da barra do topo de 22 para 19
+- Testes: `tests/test_desafio.gd` (28 testes, incluindo determinismo do gerador); `tools/check_all.sh` ganha passo "desafio"; `tools/playtest.gd` ganha `daily <data>`
+- Gate `tools/check_all.sh` com `GATE: OK` (536 testes); validate TODAS OK; DESAFIO 90 dias TODOS OK; playtest all 89/89; revisor `APROVADO` (3 achados corrigidos depois)
+
 ## P17 — Poder por guardião e progressão (sem loja) (2026-12-05)
 - `docs/PROGRESSAO.md` novo: curva Nv1–30 (Poder 1 em 1–9, 2 em 10–19, 3 em 20–30), custo 25×n, recompensa só pelo que é novo (10 moedas por estrela nova, 1 fragmento por estrela nova por tipo usado, 5 moedas por gold acima do recorde), desbloqueio por capítulo e por 10 fragmentos; guardião bloqueado entra emprestado em Poder 1; botão Evolução (desligado por padrão); modo Teste (Nv fixo, só consulta na tela Guardiões)
 - RULES v1.10: `meta.recommended_power` redefinido (menor Poder com vitória) e `boost_power` (definição antiga, só informa); §10.6 jogador sem gastar, que hoje é redundante com 10.1/10.2 e passa a valer quando uma fase puder exigir Poder > 1

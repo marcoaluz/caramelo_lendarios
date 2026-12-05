@@ -5,10 +5,13 @@ const Rules = preload("res://scripts/rules.gd")
 const BoardScript = preload("res://scripts/board.gd")
 const GuardiansScreen = preload("res://scripts/guardians_screen.gd")
 const Econ = preload("res://scripts/progress/economy.gd")
+const Daily = preload("res://scripts/daily/daily.gd")
+const DailyCalendar = preload("res://scripts/daily/calendar.gd")
 
 const Guardians = preload("res://scripts/data/guardians.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
 const STEP := 0.32
+const TOP_FONT := 19  # barra do topo com 4 botões + moedas cabe em 720 px
 
 var levels: Array = []
 var level_index := 0
@@ -21,6 +24,11 @@ var profile_path := Profile.DEFAULT_PATH
 var legacy_path := Profile.LEGACY_PATH
 var game_count := 0               # fases do jogo em `levels` (o playtest acrescenta o sandbox)
 var last_reward: Dictionary = {}  # retorno de record_result da última resolução
+## Desafio do Dia (DESAFIO §7). `today_override` só para o playtest (data fixa).
+var today_override := ""
+var daily_mode := false
+var daily_date := ""
+var daily_attempt: Dictionary = {}  # retorno de record_attempt da última tentativa
 
 var board: Control
 var title_label: Label
@@ -46,6 +54,9 @@ var overlay: Control
 var overlay_title: Label
 var overlay_text: Label
 var overlay_next: Button
+var campaign_row: HBoxContainer
+var daily_row: HBoxContainer
+var top_campaign: Array = []  # controles da barra do topo que somem no desafio
 
 
 func _ready() -> void:
@@ -119,25 +130,30 @@ func _build_ui() -> void:
 
 	# PROGRESSAO §12: seletor de modo, Guardiões e moedas
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 8)
+	top.add_theme_constant_override("separation", 6)
 	var mgroup := ButtonGroup.new()
 	for m in [[Econ.MODE_PROGRESSION, "Progressão"], [Econ.MODE_TEST, "Teste (Nv fixo)"]]:
 		var mode_id: String = m[0]
 		var mb := _button(m[1], func(): _set_mode(mode_id))
 		mb.toggle_mode = true
 		mb.button_group = mgroup
-		mb.add_theme_font_size_override("font_size", 22)
+		mb.add_theme_font_size_override("font_size", TOP_FONT)
 		mb.custom_minimum_size = Vector2(0, 52)
 		mode_buttons[mode_id] = mb
+		top_campaign.append(mb)
 		top.add_child(mb)
 	var gbtn := _button("Guardiões", _open_guardians)
-	gbtn.add_theme_font_size_override("font_size", 22)
+	gbtn.add_theme_font_size_override("font_size", TOP_FONT)
 	gbtn.custom_minimum_size = Vector2(0, 52)
 	top.add_child(gbtn)
+	var dbtn := _button("Desafio do Dia", _open_daily)  # DESAFIO §7
+	dbtn.add_theme_font_size_override("font_size", TOP_FONT)
+	dbtn.custom_minimum_size = Vector2(0, 52)
+	top.add_child(dbtn)
 	coins_label = Label.new()
 	coins_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	coins_label.add_theme_font_size_override("font_size", 22)
+	coins_label.add_theme_font_size_override("font_size", TOP_FONT)
 	coins_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.2))
 	top.add_child(coins_label)
 	col.add_child(top)
@@ -263,21 +279,32 @@ func _build_overlay() -> void:
 	panel.add_child(box)
 	overlay_title = Label.new()
 	overlay_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	overlay_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	overlay_title.add_theme_font_size_override("font_size", 52)
 	box.add_child(overlay_title)
 	overlay_text = Label.new()
 	overlay_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	overlay_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(overlay_text)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	campaign_row = HBoxContainer.new()
+	campaign_row.add_theme_constant_override("separation", 14)
 	var retry := _button("Tentar de novo", _on_retry)
 	retry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	overlay_next = _button("Próxima fase", func(): _hide_overlay(); _change_level(1))
 	overlay_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(retry)
-	row.add_child(overlay_next)
-	box.add_child(row)
+	campaign_row.add_child(retry)
+	campaign_row.add_child(overlay_next)
+	box.add_child(campaign_row)
+	daily_row = HBoxContainer.new()  # DESAFIO §7: sem Tentar de novo e sem Próxima
+	daily_row.add_theme_constant_override("separation", 14)
+	var copy := _button("Copiar resultado", _copy_daily)
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var back := _button("Voltar", _leave_daily)
+	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	daily_row.add_child(copy)
+	daily_row.add_child(back)
+	daily_row.visible = false
+	box.add_child(daily_row)
 
 
 func _button(text: String, cb: Callable) -> Button:
@@ -291,12 +318,20 @@ func _button(text: String, cb: Callable) -> Button:
 # ------------------------------------------------------------------ fases
 
 func _load_level(i: int) -> void:
+	if daily_mode:
+		daily_mode = false
+		_apply_mode_ui()
 	level_index = clamp(i, 0, levels.size() - 1)
-	level = levels[level_index]
-	board.set_level(level)
-	selected = ""
+	_show_level(levels[level_index])
 	var book: Dictionary = LevelLoader.GAME_CHAPTERS[int(level["book"])]
 	title_label.text = "%s · Fase %d\n%s" % [book["name"], int(level["number"]), level["name"]]
+
+
+## Parte comum a campanha e desafio: tabuleiro, dica, faixa do período, mão.
+func _show_level(lv: Dictionary) -> void:
+	level = lv
+	board.set_level(level)
+	selected = ""
 	hint_label.text = level["hint"]
 	var night: bool = level.get("period", "dia") == "noite"
 	period_label.text = "☾ Noite" if night else "☀ Dia"
@@ -368,8 +403,11 @@ func _rebuild_hand() -> void:
 
 
 func _refresh() -> void:
-	var s: int = int(profile.stars.get(level["id"], 0))
-	stars_label.text = "Recorde: " + ("★".repeat(s) + "☆".repeat(3 - s)) + "   ·   3★ = Nv1 com %d guardião(ões)" % level["par"]
+	if daily_mode:
+		stars_label.text = "Poder igualado: todos em Poder 1 · uma tentativa.\n3★ = Nv1 com %d guardião(ões)" % level["par"]
+	else:
+		var s: int = int(profile.stars.get(level["id"], 0))
+		stars_label.text = "Recorde: " + ("★".repeat(s) + "☆".repeat(3 - s)) + "   ·   3★ = Nv1 com %d guardião(ões)" % level["par"]
 	for gtype in hand_buttons:
 		var b: Button = hand_buttons[gtype]
 		var placed := _placement_index(gtype) >= 0
@@ -503,6 +541,9 @@ func _on_resolve() -> void:
 		return
 	if board.placements.is_empty():
 		_set_msg("Posicione pelo menos um guardião.", true)
+		return
+	if daily_mode:
+		await _resolve_daily()
 		return
 	busy = true
 	_refresh()
@@ -648,6 +689,7 @@ func _wait(t: float) -> void:
 
 
 func _show_result(result: Dictionary, s: int, used: int) -> void:
+	_set_overlay_daily(false)
 	overlay.visible = true
 	if result["win"]:
 		overlay_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
@@ -761,8 +803,12 @@ func _apply_mode_ui() -> void:
 	for mid in mode_buttons:
 		var mb: Button = mode_buttons[mid]
 		mb.set_pressed_no_signal(mid == profile.mode)
-	power_row.visible = testing
-	evo_row.visible = not testing
+	power_row.visible = testing and not daily_mode
+	evo_row.visible = not testing and not daily_mode
+	prev_btn.visible = not daily_mode
+	next_btn.visible = not daily_mode
+	for c in top_campaign:
+		(c as Control).visible = not daily_mode
 	for i in power_buttons.size():
 		var b: Button = power_buttons[i]
 		b.set_pressed_no_signal(i + 1 == profile.test_power)
@@ -846,6 +892,106 @@ func _reward_text(r: Dictionary) -> String:
 		var row: Dictionary = Guardians.GUARDIANS[gid]
 		lines.append("%s %s!" % [row["name"], "desbloqueada" if row["article"] == "a" else "desbloqueado"])
 	return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ desafio do dia
+
+## DESAFIO §7: o único lugar que lê o relógio; passa a data local como "AAAA-MM-DD".
+func _today() -> String:
+	if today_override != "":
+		return today_override
+	return Time.get_date_string_from_system()
+
+
+func _open_daily() -> void:
+	if busy or overlay.visible:
+		return
+	var today := _today()
+	var lv: Dictionary = Daily.level_for(today)
+	if lv.has("error"):
+		_set_msg(str(lv["error"]), true)
+		return
+	if profile.daily.has(today):
+		_show_daily_saved(today)
+		return
+	daily_mode = true
+	daily_date = today
+	daily_attempt = {}
+	_apply_mode_ui()
+	_show_level(lv)
+	var wd: String = DailyCalendar.WEEKDAY_NAMES[int(lv["weekday"])]
+	title_label.text = "Desafio do Dia · #%d\n%s %s" % [int(lv["n"]), wd, Daily.br_date(today)]
+
+
+## Painel do dia já jogado: texto salvo, Copiar resultado e Voltar (sem tabuleiro).
+func _show_daily_saved(date_str: String) -> void:
+	daily_date = date_str
+	var entry: Dictionary = profile.daily[date_str]
+	_set_overlay_daily(true)
+	overlay_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
+	overlay_title.text = "Desafio #%d · já jogado hoje" % DailyCalendar.challenge_number(date_str)
+	overlay_text.text = str(entry["text"])
+	overlay.visible = true
+
+
+## DESAFIO §7: make_result -> record_attempt -> salva ANTES da animação -> anima.
+func _resolve_daily() -> void:
+	busy = true
+	_refresh()
+	var result: Dictionary = Daily.make_result(level, board.placements)
+	daily_attempt = Daily.record_attempt(profile, daily_date, result)
+	_save()
+	board.reset_enemies()
+	await _animate(result["events"])
+	busy = false
+	_refresh()
+	_show_daily_result(result)
+
+
+func _show_daily_result(result: Dictionary) -> void:
+	_set_overlay_daily(true)
+	var n := DailyCalendar.challenge_number(daily_date)
+	var lines: Array = []
+	if result["win"]:
+		var s := int(result["stars"])
+		overlay_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
+		overlay_title.text = "★".repeat(s) + "☆".repeat(3 - s)
+		lines.append("Desafio #%d vencido!" % n)
+	else:
+		var alive: Array = result["alive"]
+		overlay_title.add_theme_color_override("font_color", Color(1, 0.5, 0.45))
+		overlay_title.text = "Invadiram a vila!"
+		lines.append("Sobrou %d invasor(es) de pé." % alive.size())
+	lines.append("Combo: %d golpes." % int(result["combo"]))
+	var coins := int(daily_attempt.get("coins", 0))
+	if coins > 0:
+		lines.append("+%d moedas" % coins)
+	lines.append("Sequência: %d · Melhor: %d" % [Daily.current_streak(profile, daily_date), profile.best_streak])
+	overlay_text.text = "\n".join(lines)
+	overlay.visible = true
+
+
+## Alterna os botões do painel entre campanha e desafio (e o tamanho do título).
+func _set_overlay_daily(on: bool) -> void:
+	campaign_row.visible = not on
+	daily_row.visible = on
+	overlay_title.add_theme_font_size_override("font_size", 40 if on else 52)
+
+
+func _copy_daily() -> void:
+	var entry: Dictionary = profile.daily.get(daily_date, {})
+	if entry.is_empty():
+		return
+	DisplayServer.clipboard_set(str(entry["text"]))
+	_set_msg("Resultado copiado!")
+
+
+## Voltar: fecha o painel; se o desafio estava aberto, volta à fase da campanha.
+func _leave_daily() -> void:
+	_hide_overlay()
+	_set_overlay_daily(false)
+	if daily_mode:
+		_load_level(level_index)
 
 
 func _open_guardians() -> void:

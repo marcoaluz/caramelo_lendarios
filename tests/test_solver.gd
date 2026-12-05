@@ -1637,3 +1637,18 @@ func test_solve_folha_refeita_da_mae_de_ouro_nao_reaproveita_a_vitoria_de_base()
 	for cell in [Vector2i(3, 4), Vector2i(3, 3)]:
 		ok(not sols.contains(str([bat, g("mae_de_ouro", cell.x, cell.y)])), "solutions não tem a Mãe em %s" % str(cell))
 	ok(_mula_compare(rng, lv, 1, "fixa da otimização 12 (o)") > 1, "fixa da otimização 12 (o) tem vitórias")
+
+
+## P18: Rules.solutions(lv, power, limit) devolve o prefixo de tamanho `limit` da lista completa
+## (mesma ordem), e a lista completa quando limit = 0 ou maior que o total. Em todas as fases do jogo.
+func test_solutions_com_limit_devolve_o_prefixo_da_lista_completa() -> void:
+	var n := 0
+	for lv in LevelLoader.load_game():
+		var full: Array = Rules.solutions(lv, 1)
+		eq(str(Rules.solutions(lv, 1, 0)), str(full), "%s: limit 0 = lista completa" % lv["id"])
+		for k in [1, 2, full.size(), full.size() + 1]:
+			if k < 1:
+				continue
+			eq(str(Rules.solutions(lv, 1, k)), str(full.slice(0, mini(k, full.size()))), "%s: limit %d = prefixo" % [lv["id"], k])
+		n += 1
+	ok(n >= 70, "conferiu as %d fases do jogo" % n)

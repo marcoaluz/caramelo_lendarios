@@ -195,7 +195,7 @@ func test_salvar_e_carregar_devolve_o_mesmo_perfil() -> void:
 	apagar(path)
 
 
-func test_arquivo_salvo_tem_versao_1() -> void:
+func test_arquivo_salvo_tem_versao_2() -> void:
 	var P = prof()
 	if P == null:
 		return
@@ -205,7 +205,7 @@ func test_arquivo_salvo_tem_versao_1() -> void:
 	p.save_to(path)
 	var cf := ConfigFile.new()
 	eq(cf.load(path), OK, "ConfigFile lê o arquivo")
-	eq(cf.get_value("perfil", "versao", -1), 1, "versao=1")
+	eq(cf.get_value("perfil", "versao", -1), 2, "versao=2 (P18: MUDANÇA DE REGRA, DECISOES)")
 	eq(cf.get_value("guardioes", "caramelo", {}).get("desbloqueado"), true, "Caramelo gravado em [guardioes]")
 	apagar(path)
 
@@ -216,16 +216,16 @@ func test_versao_mais_nova_fica_somente_leitura() -> void:
 	var P = prof()
 	if P == null:
 		return
-	var path := ARQ % "v2"
+	var path := ARQ % "v3"
 	apagar(path)
 	var cf := ConfigFile.new()
-	cf.set_value("perfil", "versao", 2)
+	cf.set_value("perfil", "versao", 3)
 	cf.set_value("perfil", "moedas", 999)
 	cf.save(path)
 	var antes := FileAccess.get_file_as_string(path)
 	var res: Dictionary = P.load_from(path, IDS)
 	eq(res.get("ok"), false, "falhou")
-	eq(res.get("error"), "Perfil de versão mais nova (v2); atualize o jogo. Nada será salvo nesta sessão.", "mensagem exata")
+	eq(res.get("error"), "Perfil de versão mais nova (v3); atualize o jogo. Nada será salvo nesta sessão.", "mensagem exata")
 	var q = res.get("profile")
 	ok(q != null, "perfil não nulo")
 	if q != null:
@@ -390,6 +390,141 @@ func test_carregar_v1_tipo_errado_vira_padrao_e_primeira_fase_liberada() -> void
 	ok(q.liberadas.has("p01"), "primeira fase sempre liberada")
 	ok(q.liberadas.has("p02"), "fase lida mantida")
 	ok(q.liberadas.has("xx-99"), "id desconhecido mantido")
+	apagar(path)
+
+
+# --- P18 caso 17: perfil v2 (seção [desafio], PROGRESSAO §9.1-9.3) ---------------
+
+## true se o Profile já tem os 4 campos do desafio; senão registra a falha.
+func tem_v2(p) -> bool:
+	for campo in ["daily", "streak", "best_streak", "daily_last"]:
+		if not (campo in p):
+			ok(false, "Profile sem o campo v2 '%s'" % campo)
+			return false
+	return true
+
+
+func test_perfil_novo_tem_campos_do_desafio_no_padrao() -> void:
+	var P = prof()
+	if P == null:
+		return
+	var p = P.fresh("p01")
+	if not tem_v2(p):
+		return
+	eq(p.daily, {}, "daily vazio")
+	eq(p.streak, 0, "streak 0")
+	eq(p.best_streak, 0, "best_streak 0")
+	eq(p.daily_last, "", "daily_last vazio")
+
+
+func test_v2_salvar_e_carregar_mantem_o_desafio() -> void:
+	var P = prof()
+	if P == null:
+		return
+	var path := ARQ % "v2_desafio"
+	apagar(path)
+	var p = P.fresh("p01")
+	if not tem_v2(p):
+		return
+	p.coins = 40
+	p.daily = {
+		"2027-01-04": {"won": true, "stars": 3, "combo": 2, "text": "Caramelo #4  ★★★  2 guardiões\n🧜🐺"},
+		"2027-01-05": {"won": false, "stars": 0, "combo": 1, "text": "x"},
+	}
+	p.streak = 2
+	p.best_streak = 5
+	p.daily_last = "2027-01-05"
+	eq(p.save_to(path), OK, "salvou")
+	var cf := ConfigFile.new()
+	eq(cf.load(path), OK, "ConfigFile lê o arquivo")
+	eq(cf.get_value("desafio", "sequencia", -1), 2, "[desafio] sequencia")
+	eq(cf.get_value("desafio", "melhor_sequencia", -1), 5, "[desafio] melhor_sequencia")
+	eq(cf.get_value("desafio", "ultimo_dia", "?"), "2027-01-05", "[desafio] ultimo_dia")
+	var dias: Variant = cf.get_value("desafio", "dias", null)
+	ok(dias is Dictionary and (dias as Dictionary).has("2027-01-04"), "[desafio] dias com a data")
+	if dias is Dictionary and (dias as Dictionary).has("2027-01-04"):
+		eq((dias as Dictionary)["2027-01-04"], {"venceu": true, "estrelas": 3, "combo": 2, "texto": "Caramelo #4  ★★★  2 guardiões\n🧜🐺"}, "nomes das chaves no arquivo")
+	var res: Dictionary = P.load_from(path, IDS)
+	eq(res.get("ok"), true, "carregou")
+	eq(res.get("migrated"), false, "não é migração")
+	var q = res.get("profile")
+	ok(q != null, "perfil não nulo")
+	if q != null:
+		eq(q.to_dict(), p.to_dict(), "ida e volta sem perda")
+		eq(q.daily, p.daily, "daily")
+		eq(q.streak, 2, "streak")
+		eq(q.best_streak, 5, "best_streak")
+		eq(q.daily_last, "2027-01-05", "daily_last")
+	apagar(path)
+
+
+func test_v1_carrega_com_desafio_no_padrao() -> void:
+	var P = prof()
+	if P == null:
+		return
+	var path := ARQ % "v1_para_v2"
+	apagar(path)
+	var cf := ConfigFile.new()
+	_v1_basico(cf)
+	cf.save(path)
+	var antes := FileAccess.get_file_as_string(path)
+	var res: Dictionary = P.load_from(path, IDS)
+	eq(res.get("ok"), true, "v1 carrega")
+	eq(res.get("error"), "", "sem erro")
+	eq(res.get("migrated"), false, "migração v1 -> v2 é silenciosa")
+	var q = res.get("profile")
+	if q == null:
+		ok(false, "perfil nulo")
+		apagar(path)
+		return
+	if not tem_v2(q):
+		apagar(path)
+		return
+	eq(q.coins, 10, "seções comuns lidas")
+	eq(q.daily, {}, "daily padrão")
+	eq(q.streak, 0, "streak padrão")
+	eq(q.best_streak, 0, "best_streak padrão")
+	eq(q.daily_last, "", "daily_last padrão")
+	eq(FileAccess.get_file_as_string(path), antes, "load_from não regrava o arquivo")
+	apagar(path)
+
+
+func test_v2_satura_valores_ruins_do_desafio() -> void:
+	var P = prof()
+	if P == null:
+		return
+	var path := ARQ % "v2_ruim"
+	apagar(path)
+	var cf := ConfigFile.new()
+	_v1_basico(cf)
+	cf.set_value("perfil", "versao", 2)
+	cf.set_value("desafio", "sequencia", 4)
+	cf.set_value("desafio", "melhor_sequencia", 6)
+	cf.set_value("desafio", "ultimo_dia", "x")
+	cf.set_value("desafio", "dias", {
+		"2027-01-04": {"venceu": true, "estrelas": 7, "combo": 2, "texto": "t"},
+		"2027-02-30": {"venceu": true, "estrelas": 3, "combo": 1, "texto": "t"},
+	})
+	cf.save(path)
+	var res: Dictionary = P.load_from(path, IDS)
+	eq(res.get("ok"), true, "v2 com valores ruins ainda carrega")
+	var q = res.get("profile")
+	if q == null:
+		ok(false, "perfil nulo")
+		apagar(path)
+		return
+	if not tem_v2(q):
+		apagar(path)
+		return
+	eq(q.daily.size(), 1, "data inválida descartada")
+	ok(not q.daily.has("2027-02-30"), "chave 2027-02-30 descartada")
+	var e: Dictionary = q.daily.get("2027-01-04", {})
+	eq(e.get("stars"), 3, "estrelas 7 -> 3")
+	eq(e.get("won"), true, "venceu lido")
+	eq(e.get("combo"), 2, "combo lido")
+	eq(q.daily_last, "", "ultimo_dia 'x' -> \"\"")
+	eq(q.streak, 0, "ultimo_dia inválido zera a sequência")
+	eq(q.best_streak, 6, "melhor_sequencia mantida")
 	apagar(path)
 
 

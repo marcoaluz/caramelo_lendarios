@@ -1,10 +1,11 @@
 class_name Profile
 extends RefCounted
 ## Perfil do jogador (docs/PROGRESSAO.md §5-9). Modelo + arquivo user://perfil.cfg
-## (ConfigFile, versão 1) + migração do progresso.cfg legado ("v0"). Sem Node e sem cena.
+## (ConfigFile, versão 2) + migração do progresso.cfg legado ("v0"). Sem Node e sem cena.
 
 const Econ = preload("res://scripts/progress/economy.gd")
 const GuardianData = preload("res://scripts/data/guardians.gd")
+const Calendar = preload("res://scripts/daily/calendar.gd")
 
 const DEFAULT_PATH := "user://perfil.cfg"
 const LEGACY_PATH := "user://progresso.cfg"
@@ -23,6 +24,11 @@ var liberadas: Array = []
 var stars: Dictionary = {}
 var gold: Dictionary = {}
 var guardians: Dictionary = {}
+# PROGRESSAO §9.1 (P18): Desafio do Dia.
+var daily: Dictionary = {}
+var streak: int = 0
+var best_streak: int = 0
+var daily_last: String = ""
 var read_only: bool = false
 
 
@@ -40,6 +46,8 @@ func to_dict() -> Dictionary:
 		"coins": coins, "mode": mode, "test_power": test_power, "evolution": evolution,
 		"liberadas": liberadas.duplicate(), "stars": stars.duplicate(), "gold": gold.duplicate(),
 		"guardians": guardians.duplicate(true),
+		"daily": daily.duplicate(true), "streak": streak, "best_streak": best_streak,
+		"daily_last": daily_last,
 	}
 
 
@@ -113,7 +121,20 @@ func save_to(path: String) -> Error:
 			"desbloqueado": bool(gd["unlocked"]), "nivel": int(gd["level"]),
 			"fragmentos": int(gd["fragments"]), "estrelas": int(gd["stars"]),
 		})
+	_write_daily(cf)
 	return cf.save(path)
+
+
+func _write_daily(cf: ConfigFile) -> void:
+	var days := {}
+	for date in daily:
+		var e: Dictionary = daily[date]
+		days[date] = {"venceu": bool(e["won"]), "estrelas": int(e["stars"]),
+			"combo": int(e["combo"]), "texto": str(e["text"])}
+	cf.set_value("desafio", "sequencia", streak)
+	cf.set_value("desafio", "melhor_sequencia", best_streak)
+	cf.set_value("desafio", "ultimo_dia", daily_last)
+	cf.set_value("desafio", "dias", days)
 
 
 ## PROGRESSAO §9.3: só lê. {"ok", "profile" (nunca nulo), "error", "migrated"}.
@@ -138,7 +159,52 @@ static func load_from(path: String, level_ids: Array, legacy_path := LEGACY_PATH
 		var p := fresh(first_id)
 		p.read_only = true
 		return _result(false, p, ERR_NEWER % int(version), false)
-	return _result(true, _from_v1(cf, first_id), "", false)
+	var p := _from_v1(cf, first_id)
+	if int(version) == 1:
+		_migrate_v1_to_v2(p)
+	else:
+		_read_daily(cf, p)
+	return _result(true, p, "", false)
+
+
+## PROGRESSAO §9.3: a v1 não tem [desafio]; campos no padrão (o arquivo vira v2 no save_to).
+static func _migrate_v1_to_v2(p: Profile) -> void:
+	p.daily = {}
+	p.streak = 0
+	p.best_streak = 0
+	p.daily_last = ""
+
+
+## PROGRESSAO §9.2: lê [desafio] saturando valores ruins.
+static func _read_daily(cf: ConfigFile, p: Profile) -> void:
+	var raw: Variant = cf.get_value("desafio", "dias", {})
+	if raw is Dictionary:
+		var d: Dictionary = raw
+		for k in d:
+			var entry: Variant = d[k]
+			if k is String and Calendar.is_valid(str(k)) and entry is Dictionary:
+				p.daily[str(k)] = _read_day(entry)
+	p.streak = maxi(0, _int_or(cf.get_value("desafio", "sequencia", 0), 0))
+	p.best_streak = maxi(0, _int_or(cf.get_value("desafio", "melhor_sequencia", 0), 0))
+	var last: Variant = cf.get_value("desafio", "ultimo_dia", "")
+	if last is String and Calendar.is_valid(str(last)):
+		p.daily_last = str(last)
+	else:
+		p.daily_last = ""
+		p.streak = 0
+	p.best_streak = maxi(p.best_streak, p.streak)
+
+
+static func _read_day(raw: Dictionary) -> Dictionary:
+	var won_v: Variant = raw.get("venceu", false)
+	var won: bool = bool(won_v) if won_v is bool else false
+	var stars_n := clampi(_int_or(raw.get("estrelas", 0), 0), 0, 3) if won else 0
+	var text_v: Variant = raw.get("texto", "")
+	return {
+		"won": won, "stars": stars_n,
+		"combo": maxi(0, _int_or(raw.get("combo", 0), 0)),
+		"text": str(text_v) if text_v is String else "",
+	}
 
 
 ## PROGRESSAO §9.3: copia o perfil ruim para `backup_path` (sobrescreve). A interface só
