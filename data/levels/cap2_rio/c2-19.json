@@ -62,6 +62,7 @@
     ],
     "difficulty": 4,
     "teaches": "Quatro guardiões: pegada, latido, fogo no rio e canto contra a lama",
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

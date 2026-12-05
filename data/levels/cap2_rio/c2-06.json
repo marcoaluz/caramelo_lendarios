@@ -51,6 +51,7 @@
     ],
     "difficulty": 3,
     "teaches": "Na água suja o empurrão não vira afogamento: latido e golpe colado somam 2",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   }
 }

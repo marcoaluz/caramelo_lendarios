@@ -44,7 +44,8 @@
     ],
     "difficulty": 1,
     "teaches": "O Galafuz acerta quem está em qualquer rio do mapa, mesmo longe dele",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   },
   "tutorial": true
 }

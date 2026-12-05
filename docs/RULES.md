@@ -4,7 +4,7 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.9 (P15: Mãe-de-Ouro e evento `gold` detalhados; P14: Mula sem Cabeça e fogo detalhados, Influencer precisado; P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
+Versão: 1.10 (P17: Poder por guardião vindo do perfil, estrelas só dos posicionados, `meta.recommended_power` redefinido, regra de qualidade 10.6; meta-jogo em `docs/PROGRESSAO.md`; P15: Mãe-de-Ouro e evento `gold` detalhados; P14: Mula sem Cabeça e fogo detalhados, Influencer precisado; P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
 Fora do escopo v1: arte, loja, chefes (ver P21), guardiões de temporada
 (Loira, Homem do Saco, Chupa-cabra, Cuca, ET de Varginha).
 
@@ -100,6 +100,12 @@ não o número global. Curupira mostra "P".
 ### 3.3 Dano
 
 - **Dano de guardião** = multiplicador × Poder do guardião (Poder 1–3; Nv1 = solução pura).
+- **Poder**: número único (vale para todos) ou Dictionary por id de guardião
+  (`{"caramelo": 2}`; id ausente = 1). Cada guardião usa só o seu Poder: o Poder de um nunca
+  muda o dano de outro. De onde vem (`docs/PROGRESSAO.md` §8): modo Teste = número fixo 1–3;
+  modo Progressão com evolução desligada = 1; com evolução ligada = Poder do nível de cada
+  guardião desbloqueado (Nv 1–9 → 1, 10–19 → 2, 20–30 → 3); guardião bloqueado
+  ("emprestado") = 1. A resolução não sabe de nível, perfil nem modo: só recebe o Poder.
 - **Dano de ambiente** é sempre **1**, independente do Poder: Bateu, Tonto, Queimou.
 - Invasor com vida ≤ 0 é **derrotado na hora**: sai do grid e libera a casa.
 - **Escudo** (do Influencer) absorve 1 ponto do próximo dano de qualquer origem e some.
@@ -506,8 +512,10 @@ passivo (nada na fase 0). É a **finalizadora**: só acerta quem já está fraco
    casa. Sem derrota (escudo segurou, ou sobrou vida): sem `gold`. Derrotas causadas por
    **outros** guardiões ou por dano de ambiente (Bateu, Tonto, Queimou) **nunca** geram
    `gold`, mesmo na mesma resolução; como ela não move ninguém, toda derrota durante a ação
-   dela é dela. O `gold` é só um sinal para o meta-jogo (moedas extras, fora do escopo v1):
-   não muda vitória, estrelas, solucionador nem regras de qualidade, e não tem valor.
+   dela é dela. O `gold` é só um sinal para o meta-jogo: não muda vitória, estrelas,
+   solucionador nem regras de qualidade. No meta-jogo vale **5 moedas por `gold` novo** na
+   fase (acima do recorde de ouro dela, só em vitória no modo Progressão;
+   `docs/PROGRESSAO.md` §4).
 7. **Não acerta**: drone (5.3; nada, sem evento, mesmo com vida 1), guardiões (nenhum
    guardião fere guardião; a casa de guardião na Área só não tem efeito), invasor a 3 casas
    ou mais (Chebyshev). Não move ninguém (sem `move`, `firm`, Bateu, `splash`), não deixa
@@ -747,8 +755,20 @@ na fase 0).
 ## 7. Estrelas
 
 - ★ vencer.
-- ★★ vencer com todos os guardiões em Poder 1.
+- ★★ vencer com todos os guardiões **posicionados** em Poder 1.
 - ★★★ Poder 1 e número de guardiões ≤ `par` da fase.
+
+Detalhes:
+1. Qualquer guardião posicionado com Poder > 1 → **no máximo ★**, qualquer que seja o número
+   de guardiões. Guardião da mão que não foi posicionado não conta (evoluído e não usado não
+   tira estrela).
+2. `Rules.stars(win, power, used, par)` não muda: com Dictionary, olha todas as chaves que
+   recebe. Quem chama passa só os tipos posicionados (`Economy.power_in_use`,
+   `docs/PROGRESSAO.md` §8); com número, o próprio número.
+3. Modo Progressão com evolução desligada joga tudo em Poder 1: as 3★ continuam possíveis
+   para quem evoluiu guardiões. Modo Teste mostra as estrelas mas não grava nada.
+4. Estrelas de **guardião** (1–5★, `docs/PROGRESSAO.md` §9) são outra coisa e não mudam
+   nada aqui.
 
 ## 8. Eventos (contrato entre regras e interface)
 
@@ -803,6 +823,9 @@ interface o lê da fase.
 ```
 
 `meta` é preenchido pelas ferramentas (`validate_levels`), nunca à mão.
+`meta.recommended_power` (P17) = menor Poder P ∈ {1, 2, 3} em que a fase tem alguma vitória
+(`0` se nenhum); pela regra 10.1 é 1 em toda fase válida. `meta.boost_power` = menor P com
+vitórias ≥ 5× as de Poder 1 (senão 1): só informativo (era o antigo `recommended_power`).
 `period` é opcional (`"dia"` ou `"noite"`; ausente = `"dia"`; outro valor recusa a fase,
 seção 6). As demais chaves do exemplo, menos `margin_cap` e `meta`, são obrigatórias.
 Símbolos do mapa: `. ~ # =`. Invasores podem começar em Mata, Rio ou Trilha; nunca em Pedra.
@@ -815,3 +838,13 @@ Símbolos do mapa: `. ~ # =`. Invasores podem começar em Mata, Rio ou Trilha; n
 4. **Teto de margem**: vitórias em Poder 2 ≤ `margin_cap` × vitórias em Poder 1
    (padrão 25), e Poder 2 economiza no máximo 1 guardião.
 5. Toda fase ensina ou combina algo, descrito em `meta.teaches`.
+6. **Jogador sem gastar** (P17, só fases do jogo, não sandbox): `meta.recommended_power` ≤ o
+   menor Poder que o "jogador sem gastar" tem entre os guardiões da mão ao chegar à fase
+   (simulação exata em `docs/PROGRESSAO.md` §10). Junto com a regra 1, garante o GDD: quem não
+   paga consegue 3★ em todas as fases com Poder 1.
+   **Hoje esta regra é redundante** com as regras 1 e 2: enquanto as 3★ exigirem Poder 1 em
+   todo guardião posicionado (seção 7) e toda fase precisar de solução em Poder 1,
+   `recommended_power` é 1 em toda fase que passa na regra 1 e a regra 6 nunca reprova sozinha.
+   Ela só passa a valer quando alguma fase puder exigir Poder > 1 (ex.: chefes, P21). O
+   validador mostra à parte, só como informação, quantas fases têm `meta.boost_power` acima do
+   Poder de quem não gasta (`docs/PROGRESSAO.md` §11.6).

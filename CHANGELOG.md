@@ -1,5 +1,14 @@
 # Changelog
 
+## P17 — Poder por guardião e progressão (sem loja) (2026-12-05)
+- `docs/PROGRESSAO.md` novo: curva Nv1–30 (Poder 1 em 1–9, 2 em 10–19, 3 em 20–30), custo 25×n, recompensa só pelo que é novo (10 moedas por estrela nova, 1 fragmento por estrela nova por tipo usado, 5 moedas por gold acima do recorde), desbloqueio por capítulo e por 10 fragmentos; guardião bloqueado entra emprestado em Poder 1; botão Evolução (desligado por padrão); modo Teste (Nv fixo, só consulta na tela Guardiões)
+- RULES v1.10: `meta.recommended_power` redefinido (menor Poder com vitória) e `boost_power` (definição antiga, só informa); §10.6 jogador sem gastar, que hoje é redundante com 10.1/10.2 e passa a valer quando uma fase puder exigir Poder > 1
+- Código: `scripts/progress/economy.gd` (Economy, puro), `scripts/progress/profile.gd` (Profile, `user://perfil.cfg` v1, migração do `progresso.cfg` v0, backup), `scripts/guardians_screen.gd` (tela Guardiões), `scripts/main.gd` (modos, recompensas, evolução); `tools/validate_levels.gd` imprime "Jogador sem gastar" e "Poder que facilita"; meta regravado (`boost_power`) nas 89 fases
+- `tools/playtest.gd`: `all` = 89 fases no modo Progressão com perfil isolado; `tools/check_all.sh` filtro mostra PODER/SEM 3
+- Testes: `tests/test_economia.gd`, `tests/test_perfil.gd`, `tests/test_perfil_backup.gd`; total de 503 testes verdes
+- Gate `tools/check_all.sh` com `GATE: OK`; playtest all 89/89; revisor `APROVADO` (9 pontos não bloqueantes corrigidos depois)
+- Pendente de confirmação pelo Marco: a decisão sobre `recommended_power` (torna a 10.6 redundante hoje)
+
 ## P16 — 20 fases do Capítulo 3 (O Interior) (2026-12-05)
 - 20 fases em `data/levels/cap3_interior/` (c3-01 a c3-20), com plano e tabela em `docs/capitulos/cap3.md`; os 12 guardiões aparecem, Influencer em 6 fases, 10 fases noturnas
 - Requisitos: queimou decisivo em 5 fases, escudo em 6 e Mãe-de-Ouro finalizando em 6; curva do par de 1,6 a 3,4 por bloco; prova final c3-20 "Prova do Interior"

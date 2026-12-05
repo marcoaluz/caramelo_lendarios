@@ -38,7 +38,8 @@
     "difficulty": 1,
     "teaches": "A Mula acerta toda a linha dela, até por cima do rio",
     "solutions_nv1": 2,
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   },
   "tutorial": true
 }

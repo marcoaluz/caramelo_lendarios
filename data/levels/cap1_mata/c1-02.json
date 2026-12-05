@@ -40,6 +40,7 @@
     ],
     "difficulty": 1,
     "teaches": "Empurrão contra pedra dá Bateu e derruba o grileiro",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   }
 }

@@ -44,6 +44,7 @@
   "meta": {
     "teaches": "todos os guardiões e invasores juntos",
     "solutions_nv1": 2,
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

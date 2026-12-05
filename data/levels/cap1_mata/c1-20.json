@@ -56,6 +56,7 @@
     ],
     "difficulty": 5,
     "teaches": "Prova final: empurrão, ricochete, diagonal, trilha e trator juntos",
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

@@ -39,7 +39,8 @@
     ],
     "difficulty": 1,
     "teaches": "O latido empurra e acerta todos na linha",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   },
   "tutorial": true
 }

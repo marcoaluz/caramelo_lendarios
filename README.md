@@ -105,10 +105,10 @@ godot --path . --rendering-method gl_compatibility --script res://tools/playtest
 # Pelo wrapper (recomendado): gerar candidatas do Capítulo 1
 bash tools/godot.sh generate cap1 [--only c1-07[,c1-08]] [--tries N] [--seconds S] [--keep K] [--seed B]
 
-# Jogar as 20 fases do Capítulo 1 pela interface (~87 s; `playtest all` não inclui o cap1)
+# Jogar as 20 fases do Capítulo 1 pela interface (~87 s)
 bash tools/godot.sh playtest cap1
 
-# Jogar as 20 fases do Capítulo 2 pela interface (`playtest all` não inclui o cap2)
+# Jogar as 20 fases do Capítulo 2 pela interface
 bash tools/godot.sh playtest cap2
 ```
 

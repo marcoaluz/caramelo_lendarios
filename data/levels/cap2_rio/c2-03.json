@@ -51,6 +51,7 @@
     ],
     "difficulty": 2,
     "teaches": "Dividir alvos: o Saci pega as diagonais e a Iara cuida da água",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   }
 }

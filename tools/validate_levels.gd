@@ -2,12 +2,16 @@ extends SceneTree
 ## Valida todas as fases de todos os capítulos (data/levels/*, exceto pastas "_").
 ## Aplica as regras 1 a 4 da RULES seção 10 (fases tutorial são isentas das regras 3 e 4).
 ## Uso: bash tools/godot.sh validate [-- --write-meta]
-##   --write-meta grava meta.solutions_nv1 e meta.recommended_power nos JSON.
+##   --write-meta grava meta.solutions_nv1, meta.recommended_power e meta.boost_power nos JSON.
+## Depois das fases, checa o "jogador sem gastar" nas fases do jogo (RULES 10.6, PROGRESSAO §11).
 
 const Rules = preload("res://scripts/rules.gd")
+const Econ = preload("res://scripts/progress/economy.gd")
 
 const MAX_SOLUTIONS := 6          # RULES 10.3
-const POWER_GAIN := 5             # recommended_power: vitórias >= 5x as do Poder 1
+const POWER_GAIN := 5             # boost_power: vitórias >= 5x as do Poder 1
+
+var _solved := {}                 # path -> {"r1", "recommended", "boost"} da varredura
 
 
 func _init() -> void:
@@ -22,6 +26,8 @@ func _init() -> void:
 			continue
 		if not _check(lv, write_meta):
 			ok = false
+	if not _check_free_player():
+		ok = false
 	print("%d fases." % n)
 	print("RESULTADO: ", "TODAS OK" if ok else "HA PROBLEMAS")
 	quit(0 if ok else 1)
@@ -40,6 +46,9 @@ func _check(lv: Dictionary, write_meta: bool) -> bool:
 	var r2 := Rules.solve(lv, 2)
 	var wins1 := _total(r1)
 	var wins2 := _total(r2)
+	var recommended := _recommended(lv, r1, r2)
+	var boost := _boost(lv, wins1, wins2)
+	_solved[lv["path"]] = {"r1": r1, "recommended": recommended, "boost": boost}
 	var tutorial: bool = lv["tutorial"]
 	var tags: Array = []
 	var declared: int = lv["par"]
@@ -66,18 +75,90 @@ func _check(lv: Dictionary, write_meta: bool) -> bool:
 		"[OK]" if tags.is_empty() else " ".join(tags.map(func(t): return "[" + t + "]")),
 		Time.get_ticks_msec() - t0])
 	if write_meta:
-		_write_meta(lv, r1, wins1, wins2)
+		_write_meta(lv, r1, recommended, boost)
 	return tags.is_empty()
 
 
-func _write_meta(lv: Dictionary, r1: Dictionary, wins1: int, wins2: int) -> void:
-	var recommended := 1
+## RULES 9 / PROGRESSAO §11.1: menor Poder com alguma vitória (0 se nenhum).
+func _recommended(lv: Dictionary, r1: Dictionary, r2: Dictionary) -> int:
+	if int(r1["par"]) != -1:
+		return 1
+	if int(r2["par"]) != -1:
+		return 2
+	if int(Rules.solve(lv, 3)["par"]) != -1:
+		return 3
+	return 0
+
+
+## PROGRESSAO §11.2: menor Poder com vitórias >= 5x as do Poder 1; senão 1 (só informa).
+func _boost(lv: Dictionary, wins1: int, wins2: int) -> int:
 	if wins1 > 0 and wins2 >= POWER_GAIN * wins1:
-		recommended = 2
-	elif wins1 > 0:
-		var wins3 := _total(Rules.solve(lv, 3))
-		if wins3 >= POWER_GAIN * wins1:
-			recommended = 3
+		return 2
+	if wins1 > 0 and _total(Rules.solve(lv, 3)) >= POWER_GAIN * wins1:
+		return 3
+	return 1
+
+
+## RULES 10.6 / PROGRESSAO §11.4-5: só as fases do jogo (sandbox fica fora).
+func _check_free_player() -> bool:
+	var levels := LevelLoader.load_game()
+	var entries: Array = []
+	var recommended := {}
+	var boost := {}
+	for i in levels.size():
+		var lv: Dictionary = levels[i]
+		var info: Dictionary = _solved.get(lv["path"], {})
+		var r1: Dictionary = info["r1"] if info.has("r1") else Rules.solve(lv, 1)
+		var ex: Array = r1["example"]
+		# fase fora da varredura (path diferente): calcula aqui, nunca aprova por padrão
+		if info.has("recommended"):
+			recommended[lv["id"]] = int(info["recommended"])
+			boost[lv["id"]] = int(info["boost"])
+		else:
+			var r2 := Rules.solve(lv, 2)
+			recommended[lv["id"]] = _recommended(lv, r1, r2)
+			boost[lv["id"]] = _boost(lv, _total(r1), _total(r2))
+		var gold := 0
+		if not ex.is_empty():
+			gold = Econ.gold_count(Rules.resolve(lv, ex, 1)["events"])
+		var last: bool = i == levels.size() - 1 or int(levels[i + 1]["book"]) != int(lv["book"])
+		entries.append({
+			"id": lv["id"], "book": int(lv["book"]), "last_of_book": last,
+			"hand": lv["hand"], "par": int(lv["par"]), "example": ex, "gold": gold,
+		})
+	var rows: Array = Econ.simulate_free_player(entries)
+	var failures: Array = Econ.free_player_failures(rows, recommended)
+	for f in failures:  # PROGRESSAO §11.4: depois da última linha de fase
+		print("Fase %s  [%s]" % [f["id"], f["tag"]])
+	print(_free_player_summary(rows))
+	var above: Array = Econ.boost_above_free(rows, boost)  # PROGRESSAO §11.6, só informa
+	if above.is_empty():
+		print("Poder que facilita acima de quem não gasta: 0 fases.")
+	else:
+		print("Poder que facilita acima de quem não gasta: %d fases (%s)." % [above.size(), " ".join(above)])
+	return failures.is_empty()
+
+
+func _free_player_summary(rows: Array) -> String:
+	var three := 0
+	var power2 := "nunca"
+	for r in rows:
+		var row: Dictionary = r
+		if bool(row["three_stars"]):
+			three += 1
+		var lvls: Dictionary = row["levels"]
+		if power2 == "nunca" and Econ.power_for_level(int(lvls["caramelo"])) >= 2:
+			power2 = str(row["id"])
+	var end_level := 1
+	if not rows.is_empty():
+		var last: Dictionary = rows[-1]
+		var lvls_end: Dictionary = last["levels"]
+		end_level = int(lvls_end["caramelo"])
+	return "Jogador sem gastar: 3★ em %d/%d fases; Caramelo Nv%d (Poder %d) no fim; Poder 2 a partir de %s." % [
+		three, rows.size(), end_level, Econ.power_for_level(end_level), power2]
+
+
+func _write_meta(lv: Dictionary, r1: Dictionary, recommended: int, boost: int) -> void:
 	var path: String = lv["path"]
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not raw is Dictionary:
@@ -86,6 +167,7 @@ func _write_meta(lv: Dictionary, r1: Dictionary, wins1: int, wins2: int) -> void
 	var meta: Dictionary = data.get("meta", {})
 	meta["solutions_nv1"] = r1["count"]
 	meta["recommended_power"] = recommended
+	meta["boost_power"] = boost
 	data["meta"] = meta
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:

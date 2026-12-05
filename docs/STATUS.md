@@ -31,7 +31,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 - [x] P16 — 20 fases do Capítulo 3 · depende: P12, P13, P15 — concluído 2026-12-05
 
 ## Fase E — Sistemas
-- [ ] P17 — Poder por guardião e progressão (sem loja) · depende: P16
+- [x] P17 — Poder por guardião e progressão (sem loja) · depende: P16 — concluído 2026-12-05
 - [ ] P18 — Desafio do Dia (offline) · depende: P17
 - [ ] P19 — Interface funcional completa (sem arte) · depende: P18
 
@@ -156,5 +156,11 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 | qa-runner/gate (com playtest) | Haiku | padrão |
 | revisor | Opus | padrão |
 | dev-gdscript (correções nas ferramentas) | Haiku | desceu: mecânico |
+| designer-regras (spec + 2 retomadas na mesma instância) | Opus | padrão |
+| test-writer (2 rodadas, mesma instância) | Sonnet | padrão |
+| dev-gdscript (motor, interface, correções — mesma instância) | Sonnet | padrão |
+| solver-engineer | — | não chamado: recommended_power novo reaproveita o Poder 1 do validador |
+| qa-runner/gate (2x, com playtest) | Haiku | padrão |
+| revisor | Opus | padrão |
 
 (designer-regras e test-writer iniciais foram feitos em sessão anterior, commit "as".)

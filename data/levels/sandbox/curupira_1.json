@@ -28,7 +28,8 @@
   "tutorial": true,
   "meta": {
     "solutions_nv1": 50,
-    "recommended_power": 2,
-    "teaches": "a pegada do Curupira e um muro: o invasor empurrado nela leva Tonto"
+    "recommended_power": 1,
+    "teaches": "a pegada do Curupira e um muro: o invasor empurrado nela leva Tonto",
+    "boost_power": 2
   }
 }

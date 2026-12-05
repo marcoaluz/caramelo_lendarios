@@ -38,7 +38,8 @@
     "difficulty": 1,
     "teaches": "À noite o Lobisomem bate triplo em todas as 8 casas em volta",
     "solutions_nv1": 1,
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   },
   "tutorial": true
 }

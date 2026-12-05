@@ -45,7 +45,8 @@
     ],
     "difficulty": 1,
     "teaches": "A Iara afoga (2 de dano) quem está no rio e acerta quem está colado nela",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   },
   "tutorial": true
 }

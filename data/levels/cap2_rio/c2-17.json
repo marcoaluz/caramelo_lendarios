@@ -62,6 +62,7 @@
     ],
     "difficulty": 4,
     "teaches": "Cobra puxa e aperta, Saci derruba o drone e a Iara lida com água limpa e suja",
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   }
 }

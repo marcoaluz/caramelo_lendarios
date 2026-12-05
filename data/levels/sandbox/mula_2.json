@@ -33,6 +33,7 @@
   "meta": {
     "teaches": "o Turista deslizando atravessa o fogo da Mula e se queima no caminho",
     "solutions_nv1": 2,
-    "recommended_power": 2
+    "recommended_power": 1,
+    "boost_power": 2
   }
 }

@@ -33,6 +33,7 @@
   "meta": {
     "teaches": "o Boitatá queima toda a trilha ligada a ele",
     "solutions_nv1": 11,
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   }
 }

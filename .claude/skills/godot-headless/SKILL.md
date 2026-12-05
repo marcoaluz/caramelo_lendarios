@@ -17,7 +17,7 @@ Sempre use o wrapper `tools/godot.sh`. Ele acha o executável na variável `GODO
 | `bash tools/godot.sh margin [all\|<id>]` | Vitórias em Poder 1/2/3 por fase |
 | `bash tools/godot.sh check <id\|caminho>` | Lista todas as soluções de uma fase (ex.: `p05`) |
 | `bash tools/godot.sh generate cap1 [--only c1-07,c1-08] [--tries N] [--seconds S] [--keep K] [--seed B]` | Gera candidatas das specs de `docs/capitulos/cap1.md` e grava cada uma na hora em `data/levels/_candidatas/<id>_<tentativa>.json` (determinístico; `--seconds` é por fase; detalhes no cabeçalho de `tools/generate_levels.gd`). `generate <slot>` ainda roda as specs do protótipo |
-| `bash tools/godot.sh playtest <id\|all\|cap0\|cap1> <pasta>` | Joga pela interface e salva PNGs (abre janela). `all` = cap0 + sandbox; `cap1` = as 20 fases de cap1_mata (~90 s); id avulso (`c1-05`) funciona |
+| `bash tools/godot.sh playtest <id\|all\|cap0\|cap1> <pasta>` | Joga pela interface e salva PNGs (abre janela). `all` = as 70 fases do jogo (cap0–cap3) + sandbox (89 fases), no modo Progressão com perfil isolado `user://playtest_perfil.cfg` (apagado no fim); `cap1` = as 20 fases de cap1_mata (~90 s); id avulso (`c1-05`) funciona |
 | `bash tools/check_all.sh` | **Gate completo**: import + testes + validate + margem. Termina com `GATE: OK` ou `GATE: FALHOU` |
 
 No Windows, configure uma vez (Git Bash): `export GODOT="/c/Godot/Godot_v4.7-stable_win64_console.exe"`

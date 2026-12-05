@@ -38,6 +38,7 @@
   "meta": {
     "teaches": "derrubar o Influencer primeiro tira os escudos dos vizinhos (a Mula age antes de todos)",
     "solutions_nv1": 5,
-    "recommended_power": 1
+    "recommended_power": 1,
+    "boost_power": 1
   }
 }
