@@ -1,0 +1,44 @@
+{
+  "id": "c3-07",
+  "chapter": 3,
+  "name": "Selfie na fogueira",
+  "hint": "O Turista escorrega quando é empurrado. Faça ele deslizar pelo fogo.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    ".....#",
+    "......",
+    "......",
+    "...#.."
+  ],
+  "enemies": [
+    {
+      "type": "turista",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "mula",
+    "caramelo"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 2,
+    "teaches": "O Turista desliza pelo fogo e queima",
+    "solutions_nv1": 2,
+    "recommended_power": 2
+  }
+}

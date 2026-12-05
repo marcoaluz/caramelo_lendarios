@@ -37,10 +37,18 @@ extends SceneTree
 ## `river`), water_blobs [min,max] (manchas separadas; padrão 1), enemies_on_river
 ## [min,max] (quantos invasores COMEÇAM no rio; sem a chave, nenhum), river_types (tipos
 ## que podem começar no rio; padrão: todos menos o trator), teaches (vai para meta.teaches).
+## P16: period ("dia" ou "noite"; padrão "dia"; vai para a fase sorteada e para o arquivo:
+## o solucionador lê o período da fase, então as exigências e a margem já valem à noite).
+## P16: plan (lista [tipo, x, y, dir] com a mão inteira): no modo construtivo, usa SEMPRE esse
+## posicionamento no lugar dos PLACEMENT_DRAWS sorteados (pedras, trilha e rio não caem nas
+## casas dele). Serve para fases em que a ideia exige geometria rara (ex.: latido cruzando o
+## fogo da Mula com 4 guardiões). Só muda o sorteio: os passos 2–5 decidem igual, e a fase
+## aceita pode ter outras soluções (todas contadas pelo solucionador).
 ##
 ## need_events: qualquer `kind` de evento com invasor (`pull`, `dirty`, `charm`, `drown`...),
 ## com `:tipo` opcional (`hit:drone`), as derivadas de _features (`pull_hit`, `charm_hit`,
-## `push_drown`, `dirty_move`, `dirty_hit`, `src_<guardião>`...) e a exigência de FASE
+## `push_drown`, `dirty_move`, `dirty_hit`, `src_<guardião>`, `gold_finish`...; P16: `burn`,
+## `shield`, `shield_block`, `shield_lost`, `gold` são kinds com invasor) e a exigência de FASE
 ## `dirt_decides` (o rio sujo decide: trocando cada Garimpeiro por um Grileiro, que tem a
 ## mesma vida e não suja, passam a existir MAIS vitórias em Poder 1; ver _clean_twin).
 ##
@@ -264,6 +272,9 @@ func _run_spec(spec: Dictionary, opts: Dictionary) -> Dictionary:
 	var hs := hand.size()
 	print("")
 	print("=== %s %s  mão=%s  exige=%s" % [id, spec.get("name", ""), hand, spec.get("need_events", [])])
+	if spec.has("plan") and not _same_types(_fixed_plan(spec), hand):
+		print("ERRO: %s: os tipos de `plan` %s não são os da `hand` %s; spec recusada." % [id, spec["plan"], hand])
+		return {"id": id, "hand": hs, "tries": 0, "kept": 0, "ms": 0, "avg_solver_ms": 0.0, "max_solver_ms": 0}
 	var t_start := Time.get_ticks_msec()
 	var limit_ms := float(opts["seconds"]) * 1000.0
 	var reasons := {}
@@ -474,6 +485,8 @@ func _has_need(f: Dictionary, need: String) -> bool:
 ## - `dirty_move`: um rio fica sujo durante as ações (Garimpeiro entrou nele), não na fase 0;
 ## - `dirty_hit`: invasor parado em casa de rio sujo leva `hit` ou `bump` (a solução resolve
 ##   quem a Iara não pode afogar).
+## - `gold_finish` (P16): a Mãe-de-Ouro derrota (`gold`) um invasor que JÁ tinha levado dano
+##   antes na resolução (`hit`, `drown`, `bump`, `tonto` ou `burn`): ela finaliza o ferido.
 ## (Os eventos `ricochet` e `blaze` crus não viram feature: sem acerto eles não ensinam nada.)
 func _features(lv: Dictionary, sol: Array) -> Dictionary:
 	var r := Rules.resolve(lv, sol, 1)
@@ -488,6 +501,7 @@ func _features(lv: Dictionary, sol: Array) -> Dictionary:
 	var moved := {}
 	var pulled := {}
 	var dirt := {}
+	var hurt := {}
 	var ric_open := false
 	var acted := false
 	for ev in r["events"]:
@@ -538,6 +552,12 @@ func _features(lv: Dictionary, sol: Array) -> Dictionary:
 			"bump":
 				if dirt.has(where[ev["id"]]):
 					_feat(f, "dirty_hit", who)
+			"gold":
+				if hurt.has(ev["id"]):
+					_feat(f, "gold_finish", who)
+		# O golpe da própria Mãe-de-Ouro (logo antes do `gold`) não conta como ferida anterior.
+		if kind in ["hit", "drown", "bump", "tonto", "burn"] and ev.has("id") and ev.get("source", "") != "mae_de_ouro":
+			hurt[ev["id"]] = true
 		if who != "":
 			_feat(f, kind, who)
 	return f
@@ -665,6 +685,10 @@ func _random_level(rng: RandomNumberGenerator, spec: Dictionary, construct: bool
 	var grid: Array = []
 	for y in Grid.SIZE:
 		grid.append([".", ".", ".", ".", ".", "."])
+	var fixed := _fixed_plan(spec)
+	# Casas do `plan` ficam reservadas (como Mata) enquanto o mapa é sorteado; liberadas antes dos invasores.
+	for p in fixed:
+		grid[p["cell"].y][p["cell"].x] = "P"
 	# Rio: faixas retas inteiras dentro do mapa.
 	var rl := _range_of(spec.get("river_len", [2, 4]))
 	for _b in int(spec.get("river", 0)):
@@ -673,7 +697,10 @@ func _random_level(rng: RandomNumberGenerator, spec: Dictionary, construct: bool
 		var x := rng.randi_range(0, Grid.SIZE - (n if horizontal else 1))
 		var y := rng.randi_range(0, Grid.SIZE - (1 if horizontal else n))
 		for k in n:
-			grid[y + (0 if horizontal else k)][x + (k if horizontal else 0)] = Grid.RIO
+			var cx: int = x + (k if horizontal else 0)
+			var cy: int = y + (0 if horizontal else k)
+			if grid[cy][cx] != "P":  # casas do `plan` não recebem rio (cabeçalho, P16)
+				grid[cy][cx] = Grid.RIO
 	# Rio em manchas conectadas (P12); só sorteia se a spec tem a chave.
 	if spec.has("water") and not _grow_water(rng, spec, grid):
 		return {}
@@ -696,11 +723,13 @@ func _random_level(rng: RandomNumberGenerator, spec: Dictionary, construct: bool
 			return {}
 		var c: Vector2i = mata.pop_at(rng.randi_range(0, mata.size() - 1))
 		grid[c.y][c.x] = Grid.PEDRA
+	for p in fixed:
+		grid[p["cell"].y][p["cell"].x] = Grid.MATA  # `plan` só com guardiões terrestres
 	var rows: Array = []
 	for y in Grid.SIZE:
 		rows.append("".join(grid[y]))
 	var hand: Array = spec["hand"]
-	var lv := {"id": spec["id"], "name": spec.get("name", "?"), "period": "dia",
+	var lv := {"id": spec["id"], "name": spec.get("name", "?"), "period": String(spec.get("period", "dia")),
 		"map": rows, "enemies": [], "hand": hand.duplicate()}
 	# Modo construtivo: PLACEMENT_DRAWS posicionamentos da mão inteira (Rules.placement_error,
 	# sem invasores ainda); para cada um, ENEMY_DRAWS sorteios de invasores, até ele vencer em
@@ -713,7 +742,11 @@ func _random_level(rng: RandomNumberGenerator, spec: Dictionary, construct: bool
 		return lv
 	var need: Array = spec.get("need_events", [])
 	for _pd in PLACEMENT_DRAWS:
-		var plan := _random_placement(rng, lv, hand)
+		var plan: Array = []
+		if fixed.is_empty():
+			plan = _random_placement(rng, lv, hand)
+		elif _plan_ok(lv, fixed):
+			plan = fixed
 		if plan.is_empty():
 			continue
 		var forbidden := {}
@@ -753,6 +786,41 @@ func _random_level(rng: RandomNumberGenerator, spec: Dictionary, construct: bool
 			if good:
 				return lv
 	return {}
+
+
+## `plan` da spec como posicionamentos ({type, cell, dir}); [] sem a chave.
+func _fixed_plan(spec: Dictionary) -> Array:
+	var out: Array = []
+	for p in spec.get("plan", []):
+		var a: Array = p
+		out.append({"type": String(a[0]), "cell": Vector2i(int(a[1]), int(a[2])), "dir": int(a[3])})
+	return out
+
+
+## O `plan` é um posicionamento válido neste mapa (Rules.placement_error, um a um).
+func _plan_ok(lv: Dictionary, plan: Array) -> bool:
+	var hand: Array = lv["hand"]
+	if not _same_types(plan, hand):
+		return false  # a recusa com mensagem está em _run_spec (uma vez por spec)
+	var placed: Array = []
+	for p in plan:
+		if Rules.placement_error(lv, placed, p["type"], p["cell"]) != "":
+			return false
+		placed.append(p)
+	return true
+
+
+## Os tipos do `plan` e da `hand` são os mesmos (contados, sem ordem).
+func _same_types(plan: Array, hand: Array) -> bool:
+	var a: Array = []
+	for p in plan:
+		a.append(String(p["type"]))
+	var b: Array = []
+	for g in hand:
+		b.append(String(g))
+	a.sort()
+	b.sort()
+	return a == b
 
 
 ## Posicionamento válido da mão inteira (na ordem da mão), casa e direção sorteadas.
@@ -953,7 +1021,7 @@ func _save(spec: Dictionary, lv: Dictionary, res: Dictionary, t: int, base_seed:
 	var id: String = spec["id"]
 	var data := {
 		"id": id, "chapter": int(spec["chapter"]), "name": spec.get("name", id), "hint": "",
-		"period": "dia", "map": lv["map"], "enemies": lv["enemies"], "hand": lv["hand"],
+		"period": String(lv.get("period", "dia")), "map": lv["map"], "enemies": lv["enemies"], "hand": lv["hand"],
 		"par": lv["hand"].size(), "margin_cap": spec.get("margin_cap", 25),
 		"meta": {
 			"solutions_nv1": res["count"], "wins_nv2": res["wins2"], "par_nv2": res["par2"],

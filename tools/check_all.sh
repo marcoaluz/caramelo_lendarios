@@ -14,7 +14,7 @@ step() {  # step <nome> <comando...>
   local out code
   out="$("$@" 2>&1)"; code=$?
   printf '%s\n' "$out" >> "$LOG"
-  printf '%s\n' "$out" | grep -E "TESTES:|FALHOU|RESULTADO:|Fase .*\[(SEM|PAR|MUITAS|MARGEM|ERRO)|SCRIPT ERROR|Parse Error|Failed to load script|^Fase " | head -60
+  printf '%s\n' "$out" | grep -E "TESTES:|FALHOU|RESULTADO:|Fase .*\[(SEM|PAR|MUITAS|MARGEM|ERRO)|SCRIPT ERROR|Parse Error|Failed to load script|^Fase " | grep -v "\[OK\]$"
   if [ $code -ne 0 ]; then echo "--- $name saiu com código $code"; fail=1; fi
   if printf '%s\n' "$out" | grep -qE "SCRIPT ERROR|Parse Error|Failed to load script"; then
     echo "--- $name teve erro de script"; fail=1

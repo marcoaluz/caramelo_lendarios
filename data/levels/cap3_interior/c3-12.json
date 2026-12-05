@@ -1,0 +1,45 @@
+{
+  "id": "c3-12",
+  "chapter": 3,
+  "name": "Brilho do garimpo",
+  "hint": "A Mãe-de-Ouro só acerta quem já está fraco. Deixe o Saci ferir antes.",
+  "period": "dia",
+  "map": [
+    "..#...",
+    ".....#",
+    "......",
+    "......",
+    "......",
+    "..#..."
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 0
+    }
+  ],
+  "hand": [
+    "saci",
+    "mae_de_ouro"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "difficulty": 2,
+    "teaches": "A Mãe-de-Ouro só acerta quem já está fraco",
+    "solutions_nv1": 5,
+    "recommended_power": 2
+  },
+  "tutorial": true
+}

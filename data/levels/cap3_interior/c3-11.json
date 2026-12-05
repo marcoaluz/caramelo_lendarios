@@ -1,0 +1,44 @@
+{
+  "id": "c3-11",
+  "chapter": 3,
+  "name": "Live da madrugada",
+  "hint": "Escudo segura 1 até do golpe triplo. O Saci ajuda a abrir caminho.",
+  "period": "noite",
+  "map": [
+    "......",
+    ".#....",
+    "....#.",
+    "......",
+    "......",
+    ".#...."
+  ],
+  "enemies": [
+    {
+      "type": "influencer",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "type": "trator",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 0
+    }
+  ],
+  "hand": [
+    "saci",
+    "lobisomem"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 3,
+    "teaches": "Nem o golpe triplo passa inteiro pelo escudo",
+    "solutions_nv1": 2,
+    "recommended_power": 2
+  }
+}

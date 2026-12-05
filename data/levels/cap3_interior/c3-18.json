@@ -1,0 +1,50 @@
+{
+  "id": "c3-18",
+  "chapter": 3,
+  "name": "Trilha da Mula",
+  "hint": "O Turista escorrega pelo fogo da Mula. A trilha queima com o Boitatá.",
+  "period": "noite",
+  "map": [
+    "..===.",
+    "..=.#.",
+    "..=...",
+    "......",
+    ".....#",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "turista",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "type": "trator",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 0
+    }
+  ],
+  "hand": [
+    "mula",
+    "caramelo",
+    "boitata"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 4,
+    "teaches": "Fogo da Mula, latido e trilha em chamas na mesma noite",
+    "solutions_nv1": 4,
+    "recommended_power": 2
+  }
+}

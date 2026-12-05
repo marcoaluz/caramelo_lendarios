@@ -1,0 +1,49 @@
+{
+  "id": "c3-14",
+  "chapter": 3,
+  "name": "Ouro sem filtro",
+  "hint": "A Mula fere a fila inteira. Comece pelo Influencer e deixe o resto para o ouro.",
+  "period": "dia",
+  "map": [
+    "..#...",
+    ".#....",
+    "......",
+    "..#..#",
+    "#.....",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "influencer",
+      "x": 0,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "grileiro",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 2
+    }
+  ],
+  "hand": [
+    "mula",
+    "mae_de_ouro"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 3,
+    "teaches": "A investida derruba o Influencer e fere a fila; a Mãe-de-Ouro fecha",
+    "solutions_nv1": 4,
+    "recommended_power": 2
+  }
+}

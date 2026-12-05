@@ -1,0 +1,44 @@
+{
+  "id": "c3-06",
+  "chapter": 3,
+  "name": "Pisou na brasa",
+  "hint": "Onde a Mula passa, fica fogo. Empurre alguém para dentro dele!",
+  "period": "dia",
+  "map": [
+    ".#....",
+    "......",
+    "......",
+    ".....#",
+    "......",
+    "#....."
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "mula",
+    "caramelo"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 2,
+    "teaches": "Empurrar para o fogo da Mula dá Queimou",
+    "solutions_nv1": 2,
+    "recommended_power": 2
+  }
+}

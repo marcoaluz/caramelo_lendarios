@@ -1,0 +1,56 @@
+{
+  "id": "c3-20",
+  "chapter": 3,
+  "name": "Prova do Interior",
+  "hint": "Prova final: investida, redemoinho, uivo e ouro. Quem tira o escudo? Quem pega o drone?",
+  "period": "noite",
+  "map": [
+    "......",
+    "..#...",
+    "......",
+    "..#...",
+    "....#.",
+    "#.#..."
+  ],
+  "enemies": [
+    {
+      "type": "influencer",
+      "x": 5,
+      "y": 4
+    },
+    {
+      "type": "trator",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "drone",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "type": "grileiro",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "type": "turista",
+      "x": 1,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "mula",
+    "saci",
+    "lobisomem",
+    "mae_de_ouro"
+  ],
+  "par": 4,
+  "margin_cap": 25,
+  "meta": {
+    "difficulty": 5,
+    "teaches": "Prova final: investida, redemoinho, golpe triplo, escudo e ouro juntos",
+    "solutions_nv1": 6,
+    "recommended_power": 2
+  }
+}

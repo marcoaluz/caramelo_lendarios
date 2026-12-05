@@ -1,0 +1,44 @@
+{
+  "id": "c3-01",
+  "chapter": 3,
+  "name": "Lua cheia",
+  "hint": "De noite o Lobisomem bate triplo em todo mundo em volta dele. Ache o meio da turma.",
+  "period": "noite",
+  "map": [
+    "......",
+    "......",
+    "..#...",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "trator",
+      "x": 0,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "lobisomem"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "meta": {
+    "difficulty": 1,
+    "teaches": "À noite o Lobisomem bate triplo em todas as 8 casas em volta",
+    "solutions_nv1": 1,
+    "recommended_power": 1
+  },
+  "tutorial": true
+}

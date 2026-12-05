@@ -1,0 +1,50 @@
+{
+  "id": "c3-08",
+  "chapter": 3,
+  "name": "Brasa ao luar",
+  "hint": "Fogo, latido e lua cheia: cada guardião cuida de uma parte da turma.",
+  "period": "noite",
+  "map": [
+    "#.....",
+    "......",
+    "......",
+    "..#...",
+    "....#.",
+    "..#..."
+  ],
+  "enemies": [
+    {
+      "type": "trator",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "mula",
+    "caramelo",
+    "lobisomem"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 3,
+    "teaches": "Fogo, empurrão e Lobisomem na mesma noite",
+    "solutions_nv1": 2,
+    "recommended_power": 2
+  }
+}

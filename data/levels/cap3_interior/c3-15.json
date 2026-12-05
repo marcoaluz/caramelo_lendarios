@@ -1,0 +1,50 @@
+{
+  "id": "c3-15",
+  "chapter": 3,
+  "name": "Pegada ao luar",
+  "hint": "A pegada deixa Tonto quem tenta passar. Quem fica perto, o Lobisomem resolve.",
+  "period": "noite",
+  "map": [
+    "......",
+    ".#....",
+    "......",
+    "......",
+    "..##..",
+    ".#...."
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "type": "grileiro",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "trator",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 4
+    }
+  ],
+  "hand": [
+    "curupira",
+    "caramelo",
+    "lobisomem"
+  ],
+  "par": 3,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 3,
+    "teaches": "A pegada segura um invasor longe; o Lobisomem cuida dos de perto",
+    "solutions_nv1": 3,
+    "recommended_power": 2
+  }
+}

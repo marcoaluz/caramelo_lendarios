@@ -1,0 +1,44 @@
+{
+  "id": "c3-09",
+  "chapter": 3,
+  "name": "Desliga a live",
+  "hint": "O Influencer protege quem está colado nele. Derrube ele primeiro!",
+  "period": "dia",
+  "map": [
+    "......",
+    ".....#",
+    "......",
+    "......",
+    "......",
+    "....#."
+  ],
+  "enemies": [
+    {
+      "type": "influencer",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "batatao"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "meta": {
+    "difficulty": 2,
+    "teaches": "Derrubar o Influencer antes tira o escudo de quem está colado nele",
+    "solutions_nv1": 2,
+    "recommended_power": 1
+  },
+  "tutorial": true
+}

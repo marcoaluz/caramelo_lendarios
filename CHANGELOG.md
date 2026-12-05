@@ -1,5 +1,13 @@
 # Changelog
 
+## P16 — 20 fases do Capítulo 3 (O Interior) (2026-12-05)
+- 20 fases em `data/levels/cap3_interior/` (c3-01 a c3-20), com plano e tabela em `docs/capitulos/cap3.md`; os 12 guardiões aparecem, Influencer em 6 fases, 10 fases noturnas
+- Requisitos: queimou decisivo em 5 fases, escudo em 6 e Mãe-de-Ouro finalizando em 6; curva do par de 1,6 a 3,4 por bloco; prova final c3-20 "Prova do Interior"
+- Capítulo jogável como `cap3_interior` em `LevelLoader.GAME_CHAPTERS` ("O Interior"); `tests/test_capitulos.gd` passa de 50 para 70 fases
+- Gerador: chaves `period`, `plan` (posicionamento fixo) e checagem `gold_finish`; rio não escreve em casas do `plan`; `plan` com tipos diferentes da `hand` é recusado
+- `tools/check_all.sh` não corta mais a saída do validate/margem (o `head -60` escondia fases após a 60ª)
+- Gate `tools/check_all.sh` com `GATE: OK` (422 testes); `validate` com todas as 89 fases OK; playtest cap3 20/20 com ★★★; revisor `APROVADO`
+
 ## P15 — Mãe-de-Ouro (2026-12-05)
 - Mãe-de-Ouro habilitada (terrestre, não direcional, ordem 11): área Chebyshev ≤ 2 sem bloqueio, em ordem de leitura; acerta só invasor terrestre vivo com vida atual ≤ P (escudo não entra na condição) e leva `P`
 - Evento `gold` na derrota dela, depois de `defeat`/`shield_lost`; letra MO, cor dourada, "Brilha!" e "+ouro" na interface

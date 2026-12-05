@@ -1,0 +1,44 @@
+{
+  "id": "c3-02",
+  "chapter": 3,
+  "name": "Uivo e latido",
+  "hint": "Lua cheia: o latido junta a turma perto do Lobisomem, e ele resolve o resto.",
+  "period": "noite",
+  "map": [
+    "..#...",
+    "....#.",
+    "......",
+    "....#.",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "trator",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 4
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "lobisomem"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 2,
+    "teaches": "O latido empurra para perto do Lobisomem, que termina à noite",
+    "solutions_nv1": 2,
+    "recommended_power": 2
+  }
+}

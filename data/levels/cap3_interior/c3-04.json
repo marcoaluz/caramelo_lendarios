@@ -1,0 +1,44 @@
+{
+  "id": "c3-04",
+  "chapter": 3,
+  "name": "Puxão ao luar",
+  "hint": "A Cobra puxa quem está na beira do rio. Puxe para perto do Lobisomem!",
+  "period": "noite",
+  "map": [
+    "......",
+    "......",
+    ".....#",
+    ".....#",
+    ".~~...",
+    ".~...."
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 5
+    },
+    {
+      "type": "turista",
+      "x": 4,
+      "y": 4
+    }
+  ],
+  "hand": [
+    "cobra",
+    "lobisomem"
+  ],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "difficulty": 2,
+    "teaches": "A Cobra puxa para o rio colado no Lobisomem",
+    "solutions_nv1": 2,
+    "recommended_power": 1
+  }
+}

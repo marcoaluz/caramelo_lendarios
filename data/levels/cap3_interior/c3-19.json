@@ -1,0 +1,56 @@
+{
+  "id": "c3-19",
+  "chapter": 3,
+  "name": "Rio assombrado",
+  "hint": "Quatro guardiões no rio, à noite. O escudo atrapalha: quem gasta ele?",
+  "period": "noite",
+  "map": [
+    "#.....",
+    "#.....",
+    "......",
+    "#..~.~",
+    "..#~.~",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "influencer",
+      "x": 4,
+      "y": 4
+    },
+    {
+      "type": "garimpeiro",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "type": "trator",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "cobra",
+    "galafuz",
+    "lobisomem",
+    "mae_de_ouro"
+  ],
+  "par": 4,
+  "margin_cap": 25,
+  "meta": {
+    "difficulty": 4,
+    "teaches": "Quatro guardiões: puxão, fogo no rio, golpe triplo e ouro contra o escudo",
+    "solutions_nv1": 2,
+    "recommended_power": 2
+  }
+}
