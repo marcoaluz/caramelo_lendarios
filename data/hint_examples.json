@@ -1,0 +1,1078 @@
+{
+	"c1-01": [
+		{
+			"type": "caramelo",
+			"x": 1,
+			"y": 0,
+			"dir": 2
+		}
+	],
+	"c1-02": [
+		{
+			"type": "caramelo",
+			"x": 5,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"c1-03": [
+		{
+			"type": "caramelo",
+			"x": 3,
+			"y": 4,
+			"dir": 0
+		}
+	],
+	"c1-04": [
+		{
+			"type": "saci",
+			"x": 3,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"c1-05": [
+		{
+			"type": "caramelo",
+			"x": 0,
+			"y": 4,
+			"dir": 1
+		},
+		{
+			"type": "saci",
+			"x": 2,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c1-06": [
+		{
+			"type": "caramelo",
+			"x": 0,
+			"y": 2,
+			"dir": 1
+		},
+		{
+			"type": "saci",
+			"x": 2,
+			"y": 1,
+			"dir": 0
+		}
+	],
+	"c1-07": [
+		{
+			"type": "curupira",
+			"x": 1,
+			"y": 0,
+			"dir": 2
+		},
+		{
+			"type": "caramelo",
+			"x": 3,
+			"y": 3,
+			"dir": 3
+		}
+	],
+	"c1-08": [
+		{
+			"type": "curupira",
+			"x": 1,
+			"y": 5,
+			"dir": 1
+		},
+		{
+			"type": "caramelo",
+			"x": 4,
+			"y": 0,
+			"dir": 2
+		}
+	],
+	"c1-09": [
+		{
+			"type": "curupira",
+			"x": 0,
+			"y": 5,
+			"dir": 1
+		},
+		{
+			"type": "caramelo",
+			"x": 2,
+			"y": 3,
+			"dir": 2
+		},
+		{
+			"type": "saci",
+			"x": 1,
+			"y": 1,
+			"dir": 0
+		}
+	],
+	"c1-10": [
+		{
+			"type": "batatao",
+			"x": 5,
+			"y": 0,
+			"dir": 2
+		}
+	],
+	"c1-11": [
+		{
+			"type": "caramelo",
+			"x": 5,
+			"y": 1,
+			"dir": 3
+		},
+		{
+			"type": "batatao",
+			"x": 0,
+			"y": 0,
+			"dir": 1
+		}
+	],
+	"c1-12": [
+		{
+			"type": "caramelo",
+			"x": 2,
+			"y": 3,
+			"dir": 0
+		},
+		{
+			"type": "saci",
+			"x": 0,
+			"y": 0,
+			"dir": 0
+		},
+		{
+			"type": "batatao",
+			"x": 1,
+			"y": 2,
+			"dir": 1
+		}
+	],
+	"c1-13": [
+		{
+			"type": "boitata",
+			"x": 3,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c1-14": [
+		{
+			"type": "caramelo",
+			"x": 1,
+			"y": 3,
+			"dir": 0
+		},
+		{
+			"type": "boitata",
+			"x": 3,
+			"y": 0,
+			"dir": 0
+		}
+	],
+	"c1-15": [
+		{
+			"type": "caramelo",
+			"x": 3,
+			"y": 0,
+			"dir": 2
+		},
+		{
+			"type": "saci",
+			"x": 1,
+			"y": 2,
+			"dir": 0
+		},
+		{
+			"type": "boitata",
+			"x": 2,
+			"y": 4,
+			"dir": 0
+		}
+	],
+	"c1-16": [
+		{
+			"type": "curupira",
+			"x": 3,
+			"y": 0,
+			"dir": 2
+		},
+		{
+			"type": "caramelo",
+			"x": 5,
+			"y": 2,
+			"dir": 3
+		},
+		{
+			"type": "boitata",
+			"x": 2,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c1-17": [
+		{
+			"type": "caramelo",
+			"x": 2,
+			"y": 2,
+			"dir": 0
+		},
+		{
+			"type": "saci",
+			"x": 4,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "batatao",
+			"x": 5,
+			"y": 0,
+			"dir": 2
+		}
+	],
+	"c1-18": [
+		{
+			"type": "caramelo",
+			"x": 3,
+			"y": 2,
+			"dir": 2
+		},
+		{
+			"type": "saci",
+			"x": 1,
+			"y": 3,
+			"dir": 0
+		},
+		{
+			"type": "boitata",
+			"x": 5,
+			"y": 1,
+			"dir": 0
+		}
+	],
+	"c1-19": [
+		{
+			"type": "curupira",
+			"x": 5,
+			"y": 2,
+			"dir": 0
+		},
+		{
+			"type": "caramelo",
+			"x": 1,
+			"y": 0,
+			"dir": 1
+		},
+		{
+			"type": "saci",
+			"x": 2,
+			"y": 5,
+			"dir": 0
+		},
+		{
+			"type": "boitata",
+			"x": 4,
+			"y": 1,
+			"dir": 0
+		}
+	],
+	"c1-20": [
+		{
+			"type": "caramelo",
+			"x": 0,
+			"y": 5,
+			"dir": 1
+		},
+		{
+			"type": "saci",
+			"x": 1,
+			"y": 0,
+			"dir": 0
+		},
+		{
+			"type": "batatao",
+			"x": 5,
+			"y": 4,
+			"dir": 3
+		},
+		{
+			"type": "boitata",
+			"x": 4,
+			"y": 1,
+			"dir": 0
+		}
+	],
+	"c2-01": [
+		{
+			"type": "iara",
+			"x": 2,
+			"y": 4,
+			"dir": 0
+		}
+	],
+	"c2-02": [
+		{
+			"type": "caramelo",
+			"x": 1,
+			"y": 0,
+			"dir": 2
+		},
+		{
+			"type": "iara",
+			"x": 2,
+			"y": 5,
+			"dir": 0
+		}
+	],
+	"c2-03": [
+		{
+			"type": "saci",
+			"x": 4,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 5,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c2-04": [
+		{
+			"type": "galafuz",
+			"x": 2,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"c2-05": [
+		{
+			"type": "galafuz",
+			"x": 3,
+			"y": 2,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 0,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c2-06": [
+		{
+			"type": "caramelo",
+			"x": 3,
+			"y": 4,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 4,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"c2-07": [
+		{
+			"type": "caramelo",
+			"x": 5,
+			"y": 1,
+			"dir": 3
+		},
+		{
+			"type": "galafuz",
+			"x": 3,
+			"y": 4,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 4,
+			"y": 5,
+			"dir": 0
+		}
+	],
+	"c2-08": [
+		{
+			"type": "boto",
+			"x": 5,
+			"y": 0,
+			"dir": 0
+		},
+		{
+			"type": "saci",
+			"x": 4,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c2-09": [
+		{
+			"type": "boto",
+			"x": 0,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "batatao",
+			"x": 2,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c2-10": [
+		{
+			"type": "boto",
+			"x": 3,
+			"y": 0,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 4,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c2-11": [
+		{
+			"type": "caramelo",
+			"x": 5,
+			"y": 2,
+			"dir": 0
+		},
+		{
+			"type": "saci",
+			"x": 4,
+			"y": 1,
+			"dir": 0
+		}
+	],
+	"c2-12": [
+		{
+			"type": "caramelo",
+			"x": 1,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "batatao",
+			"x": 5,
+			"y": 0,
+			"dir": 2
+		},
+		{
+			"type": "iara",
+			"x": 0,
+			"y": 5,
+			"dir": 0
+		}
+	],
+	"c2-13": [
+		{
+			"type": "caramelo",
+			"x": 5,
+			"y": 3,
+			"dir": 3
+		},
+		{
+			"type": "saci",
+			"x": 2,
+			"y": 2,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 1,
+			"y": 1,
+			"dir": 0
+		}
+	],
+	"c2-14": [
+		{
+			"type": "cobra",
+			"x": 4,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"c2-15": [
+		{
+			"type": "cobra",
+			"x": 0,
+			"y": 3,
+			"dir": 0
+		},
+		{
+			"type": "saci",
+			"x": 3,
+			"y": 0,
+			"dir": 0
+		},
+		{
+			"type": "galafuz",
+			"x": 4,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"c2-16": [
+		{
+			"type": "caramelo",
+			"x": 5,
+			"y": 1,
+			"dir": 2
+		},
+		{
+			"type": "cobra",
+			"x": 3,
+			"y": 0,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 4,
+			"y": 5,
+			"dir": 0
+		}
+	],
+	"c2-17": [
+		{
+			"type": "cobra",
+			"x": 3,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "saci",
+			"x": 2,
+			"y": 3,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 5,
+			"y": 0,
+			"dir": 0
+		}
+	],
+	"c2-18": [
+		{
+			"type": "cobra",
+			"x": 2,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "boto",
+			"x": 5,
+			"y": 5,
+			"dir": 0
+		},
+		{
+			"type": "boitata",
+			"x": 4,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"c2-19": [
+		{
+			"type": "curupira",
+			"x": 2,
+			"y": 0,
+			"dir": 2
+		},
+		{
+			"type": "caramelo",
+			"x": 0,
+			"y": 3,
+			"dir": 1
+		},
+		{
+			"type": "galafuz",
+			"x": 1,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 5,
+			"y": 4,
+			"dir": 0
+		}
+	],
+	"c2-20": [
+		{
+			"type": "cobra",
+			"x": 0,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "saci",
+			"x": 5,
+			"y": 2,
+			"dir": 0
+		},
+		{
+			"type": "galafuz",
+			"x": 2,
+			"y": 4,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 1,
+			"y": 5,
+			"dir": 0
+		}
+	],
+	"c3-01": [
+		{
+			"type": "lobisomem",
+			"x": 0,
+			"y": 1,
+			"dir": 0
+		}
+	],
+	"c3-02": [
+		{
+			"type": "caramelo",
+			"x": 2,
+			"y": 5,
+			"dir": 0
+		},
+		{
+			"type": "lobisomem",
+			"x": 1,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"c3-03": [
+		{
+			"type": "saci",
+			"x": 2,
+			"y": 5,
+			"dir": 0
+		},
+		{
+			"type": "lobisomem",
+			"x": 3,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c3-04": [
+		{
+			"type": "cobra",
+			"x": 1,
+			"y": 4,
+			"dir": 0
+		},
+		{
+			"type": "lobisomem",
+			"x": 3,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c3-05": [
+		{
+			"type": "mula",
+			"x": 0,
+			"y": 3,
+			"dir": 1
+		}
+	],
+	"c3-06": [
+		{
+			"type": "mula",
+			"x": 5,
+			"y": 2,
+			"dir": 0
+		},
+		{
+			"type": "caramelo",
+			"x": 2,
+			"y": 0,
+			"dir": 1
+		}
+	],
+	"c3-07": [
+		{
+			"type": "mula",
+			"x": 0,
+			"y": 5,
+			"dir": 1
+		},
+		{
+			"type": "caramelo",
+			"x": 1,
+			"y": 0,
+			"dir": 2
+		}
+	],
+	"c3-08": [
+		{
+			"type": "mula",
+			"x": 1,
+			"y": 0,
+			"dir": 2
+		},
+		{
+			"type": "caramelo",
+			"x": 3,
+			"y": 4,
+			"dir": 3
+		},
+		{
+			"type": "lobisomem",
+			"x": 0,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"c3-09": [
+		{
+			"type": "batatao",
+			"x": 3,
+			"y": 1,
+			"dir": 3
+		}
+	],
+	"c3-10": [
+		{
+			"type": "mula",
+			"x": 0,
+			"y": 1,
+			"dir": 1
+		},
+		{
+			"type": "caramelo",
+			"x": 2,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c3-11": [
+		{
+			"type": "saci",
+			"x": 3,
+			"y": 2,
+			"dir": 0
+		},
+		{
+			"type": "lobisomem",
+			"x": 5,
+			"y": 0,
+			"dir": 0
+		}
+	],
+	"c3-12": [
+		{
+			"type": "saci",
+			"x": 3,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "mae_de_ouro",
+			"x": 4,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"c3-13": [
+		{
+			"type": "lobisomem",
+			"x": 4,
+			"y": 4,
+			"dir": 0
+		},
+		{
+			"type": "mae_de_ouro",
+			"x": 3,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c3-14": [
+		{
+			"type": "mula",
+			"x": 0,
+			"y": 3,
+			"dir": 0
+		},
+		{
+			"type": "mae_de_ouro",
+			"x": 1,
+			"y": 0,
+			"dir": 0
+		}
+	],
+	"c3-15": [
+		{
+			"type": "curupira",
+			"x": 2,
+			"y": 1,
+			"dir": 1
+		},
+		{
+			"type": "caramelo",
+			"x": 3,
+			"y": 3,
+			"dir": 0
+		},
+		{
+			"type": "lobisomem",
+			"x": 0,
+			"y": 5,
+			"dir": 0
+		}
+	],
+	"c3-16": [
+		{
+			"type": "cobra",
+			"x": 3,
+			"y": 0,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 4,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "lobisomem",
+			"x": 0,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c3-17": [
+		{
+			"type": "boto",
+			"x": 0,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "galafuz",
+			"x": 3,
+			"y": 0,
+			"dir": 0
+		},
+		{
+			"type": "mae_de_ouro",
+			"x": 2,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"c3-18": [
+		{
+			"type": "mula",
+			"x": 0,
+			"y": 0,
+			"dir": 1
+		},
+		{
+			"type": "caramelo",
+			"x": 5,
+			"y": 3,
+			"dir": 0
+		},
+		{
+			"type": "boitata",
+			"x": 1,
+			"y": 1,
+			"dir": 0
+		}
+	],
+	"c3-19": [
+		{
+			"type": "cobra",
+			"x": 3,
+			"y": 4,
+			"dir": 0
+		},
+		{
+			"type": "galafuz",
+			"x": 5,
+			"y": 3,
+			"dir": 0
+		},
+		{
+			"type": "lobisomem",
+			"x": 2,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "mae_de_ouro",
+			"x": 4,
+			"y": 5,
+			"dir": 0
+		}
+	],
+	"c3-20": [
+		{
+			"type": "mula",
+			"x": 5,
+			"y": 0,
+			"dir": 2
+		},
+		{
+			"type": "saci",
+			"x": 0,
+			"y": 3,
+			"dir": 0
+		},
+		{
+			"type": "lobisomem",
+			"x": 1,
+			"y": 2,
+			"dir": 0
+		},
+		{
+			"type": "mae_de_ouro",
+			"x": 3,
+			"y": 4,
+			"dir": 0
+		}
+	],
+	"p01": [
+		{
+			"type": "caramelo",
+			"x": 3,
+			"y": 0,
+			"dir": 2
+		}
+	],
+	"p02": [
+		{
+			"type": "caramelo",
+			"x": 0,
+			"y": 2,
+			"dir": 1
+		}
+	],
+	"p03": [
+		{
+			"type": "caramelo",
+			"x": 2,
+			"y": 0,
+			"dir": 2
+		}
+	],
+	"p04": [
+		{
+			"type": "saci",
+			"x": 2,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"p05": [
+		{
+			"type": "caramelo",
+			"x": 2,
+			"y": 5,
+			"dir": 0
+		},
+		{
+			"type": "saci",
+			"x": 4,
+			"y": 4,
+			"dir": 0
+		}
+	],
+	"p06": [
+		{
+			"type": "iara",
+			"x": 2,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"p07": [
+		{
+			"type": "caramelo",
+			"x": 3,
+			"y": 0,
+			"dir": 2
+		},
+		{
+			"type": "iara",
+			"x": 4,
+			"y": 2,
+			"dir": 0
+		}
+	],
+	"p08": [
+		{
+			"type": "caramelo",
+			"x": 1,
+			"y": 2,
+			"dir": 1
+		},
+		{
+			"type": "saci",
+			"x": 4,
+			"y": 4,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 2,
+			"y": 3,
+			"dir": 0
+		}
+	],
+	"p09": [
+		{
+			"type": "caramelo",
+			"x": 1,
+			"y": 2,
+			"dir": 1
+		},
+		{
+			"type": "saci",
+			"x": 5,
+			"y": 3,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 4,
+			"y": 5,
+			"dir": 0
+		}
+	],
+	"p10": [
+		{
+			"type": "caramelo",
+			"x": 2,
+			"y": 0,
+			"dir": 2
+		},
+		{
+			"type": "saci",
+			"x": 3,
+			"y": 1,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 1,
+			"y": 2,
+			"dir": 0
+		}
+	]
+}

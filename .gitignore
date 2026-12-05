@@ -21,3 +21,7 @@ data/levels/_candidatas/
 
 # Capturas de playtest por prompt (P17+)
 reports/shots_*/
+
+# segredos (chaves de API)
+.env
+.env.*

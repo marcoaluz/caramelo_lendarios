@@ -135,7 +135,7 @@ func _row(gid: String) -> Control:
 	row.add_child(info)
 
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(190, 64)
+	btn.custom_minimum_size = Vector2(190, 72)  # alvo de toque ≥ 72 px (P19)
 	btn.add_theme_font_size_override("font_size", 22)
 	if not unlocked:
 		btn.text = "Bloqueado"

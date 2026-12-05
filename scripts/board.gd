@@ -35,6 +35,11 @@ var ball_pos := Vector2(-9, -9)  # bola do Batatão em casas (x < -5 = escondida
 var shake := 0.0
 var combo_text := ""
 var combo_t := 0.0
+var hint: Dictionary = {}  # {type, cell, dir}: casa de um guardião da solução (botão Dica)
+var resolving := false     # resolução em andamento (ligado/desligado pela tela Jogo)
+var resolved := false      # invasores na posição final: a pré-visualização não vale mais
+var _boto_key := ""        # cache do alvo provável do Boto (recalcula quando a mão muda)
+var _boto_targets: Array = []
 
 var _font: Font
 
@@ -47,6 +52,9 @@ func _ready() -> void:
 func set_level(lv: Dictionary) -> void:
 	level = lv
 	placements = []
+	hint = {}
+	_boto_key = ""
+	_boto_targets = []
 	reset_enemies()
 
 
@@ -64,6 +72,10 @@ func reset_enemies() -> void:
 	beam_cells = []
 	active_cell = Vector2i(-1, -1)
 	floaters = []
+	resolved = false
+	combo_text = ""  # não carrega o combo de uma resolução/fase para a próxima
+	shake = 0.0
+	ball_pos = Vector2(-9, -9)
 	queue_redraw()
 
 
@@ -120,7 +132,7 @@ func _process(delta: float) -> void:
 		dirty = true
 		if combo_t > 1.6:
 			combo_text = ""
-	if dirty:
+	if dirty or not hint.is_empty():
 		queue_redraw()
 
 
@@ -167,7 +179,7 @@ func _draw() -> void:
 				draw_rect(r, COL_FOGO * tint)
 			draw_rect(r, Color(0, 0, 0, 0.12), false, 1.0)
 	# alcance dos guardiões posicionados
-	if show_reach and beam_cells.is_empty():
+	if previewing():
 		for p in placements:
 			var col: Color = Guardians.GUARDIANS[p["type"]]["color"]
 			col.a = 0.22
@@ -183,12 +195,12 @@ func _draw() -> void:
 					_draw_fire_mark(cell_rect)
 	# pegadas do Curupira (pré-visualização e resolução; RULES 4.3)
 	for p in placements:
-		if p["type"] == "curupira":
+		if p["type"] == "curupira" and (previewing() or resolving):
 			for c in Rules.reach_cells(level, placements, p):
 				var pc := o + (Vector2(c) + Vector2(0.5, 0.5)) * cs
 				draw_string(_font, pc + Vector2(-cs * 0.5, cs * 0.16), "↶", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.5), Color(1, 1, 1, 0.85))
 	# caminho da bola do Batatão: linha tracejada laranja (RULES 4.4, item 9)
-	if beam_cells.is_empty():
+	if previewing():
 		for p in placements:
 			if p["type"] == "batatao":
 				var from: Vector2 = o + (Vector2(p["cell"]) + Vector2(0.5, 0.5)) * cs
@@ -203,6 +215,8 @@ func _draw() -> void:
 		var col := beam_color
 		col.a = 0.5
 		draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-2), col)
+	if not hint.is_empty():
+		_draw_hint(o, cs)
 	# guardiões
 	for i in placements.size():
 		var p: Dictionary = placements[i]
@@ -212,6 +226,8 @@ func _draw() -> void:
 		if e["alpha"] <= 0.01:
 			continue
 		_draw_enemy(e, o, cs)
+	if previewing():
+		_draw_boto_targets(o, cs)
 	# erro
 	if error_cell.x >= 0:
 		draw_rect(Rect2(o + Vector2(error_cell) * cs, Vector2(cs, cs)).grow(-3), Color(1, 0.2, 0.2), false, 5.0)
@@ -220,9 +236,12 @@ func _draw() -> void:
 		var a: float = clamp(1.4 - f["t"] * 1.3, 0.0, 1.0)
 		var col: Color = f["color"]
 		col.a = a
-		var pos: Vector2 = f["pos"] + Vector2(-cs * 2, -f["t"] * cs * 0.6)
-		draw_string_outline(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_CENTER, cs * 4, f["size"], 6, Color(0, 0, 0, a * 0.8))
-		draw_string(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_CENTER, cs * 4, f["size"], col)
+		# centralizado na casa, mas sem sair do tabuleiro (texto cortado na borda)
+		var w: float = _font.get_string_size(f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, f["size"]).x
+		var x: float = clamp(f["pos"].x - w / 2.0, 4.0, max(4.0, size.x - w - 4.0))
+		var pos := Vector2(x, f["pos"].y - f["t"] * cs * 0.6)
+		draw_string_outline(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, f["size"], 6, Color(0, 0, 0, a * 0.8))
+		draw_string(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, f["size"], col)
 	# contador de combo
 	if combo_text != "":
 		var ca: float = clamp(2.0 - combo_t * 1.25, 0.0, 1.0)
@@ -231,6 +250,58 @@ func _draw() -> void:
 		var cpos := o + Vector2(0, cs * Rules.SIZE * 0.5 + fs * 0.35)
 		draw_string_outline(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, 10, Color(0, 0, 0, ca * 0.85))
 		draw_string(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, Color(1, 0.88, 0.3, ca))
+
+
+## Pré-visualização só antes de resolver: depois os invasores já não estão na posição inicial.
+func previewing() -> bool:
+	return show_reach and not resolving and not resolved
+
+
+## Casas do alvo provável do Boto (RULES 4.7): resolve só com o Boto e lê o `charm`.
+## Cacheado pela casa do Boto; [] sem Boto ou sem invasor a 3 casas.
+func boto_targets() -> Array:
+	var key := ""
+	for p in placements:
+		if p["type"] == "boto":
+			key += str(p["cell"])
+	if key != _boto_key:
+		_boto_key = key
+		_boto_targets = []
+		for p in placements:
+			if p["type"] == "boto":
+				for ev in Rules.resolve(level, [p], 1)["events"]:
+					if ev["kind"] == "charm":
+						_boto_targets.append(ev["pos"])
+	return _boto_targets
+
+
+## Alvo provável do Boto (RULES 4.7): resolve só com o Boto e lê o `charm` (o alvo de verdade
+## pode mudar se outro guardião agir antes). Anel rosa em volta do invasor.
+func _draw_boto_targets(o: Vector2, cs: float) -> void:
+	var col: Color = Guardians.GUARDIANS["boto"]["color"]
+	for c in boto_targets():
+		var center := o + (Vector2(c) + Vector2(0.5, 0.5)) * cs
+		draw_arc(center, cs * 0.46, 0, TAU, 32, col, 5.0)
+		draw_string_outline(_font, center + Vector2(-cs * 0.5, cs * 0.47), "alvo", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.2), 4, Color(0, 0, 0, 0.8))
+		draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.47), "alvo", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.2), col)
+
+
+## Dica: moldura amarela pulsante na casa, com a letra do guardião e a seta da direção.
+func _draw_hint(o: Vector2, cs: float) -> void:
+	var c: Vector2i = hint["cell"]
+	var r := Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-4)
+	var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.008)
+	draw_rect(r, Color(1, 0.9, 0.2, 0.25 * pulse))
+	draw_rect(r, Color(1, 0.9, 0.2, pulse), false, 5.0)
+	var row: Dictionary = Guardians.GUARDIANS[hint["type"]]
+	var center := r.get_center()
+	draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.14), row["letter"], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.42), Color(1, 0.95, 0.5, 0.9))
+	if row["directional"]:
+		var d: Vector2 = Vector2(Rules.DIRS[int(hint.get("dir", 0))])
+		var tip := center + d * cs * 0.45
+		var side := Vector2(-d.y, d.x) * cs * 0.12
+		var back := center + d * cs * 0.28
+		draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]), Color(1, 0.95, 0.5, 0.9))
 
 
 ## Pré-visualização da Mula (RULES 4.12 item 13): casa de Mata/Trilha que vai pegar fogo
@@ -263,7 +334,9 @@ func _draw_guardian(p: Dictionary, o: Vector2, cs: float) -> void:
 	draw_rect(r, col)
 	draw_rect(r, Color(0, 0, 0, 0.5), false, 3.0)
 	var center := r.get_center()
-	draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.14), Guardians.GUARDIANS[p["type"]]["letter"], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.42), Color.WHITE)
+	var letter: String = Guardians.GUARDIANS[p["type"]]["letter"]
+	var fs := cs * (0.42 if letter.length() == 1 else 0.3)  # duas letras cabem na casa
+	draw_string(_font, center + Vector2(-cs * 0.5, fs / 3.0), letter, HORIZONTAL_ALIGNMENT_CENTER, cs, int(fs), Color.WHITE)
 	# número de ordem
 	var badge := r.position + Vector2(cs * 0.14, cs * 0.14)
 	draw_circle(badge, cs * 0.13, Color(0.1, 0.1, 0.1))

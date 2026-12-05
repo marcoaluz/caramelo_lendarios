@@ -1,0 +1,114 @@
+extends Control
+## Tela Ajustes (P19): modo de jogo (perfil), velocidade padrão, mostrar alcance e modo
+## debug (estes três em user://ajustes.cfg).
+
+const Kit = preload("res://scripts/ui/ui_kit.gd")
+const Econ = preload("res://scripts/progress/economy.gd")
+
+var app: Control
+var mode_buttons := {}   # modo -> Button
+var speed_buttons := {}  # 1/2 -> Button
+var reach_btn: Button
+var debug_btn: Button
+var msg_label: Label
+
+
+func setup(main: Control) -> void:
+	app = main
+	var col := Kit.frame(self, 18)
+	Kit.header(col, "Ajustes", app.go_back)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 14)
+	scroll.add_child(box)
+
+	box.add_child(_section("Modo de jogo"))
+	var modes := _choice_row(box)
+	var mgroup := ButtonGroup.new()
+	for m in [[Econ.MODE_PROGRESSION, "Progressão"], [Econ.MODE_TEST, "Teste (Nv fixo)"]]:
+		var mid: String = m[0]
+		var b := _toggle(m[1], mgroup, func(): _on_mode(mid))
+		mode_buttons[mid] = b
+		modes.add_child(b)
+
+	box.add_child(_section("Velocidade padrão da resolução"))
+	var speeds := _choice_row(box)
+	var sgroup := ButtonGroup.new()
+	for sp in [1, 2]:
+		var v: int = sp
+		var b := _toggle("%d×" % v, sgroup, func(): _on_speed(v))
+		speed_buttons[v] = b
+		speeds.add_child(b)
+
+	box.add_child(_section("Pré-visualização"))
+	reach_btn = Kit.button("", _on_reach, 26)
+	box.add_child(reach_btn)
+
+	box.add_child(_section("Modo debug"))
+	debug_btn = Kit.button("", _on_debug, 26)
+	box.add_child(debug_btn)
+	box.add_child(Kit.label("O debug libera todas as fases e o capítulo Sandbox.", 22, Kit.SOFT))
+
+	msg_label = Kit.label("", 24, Kit.SOFT)
+	box.add_child(msg_label)
+
+
+func _section(t: String) -> Label:
+	var l := Kit.label(t, 26, Kit.GOLD)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return l
+
+
+func _choice_row(box: VBoxContainer) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	return row
+
+
+func _toggle(text: String, group: ButtonGroup, cb: Callable) -> Button:
+	var b := Kit.button(text, cb, 26)
+	b.toggle_mode = true
+	b.button_group = group
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return b
+
+
+func refresh() -> void:
+	for mid in mode_buttons:
+		var mb: Button = mode_buttons[mid]
+		mb.set_pressed_no_signal(mid == app.profile.mode)
+	for sp in speed_buttons:
+		var sb: Button = speed_buttons[sp]
+		sb.set_pressed_no_signal(sp == app.settings.speed)
+	reach_btn.text = "Mostrar alcance: " + ("ligado" if app.settings.show_reach else "desligado")
+	debug_btn.text = "Debug: " + ("ligado" if app.settings.debug else "desligado")
+
+
+func _on_mode(m: String) -> void:
+	app.set_mode(m)
+	msg_label.text = "Modo Teste: tudo aberto, nada é salvo." if app.testing() else "Modo Progressão: fases liberadas aos poucos."
+	refresh()
+
+
+func _on_speed(v: int) -> void:
+	app.settings.speed = v
+	app.save_settings()
+	refresh()
+
+
+func _on_reach() -> void:
+	app.settings.show_reach = not app.settings.show_reach
+	app.save_settings()
+	refresh()
+
+
+func _on_debug() -> void:
+	app.settings.debug = not app.settings.debug
+	app.save_settings()
+	msg_label.text = "Debug ligado: todas as fases e o Sandbox abertos." if app.settings.debug else "Debug desligado."
+	refresh()
