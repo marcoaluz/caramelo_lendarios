@@ -6,6 +6,7 @@ extends SceneTree
 ## --p10 inclui as fases de pior caso do P10 (Boto, Garimpeiro, drone; meta < 5 s cada).
 ## --p11 inclui as fases de pior caso do P11 (Cobra Grande em rio grande; meta < 5 s cada).
 ## --p13 inclui as fases de pior caso do P13 (Lobisomem em mão de 4; meta < 5 s cada).
+## --p14 / --p15: Mula sem Cabeça / Mãe-de-Ouro em mão de 4 (meta < 5 s cada).
 ## Imprime uma tabela Markdown; com <arquivo.md> grava também no arquivo (ex.: reports/bench_depois.md).
 ## Tempo = melhor de N execuções (padrão 2) de solve(lv, 1) e de solve(lv, 2).
 ## Fases sintéticas fixas (sem sorteio): o resultado é determinístico.
@@ -107,6 +108,22 @@ const SYNTHETIC_P14 := [
 		"enemies": [["grileiro", 1, 1], ["lenhador", 4, 0], ["turista", 2, 5], ["influencer", 3, 2], ["drone", 0, 5]]},
 ]
 
+## P15 (--p15): Mãe-de-Ouro na mão de 4 (meta < 5 s cada). Área de até 24 casas (anula as podas
+## por alcance); o touch_mae_de_ouro só olha quem já está com vida <= P (RULES 4.11 item 11).
+const SYNTHETIC_P15 := [
+	{"id": "p15_a", "name": "Mae + Lobisomem + Caramelo + Saci, aberto", "hand": ["caramelo", "saci", "lobisomem", "mae_de_ouro"],
+		"map": ["......", "......", "......", "......", "......", "......"],
+		"enemies": [["lenhador", 1, 0], ["grileiro", 4, 1], ["turista", 2, 2], ["lenhador", 0, 4], ["trator", 3, 4], ["grileiro", 5, 5]]},
+	{"id": "p15_b", "name": "Mae dupla + Curupira + Caramelo, Influencer", "hand": ["curupira", "caramelo", "mae_de_ouro", "mae_de_ouro"],
+		"map": ["......", "..~...", "..~...", "..~~..", "......", "......"],
+		"enemies": [["grileiro", 0, 0], ["influencer", 5, 1], ["turista", 4, 4], ["garimpeiro", 1, 3], ["lenhador", 4, 2]]},
+	{"id": "p15_c", "name": "Mula + Caramelo + Boto + Mae, noite", "hand": ["mula", "caramelo", "boto", "mae_de_ouro"],
+		"map": ["......", "......", "......", "~~~~~~", "......", "......"], "period": "noite",
+		"enemies": [["grileiro", 1, 1], ["lenhador", 4, 0], ["turista", 2, 5], ["influencer", 3, 2], ["trator", 0, 5]]},
+	{"id": "p15_d", "name": "Curupira + Caramelo + Cobra + Mae, serpente", "hand": ["curupira", "caramelo", "cobra", "mae_de_ouro"],
+		"map": SERPENTE, "enemies": P11_SEIS},
+]
+
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -117,6 +134,7 @@ func _init() -> void:
 	var p11 := false
 	var p13 := false
 	var p14 := false
+	var p15 := false
 	var i := 0
 	while i < args.size():
 		if args[i] == "--reps" and i + 1 < args.size():
@@ -143,6 +161,10 @@ func _init() -> void:
 			p14 = true
 			i += 1
 			continue
+		if args[i] == "--p15":
+			p15 = true
+			i += 1
+			continue
 		out_path = args[i]
 		i += 1
 	var levels: Array = []
@@ -165,6 +187,9 @@ func _init() -> void:
 			levels.append(_synthetic(s))
 	if p14:
 		for s in SYNTHETIC_P14:
+			levels.append(_synthetic(s))
+	if p15:
+		for s in SYNTHETIC_P15:
 			levels.append(_synthetic(s))
 	var lines: Array = []
 	lines.append("# Benchmark do solucionador")

@@ -34,6 +34,16 @@ extends RefCounted
 ## st.damage, que tira no máximo o dano pedido (escudo só reduz) e derruba só quando a vida chega a
 ## 0; nenhuma regra cura. Então quem começa a ação com vida > teto termina vivo. Usada só nas
 ## podas (Rules, otimização 9); tests/test_solver.gd confere.
+## max_target_hp_<id>(power, etype) -> int é opcional (P15, hoje só a Mãe-de-Ouro): act_<id> só
+## altera (dano, movimento, derrota) invasores do tipo `etype` que COMEÇAM a ação com vida <= esse
+## valor (com o Poder `power` daquele guardião), com qualquer casa, ocupação e estado; -1 = sem
+## limite. Quem começa com mais vida termina a ação com a mesma vida, vivo e no lugar. Só depende de
+## Poder e tipo. Usada só nas podas (Rules, otimização 11); tests/test_solver.gd confere.
+## targets_only_<id>() -> true é opcional (P15, hoje só a Mãe-de-Ouro): reach_<id> e act_<id> não
+## perguntam a ocupação (nem occ.has, nem st.is_free/st.move), e act_<id>(st, p, reach) só depende
+## de `p` (e do `cells` que recebe) pelo CONJUNTO de casas do alcance que têm invasor vivo em `st`
+## no começo da ação: duas casas com o mesmo conjunto, a partir do mesmo estado, dão o mesmo estado
+## final. Usada só nas podas (Rules, otimização 12); tests/test_solver.gd confere.
 ## Fase 0 de invasor: phase0_enemy_<id>(st, e) não depende dos guardiões: não chama
 ## `st.occ.has`, nem `st.is_free`/`st.move` (que perguntam a ocupação), nem lê placements; só
 ## mapa, invasores e o estado que a fase 0 escreve (sujo, escudos...). O solucionador a roda
@@ -308,19 +318,7 @@ const COBRA_CACHE_MAX := 256
 
 
 static func _cobra_geo(level: Dictionary, cell: Vector2i) -> Dictionary:
-	var rows: Array = level["map"]
-	var by_cell: Dictionary
-	if rows == _last_rows:  # Array == compara o conteúdo
-		by_cell = _last_by_cell
-	else:
-		var key := "|".join(PackedStringArray(rows))
-		by_cell = _cobra_cache.get(key, {})
-		if by_cell.is_empty():
-			if _cobra_cache.size() >= COBRA_CACHE_MAX:
-				_cobra_cache.clear()
-			_cobra_cache[key] = by_cell
-		_last_rows = rows.duplicate()
-		_last_by_cell = by_cell
+	var by_cell := _map_slot(level)
 	if by_cell.has(cell):
 		return by_cell[cell]
 	var region := _cobra_region(level, cell)
@@ -337,6 +335,23 @@ static func _cobra_geo(level: Dictionary, cell: Vector2i) -> Dictionary:
 		"margin_set": margin_set, "reach": _reading_order(seen)}
 	by_cell[cell] = geo
 	return geo
+
+
+## O Dictionary guardado para o mapa inteiro de `level` (o mesmo cache de _cobra_geo). Chaves:
+## Vector2i = geometria da Cobra naquela casa; MAE_AREA_KEY = áreas da Mãe-de-Ouro (_mae_area).
+static func _map_slot(level: Dictionary) -> Dictionary:
+	var rows: Array = level["map"]
+	if rows == _last_rows:  # Array == compara o conteúdo
+		return _last_by_cell
+	var key := "|".join(PackedStringArray(rows))
+	var by_cell: Dictionary = _cobra_cache.get(key, {})
+	if by_cell.is_empty():
+		if _cobra_cache.size() >= COBRA_CACHE_MAX:
+			_cobra_cache.clear()
+		_cobra_cache[key] = by_cell
+	_last_rows = rows.duplicate()
+	_last_by_cell = by_cell
+	return by_cell
 
 
 ## (R sem a casa da Cobra) ∪ M, em ordem de leitura (RULES 4.9 item 9). Não lê `occ`.
@@ -702,6 +717,115 @@ static func act_lobisomem(st: ResolveState, _p: Dictionary, cells: Array) -> voi
 ## leva no máximo um damage(D) com D <= 3P.
 static func max_dmg_lobisomem(power: int, etype: String) -> int:
 	return 0 if Enemies.ENEMIES[etype]["flying"] else 3 * power
+
+
+# ---------------------------------------------------------------- Mãe-de-Ouro (RULES 4.11)
+
+## Área: Chebyshev 1 a 2, dentro do grid, sem Pedra, em ordem de leitura (itens 1 e 10).
+## Só mapa e casa. Devolve uma cópia (quem recebe pode guardar no evento `act`).
+static func reach_mae_de_ouro(level: Dictionary, _occ, p: Dictionary) -> Array:
+	var area: Dictionary = _mae_area(level, p["cell"])
+	var cells: Array = area["cells"]
+	return cells.duplicate()
+
+
+const MAE_AREA_KEY := "mae_de_ouro"
+
+
+## {cells: Array em ordem de leitura, set: casa -> true} da Área numa casa. Só lê level["map"] e a
+## casa; guardar por (mapa inteiro, casa) em _map_slot não muda nada (mesma entrada, mesma saída):
+## é só desempenho (P15: o solucionador pede a Área centenas de milhares de vezes). Só leitura.
+static func _mae_area(level: Dictionary, cell: Vector2i) -> Dictionary:
+	var slot := _map_slot(level)
+	var by_cell: Dictionary = slot.get(MAE_AREA_KEY, {})
+	if by_cell.is_empty():
+		slot[MAE_AREA_KEY] = by_cell
+	if by_cell.has(cell):
+		return by_cell[cell]
+	var cells := []
+	var cell_set := {}
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			if dx == 0 and dy == 0:
+				continue
+			var c := cell + Vector2i(dx, dy)
+			if Grid.inside(c) and Grid.tile(level, c) != Grid.PEDRA:
+				cells.append(c)
+				cell_set[c] = true
+	var area := {"cells": cells, "set": cell_set}
+	by_cell[cell] = area
+	return area
+
+
+## Elegíveis (item 2): terrestres vivos nas casas de `cells` com vida atual <= `pw`, na ordem
+## das casas. Única definição da lista de alvos (act_mae_de_ouro); touch_mae_de_ouro devolve um
+## superconjunto das casas dela.
+static func _mae_de_ouro_targets(st: ResolveState, cells: Array, pw: int) -> Array:
+	var out := []
+	for e in _land_enemies_in(st, cells):
+		if _mae_eligible(e, pw):
+			out.append(e)
+	return out
+
+
+## Elegibilidade (RULES 4.11 item 2): terrestre vivo com vida atual <= `pw`. Única definição, usada
+## por _mae_de_ouro_targets (ação) e touch_mae_de_ouro (solucionador).
+static func _mae_eligible(e: Dictionary, pw: int) -> bool:
+	var hp: int = e["hp"]
+	return e["alive"] and hp <= pw and not Enemies.ENEMIES[e["type"]]["flying"]
+
+
+## Cada elegível leva P (escudo pela regra geral); cada derrota dela gera `gold` depois do
+## `defeat` e dos `shield_lost` (item 6). A lista pode ser fixada no começo: ninguém se move e a
+## vida dos outros não muda durante a ação (item 5).
+static func act_mae_de_ouro(st: ResolveState, _p: Dictionary, cells: Array) -> void:
+	var pw := st.power_of("mae_de_ouro")
+	for e in _mae_de_ouro_targets(st, cells, pw):
+		st.damage(e, pw, "hit", "mae_de_ouro")
+		if not e["alive"] and st.record_events:
+			st.emit("gold", {"id": e["id"], "pos": e["pos"]})
+
+
+## Para o solucionador (contrato touch_<id>, ver o cabeçalho): as casas de todo terrestre vivo com
+## vida <= P na Área (o conjunto da mesma _mae_area de reach_mae_de_ouro), no começo da ação. Os
+## alvos de _mae_de_ouro_targets saem desses mesmos invasores (um por casa), então é superconjunto
+## das casas deles; a ordem não importa (as podas usam como conjunto). Prova (RULES 4.11 item 5):
+## reach não lê a ocupação, ninguém se move e a vida só muda em quem é acertado; escudo perdido
+## (5.2.5) não é dano, movimento nem derrota. Não lê a ocupação nem escreve no estado. (P15,
+## solucionador: percorre os invasores com o conjunto guardado, sem montar a lista da ação.)
+static func touch_mae_de_ouro(st: ResolveState, p: Dictionary) -> Array:
+	var cells := []
+	var pw := st.power_of("mae_de_ouro")
+	var area: Dictionary = _mae_area(st.level, p["cell"])
+	var in_area: Dictionary = area["set"]
+	for e in st.enemies:
+		if in_area.has(e["pos"]) and _mae_eligible(e, pw):
+			cells.append(e["pos"])
+	return cells
+
+
+## Contrato max_dmg_<id> (cabeçalho): P no terrestre, 0 no drone. Prova: ninguém se move, as
+## casas da Área são distintas e cada terrestre leva no máximo um damage(P).
+static func max_dmg_mae_de_ouro(power: int, etype: String) -> int:
+	return 0 if Enemies.ENEMIES[etype]["flying"] else power
+
+
+## Contrato max_target_hp_<id> (cabeçalho): P. Prova (RULES 4.11 itens 2 e 5): a lista de alvos é
+## fixada no começo da ação por _mae_de_ouro_targets (vida atual <= P); damage só é chamado para
+## eles; ninguém se move; a vida dos outros não muda na ação (só quem é acertado perde vida, e
+## escudo perdido de 5.2.5 não é dano, movimento nem derrota). Drone: nunca é alvo (vale qualquer valor).
+static func max_target_hp_mae_de_ouro(power: int, _etype: String) -> int:
+	return power
+
+
+## Contrato targets_only_<id> (cabeçalho). Prova: reach_mae_de_ouro só lê mapa e casa. A ação não lê
+## `p`, nem a ocupação (damage não pergunta occ; nada se move); só passa `cells` a
+## _mae_de_ouro_targets, que fica com os terrestres vivos dessas casas (_land_enemies_in: casas sem
+## invasor vivo não contam) com vida <= P, na ordem das casas. reach está em ordem de leitura, então
+## a lista de alvos (e a ordem dos golpes) só depende do conjunto de casas do alcance com invasor
+## vivo. Mudou reach/act/_mae_de_ouro_targets? Revise esta função.
+static func targets_only_mae_de_ouro() -> bool:
+	return true
 
 
 # ---------------------------------------------------------------- Galafuz (RULES 4.8)

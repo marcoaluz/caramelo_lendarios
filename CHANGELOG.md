@@ -1,5 +1,14 @@
 # Changelog
 
+## P15 — Mãe-de-Ouro (2026-12-05)
+- Mãe-de-Ouro habilitada (terrestre, não direcional, ordem 11): área Chebyshev ≤ 2 sem bloqueio, em ordem de leitura; acerta só invasor terrestre vivo com vida atual ≤ P (escudo não entra na condição) e leva `P`
+- Evento `gold` na derrota dela, depois de `defeat`/`shield_lost`; letra MO, cor dourada, "Brilha!" e "+ouro" na interface
+- Solucionador com contratos opcionais `max_target_hp_<id>` e `targets_only_<id>`; poda por vida (`_floor_after`); otimizações 11 (nó sem saída) e 12 (folhas não perguntadas do último guardião); cache `_map_slot` (Cobra + área da Mãe)
+- Desempenho: bench `p15_b` Nv2 caiu de 12,5 s para 4,98 s; `p15_d` de 5,4 s para 2,3 s; gerador ≤ 1,3 s
+- Testes: `tests/test_mae_de_ouro.gd` (27) e 6 novos em `tests/test_solver.gd` (equivalência com a Mãe, `max_target_hp`, `targets_only` e 3 testes que pegam mutações das otimizações); total de 422 testes verdes
+- Fases sandbox `mae_de_ouro_1` (Garimpo de resto) e `mae_de_ouro_2` (Live cancelada); 69 fases validadas
+- Gate `tools/check_all.sh` com `GATE: OK`; revisor reprovou a 1ª volta (testes não pegavam mutações, meta desatualizado) e aprovou na 2ª
+
 ## P14 — Mula sem Cabeça (fogo) + Influencer (escudo) (2026-12-05)
 - Mula sem Cabeça habilitada (terrestre, direcional, ordem 1): investe em linha, dá golpe `P` de perto a longe em todo invasor terrestre (drone não) e deixa fogo em Mata e Trilha da linha (evento `fire_trail`); quem entra no fogo leva Queimou 1
 - Solucionador com `reach_mula` (linha do latido) e `max_dmg_mula` = P; sem `idle_mula`

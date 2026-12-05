@@ -1,0 +1,43 @@
+{
+  "id": "mae_de_ouro_1",
+  "chapter": 0,
+  "name": "Garimpo de resto",
+  "hint": "A Mãe-de-Ouro só acerta quem já está fraco. Deixe alguém ferir antes.",
+  "period": "dia",
+  "map": [
+    "~~~~~~",
+    "~.#.~~",
+    "~#..#~",
+    "~..#~~",
+    "~~~~~~",
+    "~~#~~~"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
+      "x": 2,
+      "y": 3
+    }
+  ],
+  "hand": [
+    "lobisomem",
+    "mae_de_ouro"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "finalizadora: o Lobisomem deixa os Grileiros com 1 de vida e a Mãe-de-Ouro termina",
+    "solutions_nv1": 1,
+    "recommended_power": 2
+  }
+}

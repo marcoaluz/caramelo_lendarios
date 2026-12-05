@@ -4,7 +4,7 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.8 (P14: Mula sem Cabeça e fogo detalhados, Influencer precisado; P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
+Versão: 1.9 (P15: Mãe-de-Ouro e evento `gold` detalhados; P14: Mula sem Cabeça e fogo detalhados, Influencer precisado; P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
 Fora do escopo v1: arte, loja, chefes (ver P21), guardiões de temporada
 (Loira, Homem do Saco, Chupa-cabra, Cuca, ET de Varginha).
 
@@ -461,8 +461,9 @@ passivo (nada na fase 0).
     valendo**: ele não lê sujeira, não move ninguém, não olha vida nem tipo (Garimpeiro =
     Grileiro, mesma vida 2) e acerta todo terrestre vivo vizinho; mais dano antes dele só
     tira invasores do grid ou gasta/derruba escudos (Influencer derrotado antes), nunca
-    salva alguém. Toda vitória real continua vencendo no gêmeo. Rever no P15 (Mãe-de-Ouro,
-    ordem 11, olha a vida) e em qualquer guardião futuro que aja depois da Iara.
+    salva alguém. Toda vitória real continua vencendo no gêmeo. Revisto no P15 para a
+    Mãe-de-Ouro (4.11 item 12): continua valendo. Rever em qualquer guardião futuro que aja
+    depois da Iara.
 12. **Interface**: letra `LO`, cor roxo-acinzentada provisória. Pré-visualização: as casas
     de `reach_cells`. Mensagem ao posicionar: de dia `Lobisomem posicionado.`; à noite
     `Lobisomem posicionado. De noite ele bate triplo!`. Na resolução: `act` mostra o grito
@@ -470,9 +471,85 @@ passivo (nada na fase 0).
     `dmg` do evento) no invasor.
 
 ### 4.11 Mãe-de-Ouro — garimpo (ordem 11)
-Cada invasor terrestre a distância de Chebyshev ≤ 2 dela **cuja vida atual seja ≤ P**
-leva `P` (é o "finalizador"). Cada derrota causada por ela gera evento `gold`
-(moedas extras no meta-jogo).
+Terrestre (só fica em Mata, seção 2: Pedra, Trilha e Rio recusam), **não direcional**, sem
+passivo (nada na fase 0). É a **finalizadora**: só acerta quem já está fraco.
+1. **Área** = as casas a distância de Chebyshev **1 ou 2** da Mãe-de-Ouro (quadrado 5×5
+   sem a casa dela; inclui diagonais) que estão dentro do grid; fora do grid é ignorada
+   (meio: 24; canto: 8). Não é linha nem raio: Pedra, Rio, Trilha, guardiões, invasores,
+   drone, pegadas, fogo e rio sujo **não bloqueiam** nada (Pedra entre ela e o invasor não
+   protege). A casa dela nunca tem invasor.
+2. **Condição**: um invasor é acertado se, e só se, é **terrestre**, está **vivo** numa casa
+   da Área **naquele momento** e sua **vida atual** é **≤ `P`**. A condição olha só a vida
+   (`hp`), **nunca o escudo**: escudo não impede o golpe nem conta como vida.
+   Tratorzão (vida 3) só é acertado com `P ≥ 3` (ou se chegou ferido); Grileiro, Turista e
+   Garimpeiro (vida 2) com `P ≥ 2` ou feridos; Lenhador e Influencer (vida 1) sempre.
+   Invasor com vida > `P`: nada, **sem evento**, escudo intacto.
+3. **Efeito**: percorre a Área em **ordem de leitura** (`y` de cima para baixo, depois `x`),
+   como Lobisomem e Boitatá. Em cada casa, se o invasor dela cumpre o item 2, leva `P`
+   (evento `hit`, `source: "mae_de_ouro"`). É dano de guardião (cresce com o Poder), não
+   de ambiente. Poder como nos outros guardiões: número único ou Dictionary por id
+   (`{"mae_de_ouro": 2}`). Vale para todo invasor terrestre (Lenhador, Grileiro, Turista
+   **sem deslize**, Tratorzão **sem `firm`**, Garimpeiro, Influencer), em Mata, Trilha ou
+   Rio (sujo ou não): acerta invasor na água sem `splash`, sem `drown`, sem `dirty`.
+4. **Escudo**: regra geral (3.3, 5.2.4): absorve 1 e o invasor leva `P − 1`. Como a vida é
+   ≤ `P`: sem escudo, todo acertado é derrotado; com escudo, cai só se vida ≤ `P − 1`.
+   Em Poder 1, invasor com escudo leva só `shield_block` (sem `hit`) e sobrevive com a vida
+   que tinha. Ex.: Grileiro com 2 de vida e escudo, Poder 2 → `shield_block`, `hit` 1, fica
+   com 1. Influencer derrotado aqui: os escudos que ele deu e ainda não foram gastos somem
+   na hora (5.2.5), antes das casas seguintes da Área.
+5. **Nunca derrota quem tem vida > `P`** e cada invasor leva **no máximo um golpe** por ação
+   (ninguém se move). Durante a ação dela a vida dos outros não muda (só escudos podem sumir,
+   item 4), então quem cumpre o item 2 é o mesmo do começo ao fim da ação.
+6. **Ouro**: cada `defeat` causado por um `hit` da Mãe-de-Ouro gera **um** evento `gold`
+   (`id`/`pos` = o derrotado, na casa onde caiu). Ordem, por invasor: `shield_block` →
+   `hit` → `defeat` → `shield_lost` (só Influencer, 5.2.5) → **`gold`**, e só então a próxima
+   casa. Sem derrota (escudo segurou, ou sobrou vida): sem `gold`. Derrotas causadas por
+   **outros** guardiões ou por dano de ambiente (Bateu, Tonto, Queimou) **nunca** geram
+   `gold`, mesmo na mesma resolução; como ela não move ninguém, toda derrota durante a ação
+   dela é dela. O `gold` é só um sinal para o meta-jogo (moedas extras, fora do escopo v1):
+   não muda vitória, estrelas, solucionador nem regras de qualidade, e não tem valor.
+7. **Não acerta**: drone (5.3; nada, sem evento, mesmo com vida 1), guardiões (nenhum
+   guardião fere guardião; a casa de guardião na Área só não tem efeito), invasor a 3 casas
+   ou mais (Chebyshev). Não move ninguém (sem `move`, `firm`, Bateu, `splash`), não deixa
+   fogo, não suja nem limpa rio, ignora pegadas. Período (seção 6) não muda nada.
+8. **Ordem 11**: é a **última**; vê casa, vida e escudo **do momento**, depois de todos os
+   outros: quem foi empurrado/puxado (Mula, Caramelo, Cobra) conta na casa nova; quem foi
+   ferido (Boto, Saci, Batatão, Boitatá, Galafuz, Iara, **Lobisomem**) chega com a vida que
+   sobrou e pode ser finalizado; quem foi derrotado já saiu (sem evento). Escudo gasto antes
+   não volta. Duas Mães-de-Ouro: agem na ordem dos posicionamentos; a segunda vê o que a
+   primeira deixou.
+9. **Eventos**: `act` (sempre; `cells` = alcance, item 10). Depois, casa por casa, na ordem
+   do item 3, os eventos do item 6 daquele invasor. Não há evento próprio do golpe. Sem
+   ninguém elegível na Área: só o `act`.
+10. **Alcance** (`reach_cells` e `act.cells`) = as casas da Área (item 1) que **não são
+    Pedra**, em ordem de leitura (0 a 24 casas). Depende só do mapa e da casa da Mãe: não lê
+    guardiões (`occ`), invasores, vida nem Poder. Casa de guardião na Área entra no alcance.
+11. **Solucionador** (contratos da skill `nova-mecanica`, passo 4):
+    - `reach_mae_de_ouro` = item 10. Superconjunto (só fere invasores na Área, invasor nunca
+      está em Pedra, ninguém se move) e só-encolhe trivialmente (não lê `occ`).
+    - `max_dmg_mae_de_ouro(power, etype)` = **`power`** no terrestre, **0** no drone. Prova:
+      ninguém se move, casas distintas, cada terrestre leva no máximo um `damage(P)`. É teto
+      folgado (quem tem vida > P perde 0), mas o contrato não pode olhar a vida.
+    - **`touch_mae_de_ouro(st, p)`** (opcional, **recomendado**: o alcance de até 24 casas
+      anula as podas (f)(i), como no Boto): as casas de `reach_mae_de_ouro` cujo invasor
+      terrestre vivo tem, no começo da ação, vida ≤ `st.power_of("mae_de_ouro")`. Pelo item 5
+      é exatamente quem a ação fere/derrota. Usar a **mesma** função de elegibilidade de
+      `act_mae_de_ouro` (nunca uma cópia). `shield_lost` fora do toque não é dano, movimento
+      nem derrota (como no Boto). Se o `solver-engineer` preferir não criar, nada quebra.
+    - Sem `idle_` (não é direcional), sem `never_clears_` (pode derrubar o último: Lenhador
+      sozinho na Área), sem `act_class_` (a ação depende da casa exata).
+    - O `test_max_dmg_e_teto_da_vida_perdida_numa_acao` deve sortear invasores com vida
+      ≤ P e > P na Área quando sortear a Mãe-de-Ouro.
+12. **Gerador** (`_dirt_decides`, ver 4.10 item 11): a garantia **continua valendo**. A ação
+    é monótona em (vida, escudo): no gêmeo de rio limpo cada invasor chega com vida ≤ e
+    escudo ≤ (a Iara só tira mais), então quem é elegível no real é elegível no gêmeo
+    (vida ≤ P) e quem cai no real (vida ≤ P − escudo) cai no gêmeo; quem já caiu antes no
+    gêmeo some. Não distingue Garimpeiro de Grileiro (mesma vida 2) nem lê sujeira.
+13. **Interface**: letra `MO`, cor dourada provisória (a da tabela). Pré-visualização: as
+    casas de `reach_cells`. Mensagem ao posicionar: `Mãe-de-Ouro posicionada.`. Na
+    resolução: `act` mostra o grito `Brilha!` na casa dela (também sem ninguém elegível);
+    `hit` mostra `-P` (o `dmg` do evento) no invasor; `gold` mostra o texto flutuante
+    **`+ouro`** (dourado provisório) em `pos`.
 
 ### 4.12 Mula sem Cabeça — investida (ordem 1)
 Terrestre (só fica em Mata, seção 2), **direcional** (4 direções, 0–3), sem passivo (nada
@@ -679,7 +756,7 @@ Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invas
 Todo guardião posicionado (não passivo) emite `act` ao agir, mesmo sem efeito
 (`cells` pode ser `[]`). O Curupira (passivo) não emite `act`: emite `pegadas` na fase 0,
 antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"batatao"`,
-`"galafuz"`, `"iara"`, `"boto"`, `"cobra"`, `"lobisomem"`, `"mula"`; o golpe do encantado sai com
+`"galafuz"`, `"iara"`, `"boto"`, `"cobra"`, `"lobisomem"`, `"mula"`, `"mae_de_ouro"`; o golpe do encantado sai com
 `"boto"`; o aperto da Cobra, com `"cobra"`). O período (seção 6) não gera evento: a
 interface o lê da fase.
 
@@ -704,7 +781,7 @@ interface o lê da fase.
 | `blaze` | Boitatá incendiou a trilha (logo após o `act`, só se `F` não vazia) | `cells` (ordem de leitura) |
 | `ricochet` | Batatão girou (no máximo um por Batatão) | `cell` (casa onde a bola estava ao girar: último passo, ou a do Batatão), `dir` (direção nova, 0–3) |
 | `charm` | Boto encantou (logo após o `act` dele, só se houver alvo, 4.7) | `id`/`pos` = alvo, `cell` (casa do Boto), `cells` (vizinhas ortogonais do alvo dentro do grid e sem Pedra, ordem de leitura) |
-| `gold` | Mãe-de-Ouro derrotou | — |
+| `gold` | Mãe-de-Ouro derrotou (um por derrota causada por `hit` dela; logo depois do `defeat` e dos `shield_lost` daquele invasor, antes da casa seguinte; 4.11) | — (`id`/`pos` = o derrotado) |
 | `defeat` | invasor derrotado | — |
 
 ## 9. Formato de fase (JSON)

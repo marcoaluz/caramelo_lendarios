@@ -557,6 +557,9 @@ func _animate(events: Array) -> void:
 			"firm":
 				board.add_floater("Nem se mexeu!", Vector2(ev["pos"]), Color(1, 0.9, 0.5), 26)
 				await _wait(STEP)
+			"gold":  # RULES 4.11 item 13: só sinal visual, sem valor
+				board.add_floater("+ouro", Vector2(ev["pos"]), Color(1.0, 0.84, 0.2), 28)
+				await _wait(STEP * 0.6)
 			"defeat":
 				var e: Dictionary = board.enemy(ev["id"])
 				e["alive"] = false

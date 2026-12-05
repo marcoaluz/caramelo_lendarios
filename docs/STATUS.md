@@ -27,7 +27,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 ## Fase D — Capítulo 3 (O Interior)
 - [x] P13 — Dia e noite + Lobisomem · depende: P04 — concluído 2026-12-03
 - [x] P14 — Mula sem Cabeça (fogo) + Influencer (escudo) · depende: P06, P11 — concluído 2026-12-05
-- [ ] P15 — Mãe-de-Ouro · depende: P14
+- [x] P15 — Mãe-de-Ouro · depende: P14 — concluído 2026-12-05
 - [ ] P16 — 20 fases do Capítulo 3 · depende: P12, P13, P15
 
 ## Fase E — Sistemas
@@ -125,6 +125,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
   - (4) Fases sandbox aparecem com título "Protótipo · Fase N" no playtest (pendência (1) do P12b).
   - (5) Gerador (`_dirt_decides`): o designer confirmou que o Lobisomem não quebra a garantia; rever no P15 (Mãe-de-Ouro).
 - **P14 — observação de desempenho:** bench `p14_a` (Mula + 2 Caramelos + Saci, busca completa sem vitória) leva 3,1 s no Nv1 e 4,6–4,85 s no Nv2, perto do limite de 5 s. Se no P16 passar de 5 s, chamar o solver-engineer.
+- **P15 — observação de desempenho:** bench `p15_b` (curupira, caramelo, mae_de_ouro ×2; 75 mil vitórias) leva 4,98 s no Nv2, colado na meta de 5 s; só na contagem completa (validate/margin), mesma classe aceita no P11. `p14_a` soma 7,4 s se rodar todos os passos do gerador sem vitória (descartado no passo 3 na prática). Se no P16 passar de 5 s, chamar o solver-engineer.
 
 ## Uso de modelos
 
@@ -136,5 +137,14 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 | revisor | Opus | padrão |
 | test-writer (equivalência) | Sonnet | padrão |
 | dev-gdscript (setas nas ferramentas) | Haiku | desceu: mecânico |
+| designer-regras | Opus | padrão |
+| test-writer (testes M1–M11) | Sonnet | padrão |
+| dev-gdscript (Mãe-de-Ouro) | Sonnet | padrão |
+| solver-engineer (desempenho p15_b 11,6 s) | Opus | padrão |
+| level-designer (sandbox) | Sonnet | padrão |
+| qa-runner/gate (2x) | Haiku | padrão |
+| revisor (2 voltas, mesma instância) | Opus | padrão |
+| test-writer (testes de mutação) | Sonnet | padrão |
+| dev-gdscript (_mae_eligible + meta) | Haiku | desceu: mecânico |
 
 (designer-regras e test-writer iniciais foram feitos em sessão anterior, commit "as".)

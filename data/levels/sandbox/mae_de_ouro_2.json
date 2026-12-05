@@ -1,0 +1,48 @@
+{
+  "id": "mae_de_ouro_2",
+  "chapter": 0,
+  "name": "Live cancelada",
+  "hint": "Escudo segura o golpe. Derrube o Influencer primeiro e deixe o resto para a Mãe.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "...#..",
+    "....#.",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "grileiro",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "type": "influencer",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "mae_de_ouro"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "escudo do Influencer: o latido precisa derrubá-lo antes do Grileiro para a Mãe-de-Ouro finalizar",
+    "solutions_nv1": 2,
+    "recommended_power": 2
+  }
+}
