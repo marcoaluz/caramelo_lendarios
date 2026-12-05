@@ -1,0 +1,43 @@
+{
+  "id": "influencer_1",
+  "chapter": 0,
+  "name": "Desliga a live",
+  "hint": "O Influencer protege quem está colado nele. Derrube ele antes dos outros.",
+  "period": "dia",
+  "map": [
+    "......",
+    "..#...",
+    "...#..",
+    "#....#",
+    "~...#.",
+    "..##.."
+  ],
+  "enemies": [
+    {
+      "type": "influencer",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 4
+    }
+  ],
+  "hand": [
+    "mula",
+    "caramelo"
+  ],
+  "par": 2,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "derrubar o Influencer primeiro tira os escudos dos vizinhos (a Mula age antes de todos)",
+    "solutions_nv1": 5,
+    "recommended_power": 1
+  }
+}

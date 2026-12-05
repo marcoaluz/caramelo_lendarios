@@ -158,6 +158,94 @@ func test_escudo_do_tratorzao_absorve_o_latido_e_ele_segue_firme() -> void:
 	eq(vida(r, 2, 1), 3, "trator intacto")
 
 
+## ---------------------------------------------------------------- P14 (RULES 5.2 v1.8)
+
+## 18 Influencer tem 1 de vida: um golpe de Poder 1 o derruba
+func test_influencer_tem_1_de_vida() -> void:
+	var lv := _lv([_inim("influencer", 3, 2)], ["saci"])
+	eq(Rules.new_enemies(lv)[0]["hp"], 1, "vida inicial 1")
+	var r := resolver(lv, [g("saci", 2, 1)])
+	eq(_seq(r), ["act", "hit:0:hp0", "defeat:0"], "Saci tira 1 e ele cai")
+	eq(r["win"], true, "derrotado")
+
+
+## 17 quem chega perto dele depois (empurrado) não ganha escudo
+func test_escudo_nao_passa_para_quem_chega_perto_depois() -> void:
+	var lv := _lv([_inim("influencer", 4, 2), _inim("grileiro", 3, 3)], ["caramelo", "saci"])
+	var r := resolver(lv, [g("caramelo", 0, 3, DIREITA), g("saci", 2, 1)])
+	eq(_seq(r), ["act", "hit:1:hp1", "move:1:3,3>4,3", "act", "hit:1:hp0", "defeat:1"],
+		"empurrado para o lado do Influencer, o Saci o acerta sem escudo")
+	sem_evento(r, "shield")
+	sem_evento(r, "shield_block")
+
+
+## Estado com a fase 0 dos invasores já rodada (escudos dados), para chamar move direto.
+func _estado_fase0(lv: Dictionary, poder: int = 1) -> ResolveState:
+	var st := ResolveState.new(lv, [], poder)
+	st.enemies = Rules.new_enemies(lv)
+	Rules._run_phase0_enemies(st)
+	return st
+
+
+func _kinds_st(st: ResolveState) -> Array:
+	var out := []
+	for ev in st.events:
+		out.append(ev["kind"])
+	return out
+
+
+## 14 escudo absorve o Bateu (RULES 5.2.4: só alcançável chamando ResolveState.move)
+func test_escudo_absorve_bateu_no_movimento_direto() -> void:
+	var st := _estado_fase0(_lv([_inim("influencer", 0, 1), _inim("grileiro", 0, 0)], []))
+	var e: Dictionary = st.enemies[1]
+	st.move(e, Vector2i(-1, 0))
+	eq(_kinds_st(st), ["shield", "shield_block"], "escudo absorve o Bateu da borda, sem bump")
+	eq(e["hp"], 2, "grileiro intacto")
+	eq(e["pos"], Vector2i(0, 0), "não entrou")
+
+
+## 15 escudo absorve o Queimou: entra e o movimento continua igual (RULES 3.4.5)
+func test_escudo_absorve_queimou_no_movimento_direto() -> void:
+	var st := _estado_fase0(_lv([_inim("influencer", 1, 1), _inim("grileiro", 1, 0)], []))
+	st.fogo[Vector2i(2, 0)] = true
+	var e: Dictionary = st.enemies[1]
+	st.move(e, Vector2i(1, 0))
+	eq(_kinds_st(st), ["shield", "move", "shield_block"], "entra no fogo, escudo absorve, sem burn")
+	eq(e["hp"], 2, "grileiro intacto")
+	eq(e["pos"], Vector2i(2, 0), "entrou no fogo")
+
+
+func test_escudo_absorve_o_primeiro_queimou_do_turista_e_o_segundo_pega() -> void:
+	var st := _estado_fase0(_lv([_inim("influencer", 0, 1), _inim("turista", 0, 0)], []))
+	st.fogo[Vector2i(1, 0)] = true
+	st.fogo[Vector2i(2, 0)] = true
+	var e: Dictionary = st.enemies[1]
+	st.move(e, Vector2i(1, 0))
+	var ks := _kinds_st(st)
+	eq(ks.slice(0, 5), ["shield", "move", "shield_block", "move", "burn"], "1o fogo absorvido, 2o queima e segue")
+	eq(ks.count("burn"), 1, "um Queimou só")
+	eq(e["pos"], Vector2i(5, 0), "continuou deslizando até a borda")
+
+
+func test_escudo_absorve_tonto_no_movimento_direto() -> void:
+	var st := _estado_fase0(_lv([_inim("influencer", 1, 1), _inim("grileiro", 1, 0)], []))
+	st.pegadas[Vector2i(2, 0)] = true
+	var e: Dictionary = st.enemies[1]
+	st.move(e, Vector2i(1, 0))
+	eq(_kinds_st(st), ["shield", "shield_block"], "escudo absorve o Tonto, sem tonto")
+	eq(e["pos"], Vector2i(1, 0), "não entrou na pegada")
+
+
+## Influencer derrotado por Queimou: escudos dele somem e o movimento dele para (RULES 4.12.6)
+func test_influencer_derrotado_por_queimou_tira_escudos_e_para() -> void:
+	var st := _estado_fase0(_lv([_inim("influencer", 1, 0), _inim("grileiro", 1, 1)], []))
+	st.fogo[Vector2i(2, 0)] = true
+	var e: Dictionary = st.enemies[0]
+	st.move(e, Vector2i(1, 0))
+	eq(_kinds_st(st), ["shield", "move", "burn", "defeat", "shield_lost"], "queima, cai, grileiro perde o escudo")
+	eq(e["alive"], false, "derrotado")
+
+
 func test_escudo_do_drone_absorve_o_saci() -> void:
 	var lv := _lv([_inim("influencer", 2, 2), _inim("drone", 3, 2)], ["saci"])
 	var r := resolver(lv, [g("saci", 2, 1)])

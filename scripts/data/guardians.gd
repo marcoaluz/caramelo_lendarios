@@ -11,7 +11,7 @@ const GUARDIANS := {
 	},
 	"mula": {
 		"name": "Mula sem Cabeça", "article": "a", "order": 1, "aquatic": false, "directional": true,
-		"passive": false, "letter": "MU", "color": Color(0.90, 0.40, 0.10), "shout": "Piiih!", "enabled": false,
+		"passive": false, "letter": "MU", "color": Color(0.90, 0.40, 0.10), "shout": "Piiih!", "enabled": true,
 	},
 	"caramelo": {
 		"name": "Caramelo", "article": "o", "order": 2, "aquatic": false, "directional": true,

@@ -16,6 +16,7 @@ const COL_RIO: Color = Terrain.TERRAIN["~"]["color"]
 const COL_RIO_SUJO := Color(0.42, 0.50, 0.55)  # rio sujo (RULES 5.1), provisório
 const COL_PEDRA: Color = Terrain.TERRAIN["#"]["color"]
 const COL_TRILHA: Color = Terrain.TERRAIN["="]["color"]
+const COL_FOGO := Color(0.90, 0.30, 0.12)  # fogo da Mula (RULES 4.12), provisório
 
 
 var level: Dictionary = {}
@@ -29,6 +30,7 @@ var error_cell := Vector2i(-1, -1)
 var show_reach := true
 var floaters: Array = []  # {text, pos: Vector2 (px), t, color, size}
 var dirty_cells := {}  # Vector2i -> true: rio sujo durante a resolução (eventos `dirty`)
+var fire_cells := {}  # Vector2i -> true: fogo da Mula durante a resolução (eventos `fire_trail`)
 var ball_pos := Vector2(-9, -9)  # bola do Batatão em casas (x < -5 = escondida)
 var shake := 0.0
 var combo_text := ""
@@ -51,6 +53,7 @@ func set_level(lv: Dictionary) -> void:
 func reset_enemies() -> void:
 	enemies = []
 	dirty_cells = {}
+	fire_cells = {}
 	for c in Actions.s0(level):  # pré-visualização: S0 já aparece suja (RULES 5.1 item 7)
 		dirty_cells[c] = true
 	for e in Rules.new_enemies(level):
@@ -160,6 +163,8 @@ func _draw() -> void:
 				draw_rect(pr, Color(0, 0, 0, 0.35), false, 3.0)
 			if t == Rules.TRILHA:
 				draw_rect(r, COL_TRILHA * tint)
+			if fire_cells.has(c):
+				draw_rect(r, COL_FOGO * tint)
 			draw_rect(r, Color(0, 0, 0, 0.12), false, 1.0)
 	# alcance dos guardiões posicionados
 	if show_reach and beam_cells.is_empty():
@@ -174,6 +179,8 @@ func _draw() -> void:
 					_draw_cobra_mark(c, cell_rect, col)
 				else:
 					draw_rect(cell_rect.grow(-2), col)
+				if p["type"] == "mula" and Rules.tile(level, c) != Rules.RIO:
+					_draw_fire_mark(cell_rect)
 	# pegadas do Curupira (pré-visualização e resolução; RULES 4.3)
 	for p in placements:
 		if p["type"] == "curupira":
@@ -224,6 +231,15 @@ func _draw() -> void:
 		var cpos := o + Vector2(0, cs * Rules.SIZE * 0.5 + fs * 0.35)
 		draw_string_outline(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, 10, Color(0, 0, 0, ca * 0.85))
 		draw_string(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, Color(1, 0.88, 0.3, ca))
+
+
+## Pré-visualização da Mula (RULES 4.12 item 13): casa de Mata/Trilha que vai pegar fogo
+## ganha uma chama provisória (triângulo laranja-avermelhado) no canto.
+func _draw_fire_mark(r: Rect2) -> void:
+	var base := r.position + r.size * Vector2(0.8, 0.85)
+	var w := r.size.x * 0.1
+	var tip := base + Vector2(0, -r.size.y * 0.25)
+	draw_colored_polygon(PackedVector2Array([tip, base + Vector2(w, 0), base - Vector2(w, 0)]), Color(COL_FOGO, 0.9))
 
 
 ## Pré-visualização da Cobra (RULES 4.9 item 10): rio (aperto) preenchido; margem (puxão)

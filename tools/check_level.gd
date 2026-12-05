@@ -26,7 +26,7 @@ func _init() -> void:
 		var desc := []
 		for p in sol:
 			var s: String = "%s(%d,%d)" % [p["type"], p["cell"].x, p["cell"].y]
-			if p["type"] == "caramelo":
+			if Rules.Guardians.GUARDIANS[p["type"]]["directional"]:
 				s += "^>v<"[p["dir"]]
 			desc.append(s)
 		print("  ", " ".join(desc), "  eventos=", kinds)

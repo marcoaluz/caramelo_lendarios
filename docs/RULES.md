@@ -4,7 +4,7 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.7 (P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
+Versão: 1.8 (P14: Mula sem Cabeça e fogo detalhados, Influencer precisado; P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3), 7 invasores, 4 terrenos.
 Fora do escopo v1: arte, loja, chefes (ver P21), guardiões de temporada
 (Loira, Homem do Saco, Chupa-cabra, Cuca, ET de Varginha).
 
@@ -119,7 +119,8 @@ Antes de entrar, nesta ordem:
    Pegada só existe em Mata ou Trilha, então nunca para quem entra no rio (puxão da Cobra).
 4. Entra em `destino` (evento `move`; no puxão da Cobra o evento é `pull`, no lugar do
    `move`, 4.9).
-5. Se `destino` tem **fogo** da Mula: leva **1 (Queimou)** e continua.
+5. Se `destino` tem **fogo** da Mula: leva **1 (Queimou)** e continua (escudo absorve:
+   `shield_block`, sem `burn`, e continua igual). Fogo só existe em Mata ou Trilha (4.12).
 6. Se `destino` é rio: se o invasor é **Garimpeiro** e a casa ainda não está suja, ela fica
    suja (evento `dirty` com `cells: [destino]`, 5.1); depois evento `splash`, movimento
    termina (o Turista para de deslizar). Rio já sujo: só `splash`.
@@ -474,11 +475,84 @@ leva `P` (é o "finalizador"). Cada derrota causada por ela gera evento `gold`
 (moedas extras no meta-jogo).
 
 ### 4.12 Mula sem Cabeça — investida (ordem 1)
-Linha a partir da casa vizinha na direção dela, até pedra, guardião ou borda,
-atravessando invasores. Cada invasor terrestre na linha leva `P` (drone não, e não para
-a linha; 5.3). Depois, cada casa
-de Mata ou Trilha da linha vira **fogo** até o fim da resolução (regra 3.4.5).
-Invasores parados em casas de fogo não queimam; só quem **entra** queima.
+Terrestre (só fica em Mata, seção 2), **direcional** (4 direções, 0–3), sem passivo (nada
+na fase 0).
+1. **Linha**: para `k = 1, 2, 3…`, a casa `c = Mula + k × direção`. Para (sem incluir `c`
+   nem as seguintes) se `c` está fora do grid (**borda**), é **Pedra** ou tem **guardião**.
+   Não param a linha: invasores (vivos ou derrotados nela; inclusive drone), **Rio** (a linha
+   passa por cima, sujo ou não), Trilha, pegadas, fogo já existente. É a mesma geometria do
+   latido (4.1): 0 a 5 casas, nunca repete casa. A casa da Mula não faz parte da linha.
+   Com posicionamento válido nenhum guardião fica na linha dela (seção 2: a linha está na
+   linha ou coluna da Mula); a parada em guardião só aparece em testes que chamam a resolução
+   direto (como no Curupira, 4.3.7).
+2. **Investida**: percorre a linha da casa **mais perto para a mais longe**. Em cada casa, o
+   invasor vivo **terrestre** que está nela **naquele momento** leva `P` (evento `hit`,
+   `source: "mula"`). Vale para todo invasor terrestre (Lenhador, Grileiro, Turista **sem
+   deslize**, Tratorzão **sem `firm`**, Garimpeiro, Influencer), em Mata, Trilha ou Rio
+   (sujo ou não): acerta invasor na água, sem `splash` e sem `dirty`. Drone (5.3): nada, sem
+   evento, e a linha continua. É dano de guardião (cresce com o Poder).
+3. **Escudo**: regra geral (3.3, 5.2.4): absorve 1 (leva `P − 1`; em Poder 1 só
+   `shield_block`). Influencer derrotado na investida: os escudos que ele deu e ainda não
+   foram gastos somem na hora (5.2.5), antes das casas seguintes da linha.
+4. **Não move ninguém**: sem `move`, `firm`, deslize, Bateu, Tonto, Queimou ou `splash`
+   durante a ação dela. Cada invasor leva no máximo um golpe por ação.
+5. **Fogo**: depois de todos os golpes, **cada casa da linha que é Mata ou Trilha** vira
+   casa de fogo. **Rio nunca recebe fogo** (a linha atravessa o rio, mas ali não queima).
+   Recebem fogo também as casas com invasor (vivo, derrotado nesta ação ou drone) e as com
+   pegada. O fogo depende só do mapa, da casa e da direção da Mula e da ocupação por
+   guardiões (item 1); não depende de invasores. Várias Mulas: o fogo é a união (casa já em
+   fogo continua em fogo, sem efeito extra).
+6. **Efeito do fogo** (3.4.5): estado **da casa** até o fim da resolução; não se gasta, não
+   se espalha, não move ninguém e não fere quem já está nela nem quem sai dela. Só fere quem
+   **entra** num movimento: **1 (Queimou)**, em qualquer Poder, e o movimento continua
+   (o Turista segue deslizando e pode queimar de novo na casa seguinte). Bateu e Tonto vêm
+   antes (3.4.2, 3.4.3): quem não entra não queima. Escudo absorve o Queimou
+   (`shield_block`, sem `burn`) e o invasor entra e continua. Influencer derrotado por
+   Queimou: os escudos dele somem (5.2.5) e o movimento dele para.
+7. **Quem lê o fogo**: só o movimento (3.4.5). Na v1 o único movimento que entra em terra é
+   o empurrão do Caramelo (2) e o deslize do Turista; o puxão da Cobra (3) só entra em Rio,
+   então nunca queima (4.9). Batatão, Boitatá, Saci, Boto, Galafuz, Iara, Lobisomem,
+   Mãe-de-Ouro e Curupira ignoram o fogo; o Boitatá não o espalha nem é aceso por ele.
+8. **Ordem 1**: age antes de todos; vê os invasores depois da fase 0 (escudos, rio sujo,
+   pegadas já marcadas). Período (seção 6) não muda nada.
+9. **Como guardião**: ocupa a casa dela como qualquer guardião (para linhas, raios, bola,
+   pegadas e Bateu de quem for empurrado contra ela) e conta para a regra de linha/coluna.
+   A casa dela nunca tem fogo.
+10. **Eventos**: `act` (sempre; `cells` = linha, perto→longe, pode ser `[]`). Depois, casa
+    por casa, na ordem da linha: `shield_block`, `hit`, `defeat`, `shield_lost` daquele
+    invasor (casa vazia ou drone: nada). Por fim **um** `fire_trail` com `cells` = as casas de
+    Mata ou Trilha da linha, perto→longe (inclusive as que já estavam em fogo), **só se**
+    houver alguma (linha vazia ou só de Rio: sem `fire_trail`, como o `blaze`).
+11. **Alcance** (`reach_cells` e `act.cells`) = a linha do item 1. Depende do mapa, da casa,
+    da direção e de `occ.has` (só encolhe com mais ocupação: é prefixo da linha sem
+    guardiões).
+12. **Solucionador** (contratos da skill `nova-mecanica`, passo 4):
+    - `reach_mula` = item 11, igual em forma a `reach_caramelo`. Superconjunto: só fere
+      invasores na linha; ninguém se move na ação.
+    - O fogo é escrito em `st.fogo` (já copiado por `copy_from`/zerado por `reset`) e muda
+      ações **posteriores** (Queimou no empurrão do Caramelo). Isso não quebra a busca
+      incremental: o fogo só depende das perguntas `occ.has` da linha, que o `OccView` anota
+      (como as pegadas). O contrato de alcance continua valendo para quem move: o Queimou só
+      fere o invasor empurrado, que estava no alcance de quem empurrou.
+    - **Sem `idle_mula`**: a Mula sem ninguém na linha ainda deixa fogo, e o fogo de cada
+      direção é diferente; recolher direções "paradas" (otimização 4) perderia soluções.
+    - Sem `touch_` (alcance já é pequeno), sem `never_clears_` (pode derrubar o último),
+      sem `act_class_`.
+    - `max_dmg_mula(power, etype)` = **`power`** no terrestre, **0** no drone. Prova: casas
+      distintas, ninguém se move, um `damage(P)` por casa; o fogo não fere ninguém na ação
+      dela (ninguém entra).
+    - **Teto de quem move** (otimização 9): o Queimou entra no teto da ação que move. Caramelo
+      já é `-1` (sem teto) no terrestre e `0` no drone (não move o drone): nada muda.
+      `max_dmg_cobra` continua `P`: o puxão só entra em Rio livre, e o fogo nunca está em
+      Rio (item 5); só a prova no comentário muda ("fogo só é escrito por `act_mula`, em
+      Mata/Trilha"). Guardião futuro que mova para terra precisa contar o Queimou (e o Tonto
+      e o Bateu) no teto ou declarar `-1`.
+13. **Interface**: letra `MU`, cor laranja provisória (a da tabela). Pré-visualização: a
+    linha (como o latido) e, marcadas à parte, as casas de Mata/Trilha que vão pegar fogo.
+    Mensagem ao posicionar: `Mula sem Cabeça posicionada. Toque nela para girar.`. Na
+    resolução: `act` mostra o grito `Piiih!` na casa dela; `hit` mostra `-P`; `fire_trail`
+    pinta as `cells` de fogo (laranja-avermelhado provisório) até o fim da resolução e mostra
+    `Fogo!` em cada uma; `burn` mostra `Queimou! -1` no invasor.
 
 ---
 
@@ -526,13 +600,19 @@ Invasores parados em casas de fogo não queimam; só quem **entra** queima.
    lista (`id`). Cada um percorre os outros invasores vivos na ordem da lista (`id`) e dá
    **escudo 1** a cada um que está ortogonalmente vizinho à casa dele (evento `shield` com
    `id`/`pos` do protegido). Diagonal não conta; ele não protege a si mesmo. Vale para todo
-   invasor, inclusive Tratorzão, Garimpeiro, drone e outro Influencer.
+   invasor, inclusive Tratorzão, Garimpeiro, drone e outro Influencer. Só na fase 0, com as
+   casas de início: quem chega perto dele depois (empurrado, puxado) não ganha escudo; quem
+   se afasta não perde.
 3. **Sem empilhar**: escudo máximo 1. Quem já tem escudo não ganha outro nem troca de dono.
    **Dois Influencers vizinhos do mesmo invasor: o de menor `id` dá o escudo**; o outro não
    dá nada a ele (sem evento), nem depois. Dois Influencers colados: um protege o outro
    (cada um ganha o escudo do outro).
 4. O escudo é do **invasor**, não da casa: vai junto quando ele se move. Absorve 1 ponto do
    próximo dano de qualquer origem (3.3) e some (`shield_block`); gasto, não volta.
+   Nota para testes: na v1 todo movimento que causa dano de ambiente (Bateu, Tonto, Queimou)
+   vem do latido, que fere **antes** de empurrar; então, numa resolução, o escudo de quem é
+   empurrado já foi gasto (ou perdido) antes. "Escudo absorve Bateu/Tonto/Queimou" vale, mas
+   só se testa chamando `ResolveState.move` direto.
 5. **Influencer derrotado** (por qualquer dano, inclusive Bateu, Tonto e Queimou): logo
    depois do `defeat` dele, cada invasor que ainda tem um escudo **dado por ele e não gasto**
    o perde, na ordem da lista (`id`), um evento `shield_lost` por invasor. Escudo já gasto:
@@ -599,7 +679,7 @@ Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invas
 Todo guardião posicionado (não passivo) emite `act` ao agir, mesmo sem efeito
 (`cells` pode ser `[]`). O Curupira (passivo) não emite `act`: emite `pegadas` na fase 0,
 antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"batatao"`,
-`"galafuz"`, `"iara"`, `"boto"`, `"cobra"`, `"lobisomem"`; o golpe do encantado sai com
+`"galafuz"`, `"iara"`, `"boto"`, `"cobra"`, `"lobisomem"`, `"mula"`; o golpe do encantado sai com
 `"boto"`; o aperto da Cobra, com `"cobra"`). O período (seção 6) não gera evento: a
 interface o lê da fase.
 
@@ -620,7 +700,7 @@ interface o lê da fase.
 | `pull` | Cobra puxou (no lugar do `move`; depois vêm `dirty`, se houver, e `splash`; 4.9) | `from`, `to` (sem `pos`) |
 | `splash` | entrou no rio | — (`pos` = casa de rio) |
 | `firm` | Tratorzão não se mexe (empurrão, ou puxão com destino livre, 4.9) | — |
-| `fire_trail` | Mula deixou fogo | `cells` |
+| `fire_trail` | Mula deixou fogo (um por Mula, depois dos golpes dela; só se a linha tem Mata ou Trilha, 4.12) | `cells` (Mata/Trilha da linha, perto→longe, inclusive casas já em fogo; nunca Rio) |
 | `blaze` | Boitatá incendiou a trilha (logo após o `act`, só se `F` não vazia) | `cells` (ordem de leitura) |
 | `ricochet` | Batatão girou (no máximo um por Batatão) | `cell` (casa onde a bola estava ao girar: último passo, ou a do Batatão), `dir` (direção nova, 0–3) |
 | `charm` | Boto encantou (logo após o `act` dele, só se houver alvo, 4.7) | `id`/`pos` = alvo, `cell` (casa do Boto), `cells` (vizinhas ortogonais do alvo dentro do grid e sem Pedra, ordem de leitura) |
