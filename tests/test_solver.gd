@@ -479,6 +479,7 @@ func test_touch_cobre_tudo_que_a_acao_altera() -> void:
 	# como em test_acao_so_altera_invasores_no_alcance (feridos, derrotados, fora do início).
 	var types: Array = Rules._touch.keys()
 	ok(types.has("boto"), "guardiões com touch: %s" % str(types))
+	ok(types.has("mae_de_ouro"), "P15: touch_mae_de_ouro existe (RULES 4.11 item 11) (%s)" % str(types))
 	# CRLF (Windows) normalizado: o recorte do corpo procura "\n\n\n".
 	var bodies := FileAccess.get_file_as_string("res://scripts/rules/actions.gd").replace("\r\n", "\n")
 	for gtype in types:
@@ -745,6 +746,7 @@ func test_acao_so_altera_invasores_no_alcance() -> void:
 	ok(acting.size() >= 5, "guardiões que agem: %s" % str(acting))
 	ok(acting.has("lobisomem"), "P13: Lobisomem age (%s)" % str(acting))
 	ok(acting.has("mula"), "P14: Mula age (%s)" % str(acting))
+	ok(acting.has("mae_de_ouro"), "P15: Mãe-de-Ouro age (%s)" % str(acting))
 	var checked := 0
 	var touched := 0
 	for k in 400:  # P10: era 150; boto/drone mudaram o sorteio e a estatística ficou no limite
@@ -809,6 +811,7 @@ func test_alcance_so_encolhe_com_ocupacao() -> void:
 	ok(types.size() >= 6, "guardiões com alcance: %s" % str(types))
 	ok(types.has("lobisomem"), "P13: reach_lobisomem existe (%s)" % str(types))
 	ok(types.has("mula"), "P14: reach_mula existe (%s)" % str(types))
+	ok(types.has("mae_de_ouro"), "P15: reach_mae_de_ouro existe (%s)" % str(types))
 	var shrunk := 0
 	var checked := 0
 	for k in 300:
@@ -934,7 +937,7 @@ func test_max_dmg_e_teto_da_vida_perdida_numa_acao() -> void:
 	# começa com mais vida que o teto termina vivo. Estados sorteados: rio grande, invasores
 	# feridos, derrotados e fora do início, pegadas em Mata/Trilha, ocupação com outros guardiões.
 	var types: Array = Rules._max_dmg.keys()
-	for g in ["cobra", "saci", "curupira", "caramelo", "iara", "galafuz", "boto", "boitata", "batatao", "lobisomem", "mula"]:
+	for g in ["cobra", "saci", "curupira", "caramelo", "iara", "galafuz", "boto", "boitata", "batatao", "lobisomem", "mula", "mae_de_ouro"]:
 		ok(types.has(g), "max_dmg_%s existe (guardiões com teto: %s)" % [g, str(types)])
 	var bodies := FileAccess.get_file_as_string("res://scripts/rules/actions.gd").replace("\r\n", "\n")
 	for gtype in types:  # o teto só depende de Poder e tipo: não olha estado, ocupação nem casa
@@ -1296,3 +1299,341 @@ func test_solve_rapido_igual_a_busca_direta_com_mula() -> void:
 		var where := "fixa (mão %s, invasores %s)" % [str(fixed["hand"]), str(fixed["enemies"])]
 		ok(_mula_compare(rng, fixed, 1, where) > 0, "há vitórias, " + where)
 		ok(_burn_wins(fixed, 1) > 0, "há vitória com Queimou, " + where)
+
+
+# ---------------------------------------------------------------- P15: Mãe-de-Ouro (solucionador)
+
+## Estado sorteado para os testes de contrato da P15, como no teste de max_dmg: rio grande, fase 0
+## dos invasores, invasores fora do início, feridos (vida 1..4) e derrotados. Devolve [estado, casas livres].
+func _p15_state(rng: RandomNumberGenerator, gtype: String, k: int) -> Array:
+	var lv := _rand_cobra_level(rng, [gtype], Vector2i(0, 5), 2 + k % 5)
+	var free: Array = []
+	for y in 6:
+		for x in 6:
+			if lv["map"][y][x] != "#":
+				free.append(Vector2i(x, y))
+	var st := ResolveState.new(lv, [], rng.randi_range(1, 3))
+	st.enemies = Rules.new_enemies(lv)
+	Rules._run_phase0_enemies(st)  # sujo e escudos, como na resolução
+	var taken := {}
+	for e in st.enemies:
+		if rng.randi() % 3 == 0:
+			var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+			if not taken.has(c):
+				e["pos"] = c
+		taken[e["pos"]] = true
+		e["hp"] = rng.randi_range(1, 4)
+		if rng.randi() % 6 == 0:
+			e["alive"] = false
+	var spots: Array = []
+	for c in free:
+		if not taken.has(c) and Rules._cell_error(lv, gtype, c) == "":
+			spots.append(c)
+	var others := {}
+	for i in rng.randi_range(0, 3):
+		var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+		if not taken.has(c):
+			others[c] = true
+	return [st, spots, others]
+
+
+func test_max_target_hp_so_altera_quem_tem_vida_ate_o_limite() -> void:
+	# Contrato de max_target_hp_<id> usado pela otimização 11 (Rules._floor_after, _search_inc (n)):
+	# a ação só altera (casa, vida, vivo) invasores que começam com vida <= max_target_hp_<id>(Poder,
+	# tipo); quem começa com mais sai igual. Só depende de Poder e tipo (não olha estado nem casa).
+	var types: Array = Rules._max_target.keys()
+	ok(types.has("mae_de_ouro"), "max_target_hp_mae_de_ouro existe (%s)" % str(types))
+	var bodies := FileAccess.get_file_as_string("res://scripts/rules/actions.gd").replace("\r\n", "\n")
+	for gtype in types:
+		var at := bodies.find("static func max_target_hp_%s(" % gtype)
+		var body := bodies.substr(at, bodies.find("\n\n\n", at) - at)
+		for bad in ["st.", "occ", "placements", "cell"]:
+			ok(not body.contains(bad), "max_target_hp_%s usa '%s'" % [gtype, bad])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 151515
+	var spared := 0
+	var hit := 0
+	for k in 600:
+		var gtype: String = types[k % types.size()]
+		var drawn := _p15_state(rng, gtype, k)
+		var st: ResolveState = drawn[0]
+		var spots: Array = drawn[1]
+		if spots.is_empty():
+			continue
+		var p := {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var occ: Dictionary = drawn[2]
+		occ[p["cell"]] = true
+		st.placements = [p]
+		st.occ = occ
+		var before: Array = st.enemies.duplicate(true)
+		Rules._act_with(st, p, Rules._reach_of(st.level, occ, p))
+		var fn: Callable = Rules._max_target[gtype]
+		for i in before.size():
+			var b: Dictionary = before[i]
+			var a: Dictionary = st.enemies[i]
+			var m: int = fn.call(st.power, b["type"])
+			if not b["alive"] or m < 0:
+				continue
+			if b["hp"] > m:
+				spared += 1
+				eq(str(a), str(b), "%s em %s, Poder %d, vida %d > %d e mudou, mapa %s" % [gtype, str(p["cell"]), st.power, b["hp"], m, str(st.level["map"])])
+			elif str(a) != str(b):
+				hit += 1
+	ok(spared > 300 and hit > 100, "casos (%d acima do limite, %d alterados dentro)" % [spared, hit])
+
+
+## Casas de `cells` com invasor vivo em `st` (qualquer tipo), como texto em ordem de leitura.
+func _alive_in(st: ResolveState, cells: Array) -> String:
+	var at := {}
+	for e in st.enemies:
+		if e["alive"]:
+			at[e["pos"]] = true
+	var out: Array = []
+	for y in 6:
+		for x in 6:
+			var c := Vector2i(x, y)
+			if at.has(c) and cells.has(c):
+				out.append(c)
+	return str(out)
+
+
+func test_targets_only_mesma_acao_com_os_mesmos_alvos() -> void:
+	# Contrato de targets_only_<id> usado pela otimização 12 (Rules._search_inc (o)): reach_<id> e
+	# act_<id> não perguntam a ocupação, e duas casas com o mesmo conjunto de casas do alcance com
+	# invasor vivo, a partir do mesmo estado e com outra ocupação, dão o mesmo estado final.
+	var types: Array = Rules._targets_only.keys()
+	ok(types.has("mae_de_ouro"), "targets_only_mae_de_ouro existe (%s)" % str(types))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 161616
+	var same := 0
+	var changed := 0
+	var all_covered := 0
+	for k in 600:
+		var gtype: String = types[k % types.size()]
+		var drawn := _p15_state(rng, gtype, k)
+		var st: ResolveState = drawn[0]
+		var spots: Array = drawn[1]
+		if spots.size() < 2:
+			continue
+		var p1 := {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var key := _alive_in(st, Rules._reach_of(st.level, {}, p1))
+		var mates: Array = []
+		for c in spots:
+			if c != p1["cell"] and _alive_in(st, Rules._reach_of(st.level, {}, {"type": gtype, "cell": c, "dir": 0})) == key:
+				mates.append(c)
+		if mates.is_empty():
+			continue
+		var p2 := {"type": gtype, "cell": mates[rng.randi_range(0, mates.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var runs: Array = []
+		for p in [p1, p2]:
+			var s2 := ResolveState.new(st.level, [p], st.power)
+			s2.copy_from(st)
+			s2.placements = [p]
+			var view := ResolveState.OccView.new()
+			view.cells = (drawn[2] as Dictionary).duplicate()
+			view.cells[p["cell"]] = true
+			if p == p2:  # ocupação diferente na 2a (o solucionador põe outros guardiões em outras casas)
+				view.cells[p1["cell"]] = true
+			s2.occ = view
+			var reach := Rules._reach_of(st.level, view, p)
+			Rules._act_with(s2, p, reach)
+			eq(view.reads.size(), 0, "%s perguntou a ocupação, mapa %s" % [gtype, str(st.level["map"])])
+			runs.append(str([s2.enemies, s2.escudos, s2.shield_by, s2.sujo, s2.pegadas, s2.fogo, s2.combo]))
+		same += 1
+		eq(runs[1], runs[0], "mesmos alvos %s, estado diferente: %s e %s, mapa %s" % [key, str(p1["cell"]), str(p2["cell"]), str(st.level["map"])])
+		if runs[0] != str([st.enemies, st.escudos, st.shield_by, st.sujo, st.pegadas, st.fogo, st.combo]):
+			changed += 1
+		if key == _alive_in(st, _all_cells()):
+			all_covered += 1
+	ok(same > 200 and changed > 50 and all_covered > 20, "casos (%d comparados, %d com efeito, %d cobrindo todos os vivos)" % [same, changed, all_covered])
+
+
+func _all_cells() -> Array:
+	var out: Array = []
+	for y in 6:
+		for x in 6:
+			out.append(Vector2i(x, y))
+	return out
+
+
+## Mãos do teste abaixo: a Mãe sozinha, repetida, depois de quem move (Caramelo, Cobra, Mula), de
+## quem fere (Saci, Lobisomem), do Boto (never_clears) e do Curupira (passivo); e mãos de 3 com o
+## nó do meio que a otimização 11 (n) pula (Caramelo antes de duas Mães).
+const P15_HANDS_2 := [
+	["mae_de_ouro"], ["mae_de_ouro", "mae_de_ouro"], ["mae_de_ouro", "mae_de_ouro"], ["caramelo", "mae_de_ouro"], ["curupira", "mae_de_ouro"],
+	["saci", "mae_de_ouro"], ["cobra", "mae_de_ouro"], ["boto", "mae_de_ouro"], ["lobisomem", "mae_de_ouro"],
+	["mula", "mae_de_ouro"],
+]
+const P15_HANDS_3 := [
+	["caramelo", "mae_de_ouro", "mae_de_ouro"], ["curupira", "caramelo", "mae_de_ouro"],
+	["caramelo", "cobra", "mae_de_ouro"], ["mula", "caramelo", "mae_de_ouro"], ["caramelo", "saci", "mae_de_ouro"],
+	["caramelo", "mae_de_ouro", "mae_de_ouro"],
+]
+
+
+func test_solve_rapido_igual_a_busca_direta_com_mae_de_ouro() -> void:
+	# P15: a Área de 24 casas anula as podas por alcance; entram o limite de vida de alvo
+	# (max_target_hp, otimização 11: tetos em sequência e nó sem saída (n)) e a ação só pelos alvos
+	# (targets_only, otimização 12 (o)). Compara a busca rápida com a direta e com FORCE_REPLAY, com
+	# `limit`, Poder int e Dictionary, todos os tipos de invasor (Influencer: escudo; drone).
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1505
+	var hands: Array = []
+	for i in 2:
+		hands.append_array(P15_HANDS_2)
+	hands.append_array(P15_HANDS_3)
+	var wins := 0
+	var three_wins := 0
+	var by_life := 0  # subconjuntos pulados só por causa do limite de vida (a soma dos tetos não pulava)
+	for k in hands.size():
+		var hand: Array = hands[k]
+		var three := hand.size() > 2
+		var lv := _rand_cobra_level(rng, hand, Vector2i(11, 15) if three else Vector2i(2, 6), 2 + k % 4)
+		var power: Variant = 1 + k % 3
+		if hand.count("mae_de_ouro") > 1:
+			power = 1 + k % 2  # em Poder 3 a Mãe acerta qualquer vida inicial (até 3): sem poda por vida
+		if k % 5 == 4:
+			power = {"mae_de_ouro": 1, "caramelo": 2, "saci": 3}
+		var where := "sorteada %d (mapa %s, mão %s, invasores %s, Poder %s)" % [k, str(lv["map"]), str(hand), str(lv["enemies"]), str(power)]
+		var tot := _mula_compare(rng, lv, power, where)
+		wins += tot
+		if three:
+			three_wins += tot
+		var ctx = Rules._new_ctx(lv, power, 0, Rules.SEARCH_FAST)
+		for mask in range(1, 1 << hand.size()):  # cada subconjunto que a busca visita
+			var sub: Array = []
+			for i in hand.size():
+				if mask & (1 << i):
+					sub.append(hand[i])
+			sub.sort_custom(func(a, b): return Rules.order_index(a) < Rules.order_index(b))
+			if Rules._hopeless(ctx, sub) and not _sum_hopeless(ctx, sub):
+				by_life += 1
+	ok(wins > 300 and three_wins > 0, "há vitórias para comparar (%d; %d com mão de 3)" % [wins, three_wins])
+	ok(by_life >= 3, "poda por vida exercitada (%d subconjuntos sem saída só pelo limite de vida)" % by_life)
+	# Fixa: Grileiro (vida 2) e Lenhador; Caramelo antes de duas Mães. Em Poder 1 a Mãe não acerta
+	# quem tem vida 2: depois de um latido que não pega o Grileiro o nó não tem saída (n); em Poder 2 tem.
+	var lv0 := fase(["#..###", "#..###", "......", "......", "###...", "###..."], ["caramelo", "mae_de_ouro", "mae_de_ouro"],
+		{"enemies": [{"type": "grileiro", "x": 1, "y": 0}, {"type": "lenhador", "x": 4, "y": 5}]})
+	var subset := ["caramelo", "mae_de_ouro", "mae_de_ouro"]
+	var c1 = Rules._new_ctx(lv0, 1, 0, Rules.SEARCH_FAST)
+	ok(not Rules._hopeless(c1, subset), "Caramelo sem teto: o subconjunto inteiro não é pulado")
+	var maes := ["mae_de_ouro", "mae_de_ouro"]
+	ok(Rules._hopeless(c1, maes) and not _sum_hopeless(c1, maes), "Poder 1: duas Mães somam 2, mas nenhuma acerta vida 2 (11)")
+	ok(Rules._doomed(c1, subset, 1, c1.base0, {}, Rules._suffix_thresholds(c1, subset)), "Poder 1: o Grileiro (vida 2) não cai com duas Mães (n)")
+	ok(not Rules._doomed(c1, subset, 1, c1.base0, {Vector2i(2, 2): true}, Rules._suffix_thresholds(c1, subset)), "casa perguntada válida para uma Mãe: sem poda (n)")
+	var c2 = Rules._new_ctx(lv0, 2, 0, Rules.SEARCH_FAST)
+	ok(not Rules._doomed(c2, subset, 1, c2.base0, {}, Rules._suffix_thresholds(c2, subset)), "Poder 2: a Mãe acerta vida 2 (n)")
+	for pw in [1, 2]:
+		ok(_mula_compare(rng, lv0, pw, "fixa, Poder %d" % pw) >= 0, "fixa, Poder %d" % pw)
+	ok(_total(Rules.solve(lv0, 1)) > 0, "fixa: há vitória em Poder 1 (o latido acerta o Grileiro)")
+
+
+## A poda antiga da otimização 9: algum vivo com mais vida que a SOMA dos tetos (sem o limite de vida).
+func _sum_hopeless(ctx, subset: Array) -> bool:
+	for e in ctx.base0.enemies:
+		if not e["alive"]:
+			continue
+		var total := 0
+		for g in subset:
+			var c: int = ctx.cap[g][e["type"]]
+			if c < 0:
+				total = -1
+				break
+			total += c
+		if total >= 0 and e["hp"] > total:
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- P15, revisão: otimizações 11 (n) e 12 (o)
+
+func test_doomed_olha_todos_os_que_faltam_contra_as_casas_perguntadas() -> void:
+	# Otimização 11 (n): o nó só é pulado se NENHUM dos que faltam (subset[from..]) tem casa válida e
+	# sem conflito em Q. Mão [caramelo, cobra, mae_de_ouro]: os que faltam depois do Caramelo têm
+	# casas DIFERENTES (Cobra só no Rio, Mãe só na Mata). Tratorzão (vida 3), Poder 1: Cobra tira 1,
+	# a Mãe não acerta vida 2: ele sobrevive aos tetos, então só Q decide.
+	var lv := fase(["......", "......", "..~~..", "..~~..", "......", "......"], ["caramelo", "cobra", "mae_de_ouro"],
+		{"enemies": [{"type": "trator", "x": 5, "y": 5}]})
+	var subset := ["caramelo", "cobra", "mae_de_ouro"]
+	var c = Rules._new_ctx(lv, 1, 0, Rules.SEARCH_FAST)
+	var thr: Array = Rules._suffix_thresholds(c, subset)
+	var mata := Vector2i(0, 0)  # válida só para a Mãe
+	var rio := Vector2i(2, 2)  # válida só para a Cobra
+	ok(Rules._doomed(c, subset, 1, c.base0, {}, thr), "Q vazio: Tratorzão sobrevive a Cobra + Mãe, nó sem saída")
+	ok(not Rules._doomed(c, subset, 1, c.base0, {mata: true}, thr), "Q = casa de Mata: o TERCEIRO (Mãe) pode cair nela, sem poda")
+	ok(not Rules._doomed(c, subset, 1, c.base0, {rio: true}, thr), "Q = casa de Rio: o segundo (Cobra) pode cair nela, sem poda")
+	ok(not Rules._doomed(c, subset, 1, c.base0, {Vector2i(5, 5): true, mata: true}, thr), "Q com casa de invasor e casa da Mãe: sem poda")
+	ok(Rules._doomed(c, subset, 1, c.base0, {Vector2i(5, 5): true}, thr), "Q só com casa de invasor (ninguém pode ficar): poda")
+	ok(Rules._doomed(c, subset, 2, c.base0, {rio: true}, thr), "só a Mãe falta e Q é Rio: poda")
+	ok(not Rules._doomed(c, subset, 2, c.base0, {mata: true}, thr), "só a Mãe falta e Q é Mata: sem poda")
+	c.placed.append({"type": "caramelo", "cell": Vector2i(0, 4), "dir": 0})  # coluna 0: (0,0) conflita
+	ok(Rules._doomed(c, subset, 1, c.base0, {mata: true}, thr), "casa de Q em conflito com os posicionados: poda")
+	ok(not Rules._doomed(c, subset, 1, c.base0, {mata: true, Vector2i(1, 0): true}, thr), "outra casa de Mata livre em Q: sem poda")
+	c.placed.clear()
+
+
+## Fase da otimização 11 (n) em que só o TERCEIRO guardião, numa casa de Q, muda o passo do primeiro.
+## Mão [cobra, saci, galafuz], Poder 1. Influencer (2,1) na margem protege o Tratorzão (3,1), que
+## começa no rio. Destinos do Influencer: cima (2,0) é Mata, direita (3,1) tem o Tratorzão, baixo
+## (2,2) livre. Sem ninguém em (2,2) ele é puxado para lá, depois do Tratorzão na leitura: o aperto
+## gasta o escudo do Tratorzão (fica com 3) e só então derrota o Influencer. Saci (1) + Galafuz (1)
+## não bastam: depois da Cobra o nó não tem saída pelos tetos. Com o Galafuz em (2,2) (casa de Q,
+## inválida para o Saci, o segundo) o Influencer vai para a esquerda (1,1), antes do Tratorzão: cai
+## primeiro, o escudo some, o Tratorzão leva 1 da Cobra, 1 do Saci (4,0) e 1 do Galafuz: vitória.
+const DOOM3_MAP := ["......", ".~.~..", ".~~~..", "...~..", "......", "......"]
+
+
+func _doom3_level() -> Dictionary:
+	return fase(DOOM3_MAP, ["cobra", "saci", "galafuz"],
+		{"enemies": [{"type": "trator", "x": 3, "y": 1}, {"type": "influencer", "x": 2, "y": 1}]})
+
+
+func test_solve_fase_em_que_so_o_terceiro_em_casa_perguntada_salva_o_no() -> void:
+	var lv := _doom3_level()
+	var win_sol := [g("cobra", 3, 3), g("saci", 4, 0), g("galafuz", 2, 2)]
+	var rw := Rules.resolve(lv, win_sol, 1)
+	eq(rw["win"], true, "Galafuz em (2,2) desvia o Influencer e vence")
+	var rl := Rules.resolve(lv, [g("cobra", 3, 3), g("saci", 4, 0), g("galafuz", 1, 1)], 1)
+	eq(rl["win"], false, "Galafuz fora de (2,2): o Tratorzão sobra")
+	var c = Rules._new_ctx(lv, 1, 0, Rules.SEARCH_FAST)
+	var subset := ["cobra", "saci", "galafuz"]
+	ok(not Rules._hopeless(c, subset), "o subconjunto inteiro não é sem saída")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3113
+	var tot := _mula_compare(rng, lv, 1, "fixa do terceiro em Q (n)")
+	ok(tot >= 1, "há vitória na fase fixa (%d)" % tot)
+	var sols: Array = Rules.solutions(lv, 1)
+	ok(str(sols).contains(str(win_sol)), "a vitória com o Galafuz em (2,2) é achada pela busca rápida")
+
+
+## Fase da otimização 12 (o): [batatao, mae_de_ouro], Poder 1. Batatão (5,5) para a esquerda: a bola
+## passa (4,5), (3,5), gira na Pedra (2,5) para cima e sobe a coluna 3, derrotando o Influencer
+## (3,2): o escudo do Lenhador (2,2) some e a Mãe o finaliza em qualquer casa de onde o alcança
+## (folhas com b = base vencem). Com a Mãe em (3,4) ou (3,3), casas do caminho (perguntadas), a bola
+## para antes do Influencer: o Lenhador, antes dele na leitura, segura o golpe com o escudo e
+## sobrevive. A folha refeita perde; reaproveitar a vitória de `base` nela estaria errado.
+func _t_only_level() -> Dictionary:
+	return fase(["......", "......", "......", "......", "......", "..#..."], ["batatao", "mae_de_ouro"],
+		{"enemies": [{"type": "lenhador", "x": 2, "y": 2}, {"type": "influencer", "x": 3, "y": 2}]})
+
+
+func test_solve_folha_refeita_da_mae_de_ouro_nao_reaproveita_a_vitoria_de_base() -> void:
+	var lv := _t_only_level()
+	var bat := g("batatao", 5, 5, ESQUERDA)
+	eq(Rules.resolve(lv, [bat, g("mae_de_ouro", 0, 0)], 1)["win"], true, "Mãe fora do caminho: vence")
+	for cell in [Vector2i(3, 4), Vector2i(3, 3)]:
+		var r := Rules.resolve(lv, [bat, g("mae_de_ouro", cell.x, cell.y)], 1)
+		eq(r["win"], false, "Mãe em %s para a bola: o Lenhador com escudo sobrevive" % str(cell))
+		eq(vida(r, 2, 2), 1, "Lenhador vivo, Mãe em %s" % str(cell))
+	eq(Rules.resolve(lv, [bat, g("mae_de_ouro", 3, 1)], 1)["win"], true, "Mãe em (3,1), depois do Influencer: vence")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1212
+	var direct: Dictionary = Rules._solve(lv, 1, 99, 0, Rules.SEARCH_DIRECT)
+	var fast := Rules.solve(lv, 1)
+	eq(str(fast["by_size"]), str(direct["by_size"]), "by_size, fixa da otimização 12 (o)")
+	eq(fast["count"], direct["count"], "count, fixa da otimização 12 (o)")
+	eq(str(fast["example"]), str(direct["example"]), "exemplo, fixa da otimização 12 (o)")
+	var sols := str(Rules.solutions(lv, 1))
+	for cell in [Vector2i(3, 4), Vector2i(3, 3)]:
+		ok(not sols.contains(str([bat, g("mae_de_ouro", cell.x, cell.y)])), "solutions não tem a Mãe em %s" % str(cell))
+	ok(_mula_compare(rng, lv, 1, "fixa da otimização 12 (o)") > 1, "fixa da otimização 12 (o) tem vitórias")

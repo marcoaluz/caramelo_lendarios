@@ -22,7 +22,7 @@ O objetivo deste protótipo é responder a uma pergunta só:
 - Toque em outro guardião já posicionado para devolvê-lo à mão.
 - As casas coloridas mostram o alcance de cada guardião antes de resolver.
 - Regras de posição: **um guardião por linha e por coluna**; a Iara só fica no rio; ninguém fica na pedra.
-- Os guardiões agem sempre na ordem **Mula sem Cabeça → Caramelo → Cobra Grande → Boto → Saci → Batatão → Boitatá → Galafuz → Iara → Lobisomem** (campo `order` em `scripts/data/guardians.gd`). O Curupira é passivo e fica fora da ordem: as pegadas já valem antes da primeira ação. Mãe-de-Ouro ainda não está implementada.
+- Os guardiões agem sempre na ordem **Mula sem Cabeça → Caramelo → Cobra Grande → Boto → Saci → Batatão → Boitatá → Galafuz → Iara → Lobisomem → Mãe-de-Ouro** (campo `order` em `scripts/data/guardians.gd`). O Curupira é passivo e fica fora da ordem: as pegadas já valem antes da primeira ação.
 
 | Guardião | Ação |
 | --- | --- |
@@ -37,6 +37,7 @@ O objetivo deste protótipo é responder a uma pergunta só:
 | Cobra Grande | Aquática, não direcional. Só fica no rio. Puxa para o rio da sua região (rios ligados por rio, sem pedra ou terra no meio) os invasores terrestres da margem que tiverem casa livre nele; depois dá dano `P` em todo invasor terrestre que está nessa região, inclusive os puxados. O puxão não causa dano; drone não é afetado. |
 | Boto | Terrestre, não direcional. Encanta o invasor terrestre mais próximo, a até 3 casas (distância Manhattan). O encantado golpeia os invasores terrestres nas 4 casas ortogonais vizinhas a ele, com dano igual ao Poder; o próprio encantado não leva dano. O encanto dura só a ação. Sem invasor a até 3 casas, não acontece nada. |
 | Lobisomem | Terrestre, não direcional, só fica em Mata. Acerta os invasores terrestres nas 8 casas ao redor dele, em ordem de leitura, com dano `P` de dia e `3×P` à noite. Não acerta o Caçador de Drone nem guardiões. |
+| Mãe-de-Ouro | Terrestre, não direcional, ordem 11 (a última). Acerta só o invasor terrestre vivo, a área de Chebyshev até 2 casas, sem bloqueio, em ordem de leitura, e só se a vida atual dele for ≤ P (escudo não conta nessa condição). Quem ela derrota leva `P`; a derrota dela dispara o evento `gold` ("Brilha!", "+ouro"). |
 
 | Terreno | Símbolo | Regra |
 | --- | --- | --- |

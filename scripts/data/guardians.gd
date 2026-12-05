@@ -51,6 +51,6 @@ const GUARDIANS := {
 	},
 	"mae_de_ouro": {
 		"name": "Mãe-de-Ouro", "article": "a", "order": 11, "aquatic": false, "directional": false,
-		"passive": false, "letter": "MO", "color": Color(0.95, 0.80, 0.20), "shout": "Brilha!", "enabled": false,
+		"passive": false, "letter": "MO", "color": Color(0.95, 0.80, 0.20), "shout": "Brilha!", "enabled": true,
 	},
 }
