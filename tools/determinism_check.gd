@@ -132,5 +132,8 @@ func _fmt(ex: Array) -> String:
 	var parts: Array = []
 	for p in ex:
 		var c: Vector2i = p["cell"]
-		parts.append("%s(%d,%d)d%d" % [p["type"], c.x, c.y, int(p.get("dir", 0))])
+		var part := "%s(%d,%d)d%d" % [p["type"], c.x, c.y, int(p.get("dir", 0))]
+		if p.has("target"):  # alvo do ET: só entra no texto quando existe (o hash das fases atuais não muda)
+			part += "t(%d,%d)" % [p["target"].x, p["target"].y]
+		parts.append(part)
 	return " ".join(parts)

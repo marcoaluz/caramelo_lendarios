@@ -2,6 +2,7 @@ extends RefCounted
 ## Tabela dos guardiões (RULES 3.2 e 4). Só dados, nenhuma lógica.
 ## order = coluna "Ordem" da RULES 3.2 (Curupira = 0, a interface mostra "P").
 ## enabled = tem regra implementada em scripts/rules/actions.gd.
+## targeted = o posicionamento leva um alvo (`target`, RULES 2.7; só o ET de Varginha). Ausente = false.
 ## Cores, letras e gritos dos ainda não implementados são provisórios.
 
 const GUARDIANS := {
@@ -21,36 +22,41 @@ const GUARDIANS := {
 		"name": "Cobra Grande", "article": "a", "order": 3, "aquatic": true, "directional": false,
 		"passive": false, "letter": "CO", "color": Color(0.10, 0.55, 0.35), "shout": "Ssss!", "enabled": true,
 	},
+	"et_varginha": {
+		"name": "ET de Varginha", "article": "o", "order": 4, "aquatic": false, "directional": false,
+		"passive": false, "letter": "ET", "color": Color(0.65, 0.95, 0.20), "shout": "Bip bip!", "enabled": true,
+		"targeted": true,
+	},
 	"boto": {
-		"name": "Boto", "article": "o", "order": 4, "aquatic": false, "directional": false,
+		"name": "Boto", "article": "o", "order": 5, "aquatic": false, "directional": false,
 		"passive": false, "letter": "BO", "color": Color(1.00, 0.78, 0.88), "shout": "Hmmm!", "enabled": true,
 	},
 	"saci": {
-		"name": "Saci", "article": "o", "order": 5, "aquatic": false, "directional": false,
+		"name": "Saci", "article": "o", "order": 6, "aquatic": false, "directional": false,
 		"passive": false, "letter": "S", "color": Color(0.85, 0.18, 0.18), "shout": "Fuuu!", "enabled": true,
 	},
 	"batatao": {
-		"name": "Batatão", "article": "o", "order": 6, "aquatic": false, "directional": true,
+		"name": "Batatão", "article": "o", "order": 7, "aquatic": false, "directional": true,
 		"passive": false, "letter": "BA", "color": Color(1.00, 0.45, 0.10), "shout": "Bum!", "enabled": true,
 	},
 	"boitata": {
-		"name": "Boitatá", "article": "o", "order": 7, "aquatic": false, "directional": false,
+		"name": "Boitatá", "article": "o", "order": 8, "aquatic": false, "directional": false,
 		"passive": false, "letter": "BT", "color": Color(1.00, 0.65, 0.10), "shout": "Fogo!", "enabled": true,
 	},
 	"galafuz": {
-		"name": "Galafuz", "article": "o", "order": 8, "aquatic": true, "directional": false,
+		"name": "Galafuz", "article": "o", "order": 9, "aquatic": true, "directional": false,
 		"passive": false, "letter": "GZ", "color": Color(0.45, 0.80, 0.95), "shout": "Fiiu!", "enabled": true,
 	},
 	"iara": {
-		"name": "Iara", "article": "a", "order": 9, "aquatic": true, "directional": false,
+		"name": "Iara", "article": "a", "order": 10, "aquatic": true, "directional": false,
 		"passive": false, "letter": "I", "color": Color(0.15, 0.75, 0.75), "shout": "Lá-lá-lá!", "enabled": true,
 	},
 	"lobisomem": {
-		"name": "Lobisomem", "article": "o", "order": 10, "aquatic": false, "directional": false,
+		"name": "Lobisomem", "article": "o", "order": 11, "aquatic": false, "directional": false,
 		"passive": false, "letter": "LO", "color": Color(0.45, 0.35, 0.55), "shout": "Auuu!", "enabled": true,
 	},
 	"mae_de_ouro": {
-		"name": "Mãe-de-Ouro", "article": "a", "order": 11, "aquatic": false, "directional": false,
+		"name": "Mãe-de-Ouro", "article": "a", "order": 12, "aquatic": false, "directional": false,
 		"passive": false, "letter": "MO", "color": Color(0.95, 0.80, 0.20), "shout": "Brilha!", "enabled": true,
 	},
 }

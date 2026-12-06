@@ -9,7 +9,8 @@ static var _cache: Dictionary = {}
 static var _loaded := false
 
 
-## id da fase -> Array de {type, cell: Vector2i, dir}. Arquivo ausente/ilegível = {}.
+## id da fase -> Array de {type, cell: Vector2i, dir} (e `target: Vector2i` no ET, RULES 2.7).
+## Arquivo ausente/ilegível = {}.
 static func load_all() -> Dictionary:
 	if not _loaded:
 		_loaded = true
@@ -28,12 +29,16 @@ static func parse(text: String) -> Dictionary:
 		var items: Array = raw[id]
 		for item in items:
 			var d: Dictionary = item
-			list.append({"type": str(d["type"]), "cell": Vector2i(int(d["x"]), int(d["y"])), "dir": int(d["dir"])})
+			var p := {"type": str(d["type"]), "cell": Vector2i(int(d["x"]), int(d["y"])), "dir": int(d["dir"])}
+			if d.has("tx") and d.has("ty"):  # alvo do ET (RULES 2.7)
+				p["target"] = Vector2i(int(d["tx"]), int(d["ty"]))
+			list.append(p)
 		out[str(id)] = list
 	return out
 
 
-## Formato do arquivo: {"p01": [{"type": "caramelo", "x": 1, "y": 0, "dir": 2}], ...}
+## Formato do arquivo: {"p01": [{"type": "caramelo", "x": 1, "y": 0, "dir": 2}], ...}; o ET leva
+## também "tx" e "ty" (o alvo).
 static func to_json(examples: Dictionary) -> String:
 	var raw := {}
 	var ids: Array = examples.keys()
@@ -43,6 +48,11 @@ static func to_json(examples: Dictionary) -> String:
 		var list: Array = examples[id]
 		for p in list:
 			var c: Vector2i = p["cell"]
-			items.append({"type": p["type"], "x": c.x, "y": c.y, "dir": int(p.get("dir", 0))})
+			var item := {"type": p["type"], "x": c.x, "y": c.y, "dir": int(p.get("dir", 0))}
+			if p.has("target"):
+				var t: Vector2i = p["target"]
+				item["tx"] = t.x
+				item["ty"] = t.y
+			items.append(item)
 		raw[id] = items
 	return JSON.stringify(raw, "\t", false)

@@ -38,6 +38,7 @@ var combo_t := 0.0
 var hint: Dictionary = {}  # {type, cell, dir}: casa de um guardião da solução (botão Dica)
 var resolving := false     # resolução em andamento (ligado/desligado pela tela Jogo)
 var resolved := false      # invasores na posição final: a pré-visualização não vale mais
+var aiming := ""           # tipo do guardião com alvo (ET) esperando o 2º toque: a zona aparece sempre
 var _boto_key := ""        # cache do alvo provável do Boto (recalcula quando a mão muda)
 var _boto_targets: Array = []
 
@@ -53,6 +54,7 @@ func set_level(lv: Dictionary) -> void:
 	level = lv
 	placements = []
 	hint = {}
+	aiming = ""
 	_boto_key = ""
 	_boto_targets = []
 	reset_enemies()
@@ -179,8 +181,10 @@ func _draw() -> void:
 				draw_rect(r, COL_FOGO * tint)
 			draw_rect(r, Color(0, 0, 0, 0.12), false, 1.0)
 	# alcance dos guardiões posicionados
-	if previewing():
+	if previewing() or aiming != "":
 		for p in placements:
+			if not previewing() and p["type"] != aiming:
+				continue
 			var col: Color = Guardians.GUARDIANS[p["type"]]["color"]
 			col.a = 0.22
 			for c in Rules.reach_cells(level, placements, p):
@@ -228,6 +232,8 @@ func _draw() -> void:
 		_draw_enemy(e, o, cs)
 	if previewing():
 		_draw_boto_targets(o, cs)
+	if not resolved:
+		_draw_et_targets(o, cs)
 	# erro
 	if error_cell.x >= 0:
 		draw_rect(Rect2(o + Vector2(error_cell) * cs, Vector2(cs, cs)).grow(-3), Color(1, 0.2, 0.2), false, 5.0)
@@ -286,6 +292,22 @@ func _draw_boto_targets(o: Vector2, cs: float) -> void:
 		draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.47), "alvo", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.2), col)
 
 
+## Alvo do ET (RULES 4.13.12): círculo pontilhado verde na casa-alvo, com uma linha tracejada
+## fraca saindo do ET.
+func _draw_et_targets(o: Vector2, cs: float) -> void:
+	for p in placements:
+		if not p.has("target"):
+			continue
+		var col: Color = Guardians.GUARDIANS[p["type"]]["color"]
+		var from: Vector2 = o + (Vector2(p["cell"]) + Vector2(0.5, 0.5)) * cs
+		var to: Vector2 = o + (Vector2(p["target"]) + Vector2(0.5, 0.5)) * cs
+		draw_dashed_line(from, to, Color(col, 0.45), 3.0, 8.0)
+		var n := 12
+		for k in n:  # 12 arcos curtos com folga = círculo pontilhado
+			var a0 := TAU * k / n
+			draw_arc(to, cs * 0.42, a0, a0 + TAU / n * 0.55, 6, col, 5.0)
+
+
 ## Dica: moldura amarela pulsante na casa, com a letra do guardião e a seta da direção.
 func _draw_hint(o: Vector2, cs: float) -> void:
 	var c: Vector2i = hint["cell"]
@@ -293,6 +315,11 @@ func _draw_hint(o: Vector2, cs: float) -> void:
 	var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.008)
 	draw_rect(r, Color(1, 0.9, 0.2, 0.25 * pulse))
 	draw_rect(r, Color(1, 0.9, 0.2, pulse), false, 5.0)
+	if hint.has("target"):  # ET: onde ele solta (círculo pontilhado amarelo)
+		var tc: Vector2 = o + (Vector2(hint["target"]) + Vector2(0.5, 0.5)) * cs
+		for k in 12:
+			var a0 := TAU * k / 12
+			draw_arc(tc, cs * 0.42, a0, a0 + TAU / 12 * 0.55, 6, Color(1, 0.9, 0.2, pulse), 5.0)
 	var row: Dictionary = Guardians.GUARDIANS[hint["type"]]
 	var center := r.get_center()
 	draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.14), row["letter"], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.42), Color(1, 0.95, 0.5, 0.9))

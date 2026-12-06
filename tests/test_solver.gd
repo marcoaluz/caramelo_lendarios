@@ -472,6 +472,17 @@ func test_solve_rapido_igual_a_busca_direta_com_boto_garimpeiro_influencer_e_dro
 			ok(int(cd["by_size"].get(2, 0)) > 20, "Boto por último fecha fase já ganha (%s)" % str(cd["by_size"]))
 
 
+## RULES 4.13.10: o ET entra nos sorteios COM `target` sorteado no alcance dele (sem ele a ação do
+## ET só emite `act` e o contrato não seria exercitado). Só consome `rng` para o ET: os sorteios dos
+## outros guardiões continuam os mesmos.
+func _with_target(rng: RandomNumberGenerator, lv: Dictionary, p: Dictionary) -> Dictionary:
+	if Rules.is_targeted(p["type"]):
+		var zona: Array = Rules._reach_of(lv, {}, p)
+		if not zona.is_empty():
+			p["target"] = zona[rng.randi_range(0, zona.size() - 1)]
+	return p
+
+
 func test_touch_cobre_tudo_que_a_acao_altera() -> void:
 	# Contrato de touch_<id> usado pela otimização 8 (Rules._search_inc (j)): com o estado do
 	# começo da ação, quem está vivo fora de touch sai da ação igual (casa, vida, vivo), com
@@ -519,7 +530,7 @@ func test_touch_cobre_tudo_que_a_acao_altera() -> void:
 				spots.append(c)
 		if spots.is_empty():
 			continue
-		var p := {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var p := _with_target(rng, lv, {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)})
 		var view := ResolveState.OccView.new()
 		view.cells[p["cell"]] = true
 		for i in rng.randi_range(0, 3):
@@ -779,7 +790,7 @@ func test_acao_so_altera_invasores_no_alcance() -> void:
 				spots.append(c)
 		if spots.is_empty():
 			continue
-		var p := {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var p := _with_target(rng, lv, {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)})
 		var occ := {p["cell"]: true}
 		for i in rng.randi_range(0, 2):
 			var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
@@ -814,7 +825,7 @@ func test_alcance_so_encolhe_com_ocupacao() -> void:
 	ok(types.has("mae_de_ouro"), "P15: reach_mae_de_ouro existe (%s)" % str(types))
 	var shrunk := 0
 	var checked := 0
-	for k in 300:
+	for k in 340:  # P22: era 300; o ET (alcance que não encolhe) entrou no sorteio
 		var lv := _rand_level(rng, 1, Vector2i(1, 6), false, false, [], k % 2 == 0, k % 3 == 0)
 		var gtype: String = types[k % types.size()]
 		var spots: Array = []
@@ -824,7 +835,7 @@ func test_alcance_so_encolhe_com_ocupacao() -> void:
 					spots.append(Vector2i(x, y))
 		if spots.is_empty():
 			continue
-		var p := {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var p := _with_target(rng, lv, {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)})
 		var occ := {p["cell"]: true}
 		for i in rng.randi_range(2, 9):
 			occ[Vector2i(rng.randi_range(0, 5), rng.randi_range(0, 5))] = true
@@ -937,7 +948,7 @@ func test_max_dmg_e_teto_da_vida_perdida_numa_acao() -> void:
 	# começa com mais vida que o teto termina vivo. Estados sorteados: rio grande, invasores
 	# feridos, derrotados e fora do início, pegadas em Mata/Trilha, ocupação com outros guardiões.
 	var types: Array = Rules._max_dmg.keys()
-	for g in ["cobra", "saci", "curupira", "caramelo", "iara", "galafuz", "boto", "boitata", "batatao", "lobisomem", "mula", "mae_de_ouro"]:
+	for g in ["cobra", "saci", "curupira", "caramelo", "iara", "galafuz", "boto", "boitata", "batatao", "lobisomem", "mula", "mae_de_ouro", "et_varginha"]:
 		ok(types.has(g), "max_dmg_%s existe (guardiões com teto: %s)" % [g, str(types)])
 	var bodies := FileAccess.get_file_as_string("res://scripts/rules/actions.gd").replace("\r\n", "\n")
 	for gtype in types:  # o teto só depende de Poder e tipo: não olha estado, ocupação nem casa
@@ -985,7 +996,7 @@ func test_max_dmg_e_teto_da_vida_perdida_numa_acao() -> void:
 				spots.append(c)
 		if spots.is_empty():
 			continue
-		var p := {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)}
+		var p := _with_target(rng, lv, {"type": gtype, "cell": spots[rng.randi_range(0, spots.size() - 1)], "dir": rng.randi_range(0, 3)})
 		var occ := {p["cell"]: true}
 		for i in rng.randi_range(0, 3):
 			var c: Vector2i = free[rng.randi_range(0, free.size() - 1)]
@@ -1652,3 +1663,62 @@ func test_solutions_com_limit_devolve_o_prefixo_da_lista_completa() -> void:
 			eq(str(Rules.solutions(lv, 1, k)), str(full.slice(0, mini(k, full.size()))), "%s: limit %d = prefixo" % [lv["id"], k])
 		n += 1
 	ok(n >= 70, "conferiu as %d fases do jogo" % n)
+
+
+# ---------------------------------------------------------------- P22: ET de Varginha (alvos)
+
+## Mãos do teste abaixo: o ET sozinho, repetido, antes e depois de quem move (Mula 1, Caramelo 2,
+## Cobra 3) e de quem fere (Boto 5, Saci 6, Iara 10), com passivo. As de 3, em mapa com mais pedra.
+const P22_HANDS_2 := [
+	["et_varginha"], ["et_varginha", "et_varginha"], ["et_varginha", "saci"], ["et_varginha", "iara"],
+	["et_varginha", "boto"], ["caramelo", "et_varginha"], ["cobra", "et_varginha"],
+	["mula", "et_varginha"], ["curupira", "et_varginha"], ["et_varginha", "boitata"],
+]
+const P22_HANDS_3 := [
+	["et_varginha", "saci", "iara"], ["caramelo", "et_varginha", "saci"],
+	["curupira", "et_varginha", "iara"], ["et_varginha", "boto", "iara"],
+]
+
+
+func test_solve_rapido_igual_a_busca_direta_com_et_e_alvos() -> void:
+	# P22 (RULES 4.13.10): o ET testa os alvos de cada casa (até 24) e a poda dos alvos que não
+	# mudam nada (classes P e H, só com o ET agindo primeiro). Compara a busca rápida, a refazendo
+	# sempre a parte resolvida e a lista completa (Rules.solutions) com a busca direta, e confere
+	# que o exemplo traz o `target` e vence na resolução direta.
+	ok(Rules._order.has("et_varginha"), "ET age (%s)" % str(Rules._order))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 22042
+	var wins := 0
+	var with_target := 0
+	for k in 40:
+		var three := k % 5 == 4
+		var hand: Array = P22_HANDS_3[(k / 5) % P22_HANDS_3.size()] if three else P22_HANDS_2[k % P22_HANDS_2.size()]
+		var lv := _rand_cobra_level(rng, hand, Vector2i(11, 15) if three else Vector2i(2, 7), 1 + k % 3)
+		var power: Variant = 1 + k % 3
+		var direct: Dictionary = Rules._solve(lv, power, 99, 0, Rules.SEARCH_DIRECT)
+		var fast := Rules.solve(lv, power)
+		var where := "sorteada %d (mapa %s, mão %s, invasores %s, Poder %s)" % [k, str(lv["map"]), str(hand), str(lv["enemies"]), str(power)]
+		eq(str(fast["by_size"]), str(direct["by_size"]), "by_size, " + where)
+		eq(fast["par"], direct["par"], "par, " + where)
+		eq(fast["count"], direct["count"], "count, " + where)
+		eq(str(fast["example"]), str(direct["example"]), "exemplo, " + where)
+		var forced: Dictionary = Rules._solve(lv, power, 99, 0, Rules.SEARCH_FORCE_REPLAY)
+		eq(str(forced), str(direct), "refazendo = direto, " + where)
+		var sols: Array = Rules.solutions(lv, power)
+		eq(sols.size(), int(direct["by_size"].get(hand.size(), 0)), "solutions lista cada (casa, alvo), " + where)
+		for sol in sols:
+			var ex: Array = sol
+			eq(Rules.resolve(lv, ex, power)["win"], true, "solução listada vence, " + where)
+		var tot := _total(direct)
+		wins += tot
+		var ex0: Array = direct["example"]
+		for pl in ex0:
+			if pl["type"] == "et_varginha":
+				ok(pl.has("target"), "o exemplo traz o target, " + where)
+				with_target += 1
+		if tot > 1:
+			var lim := rng.randi_range(1, tot - 1)
+			var cut := Rules.solve(lv, power, 99, lim)
+			eq(_total(cut), lim, "limit %d, %s" % [lim, where])
+			eq(str(cut["example"]), str(direct["example"]), "limit %d mesmo exemplo, %s" % [lim, where])
+	ok(wins > 30 and with_target > 5, "há vitórias com o ET para comparar (%d; %d exemplos com ET)" % [wins, with_target])

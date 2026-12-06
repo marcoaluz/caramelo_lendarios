@@ -1,0 +1,22 @@
+{
+  "id": "et_2",
+  "chapter": 0,
+  "name": "Mergulho forçado",
+  "hint": "O ET solta o invasor onde você marcar. A Iara canta para quem está no rio.",
+  "period": "dia",
+  "map": [
+    ".#.~..",
+    "##.~..",
+    "...~..",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {"type": "grileiro", "x": 0, "y": 0}
+  ],
+  "hand": ["et_varginha", "iara"],
+  "par": 2,
+  "margin_cap": 25,
+  "tutorial": true
+}

@@ -61,7 +61,20 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
     - (d) Função única `fence_cells` para a Cerca do Coronel.
     - (e) `margin_cap` próprio para Draga e Coronel.
     - (f) Pendência: contagem de soluções das fases de exemplo ainda não medida.
-- [ ] P22 — ET de Varginha (mecânica de temporada) · depende: P20
+- [x] P22 — ET de Varginha (mecânica de temporada) · depende: P20 — concluído 2026-12-06
+  - **P22 — estado:** concluído; GATE: OK (593 testes, 33 arquivos); revisor APROVADO na 2ª volta; playtest et_1..3 ★★★.
+  - **P22 — entregue:**
+    - Guardião de temporada `et_varginha` (Mítico, ordem 4), com alvo obrigatório (`target`, RULES 4.13); campo `target` no posicionamento (`"tx"`/`"ty"` nos arquivos).
+    - Eventos `abduct` e `drop`; ordem global renumerada: Boto 5 … Mãe-de-Ouro 12.
+    - Solucionador com até 24 alvos por casa; interface do alvo (RESOLVER só libera com alvo válido de todo ET).
+    - Fases sandbox `et_1`, `et_2`, `et_3` (`data/levels/sandbox/`); RULES v1.11.
+    - Testes: 33 novos em `tests/test_et_varginha.gd` e 8 em `tests/test_et_interface.gd`; goldens intocados; hash das 89 fases antigas inalterado (7b8290d2…).
+  - **P22 — pendências não bloqueantes do revisor** (detalhes em `docs/BLOQUEIOS.md`):
+    - (1) Desempenho: mãos de 4 guardiões com ET passam de 5 s no `bench --p22` (dois ETs sem solução, 48–60 s; ET+Curupira+Cobra+Iara com 6 invasores, 26–39 s). Chamar o solver-engineer antes de qualquer fase de campanha ou Desafio do Dia com ET + 3 guardiões. Ideias: `idle_et_varginha` opcional e poda de classes com o ET fora da 1ª posição.
+    - (2) `tools/generate_levels.gd` (linhas ~839 e ~1050) não sorteia nem imprime `target`: ajustar antes de gerar fases com ET.
+    - (3) `tests/test_et_interface.gd` ~148–160: o comentário de `test_et_longe_com_outro_guardiao_ainda_pede_alvo` promete um cenário (invasor empurrado para dentro da zona) que o teste não monta. Corrigir o comentário ou montar o cenário.
+    - (4) Escolher outro guardião na mão cancela a escolha do alvo (`game_screen.gd` ~492); RULES 4.13.12 não diz. O designer deve registrar uma linha.
+    - (5) ET não tem emoji no Desafio do Dia e fica fora de desbloqueios/Progressão (só sandbox).
 
 ## Notas e pendências
 

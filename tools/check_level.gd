@@ -28,6 +28,8 @@ func _init() -> void:
 			var s: String = "%s(%d,%d)" % [p["type"], p["cell"].x, p["cell"].y]
 			if Rules.Guardians.GUARDIANS[p["type"]]["directional"]:
 				s += "^>v<"[p["dir"]]
+			if p.has("target"):
+				s += "->(%d,%d)" % [p["target"].x, p["target"].y]
 			desc.append(s)
 		print("  ", " ".join(desc), "  eventos=", kinds)
 	quit()
