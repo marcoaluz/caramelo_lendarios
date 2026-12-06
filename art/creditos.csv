@@ -16,3 +16,14 @@ data,id,comando,creditos,saldo_depois
 2026-12-05,caramelo_walk,sprite animate,9,972.01
 2026-12-05,caramelo_run,sprite animate,9,963.01
 2026-12-05,iara_base_v2,image generate-with-style,2,961.01
+2026-12-05,iara_base_v3,image generate-with-style,2,959.01
+2026-12-05,iara_base_v4,image edit,2,957.01
+2026-12-05,iara_parado,sprite animate,9,948.01
+2026-12-05,iara_acao (interrompido),sprite animate,9,939.01
+2026-12-05,estilo_v3_caramelo,image edit,2,937.01
+2026-12-05,estilo_v3_cenario_mata,image create,2,935.01
+2026-12-05,estilo_v3_tiles_mata,image create,1.5,933.51
+2026-12-05,estilo_v3_tiles_rio,image create,1.5,932.01
+2026-12-05,estilo_v3_tiles_pedra,image create,1.5,930.51
+2026-12-06,estilo_v3_caramelo_expressoes,image edit,2,928.51
+2026-12-06,estilo_v3_tela_jogo,image edit,2,926.51

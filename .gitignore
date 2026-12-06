@@ -25,3 +25,10 @@ reports/shots_*/
 # segredos (chaves de API)
 .env
 .env.*
+
+# Arte: só local (reproduzível ou gerado pelo Godot)
+.ludo/
+ludo-assets.json
+art/*.translation
+art/A-complete-*/
+reports/p19_*/

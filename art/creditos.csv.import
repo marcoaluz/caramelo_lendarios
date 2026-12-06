@@ -6,7 +6,10 @@ uid="uid://caqoxsqukc4ao"
 
 [deps]
 
+files=["res://art/creditos.id.translation", "res://art/creditos.comando.translation", "res://art/creditos.creditos.translation", "res://art/creditos.saldo.translation"]
+
 source_file="res://art/creditos.csv"
+dest_files=["res://art/creditos.id.translation", "res://art/creditos.comando.translation", "res://art/creditos.creditos.translation", "res://art/creditos.saldo.translation"]
 
 [params]
 

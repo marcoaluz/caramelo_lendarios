@@ -1,57 +1,251 @@
 {
-  "versao": "1.0",
-  "data": "2026-12-04",
-  "guia": "docs/ESTILO_ARTE.md",
-  "como_usar": "A skill /gerar-arte <onda> lê este arquivo. Cada item com status 'pendente' é gerado, revisado e passa a 'gerado', 'aprovado' ou 'refazer'. credito_estimado é por tentativa; conte de 3 a 5 tentativas nas animações.",
+  "versao": "2.0",
+  "data": "2026-12-05",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "migracao": "docs/MIGRACAO_ARTE.md",
+  "como_usar": "A skill /gerar-arte <onda> lê este arquivo. O diretor-arte prepara um lote por onda (art/lotes/) e só o arte-runner chama a Ludo. Status: 'pendente' (a gerar), 'gerado' (aguarda o Marco), 'aprovado' (só o Marco), 'refazer', 'bloqueado' (3 reprovações), 'obsoleto_v1'/'obsoleto_v2' (estilo antigo, arquivos mantidos como histórico, nunca geram de novo), 'substituido' (coberto por outro item). Campo 'estilo': 'v2' nos aprovados da v2.0 (continuam valendo até o v3 equivalente ser aprovado, ESTILO 13.4), 'v3' nos itens a gerar, 'v1' nos obsoletos. Campo 'opcional': true = fora do modo enxuto (reação por tween no Godot, ESTILO 12.3), só gera se o Marco pedir. IMPORTANTE: itens 'pendente' herdados da v1 ainda têm prompt/motion_prompt antigos (chibi, ¾, sticker): ao preparar a onda, o diretor-arte reescreve o prompt com os 'prefixos' abaixo + descrição fixa do guia (seções 5–8), renomeia o id e o destino com sufixo _v3 (MIGRACAO §6 item 6) e acrescenta 'sufixo_motion' nas animações. credito_estimado é por tentativa; sprite animate = 9 créditos.",
   "prefixos": {
-    "estilo": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, cute chibi proportions, expressive big eyes, clean transparent background, no text, game asset",
-    "tile": "flat 2D cartoon sticker style, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, top-down view, seamless tileable texture, fills the whole square, no border, no text",
-    "ui": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset",
-    "fundo": "flat 2D cartoon illustration, soft cel shading, vibrant warm Brazilian colors, simple rounded shapes, portrait 9:16 mobile game background, calm center area with low detail, no characters, no text"
+    "personagem": "hand-painted 2D animation character art, traditional cel animation look, organic hand-inked dark sepia outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, subtle watercolor texture inside the color fills, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, feet on a level ground line, transparent background, no text, game sprite",
+    "retrato": "hand-painted 2D animation character art, traditional cel animation look, organic hand-inked dark sepia outline with gentle line weight variation, bolder clean outer silhouette line, rich gouache and watercolor rendering, soft warm rim light, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, transparent background, no text",
+    "fundo": "hand-painted 2D animation background art, gouache and watercolor painting, lush and detailed Brazilian tropical landscape, organic trees and roots, layered depth with dark framing foreground, detailed midground and misty background, cinematic soft diffused light, gentle reflections, natural vibrant palette of forest green, emerald, turquoise and golden yellow, cozy and magical mood, portrait 9:16 mobile game background, calm low-detail area in the center, no characters, no text",
+    "tile": "hand-painted 2D game terrain tile, top-down view, gouache texture kept subtle and low contrast, soft even light, calm center with only small details, natural slightly muted colors, seamless tileable texture, fills the whole square, no border, no text",
+    "ui": "hand-painted 2D game interface element, handcrafted natural materials, organic frame of light carved wood, vines and small leaves only at the corners, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, plain empty center, transparent background, no text, no letters, no numbers",
+    "icone": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, transparent background, no text, no letters, no numbers",
+    "efeito": "hand-drawn 2D animation effect, traditional cel animation effect design, clean organic flowing shapes, two-tone cel shading with a soft highlight, a few small glowing particles, transparent background, abstract effect with no face and no eyes, no text, no letters",
+    "sufixo_motion": "smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on <partes da coluna 'secundário' do guia>, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line",
+    "sufixo_laco": ", seamless loop back to the first pose",
+    "nota": "Copiados de ESTILO_ARTE.md §10 (v3.0). Única diferença: 'feet on a flat ground line' virou 'feet on a level ground line' (evitar a palavra 'flat', que puxa estética pronta, §9.7). Alinhar o texto do guia na próxima revisão do ESTILO."
   },
   "ondas": {
-    "1": "Vídeo de 15 s: Caramelo, Iara, turista, mata/rio/pedra, moldura, fundo do Cap. 1, latido, splash, afogar",
-    "2": "Capítulo 1: Saci, Curupira, Batatão, Boitatá, lenhador, grileiro, trator, trilha, pegada, efeitos do Cap. 1",
-    "3": "Capítulo 2: Boto, Galafuz, Cobra Grande, garimpeiro, drone, rio sujo, fundo do Cap. 2, efeitos do Cap. 2",
-    "4": "Interface: botões, painéis, ícones, estrelas, logo-mascote, fundo do menu, mapa de capítulos, telas de referência",
-    "5": "Capítulo 3: Mula, Lobisomem, Mãe-de-Ouro, Influencer, fogo no chão, fundos dia/noite, escudo, ouro",
-    "6": "Temporada: ET de Varginha e abdução",
-    "7": "Áudio (opcional)"
+    "0": "Norte visual: Caramelo v3 (image edit da arte original), folha de expressões, cenário-chave da Mata, trio de tiles Mata/Rio/Pedra, 1 tela de jogo de referência. Aprovadas viram as imagens de estilo estilo_v3_*",
+    "1": "Fatia do Capítulo 0: Caramelo (parado, latido, comemora, assustado), Saci e Iara v3 (base + parado, ação, comemora), Lenhador, Grileiro, Turista, Tratorzão (base + parado + reação principal: afogando, escorrega, firme), tiles finais Mata/Rio/Pedra, moldura, fundo do Cap. 1, efeitos latido/splash/redemoinho (animados) e impacto/tonto/afogar (parados + tween)",
+    "2": "UI essencial: 5 botões, painel, barra da mão, slot, selo de ordem, estrelas, cadeado, 15 ícones, logo-mascote, fundo do menu, 3 telas de referência (início, resultado, capítulos), efeitos estrela/combo parados",
+    "3": "Capítulo 1 (A Mata): Curupira, Batatão, Boitatá (base + 3), Trilha, Pegada, efeitos bola de fogo e trilha em chamas (animados), golpe genérico (parado)",
+    "4": "Capítulo 2 (O Rio): Boto, Galafuz, Cobra Grande (base + 3), Garimpeiro e Drone (base + parado), Rio sujo, fundo do Rio, efeitos encanto/puxão d'água/fogo azul (animados), sujeira (parado)",
+    "5": "Capítulo 3 (O Interior): Mula, Lobisomem, Mãe-de-Ouro (base + 3), Influencer (base + parado), Fogo no chão, fundos dia e noite, efeitos escudo/escudo quebra/ouro (parados + tween)",
+    "6": "Temporada: ET de Varginha (base + 3), abdução (animado). Só quando a temporada for agendada",
+    "7": "Extras (opcional): retratos 512, Caramelo walk/run v3, mapa de capítulos, fundos extras, telas de referência extras, camadas de parallax; modo completo (golpe/derrotado/tonto dos invasores e animações de efeitos parados); áudio (fora do plano de arte)"
   },
   "resumo_por_onda": {
+    "nota": "MIGRACAO_ARTE.md §3, modo enxuto (resposta do Marco 2026-12-05). Animação = 9 créditos; imagem ~0,5 por variação.",
+    "0": {
+      "animacoes": 0,
+      "creditos_por_tentativa": 20,
+      "creditos_com_retrabalho": 25,
+      "lote": "art/lotes/lote_onda0_v3_20261205.json (estimado 12,5; soma dos --max-credits 21)"
+    },
     "1": {
-      "itens": 27,
-      "creditos_por_tentativa": 47.6
+      "animacoes": 22,
+      "creditos_por_tentativa": 234,
+      "creditos_com_retrabalho": 310
     },
     "2": {
-      "itens": 47,
-      "creditos_por_tentativa": 86
+      "animacoes": 0,
+      "creditos_por_tentativa": 50,
+      "creditos_com_retrabalho": 65
     },
     "3": {
-      "itens": 32,
-      "creditos_por_tentativa": 58.8
+      "animacoes": 11,
+      "creditos_por_tentativa": 119,
+      "creditos_com_retrabalho": 160
     },
     "4": {
-      "itens": 40,
-      "creditos_por_tentativa": 56.6
+      "animacoes": 14,
+      "creditos_por_tentativa": 155,
+      "creditos_com_retrabalho": 205
     },
     "5": {
-      "itens": 27,
-      "creditos_por_tentativa": 49.6
+      "animacoes": 10,
+      "creditos_por_tentativa": 119,
+      "creditos_com_retrabalho": 155
     },
     "6": {
-      "itens": 6,
-      "creditos_por_tentativa": 11.6
+      "animacoes": 4,
+      "creditos_por_tentativa": 41,
+      "creditos_com_retrabalho": 55
     },
     "7": {
-      "itens": 11,
-      "creditos_por_tentativa": 22
+      "animacoes": 2,
+      "creditos_por_tentativa": 63,
+      "creditos_com_retrabalho": 80,
+      "modo_completo_extra": 240
     }
   },
   "assets": [
     {
+      "id": "estilo_v3_caramelo",
+      "onda": 0,
+      "estilo": "v3",
+      "categoria": "referencia",
+      "comando": "image edit",
+      "imagem_entrada": "art/referencias/caramelo_ref_idle.png",
+      "tipo_imagem": "sprite",
+      "n": 4,
+      "prompt": "Redraw this exact dog as the same character, keeping his identity and design unchanged, and change only the drawing finish. Keep: the same caramel-colored Brazilian mutt, sturdy medium build with slightly short legs, the same pose in full side profile view facing right with all four paws on the same level ground line, the same size and position on the canvas; both ears soft and floppy hanging down; cream muzzle, chest, belly and tail tip; slightly darker caramel patches on the back; dark brown nose; warm brown eyes with a small highlight; closed-mouth friendly smile with no tongue; red bandana tied around the neck with the tip hanging over the chest; tail raised in a gentle curve, not curled. New finish: hand-painted 2D animation character art in a traditional cel animation look, organic hand-inked dark sepia outline with gentle line weight variation and a bolder clean outer silhouette line, two-tone cel shading with softly painted edges, warm light and cool slightly lilac shadows, subtle watercolor texture inside the color fills, fur painted in a few large soft tufts with no single hairs, soft diffused sunlight from the upper left, natural vibrant colors. Transparent background, no ground line drawn, no shadow under the feet, no text, no other characters, not 3D, not photorealistic.",
+      "destino": "art/referencias/estilo_v3_personagem.png",
+      "destino_base": "assets/sprites/caramelo/caramelo_base_v3.png",
+      "nota": "[diretor-arte 2026-12-05] Onda 0, etapa A. image edit sobre a arte original (lição da v2.0: generate-with-style saía 3D/realista; image edit preservou o personagem). A variação aprovada vira a imagem de estilo de personagens E a base v3 do Caramelo (caramelo_base_v3).",
+      "status": "gerado",
+      "credito_estimado": 2,
+      "arquivos": [
+        "art/raw/estilo_v3_caramelo/estilo_v3_caramelo-v1.png",
+        "art/raw/estilo_v3_caramelo/estilo_v3_caramelo-v2.png",
+        "art/raw/estilo_v3_caramelo/estilo_v3_caramelo-v3.png",
+        "art/raw/estilo_v3_caramelo/estilo_v3_caramelo-v4.png"
+      ],
+      "credito_gasto": 2,
+      "variacao_recomendada": "art/raw/estilo_v3_caramelo/estilo_v3_caramelo-v2.png",
+      "nota_execucao": "Executado como image edit com --image-type sprite. Sem remoção de fundo: revisar transparência. [diretor-arte 2026-12-06] Variação v2 recomendada e seguida a pedido do Marco (etapa A). Continua 'gerado': só o Marco aprova."
+    },
+    {
+      "id": "estilo_v3_caramelo_expressoes",
+      "onda": 0,
+      "estilo": "v3",
+      "categoria": "referencia",
+      "comando": "image edit",
+      "imagem_entrada": "art/raw/estilo_v3_caramelo/estilo_v3_caramelo-v2.png",
+      "tipo_imagem": "sprite",
+      "n": 4,
+      "prompt": "Using this exact dog character and this exact drawing style, create a model sheet with three full-body poses of the same dog side by side in one row, all in side profile view facing right, same size, same colors, same outline and the same level ground line, evenly spaced with clear empty space between them. Left: calm neutral standing pose, ears hanging down, closed-mouth smile. Middle: happy pose, bigger closed-mouth smile, eyes softly squinting, tail raised higher, ears relaxed. Right: alert pose leaning slightly forward, both ears lifted up, eyes wide open, brows raised, tail straight up. Keep in every pose: caramel fur with cream muzzle, chest, belly and tail tip, slightly darker patches on the back, dark brown nose, red bandana with the tip over the chest, no tongue in any pose. Organic hand-inked dark sepia outline with a bolder outer silhouette line, two-tone cel shading with softly painted edges, subtle watercolor texture inside the color fills. Transparent background, no text, no labels, no numbers, no ground line drawn, no shadows, not 3D, not photorealistic.",
+      "destino": "art/referencias/estilo_v3_caramelo_expressoes.png",
+      "depende_de": "estilo_v3_caramelo (variação recomendada pelo diretor-arte)",
+      "nota": "[diretor-arte 2026-12-05] Onda 0, etapa B. Folha de expressões (neutro, alegre, alerta) para guiar as animações da onda 1.",
+      "status": "gerado",
+      "credito_estimado": 2,
+      "arquivos": [
+        "art/raw/estilo_v3_caramelo_expressoes/estilo_v3_caramelo_expressoes-v1.png",
+        "art/raw/estilo_v3_caramelo_expressoes/estilo_v3_caramelo_expressoes-v2.png",
+        "art/raw/estilo_v3_caramelo_expressoes/estilo_v3_caramelo_expressoes-v3.png",
+        "art/raw/estilo_v3_caramelo_expressoes/estilo_v3_caramelo_expressoes-v4.png"
+      ],
+      "credito_gasto": 2,
+      "nota_execucao": "[arte-runner 2026-12-06] Etapa B executada: image edit sobre estilo_v3_caramelo-v2 (--image-type sprite, n 4, 544x544 RGBA). Gasto real 2 creditos."
+    },
+    {
+      "id": "estilo_v3_cenario_mata",
+      "onda": 0,
+      "estilo": "v3",
+      "categoria": "referencia",
+      "comando": "image create",
+      "tipo_imagem": "background",
+      "tamanho": "1080x1920",
+      "n": 4,
+      "prompt": "hand-painted 2D animation background art, gouache and watercolor painting, lush and detailed Brazilian tropical landscape, organic trees and roots, layered depth with dark framing foreground, detailed midground and misty background, cinematic soft diffused light, gentle reflections, natural vibrant palette of forest green, emerald, turquoise and golden yellow, cozy and magical mood, portrait 9:16 mobile game background, calm low-detail area in the center, no characters, no text, dense Brazilian rainforest at mid-morning, enormous tree roots and dark leaves framing the left and right edges in the foreground, a dirt trail disappearing between ferns in the midground, dappled patches of sunlight on the forest floor, soft sun rays through the canopy, tall misty trees in the background, a wide calm open patch of forest floor in the middle of the image with low detail and soft even light where a square game board will sit, important elements kept within the central 80 percent of the width, painterly brush strokes and watercolor granulation, not 3D, not photorealistic",
+      "destino": "art/referencias/estilo_v3_cenario.png",
+      "destino_base": "assets/backgrounds/mata/mata_manha_v3.png",
+      "nota": "[diretor-arte 2026-12-05] Onda 0, etapa A. Cenário-chave da Mata (Cap. 1, ESTILO 7.2). image create com art-style pintado (camada 'pintura' não deve herdar o cel do Caramelo). A aprovada vira imagem de estilo de cenários/tiles e o fundo do Cap. 1 (fundo_cap1_v3).",
+      "status": "gerado",
+      "credito_estimado": 2,
+      "arquivos": [
+        "art/raw/estilo_v3_cenario_mata/estilo_v3_cenario_mata-v1.png",
+        "art/raw/estilo_v3_cenario_mata/estilo_v3_cenario_mata-v2.png",
+        "art/raw/estilo_v3_cenario_mata/estilo_v3_cenario_mata-v3.png",
+        "art/raw/estilo_v3_cenario_mata/estilo_v3_cenario_mata-v4.png"
+      ],
+      "credito_gasto": 2,
+      "variacao_recomendada": "art/raw/estilo_v3_cenario_mata/estilo_v3_cenario_mata-v3.png",
+      "nota_execucao": "Executado com --image-type fixed_background (o lote dizia background, valor inválido), --art-style Hand-Painted e --aspect-ratio ar_9_16. [diretor-arte 2026-12-06] Variação v3 recomendada e seguida a pedido do Marco. Atenção: tem faixas transparentes nas laterais (área pintada mais estreita que a tela 1168x2032); a tela de jogo deve preencher o quadro inteiro. Continua 'gerado'."
+    },
+    {
+      "id": "estilo_v3_tiles_mata",
+      "onda": 0,
+      "estilo": "v3",
+      "categoria": "referencia",
+      "comando": "image create",
+      "tipo_imagem": "texture",
+      "tamanho": "256x256",
+      "n": 3,
+      "prompt": "hand-painted 2D game terrain tile, top-down view, gouache texture kept subtle and low contrast, soft even light, calm center with only small details, natural slightly muted colors, seamless tileable texture, fills the whole square, no border, no text, forest floor seen from directly above: short soft grass in medium green with a few fallen leaves, small plants and tiny flowers grouped in soft clusters near the edges, moss green and light sprout green accents, no rocks, no water, no paths",
+      "destino": "art/referencias/estilo_v3_tiles/",
+      "destino_base": "assets/tiles/mata/",
+      "nota": "[diretor-arte 2026-12-05] Onda 0, etapa A. Parte do item estilo_v3_tiles da MIGRACAO §6 (dividido em 3 itens, um por terreno). Se aprovadas, as 3 variações viram os tiles finais da Mata (tile_mata_v3).",
+      "status": "gerado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/estilo_v3_tiles_mata/estilo_v3_tiles_mata-v1.png",
+        "art/raw/estilo_v3_tiles_mata/estilo_v3_tiles_mata-v2.png",
+        "art/raw/estilo_v3_tiles_mata/estilo_v3_tiles_mata-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "variacao_recomendada": "art/raw/estilo_v3_tiles_mata/estilo_v3_tiles_mata-v1.png",
+      "nota_execucao": "Executado com --image-type texture (válido), --art-style Hand-Painted. [diretor-arte 2026-12-06] Variação v1 recomendada e seguida a pedido do Marco."
+    },
+    {
+      "id": "estilo_v3_tiles_rio",
+      "onda": 0,
+      "estilo": "v3",
+      "categoria": "referencia",
+      "comando": "image create",
+      "tipo_imagem": "texture",
+      "tamanho": "256x256",
+      "n": 3,
+      "prompt": "hand-painted 2D game terrain tile, top-down view, gouache texture kept subtle and low contrast, soft even light, calm center with only small details, natural slightly muted colors, seamless tileable texture, fills the whole square, no border, no text, shallow river water seen from directly above: turquoise-blue water with soft sky reflections and gentle painted wavelet strokes spread evenly over the whole square, clearly lighter in value than forest grass, no rocks, no leaves, no fish, no shoreline",
+      "destino": "art/referencias/estilo_v3_tiles/",
+      "destino_base": "assets/tiles/rio/",
+      "nota": "[diretor-arte 2026-12-05] Onda 0, etapa A. Rio mais claro que a Mata e com textura de onda (teste de cinza, ESTILO 7.1).",
+      "status": "gerado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/estilo_v3_tiles_rio/estilo_v3_tiles_rio-v1.png",
+        "art/raw/estilo_v3_tiles_rio/estilo_v3_tiles_rio-v2.png",
+        "art/raw/estilo_v3_tiles_rio/estilo_v3_tiles_rio-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "variacao_recomendada": "art/raw/estilo_v3_tiles_rio/estilo_v3_tiles_rio-v2.png",
+      "nota_execucao": "Executado com --image-type texture (válido), --art-style Hand-Painted. [diretor-arte 2026-12-06] Variação v2 recomendada e seguida a pedido do Marco."
+    },
+    {
+      "id": "estilo_v3_tiles_pedra",
+      "onda": 0,
+      "estilo": "v3",
+      "categoria": "referencia",
+      "comando": "image create",
+      "tipo_imagem": "texture",
+      "tamanho": "256x256",
+      "n": 3,
+      "prompt": "hand-painted 2D game terrain tile, top-down view, gouache texture kept subtle and low contrast, soft even light, calm center with only small details, natural slightly muted colors, seamless tileable texture, fills the whole square, no border, no text, one large rounded grey boulder with soft patches of moss seen from directly above, filling almost the whole square, warm light grey on the upper left and a clear darker shadow of its own on the lower right, only a thin strip of muted green grass visible at the corners so it joins the grass tiles",
+      "destino": "art/referencias/estilo_v3_tiles/",
+      "destino_base": "assets/tiles/pedra/",
+      "nota": "[diretor-arte 2026-12-05] Onda 0, etapa A. Pedra única por casa com sombra própria marcada; o que precisa emendar é a grama dos cantos com a Mata.",
+      "status": "gerado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/estilo_v3_tiles_pedra/estilo_v3_tiles_pedra-v1.png",
+        "art/raw/estilo_v3_tiles_pedra/estilo_v3_tiles_pedra-v2.png",
+        "art/raw/estilo_v3_tiles_pedra/estilo_v3_tiles_pedra-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "variacao_recomendada": "art/raw/estilo_v3_tiles_pedra/estilo_v3_tiles_pedra-v2.png",
+      "nota_execucao": "Executado com --image-type texture (válido), --art-style Hand-Painted. [diretor-arte 2026-12-06] Variação v2 recomendada e seguida a pedido do Marco."
+    },
+    {
+      "id": "estilo_v3_tela_jogo",
+      "onda": 0,
+      "estilo": "v3",
+      "categoria": "referencia",
+      "comando": "image edit",
+      "imagem_entrada": "art/raw/estilo_v3_cenario_mata/estilo_v3_cenario_mata-v3.png",
+      "tipo_imagem": "background",
+      "n": 4,
+      "prompt": "Turn this painted background into a mobile game gameplay screen mock-up, keeping the painted background, its light and its colors around the edges. Fill the entire canvas edge to edge with painted scenery: extend the forest foliage, roots and soft light all the way to the left and right edges of the image, with no transparent areas, no empty strips and no blank borders at the sides. In the calm center place a square 6 by 6 game board seen from directly above, made of hand-painted terrain squares with low internal contrast: mostly grass forest floor, a short turquoise-blue river crossing two rows, and two rounded mossy rocks. Frame the board with an organic frame of light carved wood with vines and small leaves only at the corners. Below the board, a long wooden tray with three empty rounded square slots, and one larger round golden-yellow wooden button at the bottom right. At the top, a thin strip of handcrafted natural paper and two small round wooden buttons with simple leaf symbols. Every interface piece is a hand-painted 2D game interface element with a hand-inked dark sepia outline, natural paper or wood grain texture and softly painted shading. The board must read clearly and stand out more than the background, which stays slightly darker and softer behind it. No characters, no text, no letters, no numbers, not 3D, not photorealistic.",
+      "destino": "art/referencias/estilo_v3_ui.png",
+      "depende_de": "estilo_v3_cenario_mata (variação recomendada pelo diretor-arte)",
+      "nota": "[diretor-arte 2026-12-05] Onda 0, etapa B. Só referência visual (nunca vai para assets/). Substitui ref_tela_jogo. Teste da regra do palco (ESTILO 2.2); o teste de 96 px do Caramelo é feito por composição local, sem crédito.",
+      "status": "gerado",
+      "credito_estimado": 2,
+      "arquivos": [
+        "art/raw/estilo_v3_tela_jogo/estilo_v3_tela_jogo-v1.png",
+        "art/raw/estilo_v3_tela_jogo/estilo_v3_tela_jogo-v2.png",
+        "art/raw/estilo_v3_tela_jogo/estilo_v3_tela_jogo-v3.png",
+        "art/raw/estilo_v3_tela_jogo/estilo_v3_tela_jogo-v4.png"
+      ],
+      "credito_gasto": 2,
+      "nota_execucao": "[arte-runner 2026-12-06] Etapa B executada: image edit sobre estilo_v3_cenario_mata-v3 com --image-type fixed_background (edit nao aceita \"background\"; mesmo ajuste da nota do cenario). n 4, 1088x1888 RGB. Gasto real 2 creditos."
+    },
+    {
       "id": "caramelo_base",
       "onda": 1,
+      "estilo": "v2",
       "categoria": "guardiao",
       "comando": "image generate-with-style",
       "tipo_imagem": "sprite",
@@ -61,7 +255,7 @@
       "n": 4,
       "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, warm natural colors, clean simple shapes, natural cartoon proportions with head about one quarter of body height (not chibi), friendly expressive eyes with a small highlight, full body in side profile view facing right, feet on a flat ground line, clean transparent background, no text, game asset, a medium-sized caramel-colored Brazilian mutt dog, both ears soft and floppy, cream muzzle, chest, belly and tail tip, dark brown nose, red bandana knotted around the neck with the tip hanging over the chest, tail raised in a gentle curve, closed-mouth friendly smile, no tongue, brave and loyal, neutral standing pose with all four paws on the ground, no ground line, no shadow under the feet, sturdy build with slightly shorter legs, caramel fur with slightly darker patches on the back like the style reference",
       "destino": "assets/sprites/caramelo/caramelo_base.png",
-      "nota": "2026-12-05: Marco decidiu usar a arte original dele (pasta da referência) como Caramelo oficial. 2026-12-05: prompt refeito no estilo v2.0 (docs/ESTILO_ARTE.md; DECISOES 2026-12-05, escolha do Marco). Passar art/referencias/caramelo_ref_idle.png como imagem de estilo. As variações v1–v4 já geradas são do estilo antigo e não servem de base. Gerar 4 variações; o Marco escolhe UMA. Gerado em 2026-12-05 com ludo image generate-with-style (--style-image), 4 variações, 2 créditos. Aguardando escolha do Marco. Variações v1 antigas em art/raw/caramelo_base/ são histórico. 2026-12-05: referência trocada para frame_032 a pedido do Marco (art/referencias/caramelo_ref_idle.png); v3 gerado com 4 variações, 2 créditos, prompt acrescido de: no ground line, no shadow under the feet, sturdy build with slightly shorter legs, caramel fur with slightly darker patches on the back like the style reference. Aguardando escolha do Marco. 2026-12-05: base aprovada = arte original do Marco (frame_000.png, 472x406), copiada para assets/sprites/caramelo/caramelo_base.png.",
+      "nota": "2026-12-05: Marco decidiu usar a arte original dele (pasta da referência) como Caramelo oficial. 2026-12-05: prompt refeito no estilo v2.0 (docs/ESTILO_ARTE.md; DECISOES 2026-12-05, escolha do Marco). Passar art/referencias/caramelo_ref_idle.png como imagem de estilo. As variações v1–v4 já geradas são do estilo antigo e não servem de base. Gerar 4 variações; o Marco escolhe UMA. Gerado em 2026-12-05 com ludo image generate-with-style (--style-image), 4 variações, 2 créditos. Aguardando escolha do Marco. Variações v1 antigas em art/raw/caramelo_base/ são histórico. 2026-12-05: referência trocada para frame_032 a pedido do Marco (art/referencias/caramelo_ref_idle.png); v3 gerado com 4 variações, 2 créditos, prompt acrescido de: no ground line, no shadow under the feet, sturdy build with slightly shorter legs, caramel fur with slightly darker patches on the back like the style reference. Aguardando escolha do Marco. 2026-12-05: base aprovada = arte original do Marco (frame_000.png, 472x406), copiada para assets/sprites/caramelo/caramelo_base.png. [diretor-arte 2026-12-05] Estilo v2: continua aprovado até caramelo_base_v3 ser aprovado (ESTILO 13.4). Não serve de base para animações v3.",
       "status": "aprovado",
       "credito_estimado": 2,
       "arquivos": [
@@ -70,64 +264,86 @@
       "credito_gasto": 6
     },
     {
+      "id": "caramelo_base_v3",
+      "onda": 1,
+      "estilo": "v3",
+      "categoria": "guardiao",
+      "comando": "copia (sem crédito)",
+      "origem": "estilo_v3_caramelo (variação aprovada pelo Marco)",
+      "quadro_final": "240x208",
+      "destino": "assets/sprites/caramelo/caramelo_base_v3.png",
+      "nota": "[diretor-arte 2026-12-05] Base v3 do Caramelo = a variação de estilo_v3_caramelo aprovada na onda 0 (cópia, sem crédito). Todas as animações v3 do Caramelo partem daqui.",
+      "status": "pendente",
+      "credito_estimado": 0
+    },
+    {
       "id": "caramelo_parado",
       "onda": 1,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
-      "base": "caramelo_base",
+      "base": "caramelo_base_v3",
       "motion_prompt": "idle breathing, tail wagging gently, ears twitching, seamless loop",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
       "destino": "assets/sprites/caramelo/caramelo_parado.png",
+      "nota": "[diretor-arte 2026-12-05] Base trocada para caramelo_base_v3 (a v2 não é base de animação v3).",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "caramelo_acao",
       "onda": 1,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
-      "base": "caramelo_base",
+      "base": "caramelo_base_v3",
       "motion_prompt": "barks forward powerfully, head pushes forward, body recoils, cartoon sound waves feeling",
       "duracao_s": 0.8,
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/caramelo/caramelo_acao.png",
+      "nota": "[diretor-arte 2026-12-05] Base trocada para caramelo_base_v3.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "caramelo_comemora",
       "onda": 1,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
-      "base": "caramelo_base",
-      "motion_prompt": "jumps happily in place, tail spinning, tongue out, celebrating victory",
+      "base": "caramelo_base_v3",
+      "motion_prompt": "jumps happily in place, tail wagging fast, ears bouncing, closed-mouth smile with no tongue, celebrating victory",
       "duracao_s": 1,
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/caramelo/caramelo_comemora.png",
+      "nota": "[diretor-arte 2026-12-05] Base trocada para caramelo_base_v3. motion_prompt corrigido: tirado 'tongue out' (o guia proíbe língua de fora, inclusive na comemoração, ESTILO §5).",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "caramelo_assustado",
       "onda": 1,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
-      "base": "caramelo_base",
+      "base": "caramelo_base_v3",
       "motion_prompt": "startled jump back, ears up, eyes wide, then shakes it off",
       "duracao_s": 0.8,
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/caramelo/caramelo_assustado.png",
+      "nota": "[diretor-arte 2026-12-05] Base trocada para caramelo_base_v3.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "caramelo_idle",
       "onda": 1,
+      "estilo": "v2",
       "categoria": "guardiao",
       "comando": "toolbox sprite join + export",
       "base": "caramelo_original_marco",
@@ -148,6 +364,7 @@
     {
       "id": "caramelo_walk",
       "onda": 1,
+      "estilo": "v2",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "caramelo_original_marco",
@@ -165,12 +382,13 @@
       "status": "aprovado",
       "credito_estimado": 9,
       "credito_gasto": 9,
-      "nota": "2026-12-05: job 3b10d957-8f9a-4be8-bba0-7eda54f62a87, 9 créditos. loop_score 0.867. Escala ~1.01 da referência (compare). Pivô Ludo, não feet. Não aprovado. 2026-12-05: normalizado offline (gratis): 12 quadros (1,4,...,34 do original de 36 para walk/run), pack com idle como referencia de tamanho (448x398, pes no mesmo chao), exportado para Godot com pivo feet. Copiado para assets e aprovado pelo Marco.",
+      "nota": "2026-12-05: job 3b10d957-8f9a-4be8-bba0-7eda54f62a87, 9 créditos. loop_score 0.867. Escala ~1.01 da referência (compare). Pivô Ludo, não feet. Não aprovado. 2026-12-05: normalizado offline (gratis): 12 quadros (1,4,...,34 do original de 36 para walk/run), pack com idle como referencia de tamanho (448x398, pes no mesmo chao), exportado para Godot com pivo feet. Copiado para assets e aprovado pelo Marco. [diretor-arte 2026-12-05] Walk v3 fica na onda 7 (uso ainda indefinido).",
       "fps": 12
     },
     {
       "id": "caramelo_run",
       "onda": 1,
+      "estilo": "v2",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "caramelo_original_marco",
@@ -188,33 +406,48 @@
       "status": "aprovado",
       "credito_estimado": 9,
       "credito_gasto": 9,
-      "nota": "2026-12-05: job c257e3b3-56db-47c3-850d-8efaa55a43c3, 9 créditos. loop_score 0.786 (API: loop_detected true, bad_loop false). Escala 1.00 (referência do compare). Pivô Ludo, não feet. Não aprovado. 2026-12-05: normalizado offline (gratis): 12 quadros (1,4,...,34 do original de 36 para walk/run), pack com idle como referencia de tamanho (448x398, pes no mesmo chao), exportado para Godot com pivo feet. Copiado para assets e aprovado pelo Marco.",
+      "nota": "2026-12-05: job c257e3b3-56db-47c3-850d-8efaa55a43c3, 9 créditos. loop_score 0.786 (API: loop_detected true, bad_loop false). Escala 1.00 (referência do compare). Pivô Ludo, não feet. Não aprovado. 2026-12-05: normalizado offline (gratis): 12 quadros (1,4,...,34 do original de 36 para walk/run), pack com idle como referencia de tamanho (448x398, pes no mesmo chao), exportado para Godot com pivo feet. Copiado para assets e aprovado pelo Marco. [diretor-arte 2026-12-05] Run v3 fica na onda 7 (uso ainda indefinido).",
       "fps": 14
     },
     {
       "id": "iara_base",
       "onda": 1,
+      "estilo": "v2",
       "categoria": "guardiao",
-      "comando": "image create",
+      "comando": "image edit (sobre caramelo_ref_idle)",
       "tipo_imagem": "sprite",
       "tamanho": "256x256",
       "n": 4,
       "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, cute chibi proportions, expressive big eyes, clean transparent background, no text, game asset, a kind indigenous Brazilian mermaid, long black hair with flowers, emerald green tail, seed necklace, gentle but determined, modest child-friendly design, non-sensual, full body including the whole tail, three-quarter front view, slightly from above, neutral upright pose resting on her tail",
       "destino": "assets/sprites/iara/iara_base.png",
-      "nota": "Gerar 4 variações; o Marco escolhe UMA. Ela vira a referência fixa de todas as animações. [diretor-arte 2026-12-05] Prompt corrigido: removido 'half in water' (não está no guia e tende a gerar água/fundo e cortar a cauda, contra o fundo transparente) e 'standing pose' (contraditório para sereia); reforçado 'modest, non-sensual' (guia seção 5: sem sensualização).",
-      "status": "gerado",
+      "nota": "2026-12-05: Marco escolheu editImage-7150d37e-v2 (rodada v4, edição da imagem do Caramelo — melhor fidelidade de traço/olhos). Barriga à mostra aceita pelo Marco. Créditos: v1 2 + v2 2 + v3 2 + v4 2 = 8. [diretor-arte 2026-12-05] Estilo v2: continua aprovada até iara_base_v3 ser aprovada; é a imagem de entrada do image edit da Iara v3.",
+      "status": "aprovado",
       "credito_estimado": 2,
       "arquivos": [
-        "art/raw/iara_base/iara_base-v1.png",
-        "art/raw/iara_base/iara_base-v2.png",
-        "art/raw/iara_base/iara_base-v3.png",
-        "art/raw/iara_base/iara_base-v4.png"
+        "art/raw/iara_base_v4/editImage-7150d37e-v2.png"
       ],
-      "credito_gasto": 2
+      "credito_gasto": 8
+    },
+    {
+      "id": "iara_base_v3",
+      "onda": 1,
+      "estilo": "v3",
+      "categoria": "guardiao",
+      "comando": "image edit",
+      "imagem_entrada": "art/raw/iara_base_v4/editImage-7150d37e-v2.png",
+      "tipo_imagem": "sprite",
+      "quadro_final": "240x208",
+      "n": 4,
+      "prompt": "Redraw this same character, keeping her identity: a kind young Indigenous Brazilian river mermaid with warm brown skin, long straight black hair with a red flower, a necklace of red seeds, a modest top of green leaves covering chest, shoulders and belly, and an emerald green fish tail with light fins and softly painted scales. New pose: full body in side profile view facing right, her face turned three-quarter toward the viewer, sitting upright on her curled tail with the lowest curve of the tail resting on a level ground line, hands on her lap, gentle and determined expression, child-friendly and non-sensual. New finish: hand-painted 2D animation character art, traditional cel animation look, organic hand-inked dark sepia outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, subtle watercolor texture inside the color fills, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, expressive face with clear readable eyes of moderate size, large readable shapes. Transparent background, no ground line drawn, no shadow, no text, not 3D, not photorealistic.",
+      "destino": "assets/sprites/iara/iara_base_v3.png",
+      "nota": "[diretor-arte 2026-12-05] Rascunho: revisar ao preparar a onda 1, comparando com o Caramelo v3 aprovado (ESTILO 13.2.6). Perfil confirmado pela resposta (2) do Marco.",
+      "status": "pendente",
+      "credito_estimado": 2
     },
     {
       "id": "iara_parado",
       "onda": 1,
+      "estilo": "v2",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "iara_base",
@@ -223,12 +456,18 @@
       "laco": true,
       "tamanho": "256x256",
       "destino": "assets/sprites/iara/iara_parado.png",
-      "status": "pendente",
-      "credito_estimado": 3
+      "nota": "[diretor-arte 2026-12-05] Gerado sobre a base v2, não aprovado. Gasto registrado (9). Histórico; a versão v3 é iara_parado_v3.",
+      "status": "obsoleto_v2",
+      "credito_estimado": 9,
+      "credito_gasto": 9,
+      "arquivos": [
+        "art/raw/iara_anim/iara_parado/animateSprite-8c96a50c-1.png"
+      ]
     },
     {
       "id": "iara_acao",
       "onda": 1,
+      "estilo": "v2",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "iara_base",
@@ -237,26 +476,61 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/iara/iara_acao.png",
+      "nota": "[diretor-arte 2026-12-05] Interrompido, sem arquivo (9 créditos gastos, não baixado). Marcado obsoleto_v2 porque partia da base v2; a versão v3 é iara_acao_v3.",
+      "status": "obsoleto_v2",
+      "credito_estimado": 9,
+      "credito_gasto": 9
+    },
+    {
+      "id": "iara_parado_v3",
+      "onda": 1,
+      "estilo": "v3",
+      "categoria": "guardiao",
+      "comando": "sprite animate",
+      "base": "iara_base_v3",
+      "motion_prompt": "idle floating, hair flowing, tail swaying, seamless loop",
+      "duracao_s": 1.5,
+      "laco": true,
+      "tamanho": "256x256",
+      "destino": "assets/sprites/iara/iara_parado_v3.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
+    },
+    {
+      "id": "iara_acao_v3",
+      "onda": 1,
+      "estilo": "v3",
+      "categoria": "guardiao",
+      "comando": "sprite animate",
+      "base": "iara_base_v3",
+      "motion_prompt": "sings with open arms, magical water ripples rising around her",
+      "duracao_s": 0.8,
+      "laco": false,
+      "tamanho": "256x256",
+      "destino": "assets/sprites/iara/iara_acao_v3.png",
+      "status": "pendente",
+      "credito_estimado": 9
     },
     {
       "id": "iara_comemora",
       "onda": 1,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
-      "base": "iara_base",
+      "base": "iara_base_v3",
       "motion_prompt": "spins happily and splashes water up",
       "duracao_s": 1,
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/iara/iara_comemora.png",
+      "nota": "[diretor-arte 2026-12-05] Base trocada para iara_base_v3.",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "saci_base",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -270,7 +544,8 @@
     },
     {
       "id": "saci_parado",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "saci_base",
@@ -280,11 +555,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/saci/saci_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "saci_acao",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "saci_base",
@@ -294,11 +570,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/saci/saci_acao.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "saci_comemora",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "saci_base",
@@ -308,11 +585,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/saci/saci_comemora.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "curupira_base",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -326,7 +604,8 @@
     },
     {
       "id": "curupira_parado",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "curupira_base",
@@ -336,11 +615,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/curupira/curupira_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "curupira_acao",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "curupira_base",
@@ -350,11 +630,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/curupira/curupira_acao.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "curupira_comemora",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "curupira_base",
@@ -364,11 +645,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/curupira/curupira_comemora.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "batatao_base",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -382,7 +664,8 @@
     },
     {
       "id": "batatao_parado",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "batatao_base",
@@ -392,11 +675,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/batatao/batatao_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "batatao_acao",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "batatao_base",
@@ -406,11 +690,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/batatao/batatao_acao.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "batatao_comemora",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "batatao_base",
@@ -420,11 +705,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/batatao/batatao_comemora.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "boitata_base",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -438,7 +724,8 @@
     },
     {
       "id": "boitata_parado",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "boitata_base",
@@ -448,11 +735,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/boitata/boitata_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "boitata_acao",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "boitata_base",
@@ -462,11 +750,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/boitata/boitata_acao.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "boitata_comemora",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "boitata_base",
@@ -476,11 +765,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/boitata/boitata_comemora.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "boto_base",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -494,7 +784,8 @@
     },
     {
       "id": "boto_parado",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "boto_base",
@@ -504,11 +795,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/boto/boto_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "boto_acao",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "boto_base",
@@ -518,11 +810,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/boto/boto_acao.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "boto_comemora",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "boto_base",
@@ -532,11 +825,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/boto/boto_comemora.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "galafuz_base",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -550,7 +844,8 @@
     },
     {
       "id": "galafuz_parado",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "galafuz_base",
@@ -560,11 +855,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/galafuz/galafuz_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "galafuz_acao",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "galafuz_base",
@@ -574,11 +870,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/galafuz/galafuz_acao.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "galafuz_comemora",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "galafuz_base",
@@ -588,11 +885,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/galafuz/galafuz_comemora.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "cobra_grande_base",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -606,7 +904,8 @@
     },
     {
       "id": "cobra_grande_parado",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "cobra_grande_base",
@@ -616,11 +915,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/cobra_grande/cobra_grande_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "cobra_grande_acao",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "cobra_grande_base",
@@ -630,11 +930,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/cobra_grande/cobra_grande_acao.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "cobra_grande_comemora",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "cobra_grande_base",
@@ -644,11 +945,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/cobra_grande/cobra_grande_comemora.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "mula_base",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -663,6 +965,7 @@
     {
       "id": "mula_parado",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "mula_base",
@@ -672,11 +975,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/mula/mula_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "mula_acao",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "mula_base",
@@ -686,11 +990,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/mula/mula_acao.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "mula_comemora",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "mula_base",
@@ -700,11 +1005,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/mula/mula_comemora.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "lobisomem_base",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -719,6 +1025,7 @@
     {
       "id": "lobisomem_parado",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "lobisomem_base",
@@ -728,11 +1035,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/lobisomem/lobisomem_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "lobisomem_acao",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "lobisomem_base",
@@ -742,11 +1050,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/lobisomem/lobisomem_acao.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "lobisomem_comemora",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "lobisomem_base",
@@ -756,11 +1065,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/lobisomem/lobisomem_comemora.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "mae_de_ouro_base",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -775,6 +1085,7 @@
     {
       "id": "mae_de_ouro_parado",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "mae_de_ouro_base",
@@ -784,11 +1095,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/mae_de_ouro/mae_de_ouro_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "mae_de_ouro_acao",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "mae_de_ouro_base",
@@ -798,11 +1110,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/mae_de_ouro/mae_de_ouro_acao.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "mae_de_ouro_comemora",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "mae_de_ouro_base",
@@ -812,11 +1125,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/mae_de_ouro/mae_de_ouro_comemora.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "et_varginha_base",
       "onda": 6,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -831,6 +1145,7 @@
     {
       "id": "et_varginha_parado",
       "onda": 6,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "et_varginha_base",
@@ -840,11 +1155,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/et_varginha/et_varginha_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "et_varginha_acao",
       "onda": 6,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "et_varginha_base",
@@ -854,11 +1170,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/et_varginha/et_varginha_acao.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "et_varginha_comemora",
       "onda": 6,
+      "estilo": "v3",
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "et_varginha_base",
@@ -868,11 +1185,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/et_varginha/et_varginha_comemora.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "turista_base",
       "onda": 1,
+      "estilo": "v1",
       "categoria": "invasor",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -880,8 +1198,8 @@
       "n": 4,
       "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, cute chibi proportions, expressive big eyes, clean transparent background, no text, game asset, a tourist in a floral shirt, fanny pack, white sunscreen on the nose, flip-flops, selfie stick always raised, full body, three-quarter front view, slightly from above, neutral standing pose",
       "destino": "assets/sprites/turista/turista_base.png",
-      "nota": "Gerar 4 variações; o Marco escolhe UMA. Ela vira a referência fixa de todas as animações.",
-      "status": "gerado",
+      "nota": "Gerar 4 variações; o Marco escolhe UMA. Ela vira a referência fixa de todas as animações. [diretor-arte 2026-12-05] Estilo v1 (chibi, ¾): obsoleto, arquivos mantidos como histórico. A versão v3 é turista_base_v3.",
+      "status": "obsoleto_v1",
       "credito_estimado": 2,
       "arquivos": [
         "art/raw/turista_base/turista_base-v1.png",
@@ -892,92 +1210,125 @@
       "credito_gasto": 2
     },
     {
+      "id": "turista_base_v3",
+      "onda": 1,
+      "estilo": "v3",
+      "categoria": "invasor",
+      "comando": "image create",
+      "tipo_imagem": "sprite",
+      "tamanho": "1024x1024",
+      "quadro_final": "240x208",
+      "imagem_estilo": "art/referencias/estilo_v3_personagem.png",
+      "n": 4,
+      "prompt": "hand-painted 2D animation character art, traditional cel animation look, organic hand-inked dark sepia outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, subtle watercolor texture inside the color fills, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, feet on a level ground line, transparent background, no text, game sprite, a comic tourist man in a loud hot pink and purple floral shirt, fanny pack, white sunscreen on the nose, flip-flops, holding a selfie stick raised in front of him, face turned three-quarter toward the viewer, goofy and harmless, neutral standing pose",
+      "destino": "assets/sprites/turista/turista_base_v3.png",
+      "nota": "[diretor-arte 2026-12-05] Rascunho v3; comando final (generate-with-style ou image create com art-style) decidido na preparação da onda 1, conforme o que funcionar melhor com a imagem de estilo aprovada.",
+      "status": "pendente",
+      "credito_estimado": 2
+    },
+    {
       "id": "turista_parado",
       "onda": 1,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
-      "base": "turista_base",
+      "base": "turista_base_v3",
       "motion_prompt": "idle, slightly nervous fidgeting, seamless loop",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
       "destino": "assets/sprites/turista/turista_parado.png",
+      "nota": "[diretor-arte 2026-12-05] Base trocada para turista_base_v3.",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "turista_golpe",
-      "onda": 1,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
-      "base": "turista_base",
+      "base": "turista_base_v3",
       "motion_prompt": "gets hit, flinches back with a funny face, cartoon impact",
       "duracao_s": 0.6,
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/turista/turista_golpe.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "turista_derrotado",
-      "onda": 1,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
-      "base": "turista_base",
+      "base": "turista_base_v3",
       "motion_prompt": "gets launched spinning up and out of the frame, comic",
       "duracao_s": 0.8,
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/turista/turista_derrotado.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "turista_tonto",
-      "onda": 1,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
-      "base": "turista_base",
+      "base": "turista_base_v3",
       "motion_prompt": "dizzy, little stars circling the head, wobbling, seamless loop",
       "duracao_s": 1,
       "laco": true,
       "tamanho": "256x256",
       "destino": "assets/sprites/turista/turista_tonto.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "turista_escorrega",
       "onda": 1,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
-      "base": "turista_base",
+      "base": "turista_base_v3",
       "motion_prompt": "slides on the belly across the ground, selfie stick still up, surprised",
       "duracao_s": 0.8,
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/turista/turista_escorrega.png",
+      "nota": "[diretor-arte 2026-12-05] Base trocada para turista_base_v3.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "turista_afogando",
       "onda": 1,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
-      "base": "turista_base",
+      "base": "turista_base_v3",
       "motion_prompt": "flails in water, bubbles, selfie stick sinking",
       "duracao_s": 1,
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/turista/turista_afogando.png",
+      "nota": "[diretor-arte 2026-12-05] Base trocada para turista_base_v3.",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "lenhador_base",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -991,7 +1342,8 @@
     },
     {
       "id": "lenhador_parado",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "lenhador_base",
@@ -1001,11 +1353,13 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/lenhador/lenhador_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "lenhador_golpe",
-      "onda": 2,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "lenhador_base",
@@ -1014,12 +1368,15 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/lenhador/lenhador_golpe.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "lenhador_derrotado",
-      "onda": 2,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "lenhador_base",
@@ -1028,12 +1385,15 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/lenhador/lenhador_derrotado.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "lenhador_tonto",
-      "onda": 2,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "lenhador_base",
@@ -1042,12 +1402,14 @@
       "laco": true,
       "tamanho": "256x256",
       "destino": "assets/sprites/lenhador/lenhador_tonto.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "lenhador_afogando",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "lenhador_base",
@@ -1057,11 +1419,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/lenhador/lenhador_afogando.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "grileiro_base",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1075,7 +1438,8 @@
     },
     {
       "id": "grileiro_parado",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "grileiro_base",
@@ -1085,11 +1449,13 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/grileiro/grileiro_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "grileiro_golpe",
-      "onda": 2,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "grileiro_base",
@@ -1098,12 +1464,15 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/grileiro/grileiro_golpe.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "grileiro_derrotado",
-      "onda": 2,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "grileiro_base",
@@ -1112,12 +1481,15 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/grileiro/grileiro_derrotado.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "grileiro_tonto",
-      "onda": 2,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "grileiro_base",
@@ -1126,12 +1498,14 @@
       "laco": true,
       "tamanho": "256x256",
       "destino": "assets/sprites/grileiro/grileiro_tonto.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "grileiro_afogando",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "grileiro_base",
@@ -1141,11 +1515,12 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/grileiro/grileiro_afogando.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "trator_base",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1159,7 +1534,8 @@
     },
     {
       "id": "trator_parado",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "trator_base",
@@ -1169,11 +1545,13 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/trator/trator_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "trator_golpe",
-      "onda": 2,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "trator_base",
@@ -1182,12 +1560,14 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/trator/trator_golpe.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "trator_firme",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "trator_base",
@@ -1197,11 +1577,13 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/trator/trator_firme.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "trator_derrotado",
-      "onda": 2,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "trator_base",
@@ -1210,12 +1592,14 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/trator/trator_derrotado.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "garimpeiro_base",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1229,7 +1613,8 @@
     },
     {
       "id": "garimpeiro_parado",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "garimpeiro_base",
@@ -1239,11 +1624,13 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/garimpeiro/garimpeiro_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "garimpeiro_golpe",
-      "onda": 3,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "garimpeiro_base",
@@ -1252,12 +1639,15 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/garimpeiro/garimpeiro_golpe.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "garimpeiro_derrotado",
-      "onda": 3,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "garimpeiro_base",
@@ -1266,12 +1656,15 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/garimpeiro/garimpeiro_derrotado.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "garimpeiro_tonto",
-      "onda": 3,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "garimpeiro_base",
@@ -1280,12 +1673,14 @@
       "laco": true,
       "tamanho": "256x256",
       "destino": "assets/sprites/garimpeiro/garimpeiro_tonto.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "garimpeiro_afogando",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "garimpeiro_base",
@@ -1294,12 +1689,14 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/garimpeiro/garimpeiro_afogando.png",
+      "nota": "[diretor-arte 2026-12-05] Não está na contagem da MIGRACAO §3 para a onda 4 (+9 créditos). Decidir na preparação da onda 4: animar ou tween de afundar.",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "drone_base",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1313,7 +1710,8 @@
     },
     {
       "id": "drone_parado",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "drone_base",
@@ -1323,11 +1721,13 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/drone/drone_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "drone_golpe",
-      "onda": 3,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "drone_base",
@@ -1336,12 +1736,15 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/drone/drone_golpe.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "drone_derrotado",
-      "onda": 3,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "drone_base",
@@ -1350,12 +1753,14 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/drone/drone_derrotado.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "influencer_base",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1370,6 +1775,7 @@
     {
       "id": "influencer_parado",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "influencer_base",
@@ -1379,11 +1785,13 @@
       "tamanho": "256x256",
       "destino": "assets/sprites/influencer/influencer_parado.png",
       "status": "pendente",
-      "credito_estimado": 3
+      "credito_estimado": 9
     },
     {
       "id": "influencer_golpe",
-      "onda": 5,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "influencer_base",
@@ -1392,12 +1800,15 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/influencer/influencer_golpe.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "influencer_derrotado",
-      "onda": 5,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "influencer_base",
@@ -1406,12 +1817,15 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/influencer/influencer_derrotado.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "influencer_tonto",
-      "onda": 5,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "influencer_base",
@@ -1420,12 +1834,15 @@
       "laco": true,
       "tamanho": "256x256",
       "destino": "assets/sprites/influencer/influencer_tonto.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): reação por tween no Godot (ESTILO 12.3); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "influencer_perde_escudo",
-      "onda": 5,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "influencer_base",
@@ -1434,12 +1851,14 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/sprites/influencer/influencer_perde_escudo.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto (resposta do Marco): perda de escudo por tween + fx_escudo_quebra_base parado no Godot; animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "tile_mata",
       "onda": 1,
+      "estilo": "v1",
       "categoria": "terreno",
       "comando": "image create",
       "tipo_imagem": "texture",
@@ -1447,8 +1866,8 @@
       "n": 3,
       "prompt": "flat 2D cartoon sticker style, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, top-down view, seamless tileable texture, fills the whole square, no border, no text, dense green grass with tiny leaves and small flowers",
       "destino": "assets/tiles/mata/",
-      "nota": "Gerar variações e conferir se emenda sem costura (ludo toolbox ou Godot).",
-      "status": "gerado",
+      "nota": "Gerar variações e conferir se emenda sem costura (ludo toolbox ou Godot). [diretor-arte 2026-12-05] Estilo v1: obsoleto, arquivos mantidos. A versão v3 é tile_mata_v3 (vem de estilo_v3_tiles_mata).",
+      "status": "obsoleto_v1",
       "credito_estimado": 1.5,
       "arquivos": [
         "art/raw/tile_mata/tile_mata-v1.png",
@@ -1458,8 +1877,22 @@
       "credito_gasto": 1.5
     },
     {
+      "id": "tile_mata_v3",
+      "onda": 1,
+      "estilo": "v3",
+      "categoria": "terreno",
+      "comando": "copia (sem crédito)",
+      "origem": "estilo_v3_tiles_mata (3 variações aprovadas na onda 0)",
+      "tamanho": "256x256",
+      "destino": "assets/tiles/mata/",
+      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1.",
+      "status": "pendente",
+      "credito_estimado": 0
+    },
+    {
       "id": "tile_rio",
       "onda": 1,
+      "estilo": "v1",
       "categoria": "terreno",
       "comando": "image create",
       "tipo_imagem": "texture",
@@ -1467,8 +1900,8 @@
       "n": 3,
       "prompt": "flat 2D cartoon sticker style, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, top-down view, seamless tileable texture, fills the whole square, no border, no text, blue river water with small white wavelets",
       "destino": "assets/tiles/rio/",
-      "nota": "Gerar variações e conferir se emenda sem costura (ludo toolbox ou Godot).",
-      "status": "gerado",
+      "nota": "Gerar variações e conferir se emenda sem costura (ludo toolbox ou Godot). [diretor-arte 2026-12-05] Estilo v1: obsoleto, arquivos mantidos. A versão v3 é tile_rio_v3 (vem de estilo_v3_tiles_rio).",
+      "status": "obsoleto_v1",
       "credito_estimado": 1.5,
       "arquivos": [
         "art/raw/tile_rio/tile_rio-v1.png",
@@ -1478,8 +1911,22 @@
       "credito_gasto": 1.5
     },
     {
+      "id": "tile_rio_v3",
+      "onda": 1,
+      "estilo": "v3",
+      "categoria": "terreno",
+      "comando": "copia (sem crédito)",
+      "origem": "estilo_v3_tiles_rio (3 variações aprovadas na onda 0)",
+      "tamanho": "256x256",
+      "destino": "assets/tiles/rio/",
+      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1.",
+      "status": "pendente",
+      "credito_estimado": 0
+    },
+    {
       "id": "tile_pedra",
       "onda": 1,
+      "estilo": "v1",
       "categoria": "terreno",
       "comando": "image create",
       "tipo_imagem": "texture",
@@ -1487,8 +1934,8 @@
       "n": 3,
       "prompt": "flat 2D cartoon sticker style, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, top-down view, seamless tileable texture, fills the whole square, no border, no text, a single rounded soft-looking grey boulder filling the square on grass",
       "destino": "assets/tiles/pedra/",
-      "nota": "Gerar variações e conferir se emenda sem costura (ludo toolbox ou Godot). [diretor-arte 2026-12-05] Sem violação da seção 9. Atenção na revisão: é uma pedra única por casa, não textura contínua; o que precisa emendar é a grama da borda com o tile_mata.",
-      "status": "gerado",
+      "nota": "Gerar variações e conferir se emenda sem costura (ludo toolbox ou Godot). [diretor-arte 2026-12-05] Sem violação da seção 9. Atenção na revisão: é uma pedra única por casa, não textura contínua; o que precisa emendar é a grama da borda com o tile_mata. [diretor-arte 2026-12-05] Estilo v1: obsoleto, arquivos mantidos. A versão v3 é tile_pedra_v3 (vem de estilo_v3_tiles_pedra).",
+      "status": "obsoleto_v1",
       "credito_estimado": 1.5,
       "arquivos": [
         "art/raw/tile_pedra/tile_pedra-v1.png",
@@ -1498,8 +1945,22 @@
       "credito_gasto": 1.5
     },
     {
+      "id": "tile_pedra_v3",
+      "onda": 1,
+      "estilo": "v3",
+      "categoria": "terreno",
+      "comando": "copia (sem crédito)",
+      "origem": "estilo_v3_tiles_pedra (3 variações aprovadas na onda 0)",
+      "tamanho": "256x256",
+      "destino": "assets/tiles/pedra/",
+      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1.",
+      "status": "pendente",
+      "credito_estimado": 0
+    },
+    {
       "id": "tile_trilha",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "terreno",
       "comando": "image create",
       "tipo_imagem": "texture",
@@ -1507,13 +1968,14 @@
       "n": 2,
       "prompt": "flat 2D cartoon sticker style, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, top-down view, seamless tileable texture, fills the whole square, no border, no text, packed dirt trail with footprints and small twigs",
       "destino": "assets/tiles/trilha/",
-      "nota": "Gerar variações e conferir se emenda sem costura (ludo toolbox ou Godot).",
+      "nota": "Gerar variações e conferir se emenda sem costura (ludo toolbox ou Godot). [diretor-arte 2026-12-05] v3 pede 3 variações (ESTILO 4): ajustar n ao preparar a onda 3.",
       "status": "pendente",
       "credito_estimado": 1
     },
     {
       "id": "tile_rio_sujo",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "terreno",
       "comando": "image create",
       "tipo_imagem": "texture",
@@ -1527,7 +1989,8 @@
     },
     {
       "id": "tile_pegada",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "terreno",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1541,6 +2004,7 @@
     {
       "id": "tile_fogo_chao",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "terreno",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1554,6 +2018,7 @@
     {
       "id": "moldura_tabuleiro",
       "onda": 1,
+      "estilo": "v1",
       "categoria": "terreno",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -1561,7 +2026,8 @@
       "n": 3,
       "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, square wooden fence frame wrapped in green vines and leaves, small flowers on the corners, empty transparent center, 9-slice friendly",
       "destino": "assets/ui/moldura_tabuleiro.png",
-      "status": "gerado",
+      "nota": "[diretor-arte 2026-12-05] Estilo v1: obsoleto, arquivos mantidos. A versão v3 é moldura_tabuleiro_v3.",
+      "status": "obsoleto_v1",
       "credito_estimado": 1.5,
       "arquivos": [
         "art/raw/moldura_tabuleiro/moldura_tabuleiro-v1.png",
@@ -1571,8 +2037,24 @@
       "credito_gasto": 1.5
     },
     {
+      "id": "moldura_tabuleiro_v3",
+      "onda": 1,
+      "estilo": "v3",
+      "categoria": "terreno",
+      "comando": "image create",
+      "tipo_imagem": "ui",
+      "tamanho": "1024x1024",
+      "n": 3,
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, organic frame of light carved wood, vines and small leaves only at the corners, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, plain empty center, transparent background, no text, no letters, no numbers, square game board frame seen from directly above made of intertwined tree trunks and roots wrapped in vines, small leaves and tiny flowers only at the four corners, straight even sides that can be stretched, empty transparent center, 9-slice friendly",
+      "destino": "assets/ui/moldura/moldura_tabuleiro_v3.png",
+      "nota": "[diretor-arte 2026-12-05] Rascunho v3 (ESTILO 7.1). Revisar na preparação da onda 1 com a tela de referência aprovada.",
+      "status": "pendente",
+      "credito_estimado": 1.5
+    },
+    {
       "id": "fundo_cap1",
       "onda": 1,
+      "estilo": "v1",
       "categoria": "fundo",
       "comando": "image create",
       "tipo_imagem": "background",
@@ -1580,7 +2062,8 @@
       "n": 3,
       "prompt": "flat 2D cartoon illustration, soft cel shading, vibrant warm Brazilian colors, simple rounded shapes, portrait 9:16 mobile game background, calm center area with low detail, no characters, no text, dense Brazilian rainforest seen from above, sun rays through the canopy",
       "destino": "assets/backgrounds/fundo_cap1.png",
-      "status": "gerado",
+      "nota": "[diretor-arte 2026-12-05] Estilo v1: obsoleto, arquivos mantidos. A versão v3 é fundo_cap1_v3 (vem de estilo_v3_cenario_mata).",
+      "status": "obsoleto_v1",
       "credito_estimado": 1.5,
       "arquivos": [
         "art/raw/fundo_cap1/fundo_cap1-v1.png",
@@ -1590,8 +2073,21 @@
       "credito_gasto": 1.5
     },
     {
+      "id": "fundo_cap1_v3",
+      "onda": 1,
+      "estilo": "v3",
+      "categoria": "fundo",
+      "comando": "copia (sem crédito)",
+      "origem": "estilo_v3_cenario_mata (variação aprovada na onda 0)",
+      "tamanho": "1080x1920",
+      "destino": "assets/backgrounds/mata/mata_manha_v3.png",
+      "status": "pendente",
+      "credito_estimado": 0
+    },
+    {
       "id": "fundo_cap2",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "fundo",
       "comando": "image create",
       "tipo_imagem": "background",
@@ -1605,6 +2101,7 @@
     {
       "id": "fundo_cap3_dia",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "fundo",
       "comando": "image create",
       "tipo_imagem": "background",
@@ -1618,6 +2115,7 @@
     {
       "id": "fundo_cap3_noite",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "fundo",
       "comando": "image create",
       "tipo_imagem": "background",
@@ -1630,7 +2128,8 @@
     },
     {
       "id": "fundo_menu",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "fundo",
       "comando": "image create",
       "tipo_imagem": "background",
@@ -1643,7 +2142,9 @@
     },
     {
       "id": "mapa_capitulos",
-      "onda": 4,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "fundo",
       "comando": "image create",
       "tipo_imagem": "background",
@@ -1651,12 +2152,14 @@
       "n": 3,
       "prompt": "flat 2D cartoon illustration, soft cel shading, vibrant warm Brazilian colors, simple rounded shapes, portrait 9:16 mobile game background, calm center area with low detail, no characters, no text, vertical illustrated map with a winding dirt path connecting three regions from bottom to top: rainforest, Amazon river, countryside farm",
       "destino": "assets/backgrounds/mapa_capitulos.png",
+      "nota": "[diretor-arte 2026-12-05] Mapa ilustrado vai para a onda 7 (MIGRACAO §2).",
       "status": "pendente",
       "credito_estimado": 1.5
     },
     {
       "id": "fx_latido_base",
       "onda": 1,
+      "estilo": "v1",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1664,8 +2167,8 @@
       "n": 2,
       "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, clean transparent background, no text, game asset, concentric cartoon sound wave arcs pointing right, abstract effect with no face and no eyes, no letters, no onomatopoeia words",
       "destino": "assets/fx/latido_base.png",
-      "nota": "[diretor-arte 2026-12-05] Prompt corrigido: tirado 'cute chibi proportions, expressive big eyes' do prefixo (num efeito, faz o modelo desenhar rosto nas ondas) e reforçado 'no letters, no onomatopoeia' (risco de escrever 'AU AU'/'WOOF', proibido pela seção 9.4).",
-      "status": "gerado",
+      "nota": "[diretor-arte 2026-12-05] Prompt corrigido: tirado 'cute chibi proportions, expressive big eyes' do prefixo (num efeito, faz o modelo desenhar rosto nas ondas) e reforçado 'no letters, no onomatopoeia' (risco de escrever 'AU AU'/'WOOF', proibido pela seção 9.4). [diretor-arte 2026-12-05] Estilo v1: obsoleto, arquivos mantidos. A versão v3 é fx_latido_base_v3.",
+      "status": "obsoleto_v1",
       "credito_estimado": 1,
       "arquivos": [
         "art/raw/fx_latido_base/fx_latido_base-v1.png",
@@ -1674,22 +2177,39 @@
       "credito_gasto": 1
     },
     {
+      "id": "fx_latido_base_v3",
+      "onda": 1,
+      "estilo": "v3",
+      "categoria": "efeito",
+      "comando": "image create",
+      "tipo_imagem": "sprite",
+      "tamanho": "256x256",
+      "n": 2,
+      "prompt": "hand-drawn 2D animation effect, traditional cel animation effect design, clean organic flowing shapes, two-tone cel shading with a soft highlight, a few small glowing particles, transparent background, abstract effect with no face and no eyes, no text, no letters, three curved sound wave arcs growing in size and pointing to the right, warm golden-yellow and cream, a few small dust specks, no onomatopoeia words",
+      "destino": "assets/fx/latido/latido_base_v3.png",
+      "status": "pendente",
+      "credito_estimado": 1
+    },
+    {
       "id": "fx_latido",
       "onda": 1,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "sprite animate",
-      "base": "fx_latido_base",
+      "base": "fx_latido_base_v3",
       "motion_prompt": "sound wave arcs expand outward to the right and fade",
       "duracao_s": 0.6,
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/fx/latido.png",
+      "nota": "[diretor-arte 2026-12-05] Base trocada para fx_latido_base_v3.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "fx_splash_base",
       "onda": 1,
+      "estilo": "v1",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1697,8 +2217,8 @@
       "n": 2,
       "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, clean transparent background, no text, game asset, a cartoon water splash crown with droplets, abstract effect with no face and no eyes, no letters",
       "destino": "assets/fx/splash_base.png",
-      "nota": "[diretor-arte 2026-12-05] Prompt corrigido: tirado 'cute chibi proportions, expressive big eyes' do prefixo (num efeito, faz o modelo desenhar rosto no splash) e reforçado 'no letters' (risco de 'SPLASH' escrito, seção 9.4).",
-      "status": "gerado",
+      "nota": "[diretor-arte 2026-12-05] Prompt corrigido: tirado 'cute chibi proportions, expressive big eyes' do prefixo (num efeito, faz o modelo desenhar rosto no splash) e reforçado 'no letters' (risco de 'SPLASH' escrito, seção 9.4). [diretor-arte 2026-12-05] Estilo v1: obsoleto, arquivos mantidos. A versão v3 é fx_splash_base_v3.",
+      "status": "obsoleto_v1",
       "credito_estimado": 1,
       "arquivos": [
         "art/raw/fx_splash_base/fx_splash_base-v1.png",
@@ -1707,22 +2227,39 @@
       "credito_gasto": 1
     },
     {
+      "id": "fx_splash_base_v3",
+      "onda": 1,
+      "estilo": "v3",
+      "categoria": "efeito",
+      "comando": "image create",
+      "tipo_imagem": "sprite",
+      "tamanho": "256x256",
+      "n": 2,
+      "prompt": "hand-drawn 2D animation effect, traditional cel animation effect design, clean organic flowing shapes, two-tone cel shading with a soft highlight, a few small glowing particles, transparent background, abstract effect with no face and no eyes, no text, no letters, a water splash crown rising with round droplets, turquoise water with pale foam-blue highlights",
+      "destino": "assets/fx/splash/splash_base_v3.png",
+      "status": "pendente",
+      "credito_estimado": 1
+    },
+    {
       "id": "fx_splash",
       "onda": 1,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "sprite animate",
-      "base": "fx_splash_base",
+      "base": "fx_splash_base_v3",
       "motion_prompt": "water splashes up and falls back with droplets",
       "duracao_s": 0.6,
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/fx/splash.png",
+      "nota": "[diretor-arte 2026-12-05] Base trocada para fx_splash_base_v3.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "fx_afogar_base",
       "onda": 1,
+      "estilo": "v1",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1730,8 +2267,8 @@
       "n": 2,
       "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, clean transparent background, no text, game asset, cartoon water bubbles rising in a column, abstract effect with no face and no eyes, no letters",
       "destino": "assets/fx/afogar_base.png",
-      "nota": "[diretor-arte 2026-12-05] Prompt corrigido: tirado 'cute chibi proportions, expressive big eyes' do prefixo (num efeito, faz o modelo desenhar olhos nas bolhas) e reforçado 'no letters' (seção 9.4).",
-      "status": "gerado",
+      "nota": "[diretor-arte 2026-12-05] Prompt corrigido: tirado 'cute chibi proportions, expressive big eyes' do prefixo (num efeito, faz o modelo desenhar olhos nas bolhas) e reforçado 'no letters' (seção 9.4). [diretor-arte 2026-12-05] Estilo v1: obsoleto, arquivos mantidos. A versão v3 é fx_afogar_base_v3.",
+      "status": "obsoleto_v1",
       "credito_estimado": 1,
       "arquivos": [
         "art/raw/fx_afogar_base/fx_afogar_base-v1.png",
@@ -1740,22 +2277,41 @@
       "credito_gasto": 1
     },
     {
-      "id": "fx_afogar",
+      "id": "fx_afogar_base_v3",
       "onda": 1,
+      "estilo": "v3",
+      "categoria": "efeito",
+      "comando": "image create",
+      "tipo_imagem": "sprite",
+      "tamanho": "256x256",
+      "n": 2,
+      "prompt": "hand-drawn 2D animation effect, traditional cel animation effect design, clean organic flowing shapes, two-tone cel shading with a soft highlight, a few small glowing particles, transparent background, abstract effect with no face and no eyes, no text, no letters, a column of rising water bubbles of a few sizes, turquoise and pale foam-blue, a small ripple ring at the bottom",
+      "destino": "assets/fx/afogar/afogar_base_v3.png",
+      "nota": "[diretor-arte 2026-12-05] Efeito parado + tween no Godot (modo enxuto).",
+      "status": "pendente",
+      "credito_estimado": 1
+    },
+    {
+      "id": "fx_afogar",
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "efeito",
       "comando": "sprite animate",
-      "base": "fx_afogar_base",
+      "base": "fx_afogar_base_v3",
       "motion_prompt": "bubbles rise and pop",
       "duracao_s": 0.8,
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/fx/afogar.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto: afogar = imagem parada + tween (MIGRACAO onda 1); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "fx_impacto_bateu_base",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1768,7 +2324,9 @@
     },
     {
       "id": "fx_impacto_bateu",
-      "onda": 2,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_impacto_bateu_base",
@@ -1777,12 +2335,14 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/fx/impacto_bateu.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto: imagem parada + tween; animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "fx_tonto_base",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1795,7 +2355,9 @@
     },
     {
       "id": "fx_tonto",
-      "onda": 2,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_tonto_base",
@@ -1804,12 +2366,14 @@
       "laco": true,
       "tamanho": "256x256",
       "destino": "assets/fx/tonto.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto: imagem parada girando por tween; animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "fx_redemoinho_base",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1822,7 +2386,8 @@
     },
     {
       "id": "fx_redemoinho",
-      "onda": 2,
+      "onda": 1,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_redemoinho_base",
@@ -1832,11 +2397,12 @@
       "tamanho": "256x256",
       "destino": "assets/fx/redemoinho.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "fx_bola_fogo_base",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1849,7 +2415,8 @@
     },
     {
       "id": "fx_bola_fogo",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_bola_fogo_base",
@@ -1859,11 +2426,12 @@
       "tamanho": "256x256",
       "destino": "assets/fx/bola_fogo.png",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "fx_trilha_chamas_base",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1876,7 +2444,8 @@
     },
     {
       "id": "fx_trilha_chamas",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_trilha_chamas_base",
@@ -1886,11 +2455,12 @@
       "tamanho": "256x256",
       "destino": "assets/fx/trilha_chamas.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "fx_golpe_generico_base",
-      "onda": 2,
+      "onda": 3,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1903,7 +2473,9 @@
     },
     {
       "id": "fx_golpe_generico",
-      "onda": 2,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_golpe_generico_base",
@@ -1912,12 +2484,14 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/fx/golpe_generico.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto: imagem parada + tween; animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "fx_encanto_base",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1930,7 +2504,8 @@
     },
     {
       "id": "fx_encanto",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_encanto_base",
@@ -1940,11 +2515,12 @@
       "tamanho": "256x256",
       "destino": "assets/fx/encanto.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "fx_puxao_agua_base",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1957,7 +2533,8 @@
     },
     {
       "id": "fx_puxao_agua",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_puxao_agua_base",
@@ -1967,11 +2544,12 @@
       "tamanho": "256x256",
       "destino": "assets/fx/puxao_agua.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "fx_fogo_azul_base",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -1984,7 +2562,8 @@
     },
     {
       "id": "fx_fogo_azul",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_fogo_azul_base",
@@ -1994,11 +2573,12 @@
       "tamanho": "256x256",
       "destino": "assets/fx/fogo_azul.png",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "fx_sujeira_rio_base",
-      "onda": 3,
+      "onda": 4,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -2011,7 +2591,9 @@
     },
     {
       "id": "fx_sujeira_rio",
-      "onda": 3,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_sujeira_rio_base",
@@ -2020,12 +2602,14 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/fx/sujeira_rio.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto: sujeira = imagem parada (MIGRACAO onda 4); animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "fx_escudo_base",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -2038,7 +2622,9 @@
     },
     {
       "id": "fx_escudo",
-      "onda": 5,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_escudo_base",
@@ -2047,12 +2633,14 @@
       "laco": true,
       "tamanho": "256x256",
       "destino": "assets/fx/escudo.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto: imagem parada + tween; animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "fx_escudo_quebra_base",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -2065,7 +2653,9 @@
     },
     {
       "id": "fx_escudo_quebra",
-      "onda": 5,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_escudo_quebra_base",
@@ -2074,12 +2664,14 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/fx/escudo_quebra.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto: imagem parada + tween; animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "fx_ouro_base",
       "onda": 5,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -2092,7 +2684,9 @@
     },
     {
       "id": "fx_ouro",
-      "onda": 5,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_ouro_base",
@@ -2101,12 +2695,14 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/fx/ouro.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto: imagem parada + tween/partículas; animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "fx_abducao_base",
       "onda": 6,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -2120,6 +2716,7 @@
     {
       "id": "fx_abducao",
       "onda": 6,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_abducao_base",
@@ -2129,11 +2726,12 @@
       "tamanho": "256x256",
       "destino": "assets/fx/abducao.png",
       "status": "pendente",
-      "credito_estimado": 2
+      "credito_estimado": 9
     },
     {
       "id": "fx_estrela_ganha_base",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -2146,7 +2744,9 @@
     },
     {
       "id": "fx_estrela_ganha",
-      "onda": 4,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_estrela_ganha_base",
@@ -2155,12 +2755,14 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/fx/estrela_ganha.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto: imagem parada + tween; animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.5
+      "credito_estimado": 9
     },
     {
       "id": "fx_combo_explosao_base",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "efeito",
       "comando": "image create",
       "tipo_imagem": "sprite",
@@ -2173,7 +2775,9 @@
     },
     {
       "id": "fx_combo_explosao",
-      "onda": 4,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "efeito",
       "comando": "sprite animate",
       "base": "fx_combo_explosao_base",
@@ -2182,12 +2786,14 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/fx/combo_explosao.png",
+      "nota": "[diretor-arte 2026-12-05] Modo enxuto: imagem parada + tween/partículas; animação opcional, onda 7.",
       "status": "pendente",
-      "credito_estimado": 1.6
+      "credito_estimado": 9
     },
     {
       "id": "ui_botao_primario",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -2200,7 +2806,8 @@
     },
     {
       "id": "ui_botao_primario_pressionado",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -2213,7 +2820,8 @@
     },
     {
       "id": "ui_botao_secundario",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -2226,7 +2834,8 @@
     },
     {
       "id": "ui_botao_perigo",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -2239,7 +2848,8 @@
     },
     {
       "id": "ui_botao_redondo",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -2252,7 +2862,8 @@
     },
     {
       "id": "ui_painel",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -2265,7 +2876,8 @@
     },
     {
       "id": "ui_barra_mao",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -2278,7 +2890,8 @@
     },
     {
       "id": "ui_slot_guardiao",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -2291,7 +2904,8 @@
     },
     {
       "id": "ui_badge_ordem",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -2304,7 +2918,8 @@
     },
     {
       "id": "ui_estrela_cheia",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -2317,7 +2932,8 @@
     },
     {
       "id": "ui_estrela_vazia",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -2330,7 +2946,8 @@
     },
     {
       "id": "ui_cadeado",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "ui",
@@ -2343,7 +2960,8 @@
     },
     {
       "id": "icone_moeda",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2356,7 +2974,8 @@
     },
     {
       "id": "icone_fragmento",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2369,7 +2988,8 @@
     },
     {
       "id": "icone_dica",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2382,7 +3002,8 @@
     },
     {
       "id": "icone_config",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2395,7 +3016,8 @@
     },
     {
       "id": "icone_som",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2408,7 +3030,8 @@
     },
     {
       "id": "icone_musica",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2421,7 +3044,8 @@
     },
     {
       "id": "icone_voltar",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2434,7 +3058,8 @@
     },
     {
       "id": "icone_fechar",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2447,7 +3072,8 @@
     },
     {
       "id": "icone_compartilhar",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2460,7 +3086,8 @@
     },
     {
       "id": "icone_calendario",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2473,7 +3100,8 @@
     },
     {
       "id": "icone_video_anuncio",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2486,7 +3114,8 @@
     },
     {
       "id": "icone_check",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2499,7 +3128,8 @@
     },
     {
       "id": "icone_tentar_de_novo",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2512,7 +3142,8 @@
     },
     {
       "id": "icone_velocidade",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2525,7 +3156,8 @@
     },
     {
       "id": "icone_loja",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "icon",
@@ -2538,35 +3170,38 @@
     },
     {
       "id": "logo_mascote",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "ui",
       "comando": "image create",
       "tipo_imagem": "sprite",
       "tamanho": "1024x1024",
       "n": 4,
-      "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, cute chibi proportions, expressive big eyes, clean transparent background, no text, game asset, title mascot composition: the caramel mutt dog with green bandana in a heroic pose in front, Saci, Iara, Curupira and Boitata behind him, no text",
+      "prompt": "hand-painted 2D animation character art, traditional cel animation look, organic hand-inked dark sepia outline with gentle line weight variation, bolder clean outer silhouette line, rich gouache and watercolor rendering, soft warm rim light, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, transparent background, no text, title mascot composition: in front, a caramel-colored Brazilian mutt dog with a red bandana tied around the neck, both ears soft and floppy, cream muzzle and chest, closed-mouth brave smile with no tongue, in a heroic pose; behind him, friendly folklore heroes: a Black Brazilian boy with one leg and a pointy red cap, a young Indigenous river mermaid with an emerald tail, a forest boy with flaming red hair and backwards feet, and a protective fire serpent, no letters, no logo",
       "destino": "assets/ui/logo_mascote.png",
-      "nota": "O nome do jogo é escrito por cima com a fonte, no Godot ou num editor. Nunca gerar texto.",
+      "nota": "O nome do jogo é escrito por cima com a fonte, no Godot ou num editor. Nunca gerar texto. [diretor-arte 2026-12-05] Corrigido 'green bandana' para bandana vermelha (descrição fixa, ESTILO §5) e prompt reescrito com o prefixo v3 de retrato. Gerar só depois das bases v3 de Caramelo, Saci, Iara, Curupira e Boitatá aprovadas (preferir image edit/estilo sobre elas).",
       "status": "pendente",
       "credito_estimado": 2
     },
     {
       "id": "ref_tela_inicio",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "referencia",
       "comando": "image create",
       "tipo_imagem": "background",
       "tamanho": "1080x1920",
       "n": 2,
       "prompt": "flat 2D cartoon mobile game UI mockup, portrait, thick dark brown outlines, vibrant warm Brazilian colors, cream panels, ipe yellow buttons, title screen with a big mascot illustration on top, three big buttons below, no readable text",
-      "destino": "art/referencia/tela_inicio.png",
-      "nota": "Só referência visual. Nunca vai para assets/.",
+      "destino": "art/referencias/tela_inicio_v3.png",
+      "nota": "Só referência visual. Nunca vai para assets/. [diretor-arte 2026-12-05] Destino corrigido para art/referencias/ (pasta existente).",
       "status": "pendente",
       "credito_estimado": 1
     },
     {
       "id": "ref_tela_jogo",
-      "onda": 4,
+      "onda": 0,
+      "estilo": "v1",
       "categoria": "referencia",
       "comando": "image create",
       "tipo_imagem": "background",
@@ -2574,184 +3209,212 @@
       "n": 2,
       "prompt": "flat 2D cartoon mobile game UI mockup, portrait, thick dark brown outlines, vibrant warm Brazilian colors, cream panels, ipe yellow buttons, gameplay screen: a 6 by 6 board in the center with grass, river and rocks, a row of character cards at the bottom, a big round action button, no readable text",
       "destino": "art/referencia/tela_jogo.png",
-      "nota": "Só referência visual. Nunca vai para assets/.",
-      "status": "pendente",
-      "credito_estimado": 1
+      "nota": "Só referência visual. Nunca vai para assets/. [diretor-arte 2026-12-05] Substituído por estilo_v3_tela_jogo (onda 0). Nunca gerar.",
+      "status": "substituido",
+      "credito_estimado": 0
     },
     {
       "id": "ref_tela_resultado",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "referencia",
       "comando": "image create",
       "tipo_imagem": "background",
       "tamanho": "1080x1920",
       "n": 2,
       "prompt": "flat 2D cartoon mobile game UI mockup, portrait, thick dark brown outlines, vibrant warm Brazilian colors, cream panels, ipe yellow buttons, victory popup panel with three stars and rewards, no readable text",
-      "destino": "art/referencia/tela_resultado.png",
-      "nota": "Só referência visual. Nunca vai para assets/.",
+      "destino": "art/referencias/tela_resultado_v3.png",
+      "nota": "Só referência visual. Nunca vai para assets/. [diretor-arte 2026-12-05] Destino corrigido para art/referencias/.",
       "status": "pendente",
       "credito_estimado": 1
     },
     {
       "id": "ref_tela_capitulos",
-      "onda": 4,
+      "onda": 2,
+      "estilo": "v3",
       "categoria": "referencia",
       "comando": "image create",
       "tipo_imagem": "background",
       "tamanho": "1080x1920",
       "n": 2,
       "prompt": "flat 2D cartoon mobile game UI mockup, portrait, thick dark brown outlines, vibrant warm Brazilian colors, cream panels, ipe yellow buttons, chapter select map with three regions and level nodes along a path, no readable text",
-      "destino": "art/referencia/tela_capitulos.png",
-      "nota": "Só referência visual. Nunca vai para assets/.",
+      "destino": "art/referencias/tela_capitulos_v3.png",
+      "nota": "Só referência visual. Nunca vai para assets/. [diretor-arte 2026-12-05] Destino corrigido para art/referencias/.",
       "status": "pendente",
       "credito_estimado": 1
     },
     {
       "id": "ref_tela_guardioes",
-      "onda": 4,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "referencia",
       "comando": "image create",
       "tipo_imagem": "background",
       "tamanho": "1080x1920",
       "n": 2,
       "prompt": "flat 2D cartoon mobile game UI mockup, portrait, thick dark brown outlines, vibrant warm Brazilian colors, cream panels, ipe yellow buttons, character collection screen with a grid of character cards, no readable text",
-      "destino": "art/referencia/tela_guardioes.png",
-      "nota": "Só referência visual. Nunca vai para assets/.",
+      "destino": "art/referencias/tela_guardioes_v3.png",
+      "nota": "Só referência visual. Nunca vai para assets/. [diretor-arte 2026-12-05] Fora das 3 telas da onda 2: extra, onda 7.",
       "status": "pendente",
       "credito_estimado": 1
     },
     {
       "id": "ref_tela_desafio",
-      "onda": 4,
+      "onda": 7,
+      "estilo": "v3",
+      "opcional": true,
       "categoria": "referencia",
       "comando": "image create",
       "tipo_imagem": "background",
       "tamanho": "1080x1920",
       "n": 2,
       "prompt": "flat 2D cartoon mobile game UI mockup, portrait, thick dark brown outlines, vibrant warm Brazilian colors, cream panels, ipe yellow buttons, daily challenge screen with a calendar and a share button, no readable text",
-      "destino": "art/referencia/tela_desafio.png",
-      "nota": "Só referência visual. Nunca vai para assets/.",
+      "destino": "art/referencias/tela_desafio_v3.png",
+      "nota": "Só referência visual. Nunca vai para assets/. [diretor-arte 2026-12-05] Fora das 3 telas da onda 2: extra, onda 7.",
       "status": "pendente",
       "credito_estimado": 1
     },
     {
       "id": "sfx_latido",
       "onda": 7,
+      "estilo": "n/a",
+      "opcional": true,
       "categoria": "audio",
       "comando": "audio sound-effect",
       "prompt": "a cheerful cartoon dog bark",
       "destino": "assets/audio/sfx/latido.wav",
-      "nota": "Opcional: 2 créditos cada.",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2).",
       "status": "pendente",
       "credito_estimado": 2
     },
     {
       "id": "sfx_redemoinho",
       "onda": 7,
+      "estilo": "n/a",
+      "opcional": true,
       "categoria": "audio",
       "comando": "audio sound-effect",
       "prompt": "a quick whoosh of wind and leaves",
       "destino": "assets/audio/sfx/redemoinho.wav",
-      "nota": "Opcional: 2 créditos cada.",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2).",
       "status": "pendente",
       "credito_estimado": 2
     },
     {
       "id": "sfx_fogo",
       "onda": 7,
+      "estilo": "n/a",
+      "opcional": true,
       "categoria": "audio",
       "comando": "audio sound-effect",
       "prompt": "a short cartoon fire whoosh",
       "destino": "assets/audio/sfx/fogo.wav",
-      "nota": "Opcional: 2 créditos cada.",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2).",
       "status": "pendente",
       "credito_estimado": 2
     },
     {
       "id": "sfx_splash",
       "onda": 7,
+      "estilo": "n/a",
+      "opcional": true,
       "categoria": "audio",
       "comando": "audio sound-effect",
       "prompt": "a cartoon water splash",
       "destino": "assets/audio/sfx/splash.wav",
-      "nota": "Opcional: 2 créditos cada.",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2).",
       "status": "pendente",
       "credito_estimado": 2
     },
     {
       "id": "sfx_impacto",
       "onda": 7,
+      "estilo": "n/a",
+      "opcional": true,
       "categoria": "audio",
       "comando": "audio sound-effect",
       "prompt": "a comic bonk impact",
       "destino": "assets/audio/sfx/impacto.wav",
-      "nota": "Opcional: 2 créditos cada.",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2).",
       "status": "pendente",
       "credito_estimado": 2
     },
     {
       "id": "sfx_derrota_invasor",
       "onda": 7,
+      "estilo": "n/a",
+      "opcional": true,
       "categoria": "audio",
       "comando": "audio sound-effect",
       "prompt": "a comic cartoon yelp and swoosh away",
       "destino": "assets/audio/sfx/derrota_invasor.wav",
-      "nota": "Opcional: 2 créditos cada.",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2).",
       "status": "pendente",
       "credito_estimado": 2
     },
     {
       "id": "sfx_vitoria",
       "onda": 7,
+      "estilo": "n/a",
+      "opcional": true,
       "categoria": "audio",
       "comando": "audio sound-effect",
       "prompt": "a short joyful Brazilian forro style victory jingle",
       "destino": "assets/audio/sfx/vitoria.wav",
-      "nota": "Opcional: 2 créditos cada.",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2).",
       "status": "pendente",
       "credito_estimado": 2
     },
     {
       "id": "sfx_derrota",
       "onda": 7,
+      "estilo": "n/a",
+      "opcional": true,
       "categoria": "audio",
       "comando": "audio sound-effect",
       "prompt": "a short sad comic trombone",
       "destino": "assets/audio/sfx/derrota.wav",
-      "nota": "Opcional: 2 créditos cada.",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2).",
       "status": "pendente",
       "credito_estimado": 2
     },
     {
       "id": "sfx_botao",
       "onda": 7,
+      "estilo": "n/a",
+      "opcional": true,
       "categoria": "audio",
       "comando": "audio sound-effect",
       "prompt": "a soft wooden UI click",
       "destino": "assets/audio/sfx/botao.wav",
-      "nota": "Opcional: 2 créditos cada.",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2).",
       "status": "pendente",
       "credito_estimado": 2
     },
     {
       "id": "sfx_estrela",
       "onda": 7,
+      "estilo": "n/a",
+      "opcional": true,
       "categoria": "audio",
       "comando": "audio sound-effect",
       "prompt": "a sparkling chime",
       "destino": "assets/audio/sfx/estrela.wav",
-      "nota": "Opcional: 2 créditos cada.",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2).",
       "status": "pendente",
       "credito_estimado": 2
     },
     {
       "id": "sfx_combo",
       "onda": 7,
+      "estilo": "n/a",
+      "opcional": true,
       "categoria": "audio",
       "comando": "audio sound-effect",
       "prompt": "a rising arcade combo chime",
       "destino": "assets/audio/sfx/combo.wav",
-      "nota": "Opcional: 2 créditos cada.",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2).",
       "status": "pendente",
       "credito_estimado": 2
     }

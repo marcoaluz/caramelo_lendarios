@@ -1,0 +1,168 @@
+{
+  "lote": "lote_onda0_v3_20261205",
+  "onda": 0,
+  "descricao": "Onda 0 da direção de arte v3.0 (norte visual). docs/ESTILO_ARTE.md v3.0 e docs/MIGRACAO_ARTE.md §2. Autorizada pelo Marco em 2026-12-05 (MIGRACAO §7, resposta 1). Perfil lateral (resposta 2), contorno externo mais firme (resposta 4).",
+  "criado_em": "2026-12-05",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "credito_estimado_total": 12.5,
+  "teto_max_credits_total": 21,
+  "limite_da_onda": 30,
+  "dependencia_entre_etapas": "SIM. A etapa B usa como imagem de entrada as variações recomendadas da etapa A (estilo_v3_caramelo e estilo_v3_cenario_mata). Ordem: rodar etapa A -> diretor-arte em modo REVISAR escolhe e registra no manifesto a variação recomendada de cada um -> só então rodar a etapa B. Os tiles da etapa A não bloqueiam nada.",
+  "observacoes_runner": [
+    "Antes de tudo: 'ludo account --json' (saldo) e, nesta sessão, 'ludo image edit --help' e 'ludo image create --help'. Use EXATAMENTE os nomes de flag do --help: se o prompt for posicional em vez de --prompt, ou a imagem de entrada tiver outro nome que --image, ajuste só isso.",
+    "Rode o primeiro comando de cada etapa com --dry-run e mostre o custo real. Se algum comando custar mais que o max_credits do item, pare e avise.",
+    "image create: se o --help listar uma flag de estilo artístico (ex.: --art-style), use o valor mais próximo de pintura à mão (hand-painted / painterly / watercolor / illustration, nessa ordem de preferência). NUNCA use valores anime, manga, chibi, cartoon-flat, flat, vector, pixel, 3d, realistic ou photo. Se não houver valor adequado, omita a flag.",
+    "image create do cenário: se o --help aceitar proporção ou tamanho, peça retrato 9:16 (1080x1920; 1080x2400 se existir). Se não aceitar, gere como vier e avise.",
+    "NÃO use 'image generate-with-style' neste lote (na v2.0 saiu 3D/realista).",
+    "Saída sempre em art/raw/<id>/ com --name <id> (gera -v1..-vN). Nunca sobrescreva arquivos existentes em art/raw/ nem em art/referencias/. Não copie nada para art/referencias/ nem para assets/: só depois da aprovação do Marco.",
+    "Sprites (estilo_v3_caramelo, estilo_v3_caramelo_expressoes) precisam de fundo transparente; se vier com fundo, NÃO gere de novo nem rode remove-background por conta própria: avise, o diretor-arte decide.",
+    "Etapa B só roda quando o manifesto tiver 'variacao_recomendada' preenchida em estilo_v3_caramelo e estilo_v3_cenario_mata. Troque o marcador <...> do comando pelo caminho registrado.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv. Pare se o gasto passar de 20% acima do estimado."
+  ],
+  "etapas": [
+    {
+      "etapa": "A",
+      "depende_de": null,
+      "credito_estimado": 8.5,
+      "teto_max_credits": 13,
+      "itens": [
+        {
+          "id": "estilo_v3_caramelo",
+          "comando": "image edit",
+          "imagem_entrada": "art/referencias/caramelo_ref_idle.png",
+          "tipo_imagem": "sprite",
+          "n": 4,
+          "max_credits": 4,
+          "credito_estimado": 2,
+          "out": "art/raw/estilo_v3_caramelo",
+          "name": "estilo_v3_caramelo",
+          "destino_apos_aprovacao": [
+            "art/referencias/estilo_v3_personagem.png",
+            "assets/sprites/caramelo/caramelo_base_v3.png"
+          ],
+          "prompt": "Redraw this exact dog as the same character, keeping his identity and design unchanged, and change only the drawing finish. Keep: the same caramel-colored Brazilian mutt, sturdy medium build with slightly short legs, the same pose in full side profile view facing right with all four paws on the same level ground line, the same size and position on the canvas; both ears soft and floppy hanging down; cream muzzle, chest, belly and tail tip; slightly darker caramel patches on the back; dark brown nose; warm brown eyes with a small highlight; closed-mouth friendly smile with no tongue; red bandana tied around the neck with the tip hanging over the chest; tail raised in a gentle curve, not curled. New finish: hand-painted 2D animation character art in a traditional cel animation look, organic hand-inked dark sepia outline with gentle line weight variation and a bolder clean outer silhouette line, two-tone cel shading with softly painted edges, warm light and cool slightly lilac shadows, subtle watercolor texture inside the color fills, fur painted in a few large soft tufts with no single hairs, soft diffused sunlight from the upper left, natural vibrant colors. Transparent background, no ground line drawn, no shadow under the feet, no text, no other characters, not 3D, not photorealistic.",
+          "comando_cli": "ludo image edit --image art/referencias/caramelo_ref_idle.png --prompt \"<prompt>\" --image-type sprite --n 4 --image-format png --out art/raw/estilo_v3_caramelo --name estilo_v3_caramelo --max-credits 4 --json"
+        },
+        {
+          "id": "estilo_v3_cenario_mata",
+          "comando": "image create",
+          "tipo_imagem": "background",
+          "tamanho": "1080x1920",
+          "art_style": "hand-painted / painterly / watercolor (o que o --help oferecer; ver observacoes_runner)",
+          "n": 4,
+          "max_credits": 4,
+          "credito_estimado": 2,
+          "out": "art/raw/estilo_v3_cenario_mata",
+          "name": "estilo_v3_cenario_mata",
+          "destino_apos_aprovacao": [
+            "art/referencias/estilo_v3_cenario.png",
+            "assets/backgrounds/mata/mata_manha_v3.png"
+          ],
+          "prompt": "hand-painted 2D animation background art, gouache and watercolor painting, lush and detailed Brazilian tropical landscape, organic trees and roots, layered depth with dark framing foreground, detailed midground and misty background, cinematic soft diffused light, gentle reflections, natural vibrant palette of forest green, emerald, turquoise and golden yellow, cozy and magical mood, portrait 9:16 mobile game background, calm low-detail area in the center, no characters, no text, dense Brazilian rainforest at mid-morning, enormous tree roots and dark leaves framing the left and right edges in the foreground, a dirt trail disappearing between ferns in the midground, dappled patches of sunlight on the forest floor, soft sun rays through the canopy, tall misty trees in the background, a wide calm open patch of forest floor in the middle of the image with low detail and soft even light where a square game board will sit, important elements kept within the central 80 percent of the width, painterly brush strokes and watercolor granulation, not 3D, not photorealistic",
+          "comando_cli": "ludo image create --prompt \"<prompt>\" --image-type background --art-style <valor de pintura do --help> --n 4 --image-format png --out art/raw/estilo_v3_cenario_mata --name estilo_v3_cenario_mata --max-credits 4 --json"
+        },
+        {
+          "id": "estilo_v3_tiles_mata",
+          "comando": "image create",
+          "tipo_imagem": "texture",
+          "tamanho": "256x256",
+          "art_style": "hand-painted / painterly / watercolor (o que o --help oferecer)",
+          "n": 3,
+          "max_credits": 3,
+          "credito_estimado": 1.5,
+          "out": "art/raw/estilo_v3_tiles_mata",
+          "name": "estilo_v3_tiles_mata",
+          "destino_apos_aprovacao": [
+            "art/referencias/estilo_v3_tiles/",
+            "assets/tiles/mata/"
+          ],
+          "prompt": "hand-painted 2D game terrain tile, top-down view, gouache texture kept subtle and low contrast, soft even light, calm center with only small details, natural slightly muted colors, seamless tileable texture, fills the whole square, no border, no text, forest floor seen from directly above: short soft grass in medium green with a few fallen leaves, small plants and tiny flowers grouped in soft clusters near the edges, moss green and light sprout green accents, no rocks, no water, no paths",
+          "comando_cli": "ludo image create --prompt \"<prompt>\" --image-type texture --art-style <valor de pintura do --help> --n 3 --image-format png --out art/raw/estilo_v3_tiles_mata --name estilo_v3_tiles_mata --max-credits 3 --json"
+        },
+        {
+          "id": "estilo_v3_tiles_rio",
+          "comando": "image create",
+          "tipo_imagem": "texture",
+          "tamanho": "256x256",
+          "art_style": "hand-painted / painterly / watercolor (o que o --help oferecer)",
+          "n": 3,
+          "max_credits": 3,
+          "credito_estimado": 1.5,
+          "out": "art/raw/estilo_v3_tiles_rio",
+          "name": "estilo_v3_tiles_rio",
+          "destino_apos_aprovacao": [
+            "art/referencias/estilo_v3_tiles/",
+            "assets/tiles/rio/"
+          ],
+          "prompt": "hand-painted 2D game terrain tile, top-down view, gouache texture kept subtle and low contrast, soft even light, calm center with only small details, natural slightly muted colors, seamless tileable texture, fills the whole square, no border, no text, shallow river water seen from directly above: turquoise-blue water with soft sky reflections and gentle painted wavelet strokes spread evenly over the whole square, clearly lighter in value than forest grass, no rocks, no leaves, no fish, no shoreline",
+          "comando_cli": "ludo image create --prompt \"<prompt>\" --image-type texture --art-style <valor de pintura do --help> --n 3 --image-format png --out art/raw/estilo_v3_tiles_rio --name estilo_v3_tiles_rio --max-credits 3 --json"
+        },
+        {
+          "id": "estilo_v3_tiles_pedra",
+          "comando": "image create",
+          "tipo_imagem": "texture",
+          "tamanho": "256x256",
+          "art_style": "hand-painted / painterly / watercolor (o que o --help oferecer)",
+          "n": 3,
+          "max_credits": 3,
+          "credito_estimado": 1.5,
+          "out": "art/raw/estilo_v3_tiles_pedra",
+          "name": "estilo_v3_tiles_pedra",
+          "destino_apos_aprovacao": [
+            "art/referencias/estilo_v3_tiles/",
+            "assets/tiles/pedra/"
+          ],
+          "prompt": "hand-painted 2D game terrain tile, top-down view, gouache texture kept subtle and low contrast, soft even light, calm center with only small details, natural slightly muted colors, seamless tileable texture, fills the whole square, no border, no text, one large rounded grey boulder with soft patches of moss seen from directly above, filling almost the whole square, warm light grey on the upper left and a clear darker shadow of its own on the lower right, only a thin strip of muted green grass visible at the corners so it joins the grass tiles",
+          "comando_cli": "ludo image create --prompt \"<prompt>\" --image-type texture --art-style <valor de pintura do --help> --n 3 --image-format png --out art/raw/estilo_v3_tiles_pedra --name estilo_v3_tiles_pedra --max-credits 3 --json"
+        }
+      ]
+    },
+    {
+      "etapa": "B",
+      "depende_de": "Etapa A gerada e revisada pelo diretor-arte (modo REVISAR): 'variacao_recomendada' registrada no manifesto para estilo_v3_caramelo e estilo_v3_cenario_mata. Se nenhuma variação do Caramelo passar, NÃO rode a etapa B: o diretor reescreve o prompt e repete só estilo_v3_caramelo (teto 4; soma dos tetos da onda continua <= 25).",
+      "credito_estimado": 4,
+      "teto_max_credits": 8,
+      "itens": [
+        {
+          "id": "estilo_v3_caramelo_expressoes",
+          "comando": "image edit",
+          "imagem_entrada": "art/raw/estilo_v3_caramelo/estilo_v3_caramelo-v2.png",
+          "tipo_imagem": "sprite",
+          "n": 4,
+          "max_credits": 4,
+          "credito_estimado": 2,
+          "out": "art/raw/estilo_v3_caramelo_expressoes",
+          "name": "estilo_v3_caramelo_expressoes",
+          "destino_apos_aprovacao": [
+            "art/referencias/estilo_v3_caramelo_expressoes.png"
+          ],
+          "prompt": "Using this exact dog character and this exact drawing style, create a model sheet with three full-body poses of the same dog side by side in one row, all in side profile view facing right, same size, same colors, same outline and the same level ground line, evenly spaced with clear empty space between them. Left: calm neutral standing pose, ears hanging down, closed-mouth smile. Middle: happy pose, bigger closed-mouth smile, eyes softly squinting, tail raised higher, ears relaxed. Right: alert pose leaning slightly forward, both ears lifted up, eyes wide open, brows raised, tail straight up. Keep in every pose: caramel fur with cream muzzle, chest, belly and tail tip, slightly darker patches on the back, dark brown nose, red bandana with the tip over the chest, no tongue in any pose. Organic hand-inked dark sepia outline with a bolder outer silhouette line, two-tone cel shading with softly painted edges, subtle watercolor texture inside the color fills. Transparent background, no text, no labels, no numbers, no ground line drawn, no shadows, not 3D, not photorealistic.",
+          "comando_cli": "ludo image edit --image art/raw/estilo_v3_caramelo/estilo_v3_caramelo-v2.png --prompt \"<prompt>\" --image-type sprite --n 4 --image-format png --out art/raw/estilo_v3_caramelo_expressoes --name estilo_v3_caramelo_expressoes --max-credits 4 --json"
+        },
+        {
+          "id": "estilo_v3_tela_jogo",
+          "comando": "image edit",
+          "imagem_entrada": "art/raw/estilo_v3_cenario_mata/estilo_v3_cenario_mata-v3.png",
+          "tipo_imagem": "background",
+          "n": 4,
+          "max_credits": 4,
+          "credito_estimado": 2,
+          "out": "art/raw/estilo_v3_tela_jogo",
+          "name": "estilo_v3_tela_jogo",
+          "destino_apos_aprovacao": [
+            "art/referencias/estilo_v3_ui.png"
+          ],
+          "prompt": "Turn this painted background into a mobile game gameplay screen mock-up, keeping the painted background, its light and its colors around the edges. Fill the entire canvas edge to edge with painted scenery: extend the forest foliage, roots and soft light all the way to the left and right edges of the image, with no transparent areas, no empty strips and no blank borders at the sides. In the calm center place a square 6 by 6 game board seen from directly above, made of hand-painted terrain squares with low internal contrast: mostly grass forest floor, a short turquoise-blue river crossing two rows, and two rounded mossy rocks. Frame the board with an organic frame of light carved wood with vines and small leaves only at the corners. Below the board, a long wooden tray with three empty rounded square slots, and one larger round golden-yellow wooden button at the bottom right. At the top, a thin strip of handcrafted natural paper and two small round wooden buttons with simple leaf symbols. Every interface piece is a hand-painted 2D game interface element with a hand-inked dark sepia outline, natural paper or wood grain texture and softly painted shading. The board must read clearly and stand out more than the background, which stays slightly darker and softer behind it. No characters, no text, no letters, no numbers, not 3D, not photorealistic.",
+          "comando_cli": "ludo image edit --image art/raw/estilo_v3_cenario_mata/estilo_v3_cenario_mata-v3.png --prompt \"<prompt>\" --image-type background --n 4 --image-format png --out art/raw/estilo_v3_tela_jogo --name estilo_v3_tela_jogo --max-credits 4 --json"
+        }
+      ]
+    }
+  ],
+  "fora_do_lote": [
+    "Testes de 96 px (silhueta, cinza, expressão) e teste de cinza dos tiles: feitos pelo diretor-arte com ludo toolbox, sem crédito, depois da etapa A/B.",
+    "ref_tela_jogo (v1): substituído por estilo_v3_tela_jogo; não gerar."
+  ],
+  "verificacao_secao_9": "Prompts conferidos: sem nomes de obras, estúdios, artistas ou marcas; sem pessoas reais; sem texto na imagem (todos pedem no text/letters); sem violência; sem 'anime', 'manga', 'chibi', 'kawaii', 'sticker', 'vector', 'flat', 'pixel art', '3D render'. Os prompts dizem 'not 3D, not photorealistic' por causa da lição da v2.0."
+}
