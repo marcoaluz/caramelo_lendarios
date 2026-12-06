@@ -1,0 +1,13 @@
+[
+  {"nome":"latido","texto":"a cartoon friendly dog bark, short, 1 bark","duracao_pedida_s":0.8,"bytes":13835,"status_http":200},
+  {"nome":"redemoinho","texto":"magical swirling wind whoosh with leaves","duracao_pedida_s":1.5,"bytes":24702,"status_http":200},
+  {"nome":"fogo","texto":"small whooshing fire flare","duracao_pedida_s":1.2,"bytes":20105,"status_http":200},
+  {"nome":"splash","texto":"cartoon water splash","duracao_pedida_s":1,"bytes":17179,"status_http":200},
+  {"nome":"impacto","texto":"comic punchy thump hit","duracao_pedida_s":0.6,"bytes":10492,"status_http":200},
+  {"nome":"derrota_invasor","texto":"cartoon defeated comedic 'boing' fall","duracao_pedida_s":1,"bytes":17179,"status_http":200},
+  {"nome":"vitoria","texto":"short cheerful victory jingle, bright marimba and bells","duracao_pedida_s":2.5,"bytes":40585,"status_http":200},
+  {"nome":"derrota","texto":"short sad comedic trombone-like descending notes","duracao_pedida_s":2,"bytes":33061,"status_http":200},
+  {"nome":"botao","texto":"soft wooden button click","duracao_pedida_s":0.5,"bytes":8820,"status_http":200,"nota":"0.4 s rejeitado pela API (minimo 0.5 s); refeito com 0.5 s"},
+  {"nome":"estrela","texto":"sparkly chime star collect","duracao_pedida_s":0.8,"bytes":13835,"status_http":200},
+  {"nome":"combo","texto":"rising energetic arpeggio pop","duracao_pedida_s":1,"bytes":17179,"status_http":200},
+  {"nome":"abducao","texto":"playful alien beam whoosh","duracao_pedida_s":1.5,"bytes":24702,"status_http":200}]
