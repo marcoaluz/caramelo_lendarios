@@ -52,7 +52,15 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
     - (b) Pior solve Nv1: c1-19 com 439 ms (4 guardiões; meta <5 s). Pior de 3 guardiões: c3-08 com 94,9 ms (meta <1 s).
     - (c) FPS no PC (cap1, 720x1280, RX 580, gl_compatibility): 75,0 com V-Sync (teto do monitor de 75 Hz), 860,6 sem V-Sync; pior quadro 28,5 ms. FPS em celular não medido.
     - (d) Teste humano (5 pessoas) ainda não feito: roteiro em `docs/TESTE_HUMANO.md`.
-- [ ] P21 — Proposta de chefes (só design, sem código) · depende: P20
+- [x] P21 — Proposta de chefes (só design, sem código) · depende: P20 — concluído 2026-12-06
+  - **P21 — estado:** `docs/CHEFES.md` com 3 chefes (Tratorzão, Draga Monstra, Coronel Bigodão); casos ASCII e fase de exemplo conferidos só de cabeça (sem validador). Não aprovado ainda; passar para `docs/RULES.md` só após aprovação do Marco.
+  - **P21 — riscos e pendências para a implementação:**
+    - (a) Couraça do Tratorzão antes do escudo; Mãe-de-Ouro em Poder ≥2 abre exceção à RULES 4.11.4.
+    - (b) Limite de dano único por tipo no solucionador.
+    - (c) `_dirt_decides` do gerador não tem tipo equivalente para a Draga.
+    - (d) Função única `fence_cells` para a Cerca do Coronel.
+    - (e) `margin_cap` próprio para Draga e Coronel.
+    - (f) Pendência: contagem de soluções das fases de exemplo ainda não medida.
 - [ ] P22 — ET de Varginha (mecânica de temporada) · depende: P20
 
 ## Notas e pendências
