@@ -1,5 +1,12 @@
 # Changelog
 
+## P21 — Proposta de chefes (só design, sem código) (2026-12-06)
+- `docs/CHEFES.md` escrito pelo designer-regras: Tratorzão (Rei do Desmate, com Couraça), Draga Monstra (suja o rio ligado) e Coronel Bigodão (com Cerca de posicionamento)
+- Casos de teste em ASCII e fase de exemplo para cada chefe, conferidos só de cabeça (sem validador)
+- Riscos registrados: couraça antes do escudo; Mãe-de-Ouro em Poder ≥2 abre exceção à RULES 4.11.4; limite de dano único por tipo no solucionador; `_dirt_decides` sem equivalente para a Draga; função única `fence_cells`; `margin_cap` próprio para Draga e Coronel
+- Pendência: contagem de soluções das fases de exemplo ainda não medida
+- Gate não executado (nenhum código alterado); `docs/RULES.md` não alterado, aguardando aprovação do Marco
+
 ## P20 — Validação final e roteiro de teste humano (2026-12-06)
 - Ferramentas de medição: `tools/determinism_check.gd` (`bash tools/godot.sh determinism`, 0 diferenças em 534 resolves), `tools/perf_report.gd` (`perf`) e `tools/fps_playtest.gd` (`fps cap1`); comandos novos em `tools/godot.sh`
 - Teste novo `tests/test_salvar_carregar.gd` (5 fases com 3★ e reabertura, derrota sem gravar, replay sem pagar, evoluir 150 → 125 moedas, p06 depois de reabrir)
