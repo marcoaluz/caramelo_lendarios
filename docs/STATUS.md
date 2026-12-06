@@ -45,7 +45,13 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
     - (e) Comentário em `tests/test_navegacao.gd:378` promete checagem de pegadas que o teste não faz.
 
 ## Fase F — Validação
-- [ ] P20 — Validação final e roteiro de teste humano · depende: P19
+- [x] P20 — Validação final e roteiro de teste humano · depende: P19 — concluído 2026-12-06
+  - **P20 — estado:** concluído; playtest 1080x2400 com 89/89 (rc=0). Detalhes em `docs/VALIDACAO.md`; Android e FPS de celular são não bloqueantes (`docs/BLOQUEIOS.md`).
+  - **P20 — observações para o P21:**
+    - (a) Nas 70 fases da campanha a mão tem exatamente `par` guardiões: só há 3★ em Poder 1; 2★ nunca aparece pela interface (inalterado).
+    - (b) Pior solve Nv1: c1-19 com 439 ms (4 guardiões; meta <5 s). Pior de 3 guardiões: c3-08 com 94,9 ms (meta <1 s).
+    - (c) FPS no PC (cap1, 720x1280, RX 580, gl_compatibility): 75,0 com V-Sync (teto do monitor de 75 Hz), 860,6 sem V-Sync; pior quadro 28,5 ms. FPS em celular não medido.
+    - (d) Teste humano (5 pessoas) ainda não feito: roteiro em `docs/TESTE_HUMANO.md`.
 - [ ] P21 — Proposta de chefes (só design, sem código) · depende: P20
 - [ ] P22 — ET de Varginha (mecânica de temporada) · depende: P20
 

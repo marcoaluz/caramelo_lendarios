@@ -19,6 +19,10 @@ Sempre use o wrapper `tools/godot.sh`. Ele acha o executável na variável `GODO
 | `bash tools/godot.sh generate cap1 [--only c1-07,c1-08] [--tries N] [--seconds S] [--keep K] [--seed B]` | Gera candidatas das specs de `docs/capitulos/cap1.md` e grava cada uma na hora em `data/levels/_candidatas/<id>_<tentativa>.json` (determinístico; `--seconds` é por fase; detalhes no cabeçalho de `tools/generate_levels.gd`). `generate <slot>` ainda roda as specs do protótipo |
 | `bash tools/godot.sh playtest <id\|all\|cap0\|cap1> <pasta>` | Joga pela interface e salva PNGs (abre janela). `all` = as 70 fases do jogo (cap0–cap3) + sandbox (89 fases), no modo Progressão com perfil isolado `user://playtest_perfil.cfg` (apagado no fim); `cap1` = as 20 fases de cap1_mata (~90 s); id avulso (`c1-05`) funciona |
 | `bash tools/godot.sh hints` | Gera `data/hint_examples.json` (soluções pré-calculadas das Dicas da interface). Rodar de novo quando uma fase mudar; `tests/test_dicas.gd` falha o gate se o arquivo estiver desatualizado |
+| `bash tools/godot.sh determinism [--dump arq]` | Determinismo nas 89 fases: resolve cada solução-exemplo em duas ordens (A/B) e compara eventos; imprime SHA-256 (comparar entre execuções). `--dump` grava o texto da passada A para `diff`. Só mede |
+| `bash tools/godot.sh perf [arq.md] [--todas]` | Desempenho: tempo de `solve` Nv1/Nv2 e de `resolve` por fase, média por capítulo, 10 fases mais lentas em Markdown; `--todas` inclui uma linha por fase. Só mede |
+| `bash tools/godot.sh fps cap1 [--sem-vsync]` | FPS médio e pior quadro num playtest curto pela interface (720x1280; perfil isolado `user://fps_*.cfg`). `--sem-vsync` mostra a folga acima do monitor. FPS de celular não é medido aqui |
+| `bash tools/godot.sh test salvar` | Roda só o teste de salvar/carregar (`tests/test_salvar_carregar.gd`), filtro por nome do arquivo |
 | `bash tools/check_all.sh` | **Gate completo**: import + testes + validate + margem. Termina com `GATE: OK` ou `GATE: FALHOU` |
 
 No Windows, configure uma vez (Git Bash): `export GODOT="/c/Godot/Godot_v4.7-stable_win64_console.exe"`
