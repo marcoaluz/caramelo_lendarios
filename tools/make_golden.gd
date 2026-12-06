@@ -16,7 +16,12 @@ static func entry(lv: Dictionary, id: String, placements: Array, power: int) -> 
 	var out_placements := []
 	for p in placements:
 		var c: Vector2i = p["cell"]
-		out_placements.append({"type": p["type"], "x": c.x, "y": c.y, "dir": p["dir"]})
+		var item := {"type": p["type"], "x": c.x, "y": c.y, "dir": p["dir"]}
+		if p.has("target"):  # alvo do ET (RULES 2.7); os goldens atuais não têm ET
+			var t: Vector2i = p["target"]
+			item["tx"] = t.x
+			item["ty"] = t.y
+		out_placements.append(item)
 	var kinds := []
 	for ev in r["events"]:
 		kinds.append(ev["kind"])
@@ -55,7 +60,10 @@ static func replay(golden: Array) -> Array:
 		var lv: Dictionary = LevelLoader.load_file("p%02d" % (idx + 1))
 		var placements := []
 		for p in g["placements"]:
-			placements.append({"type": p["type"], "cell": Vector2i(int(p["x"]), int(p["y"])), "dir": int(p["dir"])})
+			var pl := {"type": p["type"], "cell": Vector2i(int(p["x"]), int(p["y"])), "dir": int(p["dir"])}
+			if p.has("tx") and p.has("ty"):
+				pl["target"] = Vector2i(int(p["tx"]), int(p["ty"]))
+			placements.append(pl)
 		out.append(entry(lv, id, placements, int(g["power"])))
 	return out
 

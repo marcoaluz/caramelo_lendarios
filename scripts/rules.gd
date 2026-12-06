@@ -133,12 +133,37 @@ static func enemy_start_cells(level: Dictionary) -> Dictionary:
 
 ## Devolve "" se pode posicionar, ou o motivo em português se não pode.
 ## Ordem das checagens (e dos textos): primeiro a casa em si (_cell_error), depois os
-## outros guardiões (_conflict_error). O solucionador usa as duas metades separadas.
-static func placement_error(level: Dictionary, placements: Array, gtype: String, cell: Vector2i, ignore_index := -1) -> String:
+## outros guardiões (_conflict_error), e por fim o alvo do ET (RULES 2.6.8). O solucionador usa
+## as duas primeiras metades separadas. `target` (sem tipo: null = ausente, não confere o alvo)
+## só vale para guardião com alvo (o ET de Varginha); os outros ignoram.
+static func placement_error(level: Dictionary, placements: Array, gtype: String, cell: Vector2i, ignore_index := -1, target = null) -> String:
 	var err := _cell_error(level, gtype, cell)
 	if err != "":
 		return err
-	return _conflict_error(placements, cell, ignore_index)
+	err = _conflict_error(placements, cell, ignore_index)
+	if err != "":
+		return err
+	if target is Vector2i and is_targeted(gtype):
+		return _target_error(level, cell, target)
+	return ""
+
+
+## Guardião cujo posicionamento leva `target` (RULES 2.7; hoje só o ET de Varginha).
+static func is_targeted(gtype: String) -> bool:
+	return Guardians.GUARDIANS.has(gtype) and Guardians.GUARDIANS[gtype].get("targeted", false)
+
+
+## Checagem 8 da RULES 2.6: alvo do ET (fora do grid, na casa dele, longe demais, Pedra).
+static func _target_error(level: Dictionary, cell: Vector2i, target: Vector2i) -> String:
+	if not inside(target):
+		return "O ET só solta dentro do mapa."
+	if target == cell:
+		return "O ET não solta em cima dele."
+	if abs(target.x - cell.x) + abs(target.y - cell.y) > Actions.ET_RADIUS:
+		return "Longe demais: o ET solta até 3 casas dele."
+	if tile(level, target) == PEDRA:
+		return "O ET não solta na pedra."
+	return ""
 
 
 ## Parte de placement_error que só depende da fase (mapa, invasores) e do tipo de guardião.
@@ -462,6 +487,11 @@ static func _new_ctx(level: Dictionary, power, limit: int, mode: int) -> SolveCt
 		ctx.cell_set[gtype] = _cell_set(cells)
 		var dirs: Array = [0, 1, 2, 3] if Guardians.GUARDIANS[gtype]["directional"] else [0]
 		ctx.dirs[gtype] = dirs
+		if is_targeted(gtype):  # RULES 4.13.10: no lugar das direções, os alvos de cada casa
+			var td := {}
+			for cell in cells:
+				td[cell] = _reach_of(level, {}, {"type": gtype, "cell": cell, "dir": 0})
+			ctx.tdirs[gtype] = td
 		if ctx.incremental and _act_class.has(gtype):  # otimização 10 (m): classe de cada folha
 			var kf: Callable = _act_class[gtype]
 			var kc := {}
@@ -482,20 +512,21 @@ static func _new_ctx(level: Dictionary, power, limit: int, mode: int) -> SolveCt
 			ctx.idle[gtype] = idle
 		if ctx.incremental and _acts.has(gtype):  # otimização 6 (g): alcance sem ocupação
 			var r0 := {}
-			var cover := {}  # (h): casa -> PackedInt32Array crescente de folhas ci*4+di que a alcançam
+			var cover := {}  # (h): casa -> PackedInt32Array crescente de folhas ci*LEAF_W+di que a alcançam
 			var index := {}  # casa -> ci
 			for ci in cells.size():
 				var cell: Vector2i = cells[ci]
 				index[cell] = ci
 				var sets: Array = []
-				for di in dirs.size():
+				var cdirs: Array = _dirs_at(ctx, gtype, cell)
+				for di in cdirs.size():
 					var rs := {}
-					for c in _reach_of(level, {}, {"type": gtype, "cell": cell, "dir": dirs[di]}):
+					for c in _reach_of(level, {}, _mk_p(gtype, cell, cdirs[di])):
 						rs[c] = true
 						if not cover.has(c):
 							cover[c] = PackedInt32Array()
 						var arr: PackedInt32Array = cover[c]
-						arr.append(ci * 4 + di)
+						arr.append(ci * LEAF_W + di)
 						cover[c] = arr
 					sets.append(rs)
 				r0[cell] = sets
@@ -701,6 +732,27 @@ static func _step(st: State, p: Dictionary) -> void:
 		_act_one(st, p)
 
 
+## Folhas indexadas por (casa, direção ou alvo): ci * LEAF_W + di. LEAF_W precisa caber em qualquer
+## lista de `dirs` (4 direções; até 24 alvos do ET, RULES 4.13.10).
+const LEAF_BITS := 5
+const LEAF_W := 1 << LEAF_BITS
+
+
+## Direções (int) ou alvos (Vector2i, só o ET) testados para `gtype` na casa `cell`.
+static func _dirs_at(ctx: SolveCtx, gtype: String, cell: Vector2i) -> Array:
+	if ctx.tdirs.has(gtype):
+		var td: Dictionary = ctx.tdirs[gtype]
+		return td[cell]
+	return ctx.dirs[gtype]
+
+
+## Posicionamento de busca: `d` é a direção (int) ou, para o ET, o alvo (Vector2i).
+static func _mk_p(gtype: String, cell: Vector2i, d) -> Dictionary:
+	if d is Vector2i:
+		return {"type": gtype, "cell": cell, "dir": 0, "target": d}
+	return {"type": gtype, "cell": cell, "dir": d}
+
+
 ## Estado da busca: estados e Arrays reaproveitados entre ramos.
 class SolveCtx:
 	var limit: int
@@ -713,10 +765,11 @@ class SolveCtx:
 	var placed: Array = []
 	var cells := {}  # tipo -> casas válidas (só terreno e invasores), em ordem de leitura
 	var dirs := {}  # tipo -> direções testadas
+	var tdirs := {}  # tipo com alvo (ET) -> {casa -> alvos (Vector2i) em ordem de leitura}; no lugar de `dirs` (RULES 4.13.10)
 	var starts := {}  # casas dos invasores vivos em base0 (= início: a fase 0 deles não move ninguém hoje)
 	var idle := {}  # tipo -> {casa -> [bool por direção]}: idle_<id> com os invasores de `starts`
 	var reach0 := {}  # tipo -> {casa -> [Dictionary de casas por direção]}: reach com occ vazio
-	var cover := {}  # tipo -> {casa -> PackedInt32Array de folhas ci*4+di}: índice inverso de reach0
+	var cover := {}  # tipo -> {casa -> PackedInt32Array de folhas ci*LEAF_W+di}: índice inverso de reach0
 	var cell_index := {}  # tipo -> {casa -> posição em cells[tipo]}
 	var cap := {}  # tipo de guardião -> {tipo de invasor -> max_dmg_<id> (-1 = sem teto)} (otimização 9)
 	var klass := {}  # tipo -> {casa -> [act_class_<id> por direção]} (otimização 10)
@@ -795,12 +848,11 @@ static func _search(ctx: SolveCtx, subset: Array, idx: int) -> void:
 		return
 	var gtype: String = subset[idx]
 	var cells: Array = ctx.cells[gtype]
-	var dirs: Array = ctx.dirs[gtype]
 	for cell in cells:
 		if _conflict_error(placed, cell) != "":
 			continue
-		for d in dirs:
-			placed.append({"type": gtype, "cell": cell, "dir": d})
+		for d in _dirs_at(ctx, gtype, cell):
+			placed.append(_mk_p(gtype, cell, d))
 			_search(ctx, subset, idx + 1)
 			placed.pop_back()
 			if ctx.stopped:
@@ -971,6 +1023,10 @@ static func _search_inc(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSta
 	var gtype: String = subset[idx]
 	var cells: Array = ctx.cells[gtype]
 	var dirs: Array = ctx.dirs[gtype]
+	var targeted: bool = ctx.tdirs.has(gtype)  # ET: alvos no lugar das direções
+	# Poda dos alvos do ET (RULES 4.13.10, prova em _t_stable): fora de Rules.solutions (que lista
+	# cada alvo) e só enquanto nenhum guardião que falta pode cair numa casa perguntada.
+	var t_base: bool = targeted and not ctx.collect
 	var acts: bool = _acts.has(gtype) or _phase0.has(gtype)  # tem passo (_step)
 	var last: bool = idx + 1 == subset.size()
 	var child: ResolveState = ctx.pool[idx]
@@ -1000,35 +1056,52 @@ static func _search_inc(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSta
 				l_in_r = _l_cells_in(ctx, next_type, r)
 		if l_cap and _beyond_cap(ctx, b, gtype):  # (k), (l): nenhuma folha desta casa vence
 			continue
+		var cdirs: Array = _dirs_at(ctx, gtype, cell) if targeted else dirs
 		var flags: Array = idle[cell] if not idle.is_empty() else []
 		var sets: Array = r0[cell] if not r0.is_empty() else []
+		var t_prune: bool = t_base and not cdirs.is_empty() and _t_stable(ctx, subset, idx + 1, r)
+		var gcells := {}  # t_prune: casas dos guardiões já posicionados
+		var abductee := {}
+		var touched_cell = null  # targeted: touch_<id> não depende do alvo; uma vez por casa
+		if targeted and not cdirs.is_empty():
+			var p0 := _mk_p(gtype, cell, cdirs[0])
+			if t_prune:
+				for q in placed:
+					gcells[q["cell"]] = true
+				abductee = Actions.et_pick(b, p0)
+			if pre and g_touch.is_valid():
+				touched_cell = _cell_set(g_touch.call(b, p0))
 		var alive: Array = []  # casas dos invasores vivos em b (depois do replay, se houve)
 		if not sets.is_empty():
 			for e in b.enemies:
 				if e["alive"]:
 					alive.append(e["pos"])
-		var idle_wins := -1
-		for di in dirs.size():
-			var is_idle: bool = not flags.is_empty() and flags[di]
-			if is_idle and idle_wins >= 0:  # (d)
-				_add_wins(ctx, idle_wins)
+		var memo := {}  # classe -> vitórias da 1a folha da classe: "i" = direção parada (d), "P"/"H" = alvos do ET
+		for di in cdirs.size():
+			var mkey := ""
+			if not flags.is_empty() and flags[di]:
+				mkey = "i"
+			elif t_prune:
+				mkey = Actions.et_target_class(b, abductee, cdirs[di], gcells)
+			if mkey != "" and memo.has(mkey):  # (d) e a poda dos alvos do ET
+				_add_wins(ctx, memo[mkey])
 				if ctx.stopped:
 					return
 				continue
 			var wins_before := ctx.wins
 			if not sets.is_empty() and _outside(alive, sets[di]):  # (g): a folha não vence
-				if is_idle:
-					idle_wins = 0
+				if mkey != "":
+					memo[mkey] = 0
 				continue
 			if pre:
-				var touched = null  # (j): casas que G pode alterar com o estado b; null = sem touch_<id>
-				if g_touch.is_valid():
-					touched = _cell_set(g_touch.call(b, {"type": gtype, "cell": cell, "dir": dirs[di]}))
+				var touched = touched_cell  # (j): casas que G pode alterar com o estado b; null = sem touch_<id>
+				if not targeted and g_touch.is_valid():
+					touched = _cell_set(g_touch.call(b, _mk_p(gtype, cell, cdirs[di])))
 				if _dead_end(ctx, gtype, next_type, b, g0[cell][di], touched, l_in_r, cell):  # (i), (l)
-					if is_idle:
-						idle_wins = 0
+					if mkey != "":
+						memo[mkey] = 0
 					continue
-			var p := {"type": gtype, "cell": cell, "dir": dirs[di]}
+			var p := _mk_p(gtype, cell, cdirs[di])
 			placed.append(p)
 			if last:
 				# Último guardião: ninguém depois dele, então não é preciso anotar perguntas.
@@ -1080,8 +1153,8 @@ static func _search_inc(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSta
 			placed.pop_back()
 			if ctx.stopped:
 				return
-			if is_idle:
-				idle_wins = ctx.wins - wins_before
+			if mkey != "":
+				memo[mkey] = ctx.wins - wins_before
 
 
 ## Otimização 6 (h): folhas do último guardião (idx > 0, ele age) por índice de alcance; com a
@@ -1091,6 +1164,7 @@ static func _search_leaf(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSt
 	var gtype: String = subset[idx]
 	var cells: Array = ctx.cells[gtype]
 	var dirs: Array = ctx.dirs[gtype]
+	var tdirs: Dictionary = ctx.tdirs.get(gtype, {})  # ET: alvos de cada casa
 	var r0: Dictionary = ctx.reach0[gtype]
 	var index: Dictionary = ctx.cell_index[gtype]
 	var child: ResolveState = ctx.pool[idx]
@@ -1106,8 +1180,8 @@ static func _search_leaf(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSt
 	var alive0 := _alive_cells(base)
 	if alive0.is_empty():
 		for ci in cells.size():
-			for di in dirs.size():
-				cand.append(ci * 4 + di)
+			for di in _dirs_at(ctx, gtype, cells[ci]).size():
+				cand.append(ci * LEAF_W + di)
 	elif not _beyond_cap(ctx, base, gtype):
 		var cover: Dictionary = ctx.cover[gtype]
 		for k in alive0.size():
@@ -1124,18 +1198,20 @@ static func _search_leaf(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSt
 	for c in reads:
 		if index.has(c) and _conflict_error(placed, c) == "":
 			var ci: int = index[c]
-			for di in dirs.size():
-				extra.append(ci * 4 + di)
+			for di in _dirs_at(ctx, gtype, c).size():
+				extra.append(ci * LEAF_W + di)
 	if not extra.is_empty():
 		extra.sort()
 		cand = _union(cand, extra)
 	var replayed_ci := -1
+	var touch_ci := -1  # ET: casa cujo touch já foi testado
+	var touch_skip := false
 	var b := base
 	var alive := alive0
 	var beyond := false
 	for k in cand:
-		var ci: int = k >> 2
-		var di: int = k & 3
+		var ci: int = k >> LEAF_BITS
+		var di: int = k & (LEAF_W - 1)
 		var cell: Vector2i = cells[ci]
 		if _conflict_error(placed, cell) != "":
 			continue
@@ -1150,7 +1226,7 @@ static func _search_leaf(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSt
 				continue
 		else:
 			b = base
-		var p := {"type": gtype, "cell": cell, "dir": dirs[di]}
+		var p := _mk_p(gtype, cell, tdirs[cell][di] if not tdirs.is_empty() else dirs[di])
 		if t_only and b == base:  # (o): o mesmo resultado em todas as folhas com b = base
 			placed.append(p)
 			if base_won < 0:
@@ -1179,8 +1255,16 @@ static func _search_leaf(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSt
 				if ctx.stopped:
 					return
 			continue
-		if l_touch.is_valid() and _misses_alive(b, l_touch.call(b, p)):  # (j): antes do reach, que custa mais
-			continue
+		if l_touch.is_valid():  # (j): antes do reach, que custa mais
+			if tdirs.is_empty():
+				if _misses_alive(b, l_touch.call(b, p)):
+					continue
+			else:  # touch do ET não depende do alvo: uma vez por casa (b só muda com a casa)
+				if touch_ci != ci:
+					touch_ci = ci
+					touch_skip = _misses_alive(b, l_touch.call(b, p))
+				if touch_skip:
+					continue
 		placed.append(p)
 		var occ := {}
 		for q in placed:
@@ -1226,6 +1310,25 @@ static func _doomed(ctx: SolveCtx, subset: Array, from: int, st: ResolveState, r
 		for c in reads:
 			if cs.has(c) and _conflict_error(ctx.placed, c) == "":
 				return false  # um dos que faltam pode cair numa casa perguntada: o replay muda tudo
+	return true
+
+
+## Poda dos alvos do ET (RULES 4.13.10): true se nenhum dos guardiões subset[from..] pode ser posicionado
+## (casa válida do tipo, sem conflito com ctx.placed) numa casa de `reads` = as casas perguntadas pelos
+## passos 0..from-2 (antes do ET). Prova: em toda folha abaixo, esses passos recebem as mesmas
+## respostas (nenhum guardião novo cai numa casa perguntada por eles: sem _replay, ver (b)), então o
+## estado `b` antes do ET e as classes de alvo (Actions.et_target_class: parado "P", fica e leva 1 "H")
+## não dependem de quem vem depois. Classe "P"/"H" = o ET deixa o mesmo estado, qualquer que seja o
+## alvo da classe e qualquer guardião no alvo (alvo ocupado continua ocupado, e um alvo de classe "P"/"H"
+## não depende da pegada nem de ninguém além de `b` e dos guardiões já posicionados). Logo todo alvo da
+## classe tem a mesma vitória em cada folha (o alvo do ET não restringe os outros guardiões), e basta
+## resolver o primeiro da classe e somar as vitórias nos demais (exemplo e `limit`: como em (d)).
+static func _t_stable(ctx: SolveCtx, subset: Array, from: int, reads: Dictionary) -> bool:
+	for k in range(from, subset.size()):
+		var cs: Dictionary = ctx.cell_set[subset[k]]
+		for c in reads:
+			if cs.has(c) and _conflict_error(ctx.placed, c) == "":
+				return false
 	return true
 
 

@@ -2,6 +2,16 @@
 
 Legenda: `[!]` bloqueado (ver item). Itens marcados como **NÃO bloqueante do gate** não reprovam o `check_all.sh`.
 
+## Pendências não bloqueantes do P22 (ET de Varginha) — NÃO bloqueante do gate
+
+**Estado:** abertas (P22 concluído, gate OK, revisor APROVADO). Não reprovam o `check_all.sh`.
+
+1. **Desempenho do solucionador com ET.** `bench --p22`: mãos de 4 guardiões com ET passam de 5 s (dois ETs sem solução, 48–60 s; ET+Curupira+Cobra+Iara com 6 invasores, 26–39 s). **Antes de qualquer fase de campanha ou Desafio do Dia com ET + 3 guardiões, chamar o solver-engineer.** Ideias: `idle_et_varginha` opcional e poda de classes com o ET fora da 1ª posição.
+2. **Gerador sem `target`.** `tools/generate_levels.gd` (linhas ~839 e ~1050) não sorteia nem imprime `target`. Ajustar antes de gerar fases com ET.
+3. **Comentário enganoso em teste.** `tests/test_et_interface.gd` ~148–160: o comentário de `test_et_longe_com_outro_guardiao_ainda_pede_alvo` promete um cenário (invasor empurrado para dentro da zona) que o teste não monta. Corrigir o comentário ou montar o cenário.
+4. **Regra não escrita.** Escolher outro guardião na mão cancela a escolha do alvo (`scripts/ui/game_screen.gd` ~492). RULES 4.13.12 não diz isso. O designer-regras deve registrar uma linha (sem alteração de código).
+5. **Fora do meta-jogo.** O ET não tem emoji no Desafio do Dia e fica fora de desbloqueios e Progressão (só sandbox).
+
 ## Android: APK debug não gerado (P20, tarefa 5) — NÃO bloqueante do gate
 
 **Estado:** aberto. Não há `export_presets.cfg` nem pasta `export/` no projeto.

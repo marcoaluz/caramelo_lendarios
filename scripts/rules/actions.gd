@@ -434,10 +434,14 @@ static func act_class_cobra(level: Dictionary, p: Dictionary) -> Vector2i:
 ## Casas a Manhattan 1 a 4 do Boto, dentro do grid e sem Pedra, em ordem de leitura.
 ## Depende só do mapa e da casa dele (não lê `occ`).
 static func reach_boto(level: Dictionary, _occ, p: Dictionary) -> Array:
+	return _manhattan_zone(level, p["cell"], 4)
+
+
+## Casas a Manhattan 1 a `radius` de `cell`, dentro do grid e sem Pedra, em ordem de leitura.
+static func _manhattan_zone(level: Dictionary, cell: Vector2i, radius: int) -> Array:
 	var cells := []
-	var cell: Vector2i = p["cell"]
-	for y in range(cell.y - 4, cell.y + 5):
-		var rem: int = 4 - abs(y - cell.y)
+	for y in range(cell.y - radius, cell.y + radius + 1):
+		var rem: int = radius - abs(y - cell.y)
 		for x in range(cell.x - rem, cell.x + rem + 1):
 			var c := Vector2i(x, y)
 			if c != cell and Grid.inside(c) and Grid.tile(level, c) != Grid.PEDRA:
@@ -517,6 +521,111 @@ static func never_clears_boto() -> bool:
 ## ninguém se move na ação, então cada invasor leva no máximo um golpe.
 static func max_dmg_boto(power: int, etype: String) -> int:
 	return 0 if Enemies.ENEMIES[etype]["flying"] else power
+
+
+# ---------------------------------------------------------------- ET de Varginha (RULES 4.13)
+
+const ET_RADIUS := 3
+
+
+## Zona = casas a Manhattan 1 a 3, dentro do grid e sem Pedra, em ordem de leitura (a mesma zona
+## de encanto do Boto, com raio 3). Só mapa e casa: não lê `occ`, invasores nem o alvo (4.13.9).
+static func reach_et_varginha(level: Dictionary, _occ, p: Dictionary) -> Array:
+	return _manhattan_zone(level, p["cell"], ET_RADIUS)
+
+
+## Alvo válido (4.13.2, 2.7): `target` presente e na zona do ET em `cell`. Mesmo teste de
+## reach_et_varginha, sem montar a lista.
+static func _et_target_ok(level: Dictionary, cell: Vector2i, target) -> bool:
+	if not target is Vector2i:
+		return false
+	var t: Vector2i = target
+	var d: int = abs(t.x - cell.x) + abs(t.y - cell.y)
+	return d >= 1 and d <= ET_RADIUS and Grid.inside(t) and Grid.tile(level, t) != Grid.PEDRA
+
+
+## Abduzido (4.13.3): o invasor vivo de qualquer tipo mais perto (Manhattan <= 3; empate: ordem
+## de leitura da casa atual), ou {} se não há ninguém ou o alvo falta/é inválido. Única definição,
+## usada por act_et_varginha e por touch_et_varginha. Não lê `occ`.
+static func et_pick(st: ResolveState, p: Dictionary) -> Dictionary:
+	var cell: Vector2i = p["cell"]
+	if not _et_target_ok(st.level, cell, p.get("target")):
+		return {}
+	var best := {}
+	var best_d := ET_RADIUS + 1
+	for e in st.enemies:
+		if not e["alive"]:
+			continue
+		var pos: Vector2i = e["pos"]
+		var d: int = abs(pos.x - cell.x) + abs(pos.y - cell.y)
+		if d < best_d or (d == best_d and not best.is_empty()
+				and (pos.y < best["pos"].y or (pos.y == best["pos"].y and pos.x < best["pos"].x))):
+			best = e
+			best_d = d
+	return best
+
+
+## Para o solucionador (RULES 4.13.10, alvos que não mudam nada): classe do alvo `to` do ET quando o
+## abduzido é `e` ({} = ninguém; vem de et_pick) e `guards` são as casas dos guardiões já posicionados.
+## "P" = parado: o estado final é o do começo (sem abduzido, firme, alvo = casa dele, ou drone com o
+## alvo ocupado). "H" = fica e leva 1: terrestre que se move com o alvo ocupado (guardião ou invasor
+## vivo) leva 1 na casa de origem (Bateu). "" = entra (ou tem pegada, que o solucionador não classifica:
+## depende dos guardiões de fases 0): cada alvo é único. Só vale quando o estado dos invasores no
+## começo da ação não depende dos guardiões que ainda vão ser posicionados (1o a agir). Mesmos
+## testes de act_et_varginha; guardiões posicionados depois só ocupariam alvos que entram.
+static func et_target_class(st: ResolveState, e: Dictionary, to: Vector2i, guards: Dictionary) -> String:
+	if e.is_empty():
+		return "P"
+	var row: Dictionary = Enemies.ENEMIES[e["type"]]
+	if row["immovable"] or to == e["pos"]:
+		return "P"
+	var busy: bool = guards.has(to) or not st.enemy_at(to).is_empty()
+	if row["flying"]:
+		return "P" if busy else ""
+	return "H" if busy else ""
+
+
+## Abduz o mais perto e o solta no alvo (4.13.4 e 4.13.5). O raio não fere: só o dano de ambiente
+## da soltura (no máximo 1). Quem ocupa o alvo não muda.
+static func act_et_varginha(st: ResolveState, p: Dictionary, _cells: Array) -> void:
+	var e := et_pick(st, p)
+	if e.is_empty():
+		return
+	var to: Vector2i = p["target"]
+	var from: Vector2i = e["pos"]
+	st.emit("abduct", {"id": e["id"], "pos": from, "cell": p["cell"], "to": to})
+	var row: Dictionary = Enemies.ENEMIES[e["type"]]
+	if row["immovable"]:  # 4.13.4.1
+		st.emit("firm", {"id": e["id"], "pos": from})
+		return
+	if to == from:  # 4.13.4.2
+		return
+	if row["flying"]:  # 4.13.4.3: voa; ignora pegada, fogo, trilha e rio
+		if st.is_free(to):
+			st.emit("drop", {"id": e["id"], "from": from, "to": to})
+			e["pos"] = to
+		return
+	st.drop(e, to)  # 4.13.5
+
+
+## Para o solucionador (contrato touch_<id>, ver o cabeçalho): [casa do abduzido] com o estado do
+## começo da ação, ou [] sem ninguém a <= 3 (ou sem alvo válido). Mesma escolha de act_et_varginha.
+## Prova (RULES 4.13.10): só o abduzido muda (casa, vida, escudo, vivo); quem ocupa o alvo não
+## muda; escudo perdido de um Influencer derrotado (5.2.5) não é dano, movimento nem derrota.
+static func touch_et_varginha(st: ResolveState, p: Dictionary) -> Array:
+	var e := et_pick(st, p)
+	if e.is_empty():
+		return []
+	return [e["pos"]]
+
+
+## Contrato max_dmg_<id> (cabeçalho): 1 no terrestre que se move, 0 no Tratorzão (firme) e no
+## drone. Prova (RULES 4.13.10): só o abduzido muda; a soltura tem um único passo de entrada em
+## que no máximo um entre Bateu, Tonto e Queimou acontece (Bateu e Tonto encerram sem entrar;
+## Queimou só depois de entrar); o raio não emite `hit`.
+static func max_dmg_et_varginha(_power: int, etype: String) -> int:
+	var row: Dictionary = Enemies.ENEMIES[etype]
+	return 0 if row["immovable"] or row["flying"] else 1
 
 
 # ---------------------------------------------------------------- Boitatá (RULES 4.5)

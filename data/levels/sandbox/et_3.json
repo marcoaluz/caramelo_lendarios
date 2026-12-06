@@ -1,0 +1,23 @@
+{
+  "id": "et_3",
+  "chapter": 0,
+  "name": "Churrasco espacial",
+  "hint": "A trilha em chamas queima quem pisa nela. Leve o invasor até lá.",
+  "period": "dia",
+  "map": [
+    ".#....",
+    "##....",
+    "....=.",
+    "....=.",
+    "....=.",
+    "......"
+  ],
+  "enemies": [
+    {"type": "grileiro", "x": 0, "y": 0},
+    {"type": "lenhador", "x": 0, "y": 5}
+  ],
+  "hand": ["et_varginha", "boitata", "caramelo"],
+  "par": 3,
+  "margin_cap": 25,
+  "tutorial": true
+}

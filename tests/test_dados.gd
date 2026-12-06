@@ -12,7 +12,7 @@ const T_FIELDS := ["name", "land_guardian", "water_guardian", "enemy", "color", 
 
 
 func test_guardioes_tem_campos_obrigatorios() -> void:
-	eq(Guardians.GUARDIANS.size(), 12, "12 guardiões cadastrados")
+	eq(Guardians.GUARDIANS.size(), 13, "13 guardiões cadastrados (12 de lançamento + ET de Varginha, P22)")
 	for id in Guardians.GUARDIANS:
 		var row: Dictionary = Guardians.GUARDIANS[id]
 		for f in G_FIELDS:

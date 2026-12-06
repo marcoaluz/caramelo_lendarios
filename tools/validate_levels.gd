@@ -69,6 +69,8 @@ func _check(lv: Dictionary, write_meta: bool) -> bool:
 		var s: String = "%s(%d,%d)" % [p["type"], p["cell"].x, p["cell"].y]
 		if Rules.Guardians.GUARDIANS[p["type"]]["directional"]:
 			s += "^>v<"[p["dir"]]
+		if p.has("target"):
+			s += "->(%d,%d)" % [p["target"].x, p["target"].y]
 		ex.append(s)
 	print("Fase %s %-24s par=%d solucoes=%d nv1=%d nv2=%d ex=%s  %s %dms" % [
 		lv["id"], lv["name"], r1["par"], r1["count"], wins1, wins2, " ".join(ex),

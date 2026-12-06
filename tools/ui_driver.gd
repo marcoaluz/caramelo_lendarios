@@ -1,6 +1,7 @@
 extends RefCounted
 ## Dirige a tela Jogo como um jogador (P19): usado pelo playtest e pelos testes de interface.
-## Só toques: seleciona o guardião, toca a casa e, nos direcionais, toca de novo até a direção.
+## Só toques: seleciona o guardião, toca a casa e, nos direcionais, toca de novo até a direção;
+## no ET (`target`), toca a casa-alvo logo depois.
 
 const Guardians = preload("res://scripts/data/guardians.gd")
 
@@ -11,6 +12,9 @@ static func place(game: Control, sol: Array) -> void:
 		var gtype: String = p["type"]
 		game.select(gtype)
 		game.tap_cell(p["cell"])
+		if p.has("target"):  # ET (RULES 4.13.12): o 2º toque, numa casa da zona, define o alvo
+			game.tap_cell(p["target"])
+			continue
 		var row: Dictionary = Guardians.GUARDIANS[gtype]
 		if not row["directional"]:
 			continue

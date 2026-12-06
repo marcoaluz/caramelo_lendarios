@@ -11,15 +11,18 @@ const Guardians = preload("res://scripts/data/guardians.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
 const Kit = preload("res://scripts/ui/ui_kit.gd")
 const EventFx = preload("res://scripts/ui/event_fx.gd")
+const Actions = preload("res://scripts/rules/actions.gd")
 const HintExamples = preload("res://scripts/ui/hint_examples.gd")
 
 const STEP := 0.32
+const ET_WAIT_TEXT := "Toque numa casa para o ET soltar."
 const DIR_NAMES := ["cima", "a direita", "baixo", "a esquerda"]
 
 var app: Control
 var level: Dictionary = {}
 var level_index := 0
 var selected := ""
+var aiming := ""             # ET esperando o 2º toque (a casa-alvo); "" = nenhum (RULES 4.13.12)
 var busy := false
 var instant := false         # testes: resolve sem animação nenhuma (sem esperar timers)
 var skipping := false        # "Pular animação" apertado nesta resolução
@@ -303,6 +306,7 @@ func _show_level(lv: Dictionary) -> void:
 	board.show_reach = app.settings.show_reach
 	board.hint = {}
 	selected = ""
+	_set_aiming("")
 	hint_label.text = level["hint"]
 	speed = app.settings.speed
 	_set_msg(_enemy_summary())
@@ -399,7 +403,10 @@ func _refresh() -> void:
 		b.disabled = busy
 	action_row.visible = not busy
 	anim_row.visible = busy
-	resolve_btn.disabled = busy
+	var et_wait := _et_pending()
+	resolve_btn.disabled = busy or et_wait
+	resolve_btn.text = ET_WAIT_TEXT if et_wait else "RESOLVER"  # RESOLVER bloqueado sem alvo (RULES 4.13.12)
+	resolve_btn.add_theme_font_size_override("font_size", 24 if et_wait else 34)
 	clear_btn.disabled = busy
 	back_btn.disabled = busy
 	evo_btn.disabled = busy
@@ -482,16 +489,23 @@ func select(gtype: String) -> void:
 	if busy:
 		return
 	selected = gtype
+	_set_aiming("")  # escolher outro guardião da mão cancela a escolha do alvo (o ET fica sem alvo)
 	_refresh()
 
 
 func tap_cell(c: Vector2i) -> void:
 	if busy or overlay.visible:
 		return
+	if aiming != "":
+		_tap_target(c)
+		return
 	var here := _placement_at(c)
 	if here >= 0:
 		var p: Dictionary = board.placements[here]
-		if _is_directional(p["type"]) and selected == p["type"]:
+		if Rules.is_targeted(p["type"]):
+			_set_aiming(p["type"])  # toque no ET posicionado = escolher o alvo (de novo)
+			_set_msg(_placed_text(p))
+		elif _is_directional(p["type"]) and selected == p["type"]:
 			p["dir"] = (p["dir"] + 1) % 4
 			_set_msg(_gname(p["type"]) + " virou para " + DIR_NAMES[p["dir"]] + ".")
 			_clear_hint_if_followed(p)
@@ -519,12 +533,55 @@ func tap_cell(c: Vector2i) -> void:
 		board.placements.append(p)
 	_set_msg(_placed_text(p))
 	_clear_hint_if_followed(p)
+	if Rules.is_targeted(selected):
+		_set_aiming(selected)
 	# seleciona o próximo guardião ainda fora do grid
 	for gtype in hand_buttons:
 		if placement_index(gtype) < 0:
 			selected = gtype
 			break
 	_refresh()
+
+
+## 2º toque do ET (RULES 4.13.12): casa da zona = alvo; inválida = mensagem de placement_error e o
+## alvo não muda; casa do próprio ET = ele volta para a mão (mesmo gesto dos outros guardiões).
+func _tap_target(c: Vector2i) -> void:
+	var i := placement_index(aiming)
+	if i < 0:
+		_set_aiming("")
+		return
+	var p: Dictionary = board.placements[i]
+	if c == p["cell"]:
+		board.placements.remove_at(i)
+		selected = p["type"]
+		_set_aiming("")
+		_set_msg("%s voltou para a mão." % _gname(p["type"]))
+		_refresh()
+		return
+	var err := Rules.placement_error(level, board.placements, p["type"], p["cell"], i, c)
+	if err != "":
+		_set_msg(err, true)
+		board.flash_error(c)
+		return
+	p["target"] = c
+	_set_aiming("")
+	_set_msg("O ET vai soltar aqui.")
+	_clear_hint_if_followed(p)
+	_refresh()
+
+
+func _set_aiming(gtype: String) -> void:
+	aiming = gtype
+	board.aiming = gtype
+	board.queue_redraw()
+
+
+## Algum ET posicionado ainda sem alvo: RESOLVER fica bloqueado (RULES 4.13.12).
+func _et_pending() -> bool:
+	for p in board.placements:
+		if Rules.is_targeted(p["type"]) and not p.has("target"):
+			return true
+	return false
 
 
 ## A marca da Dica some quando o guardião vai para a casa (e direção) indicada.
@@ -537,6 +594,8 @@ func _clear_hint_if_followed(p: Dictionary) -> void:
 func _same_spot(p: Dictionary, q: Dictionary) -> bool:
 	if p["type"] != q["type"] or p["cell"] != q["cell"]:
 		return false
+	if q.has("target") and p.get("target") != q["target"]:
+		return false
 	return not _is_directional(p["type"]) or int(p["dir"]) == int(q["dir"])
 
 
@@ -548,6 +607,8 @@ func _placed_text(p: Dictionary) -> String:
 	var extra: String = " Toque %s para girar." % pronoun if gsel["directional"] else ""
 	if gid == "boitata" and Rules.reach_cells(level, board.placements, p).is_empty():
 		extra = " Sem trilha do lado: ele não vai agir."
+	if gid == "et_varginha":  # RULES 4.13.12
+		extra = " Toque numa casa para ele soltar."
 	if gid == "lobisomem" and level.get("period", "dia") == "noite":
 		extra = " De noite ele bate triplo!"  # RULES 4.10 item 12
 	return "%s %s.%s" % [gsel["name"], placed_word, extra]
@@ -576,6 +637,7 @@ func _on_clear() -> void:
 		return
 	board.placements = []
 	board.hint = {}
+	_set_aiming("")
 	selected = ""
 	if hand_buttons.size() > 0:
 		selected = hand_buttons.keys()[0]
@@ -664,6 +726,9 @@ func resolve() -> void:
 	if board.placements.is_empty():
 		_set_msg("Posicione pelo menos um guardião.", true)
 		return
+	if _et_pending():
+		_set_msg(ET_WAIT_TEXT, true)
+		return
 	if daily_mode:
 		await _resolve_daily()
 		return
@@ -727,7 +792,7 @@ func _animate(events: Array) -> void:
 		var kind: String = ev["kind"]
 		match kind:
 			"act":
-				await _on_act(ev, i + 1 < events.size() and events[i + 1]["kind"] == "charm")
+				await _on_act(ev, i + 1 < events.size() and events[i + 1]["kind"] in ["charm", "abduct"])
 			"hit", "drown", "bump", "tonto", "burn":
 				combo += 1
 				var e: Dictionary = board.enemy(ev["id"])
@@ -756,6 +821,16 @@ func _animate(events: Array) -> void:
 				var none := (ev["cells"] as Array).is_empty()
 				_floater("Sem pegadas!" if none else EventFx.text_for(ev), Vector2(ev["cell"]), kind)
 				await _step(STEP)
+			"abduct":  # RULES 4.13.12: raio sobre o abduzido (a peça só anda no `drop`)
+				board.beam_cells = [ev["pos"]]
+				board.beam_color = EventFx.of("abduct")["color"]
+				_floater(EventFx.text_for(ev), _event_pos(ev), kind)
+				await _step(STEP)
+			"drop":
+				var e: Dictionary = board.enemy(ev["id"])
+				_floater(EventFx.text_for(ev), Vector2(ev["to"]), kind)
+				await _slide(e, Vector2(ev["from"]), Vector2(ev["to"]))
+				await _step(STEP * 0.6)
 			"ricochet":
 				_floater(EventFx.text_for(ev), Vector2(ev["cell"]), kind)
 				await _step(STEP)
@@ -777,6 +852,7 @@ func _animate(events: Array) -> void:
 	await _step(0.3)
 
 
+## `charmed`: veio `charm` (Boto) ou `abduct` (ET) logo depois do `act`.
 func _on_act(ev: Dictionary, charmed: bool) -> void:
 	var gid: String = ev["guardian"]
 	board.beam_cells = ev["cells"]
@@ -790,6 +866,8 @@ func _on_act(ev: Dictionary, charmed: bool) -> void:
 		board.add_floater(shout, Vector2(ev["cell"]), _gcolor(gid).lightened(0.5), 34)
 		if gid == "boto" and not charmed:
 			board.add_floater("Ninguém perto!", Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of("charm")["color"], 26)  # RULES 4.7 item 8
+		if gid == "et_varginha" and not charmed:
+			board.add_floater("Ninguém perto!", Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of("abduct")["color"], 26)  # RULES 4.13.12
 	board.queue_redraw()
 	await _step(STEP * 1.4)
 	if gid == "batatao" and not (ev["cells"] as Array).is_empty():

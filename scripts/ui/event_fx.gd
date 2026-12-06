@@ -24,6 +24,8 @@ const FX := {
 	"charm": {"text": "Encantado!", "color": Color(1.0, 0.72, 0.88), "size": 28},
 	"gold": {"text": "+ouro", "color": Color(1.0, 0.84, 0.20), "size": 28},
 	"defeat": {"text": "Derrotado!", "color": Color(0.80, 0.80, 0.80), "size": 24},
+	"abduct": {"text": "Abduzido!", "color": Color(0.65, 0.95, 0.20), "size": 28},  # RULES 4.13.12
+	"drop": {"text": "Soltou!", "color": Color(0.40, 0.85, 0.55), "size": 28},
 }
 
 const UNKNOWN := {"text": "?", "color": Color(1, 1, 1), "size": 24}

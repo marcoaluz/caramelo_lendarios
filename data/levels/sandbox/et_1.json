@@ -1,0 +1,22 @@
+{
+  "id": "et_1",
+  "chapter": 0,
+  "name": "Carona alienígena",
+  "hint": "O ET solta o invasor em cima de um guardião: ele bate e se machuca. Quem vira o alvo?",
+  "period": "dia",
+  "map": [
+    ".#....",
+    "##....",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {"type": "lenhador", "x": 0, "y": 0}
+  ],
+  "hand": ["et_varginha", "caramelo"],
+  "par": 2,
+  "margin_cap": 25,
+  "tutorial": true
+}

@@ -168,28 +168,40 @@ func move(e: Dictionary, dir: Vector2i, kind := "move") -> void:
 		return
 	if row["flying"]:
 		return
-	while true:
-		var nxt: Vector2i = e["pos"] + dir
-		if not is_free(nxt):
-			damage(e, 1, "bump")
-			return
-		if pegadas.has(nxt):
-			damage(e, 1, "tonto")
-			return
-		if record_events:
-			emit(kind, {"id": e["id"], "from": e["pos"], "to": nxt})
-		e["pos"] = nxt
-		if fogo.has(nxt):
-			damage(e, 1, "burn")
-			if not e["alive"]:
-				return
-		if Grid.tile(level, nxt) == Grid.RIO:
-			if row["dirties_river"] and not sujo.has(nxt):  # RULES 5.1 item 4
-				sujo[nxt] = true
-				if record_events:
-					emit("dirty", {"id": e["id"], "pos": nxt, "cells": [nxt]})
-			if record_events:
-				emit("splash", {"id": e["id"], "pos": nxt})
-			return
+	while _enter(e, row, e["pos"] + dir, kind):
 		if not row["slides"]:
 			return
+
+
+## Soltura do ET (RULES 4.13.5): o movimento 3.4 com `dest` = a casa-alvo (não precisa ser
+## vizinha), passos 2 a 6 e sem passo 7 (o Turista não desliza). Quem chama já tratou o
+## firme (passo 1) e o que voa (4.13.4). Evento `drop` no lugar de `move`.
+func drop(e: Dictionary, dest: Vector2i) -> void:
+	_enter(e, Enemies.ENEMIES[e["type"]], dest, "drop")
+
+
+## Passos 2 a 6 de RULES 3.4 para entrar em `nxt`. true = entrou, está vivo e fora do rio
+## (o movimento pode continuar, passo 7); false = o movimento termina.
+func _enter(e: Dictionary, row: Dictionary, nxt: Vector2i, kind: String) -> bool:
+	if not is_free(nxt):
+		damage(e, 1, "bump")
+		return false
+	if pegadas.has(nxt):
+		damage(e, 1, "tonto")
+		return false
+	if record_events:
+		emit(kind, {"id": e["id"], "from": e["pos"], "to": nxt})
+	e["pos"] = nxt
+	if fogo.has(nxt):
+		damage(e, 1, "burn")
+		if not e["alive"]:
+			return false
+	if Grid.tile(level, nxt) == Grid.RIO:
+		if row["dirties_river"] and not sujo.has(nxt):  # RULES 5.1 item 4
+			sujo[nxt] = true
+			if record_events:
+				emit("dirty", {"id": e["id"], "pos": nxt, "cells": [nxt]})
+		if record_events:
+			emit("splash", {"id": e["id"], "pos": nxt})
+		return false
+	return true

@@ -1,5 +1,13 @@
 # Changelog
 
+## P22 — ET de Varginha (mecânica de temporada) (2026-12-06)
+- Guardião de temporada `et_varginha` (Mítico, ordem 4) com alvo obrigatório: campo `target` no posicionamento (`"tx"`/`"ty"` nos arquivos); a ordem global foi renumerada (Boto 5 … Mãe-de-Ouro 12)
+- Eventos novos `abduct` e `drop` (EventFx com texto e cor); solucionador com até 24 alvos por casa; interface do alvo (RESOLVER só libera com alvo válido de todo ET)
+- Fases sandbox `et_1`, `et_2` e `et_3` em `data/levels/sandbox/`; hash das 89 fases antigas inalterado (7b8290d2…) e goldens intocados
+- RULES v1.11 (seção 4.13); testes: 33 novos em `tests/test_et_varginha.gd` e 8 em `tests/test_et_interface.gd`
+- Gate `tools/check_all.sh` com `GATE: OK` (593 testes, 33 arquivos); playtest et_1..3 ★★★; revisor `APROVADO` na 2ª volta
+- Pendências não bloqueantes (desempenho com ET + 3 guardiões, gerador sem `target`, comentário de teste, regra do cancelamento de alvo, ET fora do Desafio) em `docs/BLOQUEIOS.md`
+
 ## P21 — Proposta de chefes (só design, sem código) (2026-12-06)
 - `docs/CHEFES.md` escrito pelo designer-regras: Tratorzão (Rei do Desmate, com Couraça), Draga Monstra (suja o rio ligado) e Coronel Bigodão (com Cerca de posicionamento)
 - Casos de teste em ASCII e fase de exemplo para cada chefe, conferidos só de cabeça (sem validador)

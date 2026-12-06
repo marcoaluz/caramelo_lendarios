@@ -7,6 +7,7 @@ extends SceneTree
 ## --p11 inclui as fases de pior caso do P11 (Cobra Grande em rio grande; meta < 5 s cada).
 ## --p13 inclui as fases de pior caso do P13 (Lobisomem em mão de 4; meta < 5 s cada).
 ## --p14 / --p15: Mula sem Cabeça / Mãe-de-Ouro em mão de 4 (meta < 5 s cada).
+## --p22: ET de Varginha em mão de 4 (até 24 alvos por casa; meta < 5 s cada).
 ## Imprime uma tabela Markdown; com <arquivo.md> grava também no arquivo (ex.: reports/bench_depois.md).
 ## Tempo = melhor de N execuções (padrão 2) de solve(lv, 1) e de solve(lv, 2).
 ## Fases sintéticas fixas (sem sorteio): o resultado é determinístico.
@@ -124,6 +125,23 @@ const SYNTHETIC_P15 := [
 		"map": SERPENTE, "enemies": P11_SEIS},
 ]
 
+## P22 (--p22): ET de Varginha na mão de 4 (meta < 5 s cada). Cada casa testa até 24 alvos
+## (RULES 4.13.10); o touch_et_varginha só olha o abduzido. O ET age primeiro (poda dos alvos
+## parados) ou depois de quem move (Mula, Caramelo, Cobra), sem a poda.
+const SYNTHETIC_P22 := [
+	{"id": "p22_a", "name": "ET + Saci + Boto + Iara, rio, drone", "hand": ["et_varginha", "saci", "boto", "iara"],
+		"map": ["......", "..~...", "..~...", "..~~..", "......", "......"],
+		"enemies": [["grileiro", 0, 0], ["lenhador", 5, 1], ["turista", 4, 4], ["garimpeiro", 1, 3], ["drone", 4, 2]]},
+	{"id": "p22_b", "name": "Caramelo + ET + Saci + Iara, aberto", "hand": ["caramelo", "et_varginha", "saci", "iara"],
+		"map": ["......", "......", "......", "~~~~~~", "......", "......"],
+		"enemies": [["lenhador", 1, 0], ["grileiro", 4, 1], ["turista", 2, 2], ["lenhador", 0, 4], ["trator", 3, 4], ["grileiro", 5, 5]]},
+	{"id": "p22_c", "name": "ET + ET + Saci + Boitata, trilha", "hand": ["et_varginha", "et_varginha", "saci", "boitata"],
+		"map": ["......", "......", "......", "======", "......", "......"],
+		"enemies": [["lenhador", 1, 0], ["grileiro", 4, 1], ["turista", 2, 2], ["lenhador", 0, 4], ["influencer", 3, 4]]},
+	{"id": "p22_d", "name": "Curupira + ET + Cobra + Iara, serpente", "hand": ["curupira", "et_varginha", "cobra", "iara"],
+		"map": SERPENTE, "enemies": P11_SEIS},
+]
+
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -135,6 +153,7 @@ func _init() -> void:
 	var p13 := false
 	var p14 := false
 	var p15 := false
+	var p22 := false
 	var i := 0
 	while i < args.size():
 		if args[i] == "--reps" and i + 1 < args.size():
@@ -165,6 +184,10 @@ func _init() -> void:
 			p15 = true
 			i += 1
 			continue
+		if args[i] == "--p22":
+			p22 = true
+			i += 1
+			continue
 		out_path = args[i]
 		i += 1
 	var levels: Array = []
@@ -190,6 +213,9 @@ func _init() -> void:
 			levels.append(_synthetic(s))
 	if p15:
 		for s in SYNTHETIC_P15:
+			levels.append(_synthetic(s))
+	if p22:
+		for s in SYNTHETIC_P22:
 			levels.append(_synthetic(s))
 	var lines: Array = []
 	lines.append("# Benchmark do solucionador")
@@ -263,5 +289,7 @@ func _fmt_ex(ex: Array) -> String:
 		var s: String = "%s(%d,%d)" % [p["type"], p["cell"].x, p["cell"].y]
 		if Rules.Guardians.GUARDIANS[p["type"]]["directional"]:
 			s += "^>v<"[p["dir"]]
+		if p.has("target"):
+			s += "->(%d,%d)" % [p["target"].x, p["target"].y]
 		out.append(s)
 	return " ".join(out) if not out.is_empty() else "-"
