@@ -76,6 +76,23 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
     - (4) Escolher outro guardião na mão cancela a escolha do alvo (`game_screen.gd` ~492); RULES 4.13.12 não diz. O designer deve registrar uma linha.
     - (5) ET não tem emoji no Desafio do Dia e fica fora de desbloqueios/Progressão (só sandbox).
 
+## Fase G — Plano de melhorias (depende de P22)
+
+Origem: `docs/Caramelo e os Lendários — Plano de Melhorias e Estratégia.md`. Detalhes e convenções da fase em `docs/PROMPTS.md` (Fase G).
+**Pré-condição de escopo:** P24, P25 e P29 só rodam depois que o Marco liberar som, monetização sem rede e arte na interface (linha em `docs/DECISOES.md` + escopo do `CLAUDE.md`). Sem isso, marcar `[!]` e seguir.
+Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-arte`) só contam como cumpridas quando o Marco anotar aqui.
+
+- [ ] P23 — Ritmo casual (arrastar para posicionar, prévia do primeiro golpe, tremor em outros acertos) · depende: P22
+- [ ] P24 — Espetáculo e som (invasor voa para fora, gerenciador de áudio, volume e mudo) · depende: P23 · pré-condição: escopo de som
+- [ ] P25 — Dicas no perfil v3 + AdProvider falso, sem rede ("pular fase" só desenhado) · depende: P22 · pré-condição: escopo de monetização sem rede
+- [ ] P26 — Modo Infinito (300 fases por semente, perfil v4) · depende: P25
+- [ ] P27 — Telemetria local (exportar em texto, sem rede e sem dado pessoal) · depende: P25
+- [ ] P28 — Clareza (cartão de uma frase, estrelas como chave com padrão 0, opção `launch_chapters`) · depende: P23, P26
+- [ ] P29 — Integração da arte e do som na interface (tela inicial v3, kit `ui_*`/`icone_*`, fallback) · depende: P24, P28, kit de interface aprovado (fora da fila) · pré-condição: escopo de arte
+- [ ] P30 — Conta de verdade (só design, sem código) · depende: P25, P27
+- [ ] P31 — Rebalancear o Capítulo 1 (c1-01 a c1-15 com mão de 1 ou 2) · depende: P27, teste com pessoas (fora da fila)
+- **Fora da fila (sem agente):** anúncios reais, compras, passe de temporada, loja, consulta a advogado, teste com pessoas, vídeos curtos, APK e Google Play.
+
 ## Notas e pendências
 
 - **(a) Casos inalcançáveis hoje (P01):** dois casos de teste não são alcançáveis com as regras atuais: o turista batendo em outro invasor com ambos vivos, e o "Bateu em Poder ≥2". Refazer esses testes quando surgir outro jeito de mover invasor (previsto no Boto, P10, e no puxão da Cobra Grande, P11).

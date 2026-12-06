@@ -732,3 +732,464 @@ se soltar em rio conta como `splash`, e o que acontece se a casa-alvo estiver oc
 - Interface: segundo toque define o alvo, mostrado com um círculo pontilhado verde.
 - ≥ 12 testes, incluindo combos com Iara (soltar no rio) e Boitatá (soltar na trilha).
 - 3 fases sandbox `data/levels/sandbox/et_*.json`.
+
+---
+
+# Fase G — Plano de melhorias (P23–P31)
+
+Origem: `docs/Caramelo e os Lendários — Plano de Melhorias e Estratégia.md` (04/12/2026).
+Os nomes P12.1–P12.7 do plano viraram P23–P31 (P13–P22 já estão concluídos).
+
+**Já existe e não se refaz:** menu de capítulos e fases (cap0–cap3); "Tentar de novo"
+mantendo os guardiões (`retry`, `scripts/ui/game_screen.gd`); velocidade 2×; dica de 1
+guardião a partir de `data/hint_examples.json`, 3 por sessão só em memória; combo crescente
+e tremor (só em `bump`); prévia de alcance; Desafio do Dia com texto em emojis copiado.
+
+Convenções extras da fase G:
+- Nada de som, relógio, anúncio, telemetria ou rede em `scripts/rules*.gd`, `scripts/rules/`,
+  `scripts/data/`, `scripts/progress/economy.gd` e `scripts/daily/daily.gd`. Data e tempo
+  entram por parâmetro, como no P18.
+- Mudança só visual ou sonora não altera `Rules.resolve`, goldens nem o hash das fases.
+- `docs/RULES.md` não muda nesta fase. Se um prompt precisar de regra nova, o `designer-regras`
+  decide antes, como no fluxo `nova-mecanica`.
+- **Escopo:** o `CLAUDE.md` e a convenção do topo deste arquivo dizem que arte, som, loja e
+  monetização estão fora do escopo "até ordem contrária". P24 (som), P25 (dicas e anúncio
+  falso, sem rede) e P29 (arte na interface) só rodam com a pré-condição **escopo liberado**:
+  uma linha do Marco em `docs/DECISOES.md` e a linha de escopo do `CLAUDE.md` ajustada. Sem
+  isso, o orquestrador marca `[!]` e segue a fila.
+- **Fora da fila (sem agente):** anúncios reais, compras, passe de temporada, loja, consulta a
+  advogado, teste com pessoas, vídeos curtos, APK e cadastro na Google Play.
+
+---
+
+## P23 — Ritmo casual
+
+**Agentes:** `designer-regras` (Opus, só a nota de interface em `docs/DECISOES.md`) →
+`test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` → `qa-runner` (Haiku,
+playtest com capturas) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P22
+
+### Objetivo
+Trocar "pensar muito antes" por "experimentar rápido": arrastar o guardião, ver o que ele
+faria sozinho e sentir cada acerto. Nenhuma regra muda.
+
+### Tarefas
+1. **Arrastar para posicionar.** Ajuste novo `Arrastar para posicionar: ligado/desligado`
+   (chave `arrastar` em `user://ajustes.cfg`, padrão **desligado**, para comparar as duas
+   formas no teste com pessoas). Ligado:
+   - pressionar um guardião da mão e soltar numa casa segue o mesmo caminho do toque-toque
+     (mesmo `placement_error`, mesmas mensagens);
+   - soltar fora do tabuleiro ou em casa inválida cancela sem mudar nada (a mensagem de erro
+     é a mesma do toque);
+   - arrastar um guardião já posicionado move ele; se a casa nova for inválida, ele volta
+     para a casa antiga;
+   - direcional solto fica com a direção padrão de hoje, e o toque nele continua girando a seta;
+   - o ET, depois de solto, pede o alvo como hoje (P22);
+   - o toque-toque continua funcionando com o ajuste ligado.
+2. **Prévia do primeiro golpe.** Com um guardião selecionado sobre uma casa válida (por toque
+   ou arrasto), desenhar em tinta fraca o que ele faria **sozinho**: `Rules.resolve` numa cópia
+   da fase só com esse posicionamento (Poder em uso do perfil). Mostrar as casas atingidas,
+   setas de `move`/`pull`/`drop`, o `-N` previsto e um ✕ em quem cairia. A prévia não tem
+   animação, som nem combo. Texto fixo pequeno: `Sozinho, faria isto.` Cache por
+   `(tipo, casa, dir, alvo)`; recalcular só quando algum deles muda. O Curupira mostra as
+   pegadas; o ET sem alvo mostra só a zona. O ajuste `Mostrar alcance` desliga o alcance e
+   a prévia.
+   - **Nota para o designer:** a prévia mostra "o que faria sozinho", não a resolução de verdade
+     (os outros guardiões mudam o resultado). Registrar em `docs/DECISOES.md`. Não é regra
+     nova e a RULES não muda.
+3. **Tremor em outros acertos.** Hoje só o `bump` treme. Passar a tremer também em `hit`,
+   `drown`, `tonto`, `burn` e `defeat`, com intensidade fixa por `kind` numa tabela em
+   `scripts/ui/event_fx.gd` (proposta: `hit` 0,4 · `tonto`/`burn` 0,5 · `defeat` 0,6 ·
+   `drown` 0,7 · `bump` 1,0). Com "Pular animação", nada treme. Ajuste novo
+   `Tremor da tela: ligado/desligado` (chave `tremor`, padrão ligado, por acessibilidade).
+4. Alvos de toque ≥ 72 px e nada de texto cortado em 720×1280 e 1080×2400.
+
+### Testes exigidos (≥ 11)
+- Com o ajuste desligado, arrastar não posiciona; ligado, posiciona igual ao toque-toque
+  (mesmo `board.placements`).
+- Soltar em Pedra, em Rio (guardião terrestre) e em casa ocupada: mesma mensagem do toque e
+  nada muda.
+- Soltar fora do tabuleiro: nada muda.
+- Arrastar um guardião posicionado para casa inválida: ele fica na casa antiga.
+- Arrastar o ET: RESOLVER só libera depois do alvo válido (P22).
+- Prévia do Caramelo empurrando um turista para o rio: seta de `move` e `splash`, iguais aos
+  eventos de `Rules.resolve` só com esse guardião.
+- A prévia não muda `board.placements`, as estrelas nem o resultado da fase.
+- Determinismo: a mesma casa duas vezes dá os mesmos dados de prévia.
+- A tabela de tremor tem entrada para cada `kind` que treme; com "Pular animação",
+  `board.shake` fica 0.
+- `arrastar` e `tremor` salvam e carregam; arquivo antigo sem essas chaves usa os padrões.
+- Playtest `all` continua passando; `cap0` também com o ajuste de arrastar ligado.
+
+### Pronto quando
+- [ ] `GATE: OK`; playtest `all` sem regressão; capturas do arrasto e da prévia em 720×1280 e 1080×2400
+- [ ] Goldens e hash das fases inalterados; revisor `APROVADO`
+
+---
+
+## P24 — Espetáculo e som
+
+**Agentes:** `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` →
+`qa-runner` (Haiku) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P23 · **Pré-condição:** escopo de som liberado pelo Marco
+
+### Objetivo
+A reação em cadeia vira espetáculo: o invasor derrotado voa para fora do tabuleiro e cada
+acerto tem som. Usar os 12 efeitos já gerados em `assets/audio/sfx/*.mp3`.
+
+### Tarefas
+1. **Voo do derrotado.** No `defeat`, trocar o `_fade` por um tween: o invasor sobe, gira e sai
+   pela borda mais próxima (empate: cima, direita, baixo, esquerda), ~0,5 s em 1×. Respeita
+   2× e "Pular animação" (pulado = some na hora). Só visual: o estado final continua o de
+   `Rules.resolve`.
+2. **Gerenciador de áudio** `scripts/ui/audio.gd` (autoload `Sfx` em `project.godot`): pool
+   de `AudioStreamPlayer` (proposta: 6 vozes), `play(id)`, volume e mudo. Os ids são os nomes
+   dos arquivos: `latido`, `redemoinho`, `fogo`, `splash`, `impacto`, `derrota_invasor`,
+   `vitoria`, `derrota`, `botao`, `estrela`, `combo`, `abducao`. Arquivo ausente = silêncio
+   sem erro (um aviso no log). O mesmo id duas vezes no mesmo quadro toca uma vez só.
+3. **Ganchos por evento** numa tabela `kind → som` em `scripts/ui/event_fx.gd`, lida pelo
+   `_animate` (nunca em `guardians.gd`, que é dado de regra):
+   - `act` por guardião: `latido` (Caramelo); `redemoinho` (Saci, Iara, Galafuz, Cobra, Boto);
+     `fogo` (Batatão, Boitatá, Mula); `abducao` (ET). Curupira (`pegadas`), Lobisomem e
+     Mãe-de-Ouro: `impacto` ou nenhum, escrito explicitamente na tabela (o dev propõe, o revisor confere);
+   - `hit`, `bump`, `tonto` → `impacto`; `burn`, `fire_trail`, `blaze` → `fogo`;
+     `splash`, `drown`, `pull` → `splash`; `abduct` → `abducao`; `defeat` → `derrota_invasor`;
+   - combo ≥ 2 → `combo`, uma vez por valor novo; vitória → `vitoria`; derrota → `derrota`;
+     cada estrela do resultado → `estrela`; todo `Kit.button` → `botao`;
+   - "Pular animação" corta os sons da cadeia e toca só o do resultado.
+4. **Ajustes:** `Volume` de 0 a 100% em passos de 10 (chave `volume`, padrão 80) e
+   `Som: ligado/mudo` (chave `mudo`, padrão ligado). Mudar o volume toca `botao` como amostra.
+5. Testes, playtest e modo headless rodam sem erro de áudio.
+
+### Testes exigidos (≥ 11)
+- A tabela `kind → som` cobre todo `kind` da RULES §8 que faz barulho e só cita ids que
+  existem em `assets/audio/sfx/`.
+- A tabela de `act` cobre os 13 guardiões de `guardians.gd` (som ou "nenhum" explícito).
+- Uma resolução conhecida (ex.: `proto-09`) gera a sequência esperada de ids, na ordem dos
+  eventos (espião no lugar do `Sfx`).
+- Combo x2 e x3: `combo` toca uma vez por valor novo.
+- Mudo, ou volume 0: nenhuma chamada chega ao player.
+- Arquivo ausente: `play` não dá erro.
+- "Pular animação": só o som do resultado; o invasor derrotado some sem tween.
+- Sem pular: o tween do `defeat` termina fora do tabuleiro.
+- Varredura: nenhum `AudioStream`, `AudioStreamPlayer` ou `Sfx` nos arquivos de regra listados nas convenções da fase G.
+- `volume` e `mudo` salvam e carregam; arquivo antigo usa os padrões.
+- Goldens e hash das fases inalterados.
+
+### Pronto quando
+- [ ] `GATE: OK`; playtest `all` sem erro de áudio; revisor `APROVADO`
+- [ ] Anotar em STATUS se o Marco já ouviu uma cadeia no PC (não bloqueia o gate)
+
+---
+
+## P25 — Dicas no perfil e ponto de anúncio (sem rede)
+
+**Agentes:** `designer-regras` (Opus, seção nova em `docs/PROGRESSAO.md`) → `test-writer`
+(Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P22 · **Pré-condição:** escopo de monetização liberado pelo Marco (só o ponto de
+entrada; sem rede, sem compra, sem dinheiro real)
+
+### Objetivo
+A dica vira a peça central: saldo gravado no perfil, preço claro e um ponto de entrada para
+anúncio com recompensa, sem nenhuma rede de anúncio, SDK ou dado enviado.
+
+### Decisões que o designer fecha primeiro (`docs/PROGRESSAO.md`, seção "Dicas")
+- Saldo inicial (proposta: 3) e teto (proposta: 99, satura).
+- Como ganhar dica (propostas): +1 ao vencer pela primeira vez a última fase de cada
+  capítulo; +1 por "anúncio" visto, com limite por dia (data recebida por parâmetro);
+  comprar com moedas (proposta: 1 dica = 60 moedas, conferida contra a curva do P17 para não
+  travar a evolução de quem não paga).
+- O que a dica gasta: a dica atual (casa e direção de 1 guardião). Modo Teste: grátis.
+  Desafio do Dia: sem dica (como hoje). A dica que só pede para tirar um guardião não gasta
+  (como hoje).
+- **Pular fase: só desenho, não implementar.** Custo, se libera a próxima, o que acontece com
+  estrelas, recompensas e desbloqueio de capítulo e de guardião, e como a fase pulada aparece
+  na lista. Marcar como "desenhado, não implementado".
+- Perfil v2 → **v3** com a seção `[dicas]` (`saldo`, `usadas`, `anuncio_data`, `anuncio_qtd`);
+  migração silenciosa, e o v2 recebe o saldo inicial. `HINTS_PER_SESSION` sai do `main.gd`.
+- **MUDANÇA DE REGRA (interface):** "3 dicas por sessão em memória" vira saldo do perfil.
+  Afeta `tests/test_navegacao.gd` (~140–150 e ~280–298) e os testes de versão do perfil
+  (`versao` 2 → 3; "versão mais nova" 3 → 4). Registrar em `docs/DECISOES.md`.
+
+### Tarefas
+1. `scripts/progress/economy.gd`: funções puras para o custo em moedas, a dica de fim de
+   capítulo e `can_watch_ad(profile, date_str)`. Data por parâmetro, sem `Time`.
+2. `Profile`: saldo e dicas usadas, `FORMAT_VERSION = 3`, migração v2 → v3.
+3. `scripts/ads/ad_provider.gd` (`class_name AdProvider`): `is_available() -> bool` e
+   `show_rewarded(on_done: Callable)`. `scripts/ads/fake_ad_provider.gd`: sem rede, sem SDK,
+   sem plugin, sem permissão nova no Android; `is_available()` é falso fora do modo debug; no
+   debug chama `on_done(true)` na hora.
+4. Interface: botão `Dica (N)`. Sem saldo, abre o painel `Sem dicas` com
+   `Comprar 1 dica (60 moedas)`, `Ver anúncio: +1 dica` (só se `is_available()`) e `Voltar`.
+5. Varredura: nenhum `HTTPRequest`, `HTTPClient`, `StreamPeerTCP`, `JavaClassWrapper` nem
+   singleton de anúncio no projeto.
+
+### Testes exigidos (≥ 14)
+saldo inicial; gastar dica tira 1 e grava; sem saldo a casa não aparece; Teste não gasta;
+Desafio do Dia sem botão de dica; dica que só pede para tirar guardião não gasta; comprar com
+moedas suficientes e insuficientes; anúncio falso no debug soma 1; limite diário (mesma data e
+data seguinte, por parâmetro); fora do debug o botão de anúncio não aparece; capítulo vencido
+dá +1 uma vez só; teto satura; salvar → carregar → igual; migração v2 → v3 (só o saldo muda);
+perfil v4 fica somente leitura; varredura sem rede.
+
+### Pronto quando
+- [ ] `docs/PROGRESSAO.md` com a seção de dicas e o desenho de "pular fase"; `docs/DECISOES.md` com a MUDANÇA DE REGRA
+- [ ] `GATE: OK`; revisor `APROVADO`; nenhuma dependência de rede no projeto
+
+---
+
+## P26 — Modo Infinito
+
+**Agentes:** `solver-engineer` (Opus, gerador e desempenho) → `designer-regras` (Opus, curva e
+recompensa em `docs/INFINITO.md`) → `test-writer` (Sonnet) → `dev-gdscript` (Sonnet, tela e
+perfil) → `/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P25 (perfil v3 → v4)
+
+### Objetivo
+Conteúdo que não acaba: 300 fases geradas no computador por semente, com a dificuldade
+subindo aos poucos, jogadas em sequência no celular sem gerar nada no aparelho.
+
+### Tarefas
+1. `tools/generate_infinite.gd -- <semente> <n>` grava `data/infinite/bloco_<semente>.json`
+   no formato das fases do `level_loader` (ids `inf-0001`…). A mesma semente dá o arquivo
+   idêntico byte a byte. Reaproveitar o gerador do P18 e o validador.
+2. Curva (fixada em `docs/INFINITO.md`): a cada faixa de 25 fases sobe uma coisa: invasores
+   (2 → 6), mão (1 → 4), menos folga de `par`, terrenos e invasores especiais na ordem dos
+   capítulos (Mata → Rio → Interior). Sempre de 1 a 3 soluções em Poder 1 (regra 10). Mão de
+   4 só depois da fase 150. **Sem ET** (pendências 1 e 2 do P22) e sem chefes.
+3. **Desempenho.** Mãos de 4 com Mãe-de-Ouro, Mula, Cobra ou Lobisomem já tiveram casos de
+   5 a 50 s (STATUS P11, P15, P16 (b)). O solver-engineer mede o tempo de cada fase, descarta
+   mãos acima de 5 s no `solve` completo (com a contagem no relatório), registra o teto em
+   `docs/DECISOES.md` e anota no STATUS o tempo total de geração. Gera no PC, nunca no celular.
+4. Sem repetir mapa + mão dentro do bloco, nem fases da campanha ou do Desafio do Dia (hash).
+5. Perfil **v4**: seção `[infinito]` (`semente`, `atual`, `melhor`, estrelas por id),
+   migração v3 → v4 silenciosa.
+6. Tela `Modo Infinito` (botão na tela inicial): "Infinito · Fase N", jogar a próxima,
+   voltar; depois de perder, "Tentar de novo". Dica como na campanha. Recompensa e liberação:
+   o designer decide (propostas: 5 moedas por fase nova vencida, sem fragmentos; abre depois
+   de vencer o Capítulo 1).
+7. `bash tools/godot.sh validate` cobre `data/infinite/`. Se o gate ficar mais de 60 s mais
+   lento, criar subcomando próprio e registrar.
+
+### Testes exigidos (≥ 13)
+mesma semente 2× = mesmo arquivo; sementes diferentes = blocos diferentes; 300 fases com ids
+em sequência; toda fase passa no validador (1 a 3 soluções em Poder 1); curva sem queda (média
+de invasores e de mão por faixa de 25); mão de 4 só depois da 150; nenhum ET; sem repetição
+no bloco nem com campanha e desafio; `solve` ≤ 5 s numa amostra fixa de 20 fases do bloco;
+migração v3 → v4; vencer grava `atual`; fechar e abrir volta na mesma fase; a tela abre e
+volta sem erro.
+
+### Pronto quando
+- [ ] `data/infinite/` com o bloco de 300; tempo de geração e pior `solve` anotados no STATUS
+- [ ] `GATE: OK` (tempo do gate anotado); playtest de 10 fases do bloco; revisor `APROVADO`
+
+---
+
+## P27 — Telemetria local
+
+**Agentes:** `designer-regras` (Opus, lista exata de campos e formato em `docs/TESTE_HUMANO.md`)
+→ `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` → `revisor` (Opus) →
+`doc-keeper` (Haiku)
+**Depende de:** P25
+
+### Objetivo
+Medir no aparelho o que o teste com pessoas precisa e exportar em texto. Sem rede e sem
+dado pessoal.
+
+### Tarefas
+1. `scripts/ui/telemetry.gd` (interface, não regra) grava em `user://telemetria.cfg`, arquivo
+   separado do perfil (apagar a telemetria não mexe no progresso). Campos: número da sessão
+   e data (AAAA-MM-DD); segundos até o primeiro RESOLVER da sessão; por fase: id, tentativas,
+   derrotas, vitória, melhores estrelas, segundos na fase, dicas usadas; se voltou a uma fase
+   vencida e subiu estrelas; total de dicas. Tempo pelo relógio só na interface, com relógio
+   injetável para teste.
+2. Ganchos: abrir fase, RESOLVER, resultado, dica (P25), "Tentar de novo", sair da fase.
+   Desafio do Dia e Modo Infinito entram com o id próprio (`2027-…`, `inf-…`).
+3. Ajustes: `Registrar dados do teste: ligado/desligado` (padrão ligado; nada sai do
+   aparelho), `Exportar dados do teste` (copia o texto com `DisplayServer.clipboard_set` e
+   mostra na tela) e `Apagar dados do teste` (com confirmação).
+4. Formato do texto exportado fixo (o designer define), cobrindo a tabela "O que anotar de
+   cada pessoa" do plano: tempo até o primeiro Resolver, onde travou (fase com mais derrotas),
+   fases jogadas, repetiu por estrelas, dicas usadas.
+5. Proibido: nome, e-mail, `OS.get_unique_id`, modelo do aparelho, localização e qualquer rede.
+
+### Testes exigidos (≥ 11)
+tempo até o primeiro RESOLVER gravado uma vez por sessão (relógio falso); derrotas somam por
+fase; vitória e estrelas; repetição por estrelas detectada; dica soma; desligado não grava;
+apagar zera e não mexe no perfil; texto exportado exato (snapshot com relógio falso); arquivo
+corrompido recomeça sem travar; Desafio e Infinito com ids próprios; varredura sem
+`OS.get_unique_id` e sem rede.
+
+### Pronto quando
+- [ ] Texto exportado cobre a tabela do plano; `docs/TESTE_HUMANO.md` explica como exportar
+- [ ] `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P28 — Clareza
+
+**Agentes:** `designer-regras` (Opus, cartões e regra da chave de estrelas) → `solver-engineer`
+(Opus, só o pool de 9 guardiões do Desafio e do Infinito) → `test-writer` (Sonnet) →
+`dev-gdscript` (Sonnet) → `/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) →
+`doc-keeper` (Haiku)
+**Depende de:** P23, P26
+
+### Objetivo
+Cada guardião se explica numa frase; estrelas podem virar chave de capítulo; dá para gerar
+uma versão de lançamento com 2 capítulos e 9 guardiões.
+
+### Tarefas
+1. **Cartão de uma frase.** O designer escreve em `docs/CARTOES.md` uma frase por guardião
+   (13; até 70 caracteres; começa pelo nome; ex.: "Caramelo: late em linha reta e empurra
+   todo mundo 1 casa."), conferida contra a RULES. Se a regra não cabe numa frase, ele
+   anota a simplificação sugerida, sem mudar regra agora. O dev copia para
+   `data/cartoes.json` (texto de interface, fora de `scripts/data/`). O cartão aparece ao
+   selecionar o guardião na mão, ao tocar num guardião posicionado (sem mudar o que o toque
+   já faz) e na tela Guardiões.
+2. **Estrelas como chave.** Número mínimo de estrelas do capítulo anterior para abrir cada
+   capítulo, configurável em dados (ex.: `data/capitulos.json`). **Padrão 0 = progressão de
+   hoje**, até decisão do Marco depois do teste com pessoas. O designer escreve a regra em
+   `docs/PROGRESSAO.md`: o capítulo abre ao vencer a última fase do anterior **e** ter o
+   mínimo de estrelas; capítulo já aberto no perfil nunca tranca de novo; a tela de
+   capítulos mostra `★ 12/40 para abrir`.
+3. **Opção de build `launch_chapters`.** Configuração `caramelo/launch_chapters` (bool,
+   padrão falso) em `project.godot`, ligada também pela feature tag `lancamento` da
+   exportação, lida num lugar só. Ligada:
+   - cap3 e o ET somem dos capítulos, da lista de fases e do playtest `all`; o sandbox
+     continua só no debug;
+   - Mula, Lobisomem e Mãe-de-Ouro somem da tela Guardiões, dos desbloqueios e das mensagens
+     de recompensa (vencer o cap2 não promete nada do Interior);
+   - Desafio do Dia e Modo Infinito usam só os 9 guardiões (Caramelo, Saci, Iara, Curupira,
+     Batatão, Boitatá, Cobra, Boto, Galafuz) e os terrenos e invasores dos caps. 0–2. Hoje a
+     mão do Desafio é sorteada entre os 12, então o solver-engineer gera um arquivo à parte
+     com esse grupo (ex.: `data/daily/<ano>_lancamento.json` e
+     `data/infinite/bloco_<semente>_lancamento.json`). O build normal não muda.
+
+### Testes exigidos (≥ 13)
+13 cartões, todos até 70 caracteres e começando pelo nome; selecionar na mão mostra o cartão;
+tocar num guardião posicionado mostra o cartão sem mudar casa nem direção; mínimo 0 dá a
+mesma sequência liberada de hoje (regressão); com mínimo 10, vencer a última fase sem 10★ não
+abre e com 10★ abre; capítulo já aberto continua aberto se o mínimo subir; `launch_chapters`
+falso = tudo igual; ligado: cap3 e ET somem de capítulos, Guardiões, desbloqueios e playtest;
+Desafio e Infinito do lançamento só com os 9 guardiões; arquivos do lançamento passam no
+validador; vencer o cap2 com a opção ligada não anuncia guardião do Interior.
+
+### Pronto quando
+- [ ] `docs/CARTOES.md` e a regra da chave em `docs/PROGRESSAO.md` escritos pelo designer
+- [ ] `GATE: OK`; playtest `all` com `launch_chapters` desligado e ligado; revisor `APROVADO`
+
+---
+
+## P29 — Integração da arte e do som na interface
+
+**Agentes:** `diretor-arte` (Sonnet, confere o kit e as capturas) → `test-writer` (Sonnet) →
+`dev-gdscript` (Sonnet) → `/gate-validacao` → `qa-runner` (Haiku, capturas nos dois modos) →
+`revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P24, P28 · kit de interface gerado e aprovado pelo `/gerar-arte` (onda 2 do
+`docs/MIGRACAO_ARTE.md`, fora da fila) · **Pré-condição:** escopo de arte na interface liberado
+
+### Objetivo
+Tela inicial e interface no estilo v3, sem tocar no tabuleiro, com volta automática para a
+interface atual se faltar arte.
+
+### Tarefas
+1. **Tela inicial nova**, usando `art/referencias/Menu inicial de login.png` **só como
+   layout** (sem campos de login: não há conta, ver P30): logo, `Jogar`, `Desafio do Dia`,
+   `Modo Infinito`, `Guardiões`, `Configurações`, `Sobre o jogo`, `Sair`.
+   - `Configurações` abre a tela hoje chamada Ajustes. Um nome só no jogo (proposta:
+     "Configurações" no botão e no título); atualizar o teste de navegação sem afrouxar.
+   - `Sobre o jogo`: nome, versão (de `project.godot`), créditos provisórios.
+   - `Sair`: fecha o jogo; escondido em iOS e web (`OS.has_feature`).
+2. **Catálogo de arte** `data/arte.json` + `scripts/ui/art_catalog.gd`, como o P-ARTE de
+   `docs/MIGRACAO_ARTE.md` §5.1, mas só com o pacote `ui`: itens `ui_*` e `icone_*` do
+   `art/manifesto.json`, o fundo do menu e a moldura. **Pacote inteiro ou nada:** se faltar
+   um arquivo do pacote, a interface inteira volta à atual (MIGRACAO §5: nunca misturar estilos).
+3. `scripts/ui/ui_kit.gd`: `StyleBoxTexture` 9-slice para botões (primário, pressionado,
+   secundário, perigo, redondo), painel, barra da mão, slot, selo de ordem, estrelas e
+   cadeado; ícones nos botões (dica, configurações, som, música, voltar, fechar,
+   compartilhar, calendário, check, tentar de novo, velocidade). `icone_video_anuncio` só
+   aparece se o P25 mostrar o botão de anúncio; `icone_loja` não é usado (loja fora do escopo).
+   O ícone de som da tela inicial liga e desliga o mudo do P24.
+4. Ícone do app: `icone_app_v3` (variação escolhida pelo Marco) em `project.godot`
+   (`application/config/icon`). Sem escolha registrada, fica o ícone atual.
+5. Ajuste `Arte: ligada/desligada` (padrão ligada quando o pacote está completo).
+6. Tabuleiro (tiles, personagens, efeitos) fica **fora** deste prompt: entra pelo P-ARTE,
+   capítulo a capítulo.
+
+### Testes exigidos (≥ 11)
+catálogo válido (todo arquivo existe; ids batem com o manifesto); um arquivo do pacote
+faltando = interface atual inteira; arte desligada = mesmas telas de hoje; tela inicial com os
+8 botões na ordem; `Sair` escondido com feature iOS ou web; `Sobre o jogo` mostra a versão;
+navegação abre e volta de cada tela nos dois modos; botões com textura com alvo ≥ 72 px;
+ícone do app definido e o arquivo existe; `icone_loja` não referenciado; ícone de som alterna o mudo.
+
+### Pronto quando
+- [ ] `GATE: OK`; playtest `all` em 720×1280 e 1080×2400 com arte ligada e desligada
+- [ ] `diretor-arte` aprova as capturas (contraste do texto ≥ 4,5:1); revisor `APROVADO`
+
+---
+
+## P30 — Conta de verdade (só design, sem código)
+
+**Agentes:** `designer-regras` (Opus) → `revisor` (Opus, leitura) → `doc-keeper` (Haiku)
+**Depende de:** P25, P27
+
+### Objetivo
+Decidir como seria uma conta com progresso na nuvem, antes de qualquer código. Não implementar.
+
+### Tarefas
+1. Escrever `docs/CONTA.md`:
+   - provedores (comparar ao menos 3, como Firebase Auth, Supabase Auth e Google Play Games /
+     Game Center): custo, suporte no Godot 4.7, funcionamento offline, dados que coletam;
+   - e-mail e senha × login social × jogar sem conta (padrão);
+   - nuvem do progresso: o que sobe (perfil sem a telemetria), como resolver conflito entre
+     dois aparelhos (nunca perder estrela, moeda ou desbloqueio), migração do perfil local;
+   - **offline-first:** o jogo funciona 100% sem rede e sincroniza quando houver;
+   - LGPD e ECA Digital: idade, consentimento dos responsáveis, mínimo de dados, apagar
+     conta e dados, publicidade para menores (ligação com o `AdProvider` do P25);
+   - recomendação em uma linha.
+2. Perguntas em aberto para o Marco e para o advogado em `docs/BLOQUEIOS.md`, numa seção
+   "Conta — perguntas em aberto" (NÃO bloqueante do gate). Decisões provisórias em `docs/DECISOES.md`.
+3. Nada de SDK, chave, conta criada em serviço externo ou arquivo fora de `docs/`.
+
+### Casos que o desenho precisa responder (≥ 8)
+30 dias sem rede; troca de celular; dois aparelhos com progresso diferente; jogador menor de
+16 anos; pedido para apagar a conta; perfil antigo sem conta; primeiro uso sem rede; provedor
+fora do ar.
+
+### Pronto quando
+- [ ] `docs/CONTA.md` com recomendação e plano offline-first; perguntas em `docs/BLOQUEIOS.md`
+- [ ] Nenhum arquivo fora de `docs/` alterado; revisor `APROVADO`
+
+---
+
+## P31 — Rebalancear o Capítulo 1
+
+**Agentes:** `level-designer` (Sonnet) → `solver-engineer` (Opus, só se o gerador ou a margem
+travar) → `/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P27 · teste com pessoas feito (fora da fila), com os dados exportados
+
+### Objetivo
+Fases curtas no começo: meta de menos de 60 s por fase e mão de 1 ou 2 guardiões nas
+primeiras 15 fases do Capítulo 1 (c1-01 a c1-15). Hoje c1-09, c1-12 e c1-15 têm mão de 3.
+
+### Tarefas
+1. Refazer c1-09, c1-12 e c1-15 com mão de 1 ou 2, e as fases que a telemetria do teste
+   apontar (mais derrotas ou mais de 60 s), mantendo ids e nomes.
+2. Manter a ordem das ideias do capítulo: no máximo uma ideia nova a cada 5 fases, sempre
+   numa fase-tutorial só com aquele guardião. Os desafios de mão 3 que saírem vão para c1-16
+   a c1-20; o capítulo continua com 20 fases.
+3. Atualizar `docs/capitulos/cap1.md`, regenerar `meta` e `data/hint_examples.json`, e
+   registrar em `docs/DECISOES.md` as fases trocadas e o hash novo (estrelas já gravadas no
+   perfil continuam, porque os ids não mudam).
+4. Se os dados do teste pedirem o mesmo nos caps. 0 e 2, só anotar no STATUS (prompt à parte).
+
+### Testes exigidos
+- `bash tools/godot.sh validate`: todas as fases passam (1 a 3 soluções em Poder 1, margem, regra 10.6).
+- Teste novo: c1-01 a c1-15 com mão ≤ 2 e `par` ≤ mão.
+- Requisitos de cada fase-tutorial do `cap1.md` continuam valendo.
+- `data/hint_examples.json` cobre todas as fases.
+- Playtest `cap1` 20/20; goldens do cap0 inalterados.
+
+### Pronto quando
+- [ ] `GATE: OK`; playtest `cap1` 20/20; DECISOES com as fases trocadas; revisor `APROVADO`
