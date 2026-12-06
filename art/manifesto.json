@@ -593,8 +593,15 @@
         "art/raw/saci_base_v3_r3/editImage-0db19470-v3.png",
         "art/raw/saci_base_v3_r3/editImage-0db19470-v4.png"
       ],
-      "credito_gasto": 6,
-      "nota_execucao": "[arte-runner 2026-12-06] Regerado (r2) com o prompt corrigido (uma perna só, sem 3/4, reforço no fim). Pasta art/raw/saci_base_v3_r2/ (antiga saci_base_v3/ mantida). Gasto real 2 créditos. Aguarda escolha do Marco."
+      "credito_gasto": 8,
+      "nota_execucao": "[arte-runner 2026-12-06] Regerado (r2) com o prompt corrigido (uma perna só, sem 3/4, reforço no fim). Pasta art/raw/saci_base_v3_r2/ (antiga saci_base_v3/ mantida). Gasto real 2 créditos. Aguarda escolha do Marco.",
+      "arquivos_variantes": [
+        "art/raw/saci_base_v3_r4/editImage-3cf400c7-v1.png",
+        "art/raw/saci_base_v3_r4/editImage-3cf400c7-v2.png",
+        "art/raw/saci_base_v3_r4/editImage-3cf400c7-v3.png",
+        "art/raw/saci_base_v3_r4/editImage-3cf400c7-v4.png"
+      ],
+      "nota_reprovacao_r4": "[Marco 2026-12-06] r4 (pose de salto dentro do redemoinho) REPROVADA: apareceram 2 pernas; o Saci tem uma só. Saci segue `gerado`, sem aprovação. Opção em estudo: r3-v3 (uma perna) + fx_redemoinho como camada separada."
     },
     {
       "id": "saci_parado_v3",
@@ -1281,7 +1288,7 @@
       "destino": "assets/sprites/turista/turista_base_v3.png",
       "art_style": "Hand-Painted",
       "nota": "[diretor-arte 2026-12-06] Onda 1: prompt conferido (prefixo v3 + descrição do guia, sem palavras proibidas). Comando final: image create com --art-style Hand-Painted (generate-with-style só se destoar do Caramelo v3). 4 variações; o Marco escolhe UMA. [diretor-arte/runner 2026-12-06] Perfil lateral estrito: frase de perfil acrescentada ao prompt antes da geracao (a Iara saiu de 3/4 na primeira tentativa). Atencao: o texto original ainda diz face turned three-quarter; mantido por ser fora do escopo do ajuste. [diretor-arte 2026-12-06 REVISAO] Perfil lateral estrito OK nas 4, estilo consistente com o Caramelo v3. Porem NENHUMA tem o pau de selfie (item que da nome ao invasor) nem o protetor solar no nariz, e as maos ficam caidas. Prompt corrigido no campo prompt (pau de selfie com braco esticado a frente, listra de protetor, sem 3/4). Fallback caso o Marco aceite sem o pau: v3 (sorriso grande, pochete, chinelo, mais comico).",
-      "status": "refazer",
+      "status": "aprovado",
       "variacao_fallback": "art/raw/turista_base_v3/turista_base_v3-v3.png",
       "credito_estimado": 2,
       "arquivos": [
@@ -1290,7 +1297,20 @@
         "art/raw/turista_base_v3/turista_base_v3-v3.png",
         "art/raw/turista_base_v3/turista_base_v3-v4.png"
       ],
-      "credito_gasto": 2
+      "credito_gasto": 4,
+      "variacoes_aprovadas": [
+        "assets/sprites/turista/turista_base_v3_v1.png",
+        "assets/sprites/turista/turista_base_v3_v2.png",
+        "assets/sprites/turista/turista_base_v3_v3.png",
+        "assets/sprites/turista/turista_base_v3_v4.png",
+        "assets/sprites/turista/turista_base_v3_moreno_v1.png",
+        "assets/sprites/turista/turista_base_v3_moreno_v2.png"
+      ],
+      "nota_aprovacao": "[Marco 2026-12-06] Aprovado: as 4 variações, para variedade (cabelo/roupa/tom de pele depois) | [Marco 2026-12-06] Variante MORENA aprovada (2); variante negra DESCARTADA.",
+      "arquivos_variantes": [
+        "art/raw/turista_base_v3_moreno/editImage-70613675-v1.png",
+        "art/raw/turista_base_v3_moreno/editImage-70613675-v2.png"
+      ]
     },
     {
       "id": "turista_parado_v3",
@@ -1409,7 +1429,7 @@
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, organic hand-inked dark sepia outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, subtle watercolor texture inside the color fills, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, feet on a level ground line, transparent background, no text, game sprite, a comic bulky bearded lumberjack in a red plaid shirt and a worn cap, holding an oversized toy chainsaw in front of him, sheepish apologetic face turned three-quarter toward the viewer, clumsy and harmless, neutral standing pose Strict side profile view facing right: side profile, body and head turned to the right, one eye visible, full body, transparent background.",
       "destino": "assets/sprites/lenhador/lenhador_base_v3.png",
       "nota": "[diretor-arte 2026-12-06] Onda 1: prompt reescrito com prefixo v3 + descrição fixa (ESTILO 6). 4 variações; o Marco escolhe UMA. Motosserra de brinquedo, sem violência. [diretor-arte/runner 2026-12-06] Perfil lateral estrito: frase de perfil acrescentada ao prompt antes da geracao (a Iara saiu de 3/4 na primeira tentativa). Atencao: o texto original ainda diz face turned three-quarter; mantido por ser fora do escopo do ajuste. [diretor-arte 2026-12-06 REVISAO] Perfil OK nas 4; v2 e v4 destoam (camuflagem lamacenta, motosserra turquesa/preta, botas pretas). v1 e a melhor: cara de foi mal (sobrancelha), camisa xadrez, boné, motosserra de brinquedo amarela e vermelha, contorno firme. Fallback v3. Para regerar, trocar o trecho 3/4 por: head in strict side profile facing right.",
-      "status": "gerado",
+      "status": "aprovado",
       "variacao_recomendada": "art/raw/lenhador_base_v3/lenhador_base_v3-v1.png",
       "variacao_fallback": "art/raw/lenhador_base_v3/lenhador_base_v3-v3.png",
       "credito_estimado": 2,
@@ -1419,7 +1439,13 @@
         "art/raw/lenhador_base_v3/lenhador_base_v3-v3.png",
         "art/raw/lenhador_base_v3/lenhador_base_v3-v4.png"
       ],
-      "credito_gasto": 2
+      "credito_gasto": 2,
+      "variacoes_aprovadas": [
+        "assets/sprites/lenhador/lenhador_base_v3_v2.png",
+        "assets/sprites/lenhador/lenhador_base_v3_v3.png",
+        "assets/sprites/lenhador/lenhador_base_v3_v4.png"
+      ],
+      "nota_aprovacao": "[Marco 2026-12-06] Aprovado: v2,v3,v4 (v1 fora)"
     },
     {
       "id": "lenhador_parado_v3",
@@ -1519,7 +1545,7 @@
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, organic hand-inked dark sepia outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, subtle watercolor texture inside the color fills, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, feet on a level ground line, transparent background, no text, game sprite, a comic thin man in a tight concrete-grey suit with a loose tie, thin mustache, a briefcase of documents in one hand, a rolled map under the other arm, fake smile, slightly sly look turned three-quarter toward the viewer, funny and harmless, neutral standing pose Strict side profile view facing right: side profile, body and head turned to the right, one eye visible, full body, transparent background.",
       "destino": "assets/sprites/grileiro/grileiro_base_v3.png",
       "nota": "[diretor-arte 2026-12-06] Onda 1: prompt reescrito com prefixo v3 + descrição fixa (ESTILO 6). 4 variações; o Marco escolhe UMA. Sem marca nem texto nos documentos. [diretor-arte/runner 2026-12-06] Perfil lateral estrito: frase de perfil acrescentada ao prompt antes da geracao (a Iara saiu de 3/4 na primeira tentativa). Atencao: o texto original ainda diz face turned three-quarter; mantido por ser fora do escopo do ajuste. [diretor-arte 2026-12-06 REVISAO] Perfil OK nas 4. Fiel ao guia (terno cinza, bigode fino, pasta, mapa enrolado). v1 recomendada: terno cinza-concreto, gravata vinho, mapa enrolado bem legivel, sorriso falso. v2 segura o mapa na mao (mapa colorido com desenho), v3 gravata verde (cor de natureza, contra a regra de cores de invasor). Risco: figura alta e estreita (~1:2) fica pequena no quadro 240x208; avaliar no teste de 96 px. Para regerar, trocar o 3/4 por: head in strict side profile facing right.",
-      "status": "gerado",
+      "status": "aprovado",
       "variacao_recomendada": "art/raw/grileiro_base_v3/grileiro_base_v3-v1.png",
       "variacao_fallback": "art/raw/grileiro_base_v3/grileiro_base_v3-v4.png",
       "credito_estimado": 2,
@@ -1529,7 +1555,20 @@
         "art/raw/grileiro_base_v3/grileiro_base_v3-v3.png",
         "art/raw/grileiro_base_v3/grileiro_base_v3-v4.png"
       ],
-      "credito_gasto": 2
+      "credito_gasto": 4,
+      "variacoes_aprovadas": [
+        "assets/sprites/grileiro/grileiro_base_v3_v1.png",
+        "assets/sprites/grileiro/grileiro_base_v3_v2.png",
+        "assets/sprites/grileiro/grileiro_base_v3_v3.png",
+        "assets/sprites/grileiro/grileiro_base_v3_v4.png",
+        "assets/sprites/grileiro/grileiro_base_v3_moreno_v1.png",
+        "assets/sprites/grileiro/grileiro_base_v3_moreno_v2.png"
+      ],
+      "nota_aprovacao": "[Marco 2026-12-06] Aprovado: as 4 variações, para variedade | [Marco 2026-12-06] Variante MORENA aprovada (2); variante negra DESCARTADA.",
+      "arquivos_variantes": [
+        "art/raw/grileiro_base_v3_moreno/editImage-cad14012-v1.png",
+        "art/raw/grileiro_base_v3_moreno/editImage-cad14012-v2.png"
+      ]
     },
     {
       "id": "grileiro_parado_v3",
@@ -1629,7 +1668,7 @@
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, organic hand-inked dark sepia outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, subtle watercolor texture inside the color fills, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, feet on a level ground line, transparent background, no text, game sprite, a comic yellow bulldozer tractor seen from the side, front headlight like a grumpy angry eye, grille of blunt teeth at the front, mud on the tracks, black smoke puffing from the exhaust pipe, grumpy but funny and not scary, no logos, neutral parked pose Strict side profile view facing right: side profile, body and head turned to the right, one eye visible, full body, transparent background.",
       "destino": "assets/sprites/trator/trator_base_v3.png",
       "nota": "[diretor-arte 2026-12-06] Onda 1: prompt reescrito com prefixo v3 + descrição fixa (ESTILO 6), sem marca real. 4 variações; o Marco escolhe UMA. [diretor-arte/runner 2026-12-06] Perfil lateral estrito: frase de perfil acrescentada ao prompt antes da geracao (a Iara saiu de 3/4 na primeira tentativa). Atencao: o texto original ainda diz face turned three-quarter; mantido por ser fora do escopo do ajuste. [diretor-arte 2026-12-06 REVISAO] Aqui o 3/4 vazou: v1 e v2 saíram em 3/4 (frente-lado); v3 e v4 em perfil estrito. Nenhuma de perfil tem o farol de olho bravo nem a grade de dentes (so a v1, em 3/4, tem o olho bravo). Recomendada v4 (perfil, contorno firme, fumaca). Sugestao: image edit sobre a v4 acrescentando olho bravo no farol e grade de dentes, ou aceitar como esta. Para regerar, trocar o trecho por: seen from the side, exact side view facing right, headlight on the front with an angry eyebrow and a round eye.",
-      "status": "gerado",
+      "status": "aprovado",
       "variacao_recomendada": "art/raw/trator_base_v3/trator_base_v3-v4.png",
       "variacao_fallback": "art/raw/trator_base_v3/trator_base_v3-v3.png",
       "credito_estimado": 2,
@@ -1639,7 +1678,13 @@
         "art/raw/trator_base_v3/trator_base_v3-v3.png",
         "art/raw/trator_base_v3/trator_base_v3-v4.png"
       ],
-      "credito_gasto": 2
+      "credito_gasto": 2,
+      "variacoes_aprovadas": [
+        "assets/sprites/trator/trator_base_v3_v2.png",
+        "assets/sprites/trator/trator_base_v3_v3.png",
+        "assets/sprites/trator/trator_base_v3_v4.png"
+      ],
+      "nota_aprovacao": "[Marco 2026-12-06] Aprovado: v2,v3,v4 (v1 fora)"
     },
     {
       "id": "trator_parado_v3",
@@ -2161,7 +2206,7 @@
       "imagem_estilo": "art/referencias/estilo_v3_ui.png",
       "art_style": "Hand-Painted",
       "nota": "[diretor-arte 2026-12-06] Onda 1: prompt conferido contra o prefixo ui v3 e a moldura da tela de referência aprovada (tronco, raízes e cipós, ornamento só nos cantos, centro vazio). 3 variações; o Marco escolhe UMA. Peça de UI: 9-slice, validar lados retos esticáveis. [runner 2026-12-06] tipo_imagem do lote (ui) mapeado para --image-type ui_asset (valor aceito pelo CLI).",
-      "status": "gerado",
+      "status": "aprovado",
       "variacao_recomendada": "art/raw/moldura_tabuleiro_v3/moldura_tabuleiro_v3-v1.png",
       "nota_revisao": "[diretor-arte 2026-12-06] v1: tronco com raizes, folhas e flores so nos cantos, lados quase retos (melhor para 9-slice). v2: tabuas retas, flores grandes e rosa (destoa da paleta natural). v3: cipo enrolado ao longo dos lados (ornamento fora dos cantos, deforma no 9-slice). Conferir alfa do centro e da borda externa.",
       "credito_estimado": 1.5,
@@ -2170,7 +2215,13 @@
         "art/raw/moldura_tabuleiro_v3/moldura_tabuleiro_v3-v2.png",
         "art/raw/moldura_tabuleiro_v3/moldura_tabuleiro_v3-v3.png"
       ],
-      "credito_gasto": 1.5
+      "credito_gasto": 1.5,
+      "variacoes_aprovadas": [
+        "assets/ui/moldura/moldura_tabuleiro_v3_v1.png",
+        "assets/ui/moldura/moldura_tabuleiro_v3_v2.png",
+        "assets/ui/moldura/moldura_tabuleiro_v3_v3.png"
+      ],
+      "nota_aprovacao": "[Marco 2026-12-06] Aprovado: as 3 variações, para variedade"
     },
     {
       "id": "fundo_cap1",
@@ -2308,7 +2359,7 @@
       "n": 2,
       "prompt": "hand-drawn 2D animation effect, traditional cel animation effect design, clean organic flowing shapes, two-tone cel shading with a soft highlight, a few small glowing particles, transparent background, abstract effect with no face and no eyes, no text, no letters, three curved sound wave arcs growing in size and pointing to the right, warm golden-yellow and cream, a few small dust specks, no onomatopoeia words",
       "destino": "assets/fx/latido/latido_base_v3.png",
-      "status": "gerado",
+      "status": "aprovado",
       "variacao_recomendada": "art/raw/fx_latido_base_v3/fx_latido_base_v3-v2.png",
       "nota_revisao": "[diretor-arte 2026-12-06] Sem texto, sem rosto, arcos abrindo para a direita. v2: 5 arcos, contorno marrom mais firme, rastro de luz saindo do focinho (a neblina da esquerda encosta na borda: recortar). v1: 3 arcos, contorno fino, menos legivel a 96 px.",
       "credito_estimado": 1,
@@ -2316,7 +2367,11 @@
         "art/raw/fx_latido_base_v3/fx_latido_base_v3-v1.png",
         "art/raw/fx_latido_base_v3/fx_latido_base_v3-v2.png"
       ],
-      "credito_gasto": 1
+      "credito_gasto": 1,
+      "variacoes_aprovadas": [
+        "assets/fx/latido/latido_base_v3_v2.png"
+      ],
+      "nota_aprovacao": "[Marco 2026-12-06] Aprovado: v2"
     },
     {
       "id": "fx_latido_v3",
@@ -2365,7 +2420,7 @@
       "n": 2,
       "prompt": "hand-drawn 2D animation effect, traditional cel animation effect design, clean organic flowing shapes, two-tone cel shading with a soft highlight, a few small glowing particles, transparent background, abstract effect with no face and no eyes, no text, no letters, a water splash crown rising with round droplets, turquoise water with pale foam-blue highlights",
       "destino": "assets/fx/splash/splash_base_v3.png",
-      "status": "gerado",
+      "status": "aprovado",
       "variacao_recomendada": "art/raw/fx_splash_base_v3/fx_splash_base_v3-v1.png",
       "nota_revisao": "[diretor-arte 2026-12-06] v1: coroa simétrica de respingo com gotas, le-se como splash e e boa para animar. v2: onda assimetrica, parece onda do mar. Em ambas o contorno e fraco (pintura de guache, sem linha sepia): aceitavel em efeito, avisar o Marco.",
       "credito_estimado": 1,
@@ -2373,7 +2428,12 @@
         "art/raw/fx_splash_base_v3/fx_splash_base_v3-v1.png",
         "art/raw/fx_splash_base_v3/fx_splash_base_v3-v2.png"
       ],
-      "credito_gasto": 1
+      "credito_gasto": 1,
+      "variacoes_aprovadas": [
+        "assets/fx/splash/splash_base_v3_v1.png",
+        "assets/fx/splash/splash_base_v3_v2.png"
+      ],
+      "nota_aprovacao": "[Marco 2026-12-06] Aprovado: as 2"
     },
     {
       "id": "fx_splash_v3",
@@ -2423,7 +2483,7 @@
       "prompt": "hand-drawn 2D animation effect, traditional cel animation effect design, clean organic flowing shapes, two-tone cel shading with a soft highlight, a few small glowing particles, transparent background, abstract effect with no face and no eyes, no text, no letters, a column of rising water bubbles of a few sizes, turquoise and pale foam-blue, a small ripple ring at the bottom",
       "destino": "assets/fx/afogar/afogar_base_v3.png",
       "nota": "[diretor-arte 2026-12-05] Efeito parado + tween no Godot (modo enxuto).",
-      "status": "gerado",
+      "status": "aprovado",
       "variacao_recomendada": "art/raw/fx_afogar_base_v3/fx_afogar_base_v3-v2.png",
       "nota_revisao": "[diretor-arte 2026-12-06] v2: bolhas separadas subindo + anel de ondulacao na base, le-se como afogar e permite tween. v1: coluna unica que parece geleia/lesma. Contorno quase inexistente (aceitavel em bolha).",
       "credito_estimado": 1,
@@ -2431,7 +2491,12 @@
         "art/raw/fx_afogar_base_v3/fx_afogar_base_v3-v1.png",
         "art/raw/fx_afogar_base_v3/fx_afogar_base_v3-v2.png"
       ],
-      "credito_gasto": 1
+      "credito_gasto": 1,
+      "variacoes_aprovadas": [
+        "assets/fx/afogar/afogar_base_v3_v1.png",
+        "assets/fx/afogar/afogar_base_v3_v2.png"
+      ],
+      "nota_aprovacao": "[Marco 2026-12-06] Aprovado: as 2"
     },
     {
       "id": "fx_afogar",
@@ -2463,7 +2528,7 @@
       "prompt": "hand-drawn 2D animation effect, traditional cel animation effect design, clean organic flowing shapes, two-tone cel shading with a soft highlight, a few small glowing particles, transparent background, abstract effect with no face and no eyes, no text, no letters, a comic impact burst of pointed rays in warm yellow and cream with a few small sparks, centered, nothing that resembles letters",
       "destino": "assets/fx/impacto/impacto_bateu_base_v3.png",
       "nota": "[diretor-arte 2026-12-06] Onda 1: prefixo efeito v3 (tirado 'cute chibi / expressive big eyes', que faz o modelo desenhar rosto). Imagem parada + tween no Godot.",
-      "status": "gerado",
+      "status": "aprovado",
       "variacao_recomendada": "art/raw/fx_impacto_bateu_base_v3/fx_impacto_bateu_base_v3-v2.png",
       "nota_revisao": "[diretor-arte 2026-12-06] v2: explosao irregular, com contorno marrom, le-se como pancada. v1: simetrica com bola central brilhante, parece um sol (confunde com ouro/estrela ganha).",
       "credito_estimado": 1,
@@ -2471,7 +2536,11 @@
         "art/raw/fx_impacto_bateu_base_v3/fx_impacto_bateu_base_v3-v1.png",
         "art/raw/fx_impacto_bateu_base_v3/fx_impacto_bateu_base_v3-v2.png"
       ],
-      "credito_gasto": 1
+      "credito_gasto": 1,
+      "variacoes_aprovadas": [
+        "assets/fx/impacto/impacto_bateu_base_v3_v2.png"
+      ],
+      "nota_aprovacao": "[Marco 2026-12-06] Aprovado: v2"
     },
     {
       "id": "fx_impacto_bateu",
@@ -2503,7 +2572,7 @@
       "prompt": "hand-drawn 2D animation effect, traditional cel animation effect design, clean organic flowing shapes, two-tone cel shading with a soft highlight, a few small glowing particles, transparent background, abstract effect with no face and no eyes, no text, no letters, a ring of five small five-pointed golden-yellow stars evenly spaced in a shallow oval halo seen slightly from the side, to be placed over a head, plain empty center",
       "destino": "assets/fx/tonto/tonto_base_v3.png",
       "nota": "[diretor-arte 2026-12-06] Onda 1: prefixo efeito v3. Imagem parada; o Godot gira por tween.",
-      "status": "gerado",
+      "status": "aprovado",
       "variacao_recomendada": "art/raw/fx_tonto_base_v3/fx_tonto_base_v3-v1.png",
       "nota_revisao": "[diretor-arte 2026-12-06] v1: elipse rasa e larga com 5 estrelas, ideal para ficar sobre a cabeca e girar por tween. v2: anel muito inclinado e grosso, fica pesado. Estrelas de v1 tem volume 3D leve (aceitavel).",
       "credito_estimado": 1,
@@ -2511,7 +2580,11 @@
         "art/raw/fx_tonto_base_v3/fx_tonto_base_v3-v1.png",
         "art/raw/fx_tonto_base_v3/fx_tonto_base_v3-v2.png"
       ],
-      "credito_gasto": 1
+      "credito_gasto": 1,
+      "variacoes_aprovadas": [
+        "assets/fx/tonto/tonto_base_v3_v2.png"
+      ],
+      "nota_aprovacao": "[Marco 2026-12-06] Aprovado: v2 preferida"
     },
     {
       "id": "fx_tonto",
@@ -2543,7 +2616,7 @@
       "prompt": "hand-drawn 2D animation effect, traditional cel animation effect design, clean organic flowing shapes, two-tone cel shading with a soft highlight, a few small glowing particles, transparent background, abstract effect with no face and no eyes, no text, no letters, a small whirlwind of green leaves and golden dust spiraling upward, a few separate leaves flying off, widening toward the top",
       "destino": "assets/fx/redemoinho/redemoinho_base_v3.png",
       "nota": "[diretor-arte 2026-12-06] Onda 1: prefixo efeito v3.",
-      "status": "gerado",
+      "status": "aprovado",
       "variacao_recomendada": "art/raw/fx_redemoinho_base_v3/fx_redemoinho_base_v3-v2.png",
       "nota_revisao": "[diretor-arte 2026-12-06] Atencao: no visualizador as duas aparecem com fundo PRETO (as demais, branco): conferir o canal alfa antes de aprovar. v2: espiral com folhas contornadas e poeira dourada, boa para girar. v1: massa de folhas verde-escuro, pouco contraste com a Mata e sem a poeira dourada.",
       "credito_estimado": 1,
@@ -2551,7 +2624,12 @@
         "art/raw/fx_redemoinho_base_v3/fx_redemoinho_base_v3-v1.png",
         "art/raw/fx_redemoinho_base_v3/fx_redemoinho_base_v3-v2.png"
       ],
-      "credito_gasto": 1
+      "credito_gasto": 1,
+      "variacoes_aprovadas": [
+        "assets/fx/redemoinho/redemoinho_base_v3_v2.png",
+        "assets/fx/redemoinho/redemoinho_base_v3_v1.png"
+      ],
+      "nota_aprovacao": "[Marco 2026-12-06] Aprovado: v2 preferida; v1 também pode"
     },
     {
       "id": "fx_redemoinho_v3",
