@@ -303,7 +303,9 @@
         "art/raw/caramelo_parado_v3/caramelo_parado_v3-1.png",
         "art/raw/caramelo_parado_v3/caramelo_parado_v3-1.tres"
       ],
-      "credito_gasto": 9
+      "credito_gasto": 9,
+      "quadros_reduzidos": "[2026-12-06] Folha original de 36 quadros reduzida a 12 quadros a 8 fps, só a parte calma (quadros 19,22,25,28,31,34,36 em vaivém: 19,22,25,28,31,34,36,34,31,28,25,22), sem os quadros 9–17 de orelhas em ponta. Qualidade de laço 0,88; pés todos na linha 414 (pivô feet). Exportada para assets/sprites/caramelo/caramelo_idle_v3.png/.tres/.tscn. Falta aprovação do Marco.",
+      "arquivo_12_quadros": "assets/sprites/caramelo/caramelo_idle_v3.png"
     },
     {
       "id": "caramelo_acao_v3",
@@ -580,7 +582,7 @@
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, organic hand-inked dark sepia outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, subtle watercolor texture inside the color fills, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, feet on a level ground line, transparent background, no text, game sprite, a cheerful young Black Brazilian boy with exactly ONE leg and ONE bare foot, no second leg anywhere, the other hip ends in the shorts, slim and agile, hopping on his single leg to the right, pointed red cloth cap with the tip drooping, patched raw-cotton shorts, mischievous smile and clever look, head in strict side profile facing right, a small whirlwind of green leaves and golden dust around his single leg, no pipe, neutral hopping pose Strict side profile view facing right: side profile, body and head turned to the right, one eye visible, full body, transparent background.",
       "destino": "assets/sprites/saci/saci_base_v3.png",
       "nota": "[diretor-arte 2026-12-06] Onda 1: prompt reescrito com o prefixo personagem v3 e a descrição fixa do guia (ESTILO 5). Gerar 4 variações; o Marco escolhe UMA e ela vira a base de todas as animações. Comparar lado a lado com o Caramelo v3 (ESTILO 13.2.6). Comando: image create com --art-style Hand-Painted (generate-with-style saiu 3D/realista na v2.0; só tentar se o resultado destoar do Caramelo v3). [diretor-arte/runner 2026-12-06] Perfil lateral estrito: frase de perfil acrescentada ao prompt antes da geracao (a Iara saiu de 3/4 na primeira tentativa). Atencao: o texto original ainda diz face turned three-quarter; mantido por ser fora do escopo do ajuste. [diretor-arte 2026-12-06 REVISAO] As 4 variacoes tem DUAS pernas (v1 e v4 com a segunda perna dobrada atras, v2 correndo, v3 com a perna de tras dobrada): falta o traco central do Saci (uma perna so). Perfil lateral OK nas 4 (o 3/4 do texto nao causou 3/4 no corpo; v1 gira o rosto um pouco). Prompt corrigido no campo prompt (uma perna so, sem 3/4). Se o Marco aceitar a segunda perna como 'perna dobrada', o melhor fallback e a v3 (pulo dinamico, perfil limpo, redemoinho legivel).",
-      "status": "gerado",
+      "status": "aprovado",
       "variacao_fallback": "art/raw/saci_base_v3/saci_base_v3-v3.png",
       "credito_estimado": 2,
       "arquivos": [
@@ -601,7 +603,11 @@
         "art/raw/saci_base_v3_r4/editImage-3cf400c7-v3.png",
         "art/raw/saci_base_v3_r4/editImage-3cf400c7-v4.png"
       ],
-      "nota_reprovacao_r4": "[Marco 2026-12-06] r4 (pose de salto dentro do redemoinho) REPROVADA: apareceram 2 pernas; o Saci tem uma só. Saci segue `gerado`, sem aprovação. Opção em estudo: r3-v3 (uma perna) + fx_redemoinho como camada separada."
+      "nota_reprovacao_r4": "[Marco 2026-12-06] r4 (pose de salto dentro do redemoinho) REPROVADA: apareceram 2 pernas; o Saci tem uma só. Saci segue `gerado`, sem aprovação. Opção em estudo: r3-v3 (uma perna) + fx_redemoinho como camada separada.",
+      "variacoes_aprovadas": [
+        "assets/sprites/saci/saci_base_v3.png"
+      ],
+      "nota_aprovacao": "[Marco 2026-12-06] Opção 1: base = art/raw/saci_base_v3_r3/editImage-0db19470-v3.png (uma perna, pose de salto). O redemoinho NÃO vai na imagem: usar fx_redemoinho_base_v3 (v2 aprovado) como camada separada atrás/à frente do Saci no Godot. r4 reprovada (2 pernas)."
     },
     {
       "id": "saci_parado_v3",
