@@ -1,8 +1,7 @@
 # Caramelo e os Lendários — instruções para o Claude Code
 
 Puzzle tático por turnos para celular, em **Godot 4.7 + GDScript**. Fase atual:
-**mecânica e validação funcional**. Arte, som, loja e monetização estão FORA do escopo
-até ordem contrária (a interface usa formas, letras e cores provisórias).
+**mecânica e validação funcional**. Arte e som estão LIBERADOS (Marco, 2026-12-06; pela skill /gerar-arte e pela ElevenLabs). Monetização só como ponto de entrada sem rede (AdProvider falso, P25); loja, anúncios reais e compras continuam FORA do escopo até ordem contrária.
 
 ## Onde está cada coisa
 - `docs/RULES.md` — especificação das regras (fonte única da verdade)

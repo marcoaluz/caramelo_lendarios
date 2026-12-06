@@ -5,6 +5,8 @@ config_version=5
 
 [application]
 
+config/icon="res://assets/ui/icone_app_v3.png"
+
 config/name="Caramelo e os Lendários"
 config/description="Protótipo v0.1: puzzle tático com o Caramelo, o Saci e a Iara."
 run/main_scene="res://scenes/main.tscn"

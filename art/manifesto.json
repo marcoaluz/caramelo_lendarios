@@ -3672,6 +3672,18 @@
       "credito_estimado": 2
     },
     {
+      "id": "sfx_abducao",
+      "onda": 7,
+      "estilo": "n/a",
+      "opcional": true,
+      "categoria": "audio",
+      "comando": "ElevenLabs sound-generation (chave em .env)",
+      "prompt": "playful alien beam whoosh",
+      "destino": "assets/audio/sfx/abducao.mp3",
+      "nota": "[2026-12-06] ET de Varginha; gerado pela ElevenLabs; falta o Marco ouvir e aprovar",
+      "status": "gerado"
+    },
+    {
       "id": "icone_app_v3",
       "onda": 2,
       "estilo": "v3",
@@ -3682,7 +3694,7 @@
       "prompt": "Close-up app icon of the same dog character, same face and style, head and shoulders facing front-right with a happy closed-mouth smile and the red bandana knotted at the neck, hand-painted traditional 2D animation style with a firm organic sepia outline, warm golden-brown fur, centered on a lush emerald green jungle leaf background with soft teal and golden light, bold simple shape that stays readable at 48 px, square composition with safe margins, no text, no letters, no logo, no frame.",
       "destino": "assets/ui/icone_app_v3.png",
       "nota": "Ícone do aplicativo (autorizado pelo Marco em 2026-12-06). Opaco, fundo cheio; sem remove-background. 4 variações em art/raw/icone_app_v3/ aguardando escolha do Marco.",
-      "status": "gerado",
+      "status": "aprovado",
       "arquivos": [
         "art/raw/icone_app_v3/editImage-876b81ce-v1.png",
         "art/raw/icone_app_v3/editImage-876b81ce-v2.png",
@@ -3690,7 +3702,11 @@
         "art/raw/icone_app_v3/editImage-876b81ce-v4.png"
       ],
       "credito_gasto": 2,
-      "credito_estimado": 2
+      "credito_estimado": 2,
+      "variacoes_aprovadas": [
+        "editImage-876b81ce-v4"
+      ],
+      "nota_aprovacao": "Marco aprovou a v4 em 2026-12-06; cortada em quadrado 512 px por tools/make_icon.gd"
     }
   ]
 }
