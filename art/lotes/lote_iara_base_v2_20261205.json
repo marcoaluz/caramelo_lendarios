@@ -1,0 +1,36 @@
+{
+ "onda": 1,
+ "descricao": "Lote especial: só iara_base no estilo v2.0 (docs/ESTILO_ARTE.md §2, §5; DECISOES 2026-12-05). Perfil lateral virado para a direita, cartum natural (não chibi), com imagem de estilo do Caramelo. Etapa 1 do pipeline: imagem base parada; a animação (sprite animate --initial-image) só depois de o Marco escolher UMA variação.",
+ "criado_em": "2026-12-05",
+ "criado_por": "diretor-arte",
+ "manifesto": "art/manifesto.json",
+ "guia": "docs/ESTILO_ARTE.md",
+ "comando_previsto": "ludo image generate-with-style --style-image art/referencias/caramelo_ref_idle.png --image-type sprite --n 4 --out art/raw/iara_base_v2 --name iara_base_v2 --max-credits 6 \"<prompt>\"",
+ "observacoes_runner": [
+  "Mesmo pipeline que funcionou no caramelo_base_v3: ludo image generate-with-style com --style-image art/referencias/caramelo_ref_idle.png, --image-type sprite, --n 4.",
+  "Confira em 'ludo image generate-with-style --help' se o prompt é posicional ou vai em --prompt; ajuste só isso.",
+  "Rode antes com --dry-run para ver o custo real; gere com --max-credits 6.",
+  "Saída em art/raw/iara_base_v2 com --name iara_base_v2 (gera -v1..-v4). NÃO sobrescreva art/raw/iara_base/ (variações v1 no estilo chibi antigo: só histórico).",
+  "Fundo precisa sair transparente; se não sair, não gere de novo: avise (remove-background é etapa separada).",
+  "Não rode sprite animate neste lote: as animações da Iara esperam o Marco aprovar a base."
+ ],
+ "itens": [
+  {
+   "id": "iara_base",
+   "categoria": "guardiao",
+   "comando": "image generate-with-style",
+   "tipo_imagem": "sprite",
+   "imagem_estilo": "art/referencias/caramelo_ref_idle.png",
+   "quadro_final": "240x208",
+   "n": 4,
+   "out": "art/raw/iara_base_v2",
+   "name": "iara_base_v2",
+   "max_credits": 6,
+   "credito_estimado": 2.0,
+   "prompt": "Create a production-ready 2D cartoon game character sprite for a Brazilian folklore adventure game. A single neutral idle pose, one still image, not an animation sheet.\nCHARACTER: Iara, a kind young Indigenous Brazilian river mermaid guardian, shown in full side profile view facing right, her face may turn slightly toward the viewer (three-quarter) with a gentle but determined smile. Warm brown skin, long straight black hair falling down her back, decorated with a few small tropical flowers. A necklace of round red and brown seeds. A modest, simple top made of woven green leaves that fully covers her chest and shoulders. Emerald green fish tail with a lighter green belly side and a soft fan-shaped tail fin. Pose: she sits upright resting on her own tail, the tail curled under her body so its lower curve lies flat on the ground line and works like a base, the tail fin curling up behind her on the left side; hands resting calmly on her lap. Child-friendly and wholesome, natural cartoon proportions with head about one quarter of body height (not chibi), friendly expressive eyes with a small highlight, completely non-sensual, kept as a hero of folklore with respect and warmth. No water, no rock, no props.\nART STYLE: High-quality hand-drawn 2D cartoon illustration matching the style reference image, flat sticker look, thick continuous dark brown outline with the same thickness everywhere, one-tone cel shading with light from the upper left, warm natural colors, clean simple shapes, appealing shapes, polished indie game art. Not pixel art, not 3D, not photorealistic.\nTECHNICAL REQUIREMENTS: Transparent background. PNG output. One complete character. Side view facing right. Consistent body proportions, face, colors and outline thickness. Full body visible including the whole tail and tail fin, nothing cropped at the edges. No scenery, no ground line drawn, no shadow under the character, no text, labels, UI or extra characters. The lowest curve of the tail sits on a consistent flat ground baseline."
+  }
+ ],
+ "credito_estimado_total": 2.0,
+ "nota_credito": "Estimativa pelo gasto real do caramelo_base v3 (generate-with-style, n=4: 2 créditos). O --dry-run manda; teto 6.",
+ "adiados_aguardando_base_aprovada": ["iara_parado", "iara_acao", "iara_comemora"]
+}

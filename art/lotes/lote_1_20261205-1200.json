@@ -1,0 +1,47 @@
+{
+ "onda": 1,
+ "descricao": "Vídeo de 15 s - etapa BASES (sprites estáticos, terrenos, moldura, fundo). Animações ficam para depois da aprovação do Marco.",
+ "criado_em": "2026-12-05",
+ "criado_por": "diretor-arte",
+ "manifesto": "art/manifesto.json",
+ "guia": "docs/ESTILO_ARTE.md",
+ "saldo_informado": 1001.51,
+ "observacoes_runner": [
+  "Rode 'ludo image create --help' antes do primeiro item e use exatamente os nomes de flag e valores de --image-type que aparecerem (sprite/texture/ui/background não foram conferidos no --help).",
+  "Se existir flag de tamanho, use o campo 'tamanho'; se não existir, ignore (o Godot reduz).",
+  "Primeiro item com --dry-run para conferir o custo real; credito_estimado é do manifesto, por tentativa.",
+  "Saída bruta em art/raw/<id>, com --name <id> para nomear as variações (-v1..-vN)."
+ ],
+ "itens": [
+  {"id": "caramelo_base", "categoria": "guardiao", "comando": "image create", "tipo_imagem": "sprite", "tamanho": "256x256", "n": 4, "out": "art/raw/caramelo_base", "credito_estimado": 2.0,
+   "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, cute chibi proportions, expressive big eyes, clean transparent background, no text, game asset, a medium-sized caramel-colored Brazilian mutt dog, left ear up and right ear folded, curled tail, cream belly and muzzle, green bandana around the neck, happy tongue-out smile, brave and a bit clumsy, full body, three-quarter front view, slightly from above, neutral standing pose"},
+  {"id": "iara_base", "categoria": "guardiao", "comando": "image create", "tipo_imagem": "sprite", "tamanho": "256x256", "n": 4, "out": "art/raw/iara_base", "credito_estimado": 2.0,
+   "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, cute chibi proportions, expressive big eyes, clean transparent background, no text, game asset, a kind indigenous Brazilian mermaid, long black hair with flowers, emerald green tail, seed necklace, gentle but determined, modest child-friendly design, non-sensual, full body including the whole tail, three-quarter front view, slightly from above, neutral upright pose resting on her tail"},
+  {"id": "turista_base", "categoria": "invasor", "comando": "image create", "tipo_imagem": "sprite", "tamanho": "256x256", "n": 4, "out": "art/raw/turista_base", "credito_estimado": 2.0,
+   "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, cute chibi proportions, expressive big eyes, clean transparent background, no text, game asset, a tourist in a floral shirt, fanny pack, white sunscreen on the nose, flip-flops, selfie stick always raised, full body, three-quarter front view, slightly from above, neutral standing pose"},
+  {"id": "tile_mata", "categoria": "terreno", "comando": "image create", "tipo_imagem": "texture", "tamanho": "256x256", "n": 3, "out": "art/raw/tile_mata", "credito_estimado": 1.5,
+   "prompt": "flat 2D cartoon sticker style, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, top-down view, seamless tileable texture, fills the whole square, no border, no text, dense green grass with tiny leaves and small flowers"},
+  {"id": "tile_rio", "categoria": "terreno", "comando": "image create", "tipo_imagem": "texture", "tamanho": "256x256", "n": 3, "out": "art/raw/tile_rio", "credito_estimado": 1.5,
+   "prompt": "flat 2D cartoon sticker style, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, top-down view, seamless tileable texture, fills the whole square, no border, no text, blue river water with small white wavelets"},
+  {"id": "tile_pedra", "categoria": "terreno", "comando": "image create", "tipo_imagem": "texture", "tamanho": "256x256", "n": 3, "out": "art/raw/tile_pedra", "credito_estimado": 1.5,
+   "prompt": "flat 2D cartoon sticker style, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, top-down view, seamless tileable texture, fills the whole square, no border, no text, a single rounded soft-looking grey boulder filling the square on grass"},
+  {"id": "moldura_tabuleiro", "categoria": "terreno", "comando": "image create", "tipo_imagem": "ui", "tamanho": "1024x1024", "n": 3, "out": "art/raw/moldura_tabuleiro", "credito_estimado": 1.5,
+   "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, square wooden fence frame wrapped in green vines and leaves, small flowers on the corners, empty transparent center, 9-slice friendly"},
+  {"id": "fundo_cap1", "categoria": "fundo", "comando": "image create", "tipo_imagem": "background", "tamanho": "1080x1920", "n": 3, "out": "art/raw/fundo_cap1", "credito_estimado": 1.5,
+   "prompt": "flat 2D cartoon illustration, soft cel shading, vibrant warm Brazilian colors, simple rounded shapes, portrait 9:16 mobile game background, calm center area with low detail, no characters, no text, dense Brazilian rainforest seen from above, sun rays through the canopy"},
+  {"id": "fx_latido_base", "categoria": "efeito", "comando": "image create", "tipo_imagem": "sprite", "tamanho": "256x256", "n": 2, "out": "art/raw/fx_latido_base", "credito_estimado": 1.0,
+   "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, clean transparent background, no text, game asset, concentric cartoon sound wave arcs pointing right, abstract effect with no face and no eyes, no letters, no onomatopoeia words"},
+  {"id": "fx_splash_base", "categoria": "efeito", "comando": "image create", "tipo_imagem": "sprite", "tamanho": "256x256", "n": 2, "out": "art/raw/fx_splash_base", "credito_estimado": 1.0,
+   "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, clean transparent background, no text, game asset, a cartoon water splash crown with droplets, abstract effect with no face and no eyes, no letters"},
+  {"id": "fx_afogar_base", "categoria": "efeito", "comando": "image create", "tipo_imagem": "sprite", "tamanho": "256x256", "n": 2, "out": "art/raw/fx_afogar_base", "credito_estimado": 1.0,
+   "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, vibrant warm Brazilian colors, simple rounded shapes, clean transparent background, no text, game asset, cartoon water bubbles rising in a column, abstract effect with no face and no eyes, no letters"}
+ ],
+ "credito_estimado_total": 16.5,
+ "adiados_aguardando_base_aprovada": [
+  "caramelo_parado", "caramelo_acao", "caramelo_comemora", "caramelo_assustado",
+  "iara_parado", "iara_acao", "iara_comemora",
+  "turista_parado", "turista_golpe", "turista_derrotado", "turista_tonto", "turista_escorrega", "turista_afogando",
+  "fx_latido", "fx_splash", "fx_afogar"
+ ],
+ "credito_estimado_adiados": 31.1
+}

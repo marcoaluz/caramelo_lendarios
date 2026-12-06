@@ -1,1 +1,18 @@
 data,id,comando,creditos,saldo_depois
+2026-12-05,caramelo_base,image create,2,999.51
+2026-12-05,iara_base,image create,2,997.51
+2026-12-05,turista_base,image create,2,995.51
+2026-12-05,tile_mata,image create,1.5,994.01
+2026-12-05,tile_rio,image create,1.5,992.51
+2026-12-05,tile_pedra,image create,1.5,991.01
+2026-12-05,moldura_tabuleiro,image create,1.5,989.51
+2026-12-05,fundo_cap1,image create,1.5,988.01
+2026-12-05,fx_latido_base,image create,1,987.01
+2026-12-05,fx_splash_base,image create,1,986.01
+2026-12-05,fx_afogar_base,image create,1,985.01
+2026-12-05,caramelo_base_v2,image generate-with-style,2,983.01
+2026-12-05,caramelo_base_v3,image generate-with-style,2,981.01
+2026-12-05,caramelo_idle,toolbox sprite join+export,0,981.01
+2026-12-05,caramelo_walk,sprite animate,9,972.01
+2026-12-05,caramelo_run,sprite animate,9,963.01
+2026-12-05,iara_base_v2,image generate-with-style,2,961.01

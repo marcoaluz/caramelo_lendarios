@@ -1,0 +1,40 @@
+{
+ "onda": 1,
+ "descricao": "Lote especial: só caramelo_base no estilo v2.0 (docs/ESTILO_ARTE.md; DECISOES 2026-12-05, escolha do Marco). Perfil lateral virado para a direita, cartum natural, bandana vermelha, com imagem de estilo.",
+ "criado_em": "2026-12-05",
+ "criado_por": "diretor-arte",
+ "manifesto": "art/manifesto.json",
+ "guia": "docs/ESTILO_ARTE.md",
+ "comando_previsto": "ludo image generate-with-style",
+ "comando_alternativo": "ludo image create --image-type sprite + flag de imagem de estilo",
+ "observacoes_runner": [
+  "Rode 'ludo image --help', 'ludo image generate-with-style --help' e 'ludo image create --help' antes de gerar. O diretor-arte não conseguiu conferir o CLI (sem execução de comandos nesta etapa).",
+  "Preferência: se existir 'ludo image generate-with-style', use-o, passando art/referencias/caramelo_ref_idle.png na flag de imagem de estilo que o --help mostrar, o prompt abaixo, --n 4 e o tipo sprite (se o comando aceitar --image-type).",
+  "Se 'generate-with-style' não existir ou não aceitar tipo sprite / --n, use 'ludo image create --image-type sprite' com a flag de imagem de estilo (ex.: --style-image) que o --help listar. NÃO use '--image' como substituto se o --help disser que é imagem inicial/edição (isso copiaria a pose da referência em vez de só o estilo).",
+  "Se nenhum dos dois aceitar imagem de estilo, pare e avise o diretor-arte; não gere sem a referência.",
+  "Tamanho: use 512x512 se houver flag de tamanho (§4: gerar ≥256, de preferência 512; o quadro final 240x208 sai depois, no recorte). Se não houver flag, ignore.",
+  "Primeiro rode com --dry-run para conferir o custo real e use --max-credits 6 na geração.",
+  "Saída em art/raw/caramelo_base_v2 com --name caramelo_base_v2 (gera -v1..-v4). Não sobrescreva art/raw/caramelo_base/ (variações do estilo antigo, guardar só como histórico).",
+  "Fundo precisa sair transparente; se não sair, NÃO gere de novo: avise (remove-background é etapa separada)."
+ ],
+ "itens": [
+  {
+   "id": "caramelo_base",
+   "categoria": "guardiao",
+   "comando": "image generate-with-style",
+   "comando_alternativo": "image create",
+   "tipo_imagem": "sprite",
+   "imagem_estilo": "art/referencias/caramelo_ref_idle.png",
+   "tamanho": "512x512",
+   "quadro_final": "240x208",
+   "n": 4,
+   "out": "art/raw/caramelo_base_v2",
+   "name": "caramelo_base_v2",
+   "credito_estimado": 2.0,
+   "prompt": "flat 2D cartoon sticker style, thick continuous dark brown outline, one-tone cel shading, warm natural colors, clean simple shapes, natural cartoon proportions with head about one quarter of body height (not chibi), friendly expressive eyes with a small highlight, full body in side profile view facing right, feet on a flat ground line, clean transparent background, no text, game asset, a medium-sized caramel-colored Brazilian mutt dog, both ears soft and floppy, cream muzzle, chest, belly and tail tip, dark brown nose, red bandana knotted around the neck with the tip hanging over the chest, tail raised in a gentle curve, closed-mouth friendly smile, no tongue, brave and loyal, neutral standing pose with all four paws on the ground"
+  }
+ ],
+ "credito_estimado_total": 2.0,
+ "nota_credito": "Estimativa baseada no gasto real do caramelo_base v1 (image create, n=4: 2 créditos). Geração com imagem de estilo pode custar diferente; o --dry-run manda.",
+ "adiados_aguardando_base_aprovada": ["caramelo_parado", "caramelo_acao", "caramelo_comemora", "caramelo_assustado"]
+}
