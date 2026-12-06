@@ -1,5 +1,13 @@
 # Changelog
 
+## P20 — Validação final e roteiro de teste humano (2026-12-06)
+- Ferramentas de medição: `tools/determinism_check.gd` (`bash tools/godot.sh determinism`, 0 diferenças em 534 resolves), `tools/perf_report.gd` (`perf`) e `tools/fps_playtest.gd` (`fps cap1`); comandos novos em `tools/godot.sh`
+- Teste novo `tests/test_salvar_carregar.gd` (5 fases com 3★ e reabertura, derrota sem gravar, replay sem pagar, evoluir 150 → 125 moedas, p06 depois de reabrir)
+- `docs/VALIDACAO.md` com gate, validate, desempenho, determinismo e FPS (PC: 75,0 com V-Sync, 860,6 sem); `docs/TESTE_HUMANO.md` com o roteiro para 5 pessoas
+- Playtest `all` 1080x2400: 89 fases, 0 falhas, rc=0, 275 capturas (com `GT=5400`); 720x1280 também 89/89
+- Pendências não bloqueantes: APK Android não gerado (passo a passo em `docs/BLOQUEIOS.md`) e FPS em celular não medido
+- Gate `tools/check_all.sh` com `GATE: OK` (551 testes, 0 falhas)
+
 ## P19 — Interface funcional completa (sem arte) (2026-12-05)
 - Telas em `scripts/ui/`: Início, Capítulos (sandbox só no modo debug), Fases com estrelas, Jogo + Resultado, Guardiões e Ajustes (salvos em `user://ajustes.cfg`); `scripts/main.gd` passa a cuidar só da navegação
 - Mão com rolagem e fichas em duas linhas com nome curto; badges de ordem; Curupira com "P"; faixa Dia/Noite
