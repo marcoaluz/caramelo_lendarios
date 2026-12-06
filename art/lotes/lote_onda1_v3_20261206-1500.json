@@ -1,0 +1,128 @@
+{
+  "lote": "lote_onda1_v3_20261206-1500",
+  "onda": 1,
+  "descricao": "Onda 1 da migracao v3.0: fatia do Capitulo 0 (Caramelo, Saci, Iara, Lenhador, Grileiro, Turista, Tratorzao, moldura, efeitos). Modo enxuto aprovado pelo Marco: golpe, derrotado e tonto dos invasores por tween no Godot (itens opcionais da onda 7 NAO entram). docs/MIGRACAO_ARTE.md secoes 2 e 3; docs/ESTILO_ARTE.md v3.0.",
+  "criado_em": "2026-12-06",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 926.51,
+  "credito_estimado_total": 217.5,
+  "teto_max_credits_total": 260,
+  "teto_com_retrabalho_migracao": 310,
+  "precisa_aprovacao_do_marco": true,
+  "motivo_aprovacao": "Total acima de 80 creditos. Fase A (19,5) pode ser liberada sozinha; fase B so depois da aprovacao das bases.",
+  "regra_bases_primeiro": "Nenhuma animacao da fase B entra na fila enquanto o campo 'base' dela nao estiver com status 'aprovado' no manifesto (so o Marco aprova). A fase B e liberada por personagem, nao tudo de uma vez.",
+  "observacoes_runner": [
+    "Antes de tudo: 'ludo account --json' (saldo) e, nesta sessao, '--help' de image create, image edit e sprite animate. Use EXATAMENTE os nomes de flag do --help.",
+    "Prompts: copiar do manifesto (campo prompt / motion_prompt); este lote nao repete os textos.",
+    "image create de sprite e efeito: --image-type sprite --art-style Hand-Painted (valor que funcionou na onda 0). NAO usar generate-with-style (saiu 3D/realista na v2.0), salvo ordem do diretor-arte se uma base destoar do Caramelo v3. Nunca usar art-style anime, manga, chibi, flat, vector, pixel, 3d, realistic, photo.",
+    "image edit (iara_base_v3): --image art/raw/iara_base_v4/editImage-7150d37e-v2.png --image-type sprite.",
+    "moldura: usar o --image-type de UI ou sprite que o --help aceitar e que dê fundo transparente (conferir antes; nao usar fixed_background). Se vier com fundo, avisar, nao regerar.",
+    "Rode o primeiro comando de cada fase com --dry-run e mostre o custo real. Se algum comando custar mais que o max_credits do item, pare e avise.",
+    "Saida em art/raw/<id>/ com --name <id>. Nunca sobrescrever art/raw/, art/referencias/ nem assets/. Copias para assets/ so depois da aprovacao do Marco.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv. Pare se o gasto passar de 20% acima do estimado.",
+    "Animacoes: parte so da base aprovada; reduzir 36 quadros para 8-12 com 'sprite frames --drop' e 'sprite pack' por personagem (ESTILO 4, 12.2). Reprovar 3 vezes = bloqueado."
+  ],
+  "fases": [
+    {
+      "fase": "A",
+      "nome": "Bases, efeitos parados e moldura (imagens)",
+      "depende_de": null,
+      "credito_estimado": 19.5,
+      "teto_max_credits": 39,
+      "itens": [
+        { "id": "iara_base_v3", "comando": "image edit", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+        { "id": "saci_base_v3", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+        { "id": "lenhador_base_v3", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+        { "id": "grileiro_base_v3", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+        { "id": "turista_base_v3", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+        { "id": "trator_base_v3", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+        { "id": "fx_latido_base_v3", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 },
+        { "id": "fx_splash_base_v3", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 },
+        { "id": "fx_redemoinho_base_v3", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 },
+        { "id": "fx_afogar_base_v3", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 },
+        { "id": "fx_impacto_bateu_base_v3", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 },
+        { "id": "fx_tonto_base_v3", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 },
+        { "id": "moldura_tabuleiro_v3", "comando": "image create", "n": 3, "credito_estimado": 1.5, "max_credits": 3 }
+      ]
+    },
+    {
+      "fase": "A0",
+      "nome": "Copias sem credito (arte-runner, offline)",
+      "depende_de": "aprovacao do Marco ja dada na onda 0 (DECISOES 2026-12-06)",
+      "credito_estimado": 0,
+      "itens": [
+        { "id": "caramelo_base_v3", "comando": "copia", "origem": "art/referencias/estilo_v3_personagem.png", "destino": "assets/sprites/caramelo/caramelo_base_v3.png", "nota": "Marco aprovou a imagem na onda 0; marcar 'aprovado' no manifesto so com ok explicito dele. Libera as 4 animacoes do Caramelo." },
+        { "id": "tile_mata_v3", "comando": "copia", "origem": "art/referencias/estilo_v3_tiles/mata.png (+ variacoes de art/raw/estilo_v3_tiles_mata)", "destino": "assets/tiles/mata/" },
+        { "id": "tile_rio_v3", "comando": "copia", "origem": "art/referencias/estilo_v3_tiles/rio.png (+ variacoes de art/raw/estilo_v3_tiles_rio)", "destino": "assets/tiles/rio/" },
+        { "id": "tile_pedra_v3", "comando": "copia", "origem": "art/referencias/estilo_v3_tiles/pedra.png (+ variacoes de art/raw/estilo_v3_tiles_pedra)", "destino": "assets/tiles/pedra/" },
+        { "id": "fundo_cap1_v3", "comando": "copia", "origem": "art/referencias/estilo_v3_cenario.png", "destino": "assets/backgrounds/mata/mata_manha_v3.png", "nota": "Atencao: faixas transparentes nas laterais (manifesto, estilo_v3_cenario_mata); a tela deve preencher o quadro inteiro." }
+      ],
+      "pendencia_para_o_marco": "A onda 0 aprovou 1 variacao por tile (mata v1, rio v2, pedra v2); o guia pede 3 por terreno. Opcao sem custo: usar as 3 variacoes ja geradas de cada terreno (precisa do ok dele). Opcao paga: completar com image create, 1,5 por terreno (4,5 no total), nao incluida neste lote."
+    },
+    {
+      "fase": "B",
+      "nome": "Animacoes (sprite animate, 9 creditos cada)",
+      "depende_de": "base de cada personagem com status 'aprovado'; liberar por grupo",
+      "credito_estimado": 198,
+      "teto_max_credits": 220,
+      "grupos": [
+        {
+          "grupo": "B1 Caramelo",
+          "depende_de": "caramelo_base_v3 aprovado",
+          "credito_estimado": 36,
+          "itens": ["caramelo_parado_v3", "caramelo_acao_v3", "caramelo_comemora_v3", "caramelo_assustado_v3"]
+        },
+        {
+          "grupo": "B2 Iara",
+          "depende_de": "iara_base_v3 aprovado",
+          "credito_estimado": 27,
+          "itens": ["iara_parado_v3", "iara_acao_v3", "iara_comemora_v3"]
+        },
+        {
+          "grupo": "B3 Saci",
+          "depende_de": "saci_base_v3 aprovado",
+          "credito_estimado": 27,
+          "itens": ["saci_parado_v3", "saci_acao_v3", "saci_comemora_v3"]
+        },
+        {
+          "grupo": "B4 Turista",
+          "depende_de": "turista_base_v3 aprovado",
+          "credito_estimado": 27,
+          "itens": ["turista_parado_v3", "turista_escorrega_v3", "turista_afogando_v3"]
+        },
+        {
+          "grupo": "B5 Lenhador",
+          "depende_de": "lenhador_base_v3 aprovado",
+          "credito_estimado": 18,
+          "itens": ["lenhador_parado_v3", "lenhador_afogando_v3"]
+        },
+        {
+          "grupo": "B6 Grileiro",
+          "depende_de": "grileiro_base_v3 aprovado",
+          "credito_estimado": 18,
+          "itens": ["grileiro_parado_v3", "grileiro_afogando_v3"]
+        },
+        {
+          "grupo": "B7 Tratorzao",
+          "depende_de": "trator_base_v3 aprovado",
+          "credito_estimado": 18,
+          "itens": ["trator_parado_v3", "trator_firme_v3"]
+        },
+        {
+          "grupo": "B8 Efeitos animados",
+          "depende_de": "fx_latido_base_v3, fx_splash_base_v3 e fx_redemoinho_base_v3 aprovados",
+          "credito_estimado": 27,
+          "itens": ["fx_latido_v3", "fx_splash_v3", "fx_redemoinho_v3"]
+        }
+      ],
+      "piloto_recomendado": "Rodar antes caramelo_parado_v3 (9 creditos) e conferir consistencia de linha, cor e laco; so entao liberar o resto da fase B."
+    }
+  ],
+  "fora_do_lote_modo_enxuto": [
+    "lenhador/grileiro/turista/trator _golpe, _derrotado, _tonto (onda 7, opcional: tween no Godot)",
+    "fx_impacto_bateu, fx_tonto, fx_afogar animados (onda 7, opcional: imagem parada + tween)",
+    "caramelo_walk e caramelo_run v3 (onda 7)"
+  ]
+}
