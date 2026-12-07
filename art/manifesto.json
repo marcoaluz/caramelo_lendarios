@@ -27,7 +27,6 @@
     "7": "Extras (opcional): retratos 512, Caramelo walk/run v3, mapa de capítulos, fundos extras, telas de referência extras, camadas de parallax; modo completo (golpe/derrotado/tonto dos invasores e animações de efeitos parados); áudio (fora do plano de arte)"
   },
   "resumo_por_onda": {
-    "nota": "MIGRACAO_ARTE.md §3, modo enxuto (resposta do Marco 2026-12-05). Animação = 9 créditos; imagem ~0,5 por variação.",
     "0": {
       "animacoes": 0,
       "creditos_por_tentativa": 20,
@@ -70,7 +69,8 @@
       "creditos_por_tentativa": 63,
       "creditos_com_retrabalho": 80,
       "modo_completo_extra": 240
-    }
+    },
+    "nota": "MIGRACAO_ARTE.md §3, modo enxuto (resposta do Marco 2026-12-05). Animação = 9 créditos; imagem ~0,5 por variação."
   },
   "assets": [
     {
@@ -629,14 +629,44 @@
       "comando": "sprite animate",
       "base": "saci_base_v3",
       "motion_prompt": "subtle impatient idle in place, the boy gently bends and straightens the knee of his single leg while his one foot stays planted, exactly one leg in every frame, the cap tip bobs a little and the leaves around the leg drift slightly, small contained movement, the cap, head and body keep exactly the same shape, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on cap tip, whirlwind leaves and shorts, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
-      "nota": "[diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): pé plantado para o alinhamento pelos pés não anular o quique; uma perna em todos os quadros; formas estáveis.",
+      "nota": "[diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): pé plantado para o alinhamento pelos pés não anular o quique; uma perna em todos os quadros; formas estáveis. [arte-runner 2026-12-07] Base: saci_base_v3.png. Gerado com 36 quadros (loop_score 0.70, bad_loop). Reduzido a 12 quadros (25-36) a 8 fps: art/raw/saci_parado_v3/12q/. Pés na linha do chão em 12/12 (variação 0). Loop do 12q fraco (quality 0.61, salto na emenda 12->1; outras janelas piores). Pede decisão do Marco: aprovar assim ou refazer. Sem cópia para assets.",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/saci/saci_parado_v3.png",
-      "status": "pendente",
-      "credito_estimado": 9
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07; linha sob os pes limpa (tools/clean_ground_line.gd) quando houver. Arquivos em assets/sprites/saci/. A imagem ja traz o redemoinho (confirmado pelo Marco): NAO somar fx_redemoinho por cima no Godot.",
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/saci_parado_v3/12q/saci_parado_v3-1.png",
+        "art/raw/saci_parado_v3/12q/saci_parado_v3-1.gif",
+        "art/raw/saci_parado_v3/saci_parado_v3-1.png",
+        "art/raw/saci_parado_v3/saci_parado_v3-1.tres",
+        "art/raw/saci_parado_v3/saci_parado_v3-2.mp4",
+        "art/raw/saci_parado_v3/saci_parado_v3-3.wav",
+        "art/raw/saci_parado_v3/ajuste/saci_parado_v3-1.png",
+        "art/raw/saci_parado_v3/ajuste/saci_parado_v3-1.gif"
+      ],
+      "credito_gasto": 9,
+      "base_usada": "assets/sprites/saci/saci_base_v3.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] Ajustar sem custo: usar quadros da folha de 36 em vaivem 1,2,3,4,5,6,5,4,3,2 (8 fps). Redemoinho em volta da perna fica como na base; a janela 25-36 tem redemoinho no quadril e pula no laco. Pendente do Marco: a nota de aprovacao da base diz que o redemoinho nao vai na imagem, mas o arquivo da base tem redemoinho (risco de duplicar com fx_redemoinho). Poeira mais opaca que na base. Linha de sombra sob o pe.",
+      "ajuste": {
+        "sequencia": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          5,
+          4,
+          3,
+          2
+        ],
+        "fps": 8,
+        "quadros_origem": "1-36 (grade do sheet original)"
+      }
     },
     {
       "id": "saci_acao_v3",
@@ -1344,9 +1374,41 @@
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/turista/turista_parado_v3.png",
-      "nota": "[diretor-arte 2026-12-05] Base trocada para turista_base_v3. [diretor-arte 2026-12-07] motion_prompt sem pau de selfie: as bases aprovadas não o têm, e pedir faria o acessório surgir no meio da animação (ESTILO 13.2.3). Movimento contido.",
-      "status": "pendente",
-      "credito_estimado": 9
+      "nota": "[diretor-arte 2026-12-05] Base trocada para turista_base_v3. [diretor-arte 2026-12-07] motion_prompt sem pau de selfie: as bases aprovadas não o têm, e pedir faria o acessório surgir no meio da animação (ESTILO 13.2.3). Movimento contido. [arte-runner 2026-12-07] Base: turista_base_v3_v3.png (sem pau de selfie). Gerado com 36 quadros (loop_score 0.91). Reduzido a 12 quadros (1-12) a 8 fps: art/raw/turista_parado_v3/12q/. Pés na linha em 12/12. Loop do 12q fraco (quality 0.75, salto na emenda 12->1); outras janelas piores. Linha laranja fina sob os pés na base: aparece no sheet, avisar. Pede decisão do Marco. Sem cópia para assets.",
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07; linha sob os pes limpa (tools/clean_ground_line.gd) quando houver. Arquivos em assets/sprites/turista/.",
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/turista_parado_v3/12q/turista_parado_v3-1.png",
+        "art/raw/turista_parado_v3/12q/turista_parado_v3-1.gif",
+        "art/raw/turista_parado_v3/turista_parado_v3-1.png",
+        "art/raw/turista_parado_v3/turista_parado_v3-1.tres",
+        "art/raw/turista_parado_v3/turista_parado_v3-2.mp4",
+        "art/raw/turista_parado_v3/turista_parado_v3-3.wav",
+        "art/raw/turista_parado_v3/ajuste/turista_parado_v3-1.png",
+        "art/raw/turista_parado_v3/ajuste/turista_parado_v3-1.gif"
+      ],
+      "credito_gasto": 9,
+      "base_usada": "assets/sprites/turista/turista_base_v3_v3.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] Ajustar sem custo: quadros 1,1,2,2,3,3,4,6,4,3,2,2 da folha de 36 (8 fps). Evita a mao extra atras da pochete (aparece a partir de ~11). Apagar a linha laranja (vem da base): em cada celula 354x770, area x>=278 e y>=750, conferir no recorte. Base escolhida sem pau de selfie (guia, secao 6): Marco decide.",
+      "ajuste": {
+        "sequencia": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4,
+          6,
+          4,
+          3,
+          2,
+          2
+        ],
+        "fps": 8,
+        "quadros_origem": "1-36 (grade do sheet original)"
+      }
     },
     {
       "id": "turista_golpe",
@@ -1474,14 +1536,26 @@
       "comando": "sprite animate",
       "base": "lenhador_base_v3",
       "motion_prompt": "subtle sheepish idle, the lumberjack breathes, blinks and shifts his weight very slightly while both hands keep holding the toy chainsaw still, the chainsaw is switched off, small contained movement, the cap, beard and chainsaw keep exactly the same shape, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on beard and cap brim, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
-      "nota": "[diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): sem coçar o boné (mudaria braços e boné); motosserra parada.",
+      "nota": "[diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): sem coçar o boné (mudaria braços e boné); motosserra parada. [arte-runner 2026-12-07] Base lenhador_base_v3_v3. Loop 12q 0.84 (salto 3,89 na costura). Pes alinhados (linha 418).",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/lenhador/lenhador_parado_v3.png",
-      "status": "pendente",
-      "credito_estimado": 9
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07; linha sob os pes limpa (tools/clean_ground_line.gd) quando houver. Arquivos em assets/sprites/lenhador/.",
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/lenhador_parado_v3/lenhador_parado_v3-1.png",
+        "art/raw/lenhador_parado_v3/12q/lenhador_parado_v3-1.png",
+        "art/raw/lenhador_parado_v3/12q/lenhador_parado_v3-1.gif",
+        "art/raw/lenhador_parado_v3/lenhador_parado_v3-1.tres",
+        "art/raw/lenhador_parado_v3/lenhador_parado_v3-2.mp4",
+        "art/raw/lenhador_parado_v3/lenhador_parado_v3-3.wav"
+      ],
+      "credito_gasto": 9,
+      "base_usada": "assets/sprites/lenhador/lenhador_base_v3_v3.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] Pode aprovar a folha 12q: fiel a base, pes fixos, sem deriva, laco sem pulo visivel."
     },
     {
       "id": "lenhador_golpe",
@@ -1598,14 +1672,26 @@
       "comando": "sprite animate",
       "base": "grileiro_base_v3",
       "motion_prompt": "subtle sly idle, the man breathes, blinks, raises one eyebrow and widens his fake smile while the briefcase stays in his hand and the rolled map stays under his arm, small contained movement, the hair, suit, briefcase and map keep exactly the same shape, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on tie and map tip, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
-      "nota": "[diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): mãos ocupadas na base, sem ajustar gravata nem bater no mapa.",
+      "nota": "[diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): mãos ocupadas na base, sem ajustar gravata nem bater no mapa. [arte-runner 2026-12-07] Base grileiro_base_v3_v1. Loop 12q 0.89 (salto 3,14 na costura). Pes alinhados (linha 9 px acima da base).",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/grileiro/grileiro_parado_v3.png",
-      "status": "pendente",
-      "credito_estimado": 9
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07; linha sob os pes limpa (tools/clean_ground_line.gd) quando houver. Arquivos em assets/sprites/grileiro/.",
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/grileiro_parado_v3/grileiro_parado_v3-1.png",
+        "art/raw/grileiro_parado_v3/12q/grileiro_parado_v3-1.png",
+        "art/raw/grileiro_parado_v3/12q/grileiro_parado_v3-1.gif",
+        "art/raw/grileiro_parado_v3/grileiro_parado_v3-1.tres",
+        "art/raw/grileiro_parado_v3/grileiro_parado_v3-2.mp4",
+        "art/raw/grileiro_parado_v3/grileiro_parado_v3-3.wav"
+      ],
+      "credito_gasto": 9,
+      "base_usada": "assets/sprites/grileiro/grileiro_base_v3_v1.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] Pode aprovar a folha 12q. Melhoria opcional sem custo: a gravata salta um pouco no fim do laco; vaivem 25,26,27,28,29,30,31,30,29,28,27,26 da folha de 36 resolve."
     },
     {
       "id": "grileiro_golpe",
@@ -1715,14 +1801,46 @@
       "comando": "sprite animate",
       "base": "trator_base_v3",
       "motion_prompt": "subtle idle engine rumble, the cabin and engine vibrate very slightly while the blade and tracks stay still, small soft puffs of smoke rise from the exhaust and fade, small contained movement, the tractor keeps exactly the same shape and does not drive, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on smoke and engine vibration, same character design, colors and line thickness in every frame, side view facing right, wheels and tracks stay on the same ground line, seamless loop back to the first pose",
-      "nota": "[diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): lâmina e esteiras paradas para o laço fechar e a base não deslizar.",
+      "nota": "[diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): lâmina e esteiras paradas para o laço fechar e a base não deslizar. [arte-runner 2026-12-07] Base trator_base_v3_v4. Loop 12q 0.87 (salto 3,76 na costura). Pes/esteiras alinhados (linha 41 px acima da base).",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/trator/trator_parado_v3.png",
-      "status": "pendente",
-      "credito_estimado": 9
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07; linha sob os pes limpa (tools/clean_ground_line.gd) quando houver. Arquivos em assets/sprites/trator/.",
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/trator_parado_v3/trator_parado_v3-1.png",
+        "art/raw/trator_parado_v3/12q/trator_parado_v3-1.png",
+        "art/raw/trator_parado_v3/12q/trator_parado_v3-1.gif",
+        "art/raw/trator_parado_v3/trator_parado_v3-1.tres",
+        "art/raw/trator_parado_v3/trator_parado_v3-2.mp4",
+        "art/raw/trator_parado_v3/trator_parado_v3-3.wav",
+        "art/raw/trator_parado_v3/ajuste/trator_parado_v3-1.png",
+        "art/raw/trator_parado_v3/ajuste/trator_parado_v3-1.gif"
+      ],
+      "credito_gasto": 9,
+      "base_usada": "assets/sprites/trator/trator_base_v3_v4.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] Ajustar sem custo: na folha 12q a fumaca se solta do escapamento e pula ao voltar. Usar vaivem 1,2,3,4,5,6,7,6,5,4,3,2 da folha de 36 (8 fps).",
+      "ajuste": {
+        "sequencia": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2
+        ],
+        "fps": 8,
+        "quadros_origem": "1-36 (grade do sheet original)"
+      }
     },
     {
       "id": "trator_golpe",
@@ -3153,7 +3271,7 @@
         "art/raw/ui_fase2/ui_botao_secundario/ui_botao_secundario-v1.png",
         "art/raw/ui_fase2/ui_botao_secundario/ui_botao_secundario-v2.png"
       ],
-      "credito_gasto": 1.0,
+      "credito_gasto": 1,
       "variacao_recomendada": "art/raw/ui_fase2/ui_botao_secundario/ui_botao_secundario-v1.png",
       "nota_revisao": "[diretor-arte 2026-12-07] v1: mesma forma do primario, verde mais perto de #2E9E6B, miolo calmo para texto. v2 mais saturada e riscada.",
       "variacoes_aprovadas": [
@@ -3180,7 +3298,7 @@
         "art/raw/ui_fase2/ui_botao_perigo/ui_botao_perigo-v1.png",
         "art/raw/ui_fase2/ui_botao_perigo/ui_botao_perigo-v2.png"
       ],
-      "credito_gasto": 1.0,
+      "credito_gasto": 1,
       "nota_geracao": "Borda externa ainda dourada (sobrou da primaria); conferir na aprovacao.",
       "variacao_recomendada": "art/raw/ui_fase2/ui_botao_perigo/ui_botao_perigo-v2.png",
       "nota_revisao": "[diretor-arte 2026-12-07] v2: borda avermelhada coerente e vermelho mais vivo. A borda dourada e so da v1.",
@@ -3340,7 +3458,7 @@
         "art/raw/ui_fase2/ui_estrela_vazia/ui_estrela_vazia-v1.png",
         "art/raw/ui_fase2/ui_estrela_vazia/ui_estrela_vazia-v2.png"
       ],
-      "credito_gasto": 1.0,
+      "credito_gasto": 1,
       "variacao_recomendada": "art/raw/ui_fase2/ui_estrela_vazia/ui_estrela_vazia-v1.png",
       "nota_revisao": "[diretor-arte 2026-12-07] v1: mesma forma da cheia e textura de aquarela. Leve franja clara na borda esquerda, sem efeito visivel esperado a 128 px.",
       "variacoes_aprovadas": [
@@ -3386,7 +3504,7 @@
         "art/raw/ui_piloto/icone_moeda/icone_moeda-v3.png",
         "art/raw/ui_piloto/icone_moeda/icone_moeda-v1_alpha.png"
       ],
-      "credito_gasto": 2.0,
+      "credito_gasto": 2,
       "variacoes_aprovadas": [
         "v1_alpha"
       ],
@@ -3758,7 +3876,7 @@
         "art/raw/ui_fase2/logo_titulo_v3/logo_titulo_v3-v3.png",
         "art/raw/ui_fase2/logo_titulo_v3/logo_titulo_v3-v4.png"
       ],
-      "credito_gasto": 2.0,
+      "credito_gasto": 2,
       "nota_geracao": "Grafia conferida nas 4 variacoes. Fundo com alfa.",
       "variacao_recomendada": "art/raw/ui_fase2/logo_titulo_v3/logo_titulo_v3-v1.png",
       "nota_revisao": "[diretor-arte 2026-12-07] Contradiz a nota de geracao: em v2, v3 e v4 o i parece ter acento agudo (Lendaríos). v1 parece correta, mas confirmar o i com zoom de 100%. v1 tem desenhos brancos na bandana que lembram glifos (a bandana do Caramelo e lisa).",

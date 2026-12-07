@@ -71,3 +71,8 @@ data,id,comando,creditos,saldo_depois
 2026-12-07,tile_rio_v3,copia,0,854.01
 2026-12-07,tile_pedra_v3,copia,0,854.01
 2026-12-07,fundo_cap1_v3,copia,0,854.01
+2026-12-07,saci_parado_v3,sprite animate,9,845.01
+2026-12-07,turista_parado_v3,sprite animate,9,836.01
+2026-12-07,lenhador_parado_v3,sprite animate,9,827.01
+2026-12-07,grileiro_parado_v3,sprite animate,9,818.01
+2026-12-07,trator_parado_v3,sprite animate,9,809.01
