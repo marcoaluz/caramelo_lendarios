@@ -1,5 +1,13 @@
 # Changelog
 
+## P24 — Espetáculo e som (2026-12-06)
+- Autoload `Sfx` com pool de 6 vozes, mudo e volume; id de som ausente vira silêncio
+- Tabela de som por evento e por guardião em `scripts/ui/event_fx.gd` (Curupira, Lobisomem e Mãe-de-Ouro sem som no ato: o barulho vem dos eventos)
+- Invasor derrotado voa para fora do tabuleiro (só visual)
+- Ajustes `Volume` (passos de 10, padrão 80) e `Som: ligado/mudo`; botão toca `botao`; resultado toca vitória/derrota e estrelas
+- Gate com 631 testes; playtest das 92 fases em 1080x2400 sem falhas nem erro de áudio; revisor `APROVADO` com ressalvas aplicadas
+- Pendências: sons gerados sem aprovação do Marco (manifesto: gerado); rotação do voo sem teste nem captura
+
 ## P23 — Ritmo casual (2026-12-06)
 - Ajustes novos: `Arrastar para posicionar` (padrão desligado) e `Tremor da tela` (padrão ligado); arrastar guardião da mão e posicionamento já feito seguem o mesmo caminho do toque-toque
 - Prévia "Sozinho, faria isto." do primeiro golpe, calculada com `Rules.resolve` numa cópia do estado e com cache

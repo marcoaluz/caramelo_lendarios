@@ -539,6 +539,9 @@ func _draw_enemy(e: Dictionary, o: Vector2, cs: float) -> void:
 	var erow: Dictionary = Enemies.ENEMIES[e["type"]]
 	var col: Color = erow["color"]
 	col.a = e["alpha"]
+	var rot: float = e.get("rot", 0.0)  # P24: giro do voo do derrotado
+	if rot != 0.0:
+		draw_set_transform_matrix(Transform2D(rot, center - center.rotated(rot)))
 	var outline := Color(0, 0, 0, 0.6 * e["alpha"])
 	if erow["immovable"]:
 		var r := Rect2(center - Vector2(cs, cs) * 0.38, Vector2(cs, cs) * 0.76)
@@ -549,6 +552,8 @@ func _draw_enemy(e: Dictionary, o: Vector2, cs: float) -> void:
 		draw_arc(center, cs * 0.34, 0, TAU, 32, outline, 3.0)
 	var txt_col := Color(0.1, 0.1, 0.1, e["alpha"]) if erow["immovable"] else Color(1, 1, 1, e["alpha"])
 	draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.12), erow["letter"], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.34), txt_col)
+	if rot != 0.0:
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 	# vida
 	var mx: int = e["max_hp"]
 	var w := cs * 0.16

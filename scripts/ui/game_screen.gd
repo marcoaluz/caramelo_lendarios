@@ -894,6 +894,9 @@ func skip_animation() -> void:
 	if busy:
 		skipping = true
 		board.shake = 0.0
+		var sfx: Node = get_node_or_null("/root/Sfx")
+		if sfx != null:
+			sfx.call("stop_all")
 
 
 ## P23: intensidade do tremor para o `kind`; 0 com o ajuste desligado, pulando a animação
@@ -911,9 +914,13 @@ func _animate(events: Array) -> void:
 		var kind: String = ev["kind"]
 		match kind:
 			"act":
+				_play_sounds(EventFx.sound_of(ev))
 				await _on_act(ev, i + 1 < events.size() and events[i + 1]["kind"] in ["charm", "abduct"])
 			"hit", "drown", "bump", "tonto", "burn":
 				combo += 1
+				_play_sounds(EventFx.sound_of(ev))
+				if combo >= 2:
+					_play_sounds(["combo"])
 				var e: Dictionary = board.enemy(ev["id"])
 				e["hp"] = ev["hp"]
 				_floater(EventFx.text_for(ev), e["vis"], kind)
@@ -922,12 +929,14 @@ func _animate(events: Array) -> void:
 					board.show_combo(combo)
 				await _step(STEP)
 			"move", "pull":
+				_play_sounds(EventFx.sound_of(ev))
 				var e: Dictionary = board.enemy(ev["id"])
 				_floater(EventFx.text_for(ev), Vector2(ev["to"]), kind)
 				await _slide(e, Vector2(ev["from"]), Vector2(ev["to"]))
 				if kind == "pull":
 					await _step(STEP * 0.6)  # o "Puxou!" sobe antes do "Splash!" na mesma casa
 			"dirty", "fire_trail", "blaze":
+				_play_sounds(EventFx.sound_of(ev))
 				for c in ev["cells"]:
 					if kind == "dirty":
 						board.dirty_cells[c] = true
@@ -940,6 +949,7 @@ func _animate(events: Array) -> void:
 				_floater("Sem pegadas!" if none else EventFx.text_for(ev), Vector2(ev["cell"]), kind)
 				await _step(STEP)
 			"abduct":  # RULES 4.13.12: raio sobre o abduzido (a peça só anda no `drop`)
+				_play_sounds(EventFx.sound_of(ev))
 				board.beam_cells = [ev["pos"]]
 				board.beam_color = EventFx.of("abduct")["color"]
 				_floater(EventFx.text_for(ev), _event_pos(ev), kind)
@@ -955,10 +965,12 @@ func _animate(events: Array) -> void:
 			"defeat":
 				var e: Dictionary = board.enemy(ev["id"])
 				e["alive"] = false
+				_play_sounds(EventFx.sound_of(ev))
 				board.shake = maxf(board.shake, shake_for(kind))
 				_floater(EventFx.text_for(ev), e["vis"] + Vector2(0, 0.35), kind)
-				await _fade(e)
+				await defeat_fly(e)
 			_:  # charm, shield, shield_block, shield_lost, splash, firm, gold e qualquer novo
+				_play_sounds(EventFx.sound_of(ev))
 				_floater(EventFx.text_for(ev), _event_pos(ev), kind)
 				await _step(STEP * (0.4 if kind.begins_with("shield") else 0.6 if kind in ["splash", "gold"] else 1.0))
 	board.beam_cells = []
@@ -1028,13 +1040,69 @@ func _slide(e: Dictionary, from: Vector2, to: Vector2) -> void:
 		e["vis"] = to
 
 
-func _fade(e: Dictionary) -> void:
-	if skipping:
+## P24: ponto (em casas) fora do grid 0..5 pela borda mais próxima da célula.
+## Empate: cima, direita, baixo, esquerda.
+func defeat_fly_target(cell: Vector2) -> Vector2:
+	var last := float(Rules.SIZE - 1)
+	var dists := [cell.y, last - cell.x, last - cell.y, cell.x]  # cima, direita, baixo, esquerda
+	var best := 0
+	for i in 4:
+		if dists[i] < dists[best]:
+			best = i
+	match best:
+		0: return Vector2(cell.x, -1.5)
+		1: return Vector2(last + 1.5, cell.y)
+		2: return Vector2(cell.x, last + 1.5)
+	return Vector2(-1.5, cell.y)
+
+
+## P24: o derrotado sobe, gira e sai pela borda mais próxima (~0,5 s em 1x). Só visual.
+func defeat_fly(e: Dictionary) -> void:
+	if skipping or instant:
 		e["alpha"] = 0.0
 		return
+	var from: Vector2 = e["vis"]
+	var to := defeat_fly_target(from)
 	var tw := create_tween()
-	tw.tween_method(func(v: float): e["alpha"] = v; board.queue_redraw(), 1.0, 0.0, 0.25)
-	await tw.finished
+	tw.tween_method(func(v: float):
+		e["vis"] = from.lerp(to, v) + Vector2(0, -0.4 * sin(v * PI))
+		e["rot"] = v * TAU * 1.5
+		e["alpha"] = 1.0 - maxf(0.0, v - 0.6) / 0.4
+		board.queue_redraw(), 0.0, 1.0, 0.5)
+	# Pular durante o voo: mata o tween e some na hora.
+	while tw.is_valid() and tw.is_running():
+		await get_tree().process_frame
+		if skipping:
+			tw.kill()
+			break
+	e["alpha"] = 0.0
+	e["rot"] = 0.0
+
+
+## P24: toca ids no Sfx; pulando a animação corta os sons da cadeia.
+func _play_sounds(ids: Array) -> void:
+	if skipping:
+		return
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx == null:
+		return
+	for id in ids:
+		sfx.call("play", id)
+
+
+## P24: som do resultado (vitória/derrota e uma estrela por estrela), mesmo pulando.
+func _play_result_sounds(win: bool, stars: int) -> void:
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx == null:
+		return
+	if not win:
+		sfx.call("play", "derrota")
+		return
+	sfx.call("play", "vitoria")
+	for i in stars:
+		if i > 0 and not instant and not skipping:
+			await get_tree().create_timer(0.25).timeout
+		sfx.call("play", "estrela")
 
 
 ## Círculo laranja percorrendo as casas do caminho do Batatão (só visual).
@@ -1055,6 +1123,7 @@ func _roll_ball(start: Vector2i, cells: Array) -> void:
 # ------------------------------------------------------------------ resultado
 
 func _show_result(result: Dictionary, s: int) -> void:
+	_play_result_sounds(result["win"], s)
 	_set_overlay_daily(false)
 	overlay.visible = true
 	var info: Dictionary = app.chapter_info(int(level["book"]))
@@ -1180,6 +1249,7 @@ func _resolve_daily() -> void:
 
 
 func _show_daily_result(result: Dictionary) -> void:
+	_play_result_sounds(result["win"], int(result.get("stars", 0)))
 	_set_overlay_daily(true)
 	var n := DailyCalendar.challenge_number(daily_date)
 	var lines: Array = []

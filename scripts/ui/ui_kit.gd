@@ -14,8 +14,16 @@ static func button(text: String, cb: Callable, font := 0, min_w := TOUCH) -> But
 	b.custom_minimum_size = Vector2(min_w, TOUCH)
 	if font > 0:
 		b.add_theme_font_size_override("font_size", font)
+	b.pressed.connect(_click)
 	b.pressed.connect(cb)
 	return b
+
+
+static func _click() -> void:
+	var tree: SceneTree = Engine.get_main_loop()
+	var sfx: Node = tree.root.get_node_or_null("Sfx") if tree != null else null
+	if sfx != null:
+		sfx.call("play", "botao")
 
 
 static func label(text: String, font := 0, color := Color(0.95, 0.95, 0.9), wrap := true) -> Label:

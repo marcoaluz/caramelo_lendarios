@@ -4,12 +4,15 @@ extends RefCounted
 
 const DEFAULT_PATH := "user://ajustes.cfg"
 const SPEEDS := [1, 2]
+const VOLUME_STEP := 10
 
 var speed: int = 1          # velocidade padrão da resolução (1× ou 2×)
 var show_reach: bool = true # pré-visualização de alcance no tabuleiro
 var debug: bool = false     # libera todas as fases e o sandbox
 var arrastar: bool = false  # P23: arrastar o guardião para posicionar (o toque-toque sempre vale)
 var tremor: bool = true     # P23: tremor da tela nos acertos
+var volume: int = 80        # P24: 0..100 em passos de VOLUME_STEP
+var mudo: bool = false      # P24: padrão = som ligado
 
 
 static func load_from(path: String) -> RefCounted:
@@ -32,6 +35,12 @@ static func load_from(path: String) -> RefCounted:
 	var shk: Variant = cf.get_value("ajustes", "tremor", true)
 	if shk is bool:
 		s.tremor = shk
+	var vol: Variant = cf.get_value("ajustes", "volume", 80)
+	if vol is int:
+		s.volume = clampi(vol, 0, 100)
+	var mute: Variant = cf.get_value("ajustes", "mudo", false)
+	if mute is bool:
+		s.mudo = mute
 	return s
 
 
@@ -42,4 +51,6 @@ func save_to(path: String) -> Error:
 	cf.set_value("ajustes", "debug", debug)
 	cf.set_value("ajustes", "arrastar", arrastar)
 	cf.set_value("ajustes", "tremor", tremor)
+	cf.set_value("ajustes", "volume", volume)
+	cf.set_value("ajustes", "mudo", mudo)
 	return cf.save(path)
