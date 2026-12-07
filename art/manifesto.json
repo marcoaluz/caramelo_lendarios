@@ -531,7 +531,8 @@
       "quadro_final": "240x208",
       "destino": "assets/sprites/iara/iara_parado_v3.png",
       "nota": "[diretor-arte 2026-12-06] Onda 1: sufixo_motion + laço. Depende de iara_base_v3 APROVADA. [diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): sem gotas soltas (mudam o contorno), apoio é a cauda, formas estáveis. [arte-runner 2026-12-07] Gerado (36 quadros, loop_score 0,943) e reduzido a 12 quadros a 8 fps (pingpong 9-15, loop 0,92, pes na linha 501 px) em art/raw/iara_parado_v3/12q/. Aguarda aprovacao do Marco; destino nao copiado.",
-      "status": "gerado",
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07: versao de 12 quadros a 8 fps (assets/sprites/iara/iara_parado_v3.png/.tres/.tscn).",
+      "status": "aprovado",
       "credito_estimado": 9,
       "arquivos": [
         "art/raw/iara_parado_v3/iara_parado_v3-1.png",
