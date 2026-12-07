@@ -1,6 +1,6 @@
 extends Control
 ## Tabuleiro 6×6: desenha terreno, alcance, guardiões, invasores e efeitos.
-## Arte provisória em formas e letras (a arte final segue a bíblia de personagens).
+## Com arte (data/arte.json) desenha pisos e sprites; sem ela, formas e letras.
 
 signal cell_tapped(cell: Vector2i)
 ## P23: guardião já posicionado arrastado de `from` até `to` (fora do grid = `OUTSIDE`).
@@ -14,6 +14,11 @@ const Guardians = preload("res://scripts/data/guardians.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
 const Terrain = preload("res://scripts/data/terrain.gd")
 const Actions = preload("res://scripts/rules/actions.gd")
+const ArtCatalog = preload("res://scripts/ui/art_catalog.gd")
+const BoardArt = preload("res://scripts/ui/board_art.gd")
+
+const FRAME_PAD := 0.12  # casas reservadas de cada lado para a moldura (o resto sai na margem)
+const FRAME_WOOD := 0.2  # espessura da madeira, em casas
 
 const COL_MATA_A := Color(0.30, 0.55, 0.25)
 const COL_MATA_B := Color(0.27, 0.50, 0.23)
@@ -57,6 +62,12 @@ var _press_pos := Vector2.ZERO
 var _boto_key := ""        # cache do alvo provável do Boto (recalcula quando a mão muda)
 var _boto_targets: Array = []
 
+## P-ARTE: catálogo e ajuste "Arte". A fase só usa arte se tudo nela tiver (decidido em set_level).
+var art: RefCounted = ArtCatalog.load_from()
+var art_enabled := true
+var painter := BoardArt.new()
+var _art_on := false
+
 var _font: Font
 
 
@@ -76,6 +87,9 @@ func set_level(lv: Dictionary) -> void:
 	_press_cell = Vector2i(-1, -1)
 	_boto_key = ""
 	_boto_targets = []
+	_art_on = uses_art()
+	painter.catalog = art
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if _art_on else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	reset_enemies()
 
 
@@ -97,7 +111,12 @@ func reset_enemies() -> void:
 	combo_text = ""  # não carrega o combo de uma resolução/fase para a próxima
 	shake = 0.0
 	ball_pos = Vector2(-9, -9)
+	painter.reset()
 	queue_redraw()
+
+
+func uses_art() -> bool:
+	return art != null and art.can_use_art(level, art_enabled)
 
 
 func enemy(id: int) -> Dictionary:
@@ -108,7 +127,8 @@ func enemy(id: int) -> Dictionary:
 
 
 func cell_size() -> float:
-	return floor(min(size.x, size.y) / Rules.SIZE)
+	var span := Rules.SIZE + (2.0 * FRAME_PAD if _art_on else 0.0)
+	return floor(min(size.x, size.y) / span)
 
 
 func origin() -> Vector2:
@@ -122,12 +142,61 @@ func cell_center(c: Vector2) -> Vector2:
 
 
 func add_floater(text: String, cell: Vector2, color := Color.WHITE, fsize := 30) -> void:
-	floaters.append({"text": text, "pos": cell_center(cell), "t": 0.0, "color": color, "size": fsize})
+	var pos := cell_center(cell)
+	if _art_on:
+		pos.y -= cell_size() * 0.25  # o texto começa acima do rosto do personagem
+	floaters.append({"text": text, "pos": pos, "t": 0.0, "color": color, "size": fsize})
 
 
 func show_combo(n: int) -> void:
 	combo_text = "COMBO x%d" % n
 	combo_t = 0.0
+	queue_redraw()
+
+
+# ------------------------------------------------------------------ animação da arte
+# Chamadas pela tela Jogo a partir dos eventos; sem arte não fazem nada.
+
+## `act`: o guardião avança e, se houver, o efeito sai na direção dele.
+func art_act(gid: String, cell: Vector2i) -> void:
+	if not _art_on:
+		return
+	var dir := Vector2.ZERO
+	var rot := 0.0
+	var flip := false
+	for p in placements:
+		if p["cell"] == cell and Guardians.GUARDIANS[p["type"]]["directional"]:
+			var d := int(p.get("dir", 0))
+			dir = Vector2(Rules.DIRS[d])
+			flip = ArtCatalog.flip_h(false, d)  # MIGRACAO_ARTE §5: esquerda espelha, não gira
+			rot = 0.0 if flip else (d - 1) * PI / 2.0
+	painter.punch(BoardArt.guardian_key(cell), "act", dir)
+	painter.add_effect(art.effect_for("act", gid), Vector2(cell) + dir * 0.7, rot, 1.0, flip)
+
+
+## `hit`/`drown`/`bump`/`tonto`/`burn`: golpe no invasor mais o efeito parado.
+func art_hit(kind: String, id: int) -> void:
+	var e := enemy(id)
+	if not _art_on or e.is_empty():
+		return
+	painter.punch(BoardArt.enemy_key(id), "hit")
+	painter.add_effect(art.effect_for(kind), e["vis"], 0.0, 0.75 if kind == "hit" else 1.0)
+
+
+func art_effect(kind: String, cell: Vector2) -> void:
+	if _art_on:
+		painter.add_effect(art.effect_for(kind), cell)
+
+
+## Vitória: os guardiões pulam.
+func art_cheer() -> void:
+	if _art_on:
+		painter.cheer_t = 0.0
+
+
+## "Pular animação": some com efeitos e golpes em andamento.
+func art_clear() -> void:
+	painter.reset()
 	queue_redraw()
 
 
@@ -153,6 +222,8 @@ func _process(delta: float) -> void:
 		dirty = true
 		if combo_t > 1.6:
 			combo_text = ""
+	if _art_on and is_visible_in_tree() and painter.advance(delta):
+		dirty = true
 	if dirty or not hint.is_empty():
 		queue_redraw()
 
@@ -265,6 +336,9 @@ func _draw() -> void:
 			var c := Vector2i(x, y)
 			var r := Rect2(o + Vector2(x, y) * cs, Vector2(cs, cs))
 			var t := Rules.tile(level, c)
+			if _art_on:
+				_draw_art_cell(c, t, r, tint)
+				continue
 			var base := COL_MATA_A if (x + y) % 2 == 0 else COL_MATA_B
 			draw_rect(r, base * tint)
 			if t == Rules.RIO:
@@ -283,6 +357,8 @@ func _draw() -> void:
 			if fire_cells.has(c):
 				draw_rect(r, COL_FOGO * tint)
 			draw_rect(r, Color(0, 0, 0, 0.12), false, 1.0)
+	if _art_on:
+		painter.draw_border(self, Rect2(o, Vector2(cs, cs) * Rules.SIZE), cs * FRAME_WOOD, tint)
 	# alcance dos guardiões posicionados
 	if previewing() or aiming != "":
 		for p in placements:
@@ -298,6 +374,8 @@ func _draw() -> void:
 					_draw_cobra_mark(c, cell_rect, col)
 				else:
 					draw_rect(cell_rect.grow(-2), col)
+					if _art_on:  # sobre o piso pintado só o preenchimento some
+						draw_rect(cell_rect.grow(-4), Color(col.lightened(0.45), 0.85), false, 3.0)
 				if p["type"] == "mula" and Rules.tile(level, c) != Rules.RIO:
 					_draw_fire_mark(cell_rect)
 	# pegadas do Curupira (pré-visualização e resolução; RULES 4.3)
@@ -324,15 +402,20 @@ func _draw() -> void:
 		draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-2), col)
 	if not hint.is_empty():
 		_draw_hint(o, cs)
-	# guardiões
-	for i in placements.size():
-		var p: Dictionary = placements[i]
-		_draw_guardian(p, o, cs)
-	# invasores
-	for e in enemies:
-		if e["alpha"] <= 0.01:
-			continue
-		_draw_enemy(e, o, cs)
+	if _art_on:
+		if previewing() and not preview.is_empty():
+			_draw_preview_floor(o, cs)
+		_draw_art_actors(o, cs)
+	else:
+		# guardiões
+		for i in placements.size():
+			var p: Dictionary = placements[i]
+			_draw_guardian(p, o, cs)
+		# invasores
+		for e in enemies:
+			if e["alpha"] <= 0.01:
+				continue
+			_draw_enemy(e, o, cs)
 	if previewing():
 		_draw_boto_targets(o, cs)
 	if not resolved:
@@ -367,9 +450,10 @@ func _draw() -> void:
 
 ## P23: prévia em tinta fraca (sem animação, som nem combo).
 func _draw_preview(o: Vector2, cs: float) -> void:
-	var ink := Color(1, 1, 1, 0.16)
-	for c in preview["cells"]:
-		draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-3), ink)
+	if not _art_on:  # com arte as casas são pintadas antes dos sprites (_draw_preview_floor)
+		var ink := Color(1, 1, 1, 0.16)
+		for c in preview["cells"]:
+			draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-3), ink)
 	for ev in preview["events"]:
 		if ev["kind"] == "pegadas":  # Curupira mostra as pegadas
 			for c in ev["cells"]:
@@ -396,12 +480,30 @@ func _draw_preview(o: Vector2, cs: float) -> void:
 		else:
 			var fs := int(cs * 0.3)
 			var tp := center + Vector2(-cs * 0.5, -cs * 0.12)
-			draw_string_outline(_font, tp, txt, HORIZONTAL_ALIGNMENT_CENTER, cs, fs, 4, Color(0, 0, 0, 0.5))
-			draw_string(_font, tp, txt, HORIZONTAL_ALIGNMENT_CENTER, cs, fs, Color(1, 0.55, 0.5, 0.75))
+			var ink_a := 0.5
+			var text_col := Color(1, 0.55, 0.5, 0.75)
+			if _art_on:  # sobre o sprite: no canto de cima, longe do rosto, e mais forte
+				tp = center + Vector2(-cs * 0.2, -cs * 0.17)
+				ink_a = 0.9
+				text_col = Color(1, 0.62, 0.55)
+			draw_string_outline(_font, tp, txt, HORIZONTAL_ALIGNMENT_CENTER, cs, fs, 7 if _art_on else 4, Color(0, 0, 0, ink_a))
+			draw_string(_font, tp, txt, HORIZONTAL_ALIGNMENT_CENTER, cs, fs, text_col)
 	var cap_fs := maxi(16, int(cs * 0.2))
 	var cap_pos := o + Vector2(6, cs * Rules.SIZE - 6)
 	draw_string_outline(_font, cap_pos, "Sozinho, faria isto.", HORIZONTAL_ALIGNMENT_LEFT, cs * Rules.SIZE - 12, cap_fs, 4, Color(0, 0, 0, 0.5))
 	draw_string(_font, cap_pos, "Sozinho, faria isto.", HORIZONTAL_ALIGNMENT_LEFT, cs * Rules.SIZE - 12, cap_fs, Color(1, 1, 1, 0.7))
+
+
+## Com arte: casas atingidas pela prévia pintadas no chão, sem desbotar os personagens.
+func _draw_preview_floor(o: Vector2, cs: float) -> void:
+	var done := {}  # a mesma casa pode vir repetida; pintar de novo escureceria
+	for c in preview["cells"]:
+		if done.has(c):
+			continue
+		done[c] = true
+		var r := Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-5)
+		draw_rect(r, Color(1, 0.97, 0.8, 0.2))
+		draw_rect(r, Color(1, 0.97, 0.8, 0.8), false, 2.0)
 
 
 ## Guardião sendo arrastado: círculo com a letra sob o dedo e moldura na casa de destino.
@@ -409,6 +511,9 @@ func _draw_ghost(o: Vector2, cs: float) -> void:
 	var c := cell_at(drag_pos)
 	if Rules.inside(c):
 		draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-3), Color(1, 1, 1, 0.8), false, 4.0)
+	if _art_on:
+		painter.draw_actor(self, drag_ghost, drag_pos + Vector2(0, cs * 0.4), cs, {"alpha": 0.8})
+		return
 	var col: Color = Guardians.GUARDIANS[drag_ghost]["color"]
 	col.a = 0.75
 	draw_circle(drag_pos, cs * 0.36, col)
@@ -480,7 +585,11 @@ func _draw_hint(o: Vector2, cs: float) -> void:
 			draw_arc(tc, cs * 0.42, a0, a0 + TAU / 12 * 0.55, 6, Color(1, 0.9, 0.2, pulse), 5.0)
 	var row: Dictionary = Guardians.GUARDIANS[hint["type"]]
 	var center := r.get_center()
-	draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.14), row["letter"], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.42), Color(1, 0.95, 0.5, 0.9))
+	if _art_on:
+		var look := {"alpha": 0.65, "flip": ArtCatalog.flip_h(false, int(hint.get("dir", 0)))}
+		painter.draw_actor(self, hint["type"], _feet(Vector2(c), o, cs), cs, look)
+	else:
+		draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.14), row["letter"], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.42), Color(1, 0.95, 0.5, 0.9))
 	if row["directional"]:
 		var d: Vector2 = Vector2(Rules.DIRS[int(hint.get("dir", 0))])
 		var tip := center + d * cs * 0.45
@@ -522,6 +631,12 @@ func _draw_guardian(p: Dictionary, o: Vector2, cs: float) -> void:
 	var letter: String = Guardians.GUARDIANS[p["type"]]["letter"]
 	var fs := cs * (0.42 if letter.length() == 1 else 0.3)  # duas letras cabem na casa
 	draw_string(_font, center + Vector2(-cs * 0.5, fs / 3.0), letter, HORIZONTAL_ALIGNMENT_CENTER, cs, int(fs), Color.WHITE)
+	_draw_guardian_marks(p, r, cs)
+
+
+## Número de ordem e seta (por cima do guardião, com ou sem arte).
+func _draw_guardian_marks(p: Dictionary, r: Rect2, cs: float) -> void:
+	var center := r.get_center()
 	# número de ordem
 	var badge := r.position + Vector2(cs * 0.14, cs * 0.14)
 	draw_circle(badge, cs * 0.13, Color(0.1, 0.1, 0.1))
@@ -531,6 +646,10 @@ func _draw_guardian(p: Dictionary, o: Vector2, cs: float) -> void:
 		var tip := center + d * cs * 0.47
 		var side := Vector2(-d.y, d.x) * cs * 0.13
 		var back := center + d * cs * 0.3
+		if _art_on:  # na borda da casa, para não cobrir o rosto, e com contorno escuro
+			tip = center + d * cs * 0.52
+			back = center + d * cs * 0.36
+			draw_polyline(PackedVector2Array([tip, back + side, back - side, tip]), Color(0.1, 0.07, 0.04), 5.0, true)
 		draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]), Color.WHITE)
 
 
@@ -554,11 +673,73 @@ func _draw_enemy(e: Dictionary, o: Vector2, cs: float) -> void:
 	draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.12), erow["letter"], HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.34), txt_col)
 	if rot != 0.0:
 		draw_set_transform_matrix(Transform2D.IDENTITY)
-	# vida
+	_draw_life(e, center + Vector2(0, -cs * 0.44), cs)
+
+
+func _draw_life(e: Dictionary, at: Vector2, cs: float) -> void:
 	var mx: int = e["max_hp"]
 	var w := cs * 0.16
-	var start := center + Vector2(-w * (mx - 1) / 2.0, -cs * 0.44)
+	var start := at + Vector2(-w * (mx - 1) / 2.0, 0)
+	if _art_on:  # placa escura: a vida precisa ler sobre piso e sprite
+		var ink := Color(0.08, 0.05, 0.03, 0.8 * e["alpha"])
+		draw_line(start, start + Vector2(w * (mx - 1), 0), ink, cs * 0.17)
+		draw_circle(start, cs * 0.085, ink)
+		draw_circle(start + Vector2(w * (mx - 1), 0), cs * 0.085, ink)
 	for k in mx:
 		var pc := start + Vector2(w * k, 0)
 		var filled: bool = k < e["hp"]
 		draw_circle(pc, cs * 0.065, Color(0.9, 0.15, 0.2, e["alpha"]) if filled else Color(0.2, 0.2, 0.2, 0.6 * e["alpha"]))
+
+
+# ------------------------------------------------------------------ arte
+
+func _draw_art_cell(c: Vector2i, t: String, r: Rect2, tint: Color) -> void:
+	var dirt := Color(0.85, 0.68, 0.5) if dirty_cells.has(c) else Color.WHITE
+	painter.draw_tile(self, t, c, r, tint * dirt)
+	for p in placements:  # água mais funda sob a Iara: ela se destaca do rio
+		if p["cell"] == c and art.has_rim(p["type"]):
+			draw_rect(r, Color(0.0, 0.07, 0.13, 0.32))
+	if t == Rules.PEDRA:  # borda escura: a casa lê como obstáculo
+		draw_rect(r.grow(-2), Color(0.12, 0.1, 0.08, 0.75), false, 4.0)
+	elif (c.x + c.y) % 2 == 1:  # xadrez leve para contar casas
+		draw_rect(r, Color(0, 0, 0, 0.1))
+	if fire_cells.has(c):
+		draw_rect(r, Color(COL_FOGO, 0.6))
+	draw_rect(r, Color(0.03, 0.08, 0.02, 0.4), false, 1.5)
+
+
+## Ponto dos pés na casa `cell` (pode ser fracionária durante o movimento).
+func _feet(cell: Vector2, o: Vector2, cs: float) -> Vector2:
+	return o + (cell + Vector2(0.5, BoardArt.GROUND)) * cs
+
+
+## Sombras, depois sprites de trás para a frente, efeitos e por fim os indicadores.
+func _draw_art_actors(o: Vector2, cs: float) -> void:
+	var actors: Array = []  # {id, cell: Vector2, look}
+	for p in placements:
+		var c: Vector2i = p["cell"]
+		if c == active_cell:
+			var r := Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-3)
+			draw_rect(r, Color(1, 1, 1, 0.3))
+			draw_rect(r, Color.WHITE, false, 4.0)
+		actors.append({"id": p["type"], "cell": Vector2(c), "look": {
+			"flip": ArtCatalog.flip_h(false, int(p.get("dir", 0))), "key": BoardArt.guardian_key(c),
+			"cheer": true, "phase": (c.x + c.y) * 0.4}})
+	for e in enemies:
+		if e["alpha"] <= 0.01:
+			continue
+		actors.append({"id": e["type"], "cell": e["vis"], "look": {
+			"flip": ArtCatalog.flip_h(true, 0), "key": BoardArt.enemy_key(e["id"]),
+			"alpha": e["alpha"], "rot": e.get("rot", 0.0), "phase": e["id"] * 0.4}})
+	actors.sort_custom(func(a, b): return [a["cell"].y, a["cell"].x] < [b["cell"].y, b["cell"].x])
+	for a in actors:
+		if a["look"].get("rot", 0.0) == 0.0:  # derrotado voando não leva sombra
+			painter.draw_shadow(self, _feet(a["cell"], o, cs), cs, a["look"].get("alpha", 1.0))
+	for a in actors:
+		painter.draw_actor(self, a["id"], _feet(a["cell"], o, cs), cs, a["look"])
+	painter.draw_effects(self, o, cs)
+	for p in placements:
+		_draw_guardian_marks(p, Rect2(o + Vector2(p["cell"]) * cs, Vector2(cs, cs)).grow(-cs * 0.1), cs)
+	for e in enemies:
+		if e["alpha"] > 0.01 and e.get("rot", 0.0) == 0.0:
+			_draw_life(e, o + (e["vis"] + Vector2(0.5, 0.92)) * cs, cs)

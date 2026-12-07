@@ -1,0 +1,72 @@
+{
+  "personagens": {
+    "caramelo": {
+      "arquivo": "res://assets/sprites/caramelo/caramelo_idle_v3.png",
+      "spriteframes": "res://assets/sprites/caramelo/caramelo_idle_v3.tres",
+      "quadro": [512, 440], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [212, 415], "centro": 258, "altura": 0.9,
+      "estilo": "v3", "pacote": "cap0"
+    },
+    "iara": {
+      "arquivo": "res://assets/sprites/iara/iara_parado_v3.png",
+      "spriteframes": "res://assets/sprites/iara/iara_parado_v3.tres",
+      "quadro": [492, 514], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [336, 502], "centro": 258, "altura": 0.98, "contorno": true,
+      "estilo": "v3", "pacote": "cap0"
+    },
+    "saci": {
+      "arquivo": "res://assets/sprites/saci/saci_parado_v3.png",
+      "spriteframes": "res://assets/sprites/saci/saci_parado_v3.tres",
+      "quadro": [476, 644], "quadros": 10, "fps": 8, "laco": true,
+      "pivo": [224, 630], "centro": 232, "altura": 1.08,
+      "estilo": "v3", "pacote": "cap0"
+    },
+    "turista": {
+      "arquivo": "res://assets/sprites/turista/turista_parado_v3.png",
+      "spriteframes": "res://assets/sprites/turista/turista_parado_v3.tres",
+      "quadro": [354, 770], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [190, 760], "centro": 181, "altura": 1.14, "largura": 1.12,
+      "estilo": "v3", "pacote": "cap0"
+    },
+    "lenhador": {
+      "arquivo": "res://assets/sprites/lenhador/lenhador_parado_v3.png",
+      "spriteframes": "res://assets/sprites/lenhador/lenhador_parado_v3.tres",
+      "quadro": [374, 438], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [109, 419], "centro": 170, "altura": 1.04,
+      "estilo": "v3", "pacote": "cap0"
+    },
+    "grileiro": {
+      "arquivo": "res://assets/sprites/grileiro/grileiro_parado_v3.png",
+      "spriteframes": "res://assets/sprites/grileiro/grileiro_parado_v3.tres",
+      "quadro": [278, 778], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [143, 767], "centro": 141, "altura": 1.15, "largura": 1.18,
+      "estilo": "v3", "pacote": "cap0"
+    },
+    "trator": {
+      "arquivo": "res://assets/sprites/trator/trator_parado_v3.png",
+      "spriteframes": "res://assets/sprites/trator/trator_parado_v3.tres",
+      "quadro": [488, 466], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [251, 425], "centro": 244, "altura": 1.0,
+      "estilo": "v3", "pacote": "cap0"
+    }
+  },
+  "terrenos": {
+    ".": {"arquivos": ["res://assets/tiles/mata/mata_1_v3.png"], "casas": 2},
+    "~": {"arquivos": ["res://assets/tiles/rio/rio_1_v3.png"], "casas": 2},
+    "#": {"arquivos": ["res://assets/tiles/pedra/pedra_1_v3.png"], "casas": 1}
+  },
+  "fundo": {"arquivo": "res://assets/backgrounds/mata/mata_manha_v3.png"},
+  "moldura": {
+    "arquivo": "res://assets/ui/moldura/moldura_tabuleiro_v3_v1.png",
+    "vao": [121, 120, 121, 119],
+    "madeira": 58,
+    "canto": 190
+  },
+  "efeitos": {
+    "latido": {"arquivo": "res://assets/fx/latido/latido_base_v3_v2.png"},
+    "splash": {"arquivo": "res://assets/fx/splash/splash_base_v3_v1.png"},
+    "afogar": {"arquivo": "res://assets/fx/afogar/afogar_base_v3_v2.png"},
+    "impacto": {"arquivo": "res://assets/fx/impacto/impacto_bateu_base_v3_v2.png"},
+    "tonto": {"arquivo": "res://assets/fx/tonto/tonto_base_v3_v2.png"}
+  }
+}

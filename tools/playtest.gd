@@ -6,6 +6,7 @@ extends SceneTree
 ## <alvo>: id (p05, c1-05), número na lista do jogo, "cap0" … "cap3", "all-chapters" (as 70
 ##   fases do jogo, em ordem, liberando pela Progressão) ou "all" (as 70 + o sandbox).
 ## "falha" posiciona errado de propósito para testar a tela de derrota.
+## "sem_arte" (em qualquer posição) joga com o ajuste "Arte" desligado.
 ## "tamanho LxA" (padrão 720x1280): a tela é desenhada num SubViewport desse tamanho em pixels,
 ##   com o mesmo esticamento do projeto (canvas_items + expand, base 720×1280). Ex.: 1080x2400.
 ## `daily <AAAA-MM-DD> <pasta> [tamanho LxA]`: abre o Desafio do Dia dessa data, joga a solução
@@ -44,11 +45,14 @@ func _run() -> void:
 		px = parsed
 		args.remove_at(k + 1)
 		args.remove_at(k)
+	var sem_arte := args.has("sem_arte")
+	args.erase("sem_arte")
 	var alvo: String = args[0] if args.size() > 0 else "p01"
 	_clean()
 	_mount(px)
 	await _frames(2)
 	game = main.game  # o _ready do main só roda quando a árvore começa
+	main.settings.arte = not sem_arte
 	if alvo == "daily":
 		var dia: String = args[1] if args.size() > 1 else "2027-01-04"
 		var pasta: String = args[2] if args.size() > 2 else "user://"

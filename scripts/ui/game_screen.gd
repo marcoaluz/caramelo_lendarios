@@ -39,6 +39,7 @@ var daily_date := ""
 var daily_attempt: Dictionary = {}
 
 var board: Control
+var backdrop: TextureRect    # P-ARTE: fundo pintado, só quando a fase usa arte
 var title_label: Label
 var coins_label: Label
 var band: PanelContainer
@@ -75,6 +76,7 @@ var hint_panel: HintPanel
 func setup(main: Control) -> void:
 	app = main
 	var col := Kit.frame(self, 10)
+	_build_backdrop()
 	_build_top(col)
 	_build_band(col)
 	hint_label = Kit.label("", 22, Kit.SOFT)
@@ -94,6 +96,19 @@ func setup(main: Control) -> void:
 	_build_actions(col)
 	_build_overlay()
 	_build_hint_panel()
+
+
+## Logo acima do fundo liso de Kit.frame, escurecido para o tabuleiro e os textos lerem.
+func _build_backdrop() -> void:
+	backdrop = TextureRect.new()
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.modulate = Color(0.5, 0.5, 0.52)
+	backdrop.visible = false
+	add_child(backdrop)
+	move_child(backdrop, 1)
 
 
 func _build_top(col: VBoxContainer) -> void:
@@ -319,7 +334,9 @@ func _show_level(lv: Dictionary) -> void:
 	overlay.visible = false
 	hint_panel.close()
 	_cancel_hand_drag()
+	board.art_enabled = app.settings.arte
 	board.set_level(level)
+	_show_backdrop()
 	board.show_reach = app.settings.show_reach
 	board.hint = {}
 	selected = ""
@@ -330,6 +347,12 @@ func _show_level(lv: Dictionary) -> void:
 	_rebuild_hand()
 	_apply_mode_ui()
 	_refresh()
+
+
+func _show_backdrop() -> void:
+	var path: String = board.art.background_path() if board.uses_art() else ""
+	backdrop.texture = load(path) if path != "" else null
+	backdrop.visible = path != ""
 
 
 func _apply_mode_ui() -> void:
@@ -864,6 +887,7 @@ func resolve() -> void:
 	var result := Rules.resolve(level, board.placements, pw)
 	board.reset_enemies()
 	await _animate(result["events"])
+	await _celebrate(result["win"])
 	var used: int = board.placements.size()
 	# RULES 7: estrelas só com o Poder dos posicionados (PROGRESSAO §8)
 	var s := Rules.stars(result["win"], Econ.power_in_use(pw, board.placements), used, level["par"])
@@ -913,6 +937,7 @@ func skip_animation() -> void:
 	if busy:
 		skipping = true
 		board.shake = 0.0
+		board.art_clear()
 		var sfx: Node = get_node_or_null("/root/Sfx")
 		if sfx != null:
 			sfx.call("stop_all")
@@ -943,6 +968,8 @@ func _animate(events: Array) -> void:
 				var e: Dictionary = board.enemy(ev["id"])
 				e["hp"] = ev["hp"]
 				_floater(EventFx.text_for(ev), e["vis"], kind)
+				if not skipping:
+					board.art_hit(kind, ev["id"])
 				board.shake = maxf(board.shake, shake_for(kind))
 				if combo >= 2 and not skipping:
 					board.show_combo(combo)
@@ -991,6 +1018,8 @@ func _animate(events: Array) -> void:
 			_:  # charm, shield, shield_block, shield_lost, splash, firm, gold e qualquer novo
 				_play_sounds(EventFx.sound_of(ev))
 				_floater(EventFx.text_for(ev), _event_pos(ev), kind)
+				if not skipping:
+					board.art_effect(kind, _event_pos(ev))
 				await _step(STEP * (0.4 if kind.begins_with("shield") else 0.6 if kind in ["splash", "gold"] else 1.0))
 	board.beam_cells = []
 	board.active_cell = Vector2i(-1, -1)
@@ -1013,6 +1042,7 @@ func _on_act(ev: Dictionary, charmed: bool) -> void:
 	if gid == "boitata":
 		shout = "Sem trilha!" if (ev["cells"] as Array).is_empty() else shout
 	if not skipping:
+		board.art_act(gid, ev["cell"])
 		board.add_floater(shout, Vector2(ev["cell"]), _gcolor(gid).lightened(0.5), 34)
 		if gid == "boto" and not charmed:
 			board.add_floater("Ninguém perto!", Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of("charm")["color"], 26)  # RULES 4.7 item 8
@@ -1022,6 +1052,14 @@ func _on_act(ev: Dictionary, charmed: bool) -> void:
 	await _step(STEP * 1.4)
 	if gid == "batatao" and not (ev["cells"] as Array).is_empty():
 		await _roll_ball(ev["cell"], ev["cells"])
+
+
+## P-ARTE: pulo curto dos guardiões antes do Resultado (só com arte; pulando não espera).
+func _celebrate(win: bool) -> void:
+	if not win or skipping or not board.uses_art():
+		return
+	board.art_cheer()
+	await _step(0.7)
 
 
 func _event_pos(ev: Dictionary) -> Vector2:
@@ -1266,6 +1304,7 @@ func _resolve_daily() -> void:
 	app.save()
 	board.reset_enemies()
 	await _animate(result["events"])
+	await _celebrate(result["win"])
 	_end_anim()
 	_show_daily_result(result)
 

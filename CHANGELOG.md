@@ -1,5 +1,13 @@
 # Changelog
 
+## P-ARTE — Integração da arte no Capítulo 0 (2026-12-07)
+- Arte no tabuleiro do Capítulo 0: personagens parados, pisos Mata/Rio/Pedra, fundo, moldura, sombra e efeitos parados
+- Tweens de golpe, derrota e vitória (só visual)
+- `data/arte.json` lido por `scripts/ui/art_catalog.gd` e aplicado por `scripts/ui/board_art.gd`; fallback por fase quando falta arte
+- Ajuste `Arte: ligada/desligada`
+- Gate com `GATE: OK`; revisor `APROVADO`
+- Pendências em docs/STATUS.md: animações de ação e comemoração, memória das texturas (~100 MB), uma só variação por piso, conferências visuais e de desempenho
+
 ## P25 — Dicas no perfil v3 + AdProvider falso, sem rede (2026-12-07)
 - Saldo de dicas no perfil (perfil v3 com migração): começa com 3, teto 99; +1 ao vencer pela primeira vez a última fase de cada capítulo; +1 por anúncio falso, até 3 por dia; compra por 60 moedas
 - `AdProvider` e `FakeAdProvider` em `scripts/ads/`, sem rede e sem anúncio real
