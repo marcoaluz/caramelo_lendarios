@@ -3,6 +3,11 @@ extends Control
 ## Arte provisória em formas e letras (a arte final segue a bíblia de personagens).
 
 signal cell_tapped(cell: Vector2i)
+## P23: guardião já posicionado arrastado de `from` até `to` (fora do grid = `OUTSIDE`).
+signal cell_dragged(from: Vector2i, to: Vector2i)
+
+const OUTSIDE := Vector2i(-9, -9)
+const DRAG_MIN_PX := 12.0
 
 const Rules = preload("res://scripts/rules.gd")
 const Guardians = preload("res://scripts/data/guardians.gd")
@@ -39,6 +44,16 @@ var hint: Dictionary = {}  # {type, cell, dir}: casa de um guardião da soluçã
 var resolving := false     # resolução em andamento (ligado/desligado pela tela Jogo)
 var resolved := false      # invasores na posição final: a pré-visualização não vale mais
 var aiming := ""           # tipo do guardião com alvo (ET) esperando o 2º toque: a zona aparece sempre
+## P23: prévia do que o guardião recém-posicionado faria sozinho ({} = sem prévia);
+## {key, events, cells, arrows, marks}. O cache é por (tipo, casa, direção, alvo) + Poder.
+var preview: Dictionary = {}
+var preview_computes := 0
+var drag_enabled := false  # "Arrastar para posicionar": guardião do tabuleiro pode ser arrastado
+var drag_ghost := ""       # tipo do guardião sendo arrastado (desenhado sob o dedo)
+var drag_pos := Vector2.ZERO
+var _preview_cache := {}
+var _press_cell := Vector2i(-1, -1)
+var _press_pos := Vector2.ZERO
 var _boto_key := ""        # cache do alvo provável do Boto (recalcula quando a mão muda)
 var _boto_targets: Array = []
 
@@ -55,6 +70,10 @@ func set_level(lv: Dictionary) -> void:
 	placements = []
 	hint = {}
 	aiming = ""
+	preview = {}
+	_preview_cache = {}
+	drag_ghost = ""
+	_press_cell = Vector2i(-1, -1)
 	_boto_key = ""
 	_boto_targets = []
 	reset_enemies()
@@ -138,14 +157,98 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## Casa sob um ponto local (pode estar fora do grid).
+func cell_at(pos: Vector2) -> Vector2i:
+	var cs := cell_size()
+	var local: Vector2 = pos - origin()
+	return Vector2i(floor(local.x / cs), floor(local.y / cs))
+
+
+func _placed_at(c: Vector2i) -> bool:
+	for p in placements:
+		if p["cell"] == c:
+			return true
+	return false
+
+
+## Toque normal emite `cell_tapped` ao apertar. Com arrastar ligado, apertar num guardião
+## posicionado espera: soltar na mesma casa = toque; soltar em outra = `cell_dragged`.
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var cs := cell_size()
-		var local: Vector2 = event.position - origin()
-		var c := Vector2i(floor(local.x / cs), floor(local.y / cs))
-		if Rules.inside(c):
-			cell_tapped.emit(c)
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var c := cell_at(event.position)
+		if event.pressed:
+			if not Rules.inside(c):
+				return
+			if drag_enabled and _placed_at(c) and not resolving:
+				_press_cell = c
+				_press_pos = event.position
+			else:
+				cell_tapped.emit(c)
 			accept_event()
+		elif _press_cell.x >= 0:
+			var from := _press_cell
+			_press_cell = Vector2i(-1, -1)
+			drag_ghost = ""
+			queue_redraw()
+			var moved: bool = (event.position - _press_pos).length() >= DRAG_MIN_PX
+			if c == from or not moved:
+				cell_tapped.emit(from)
+			else:
+				cell_dragged.emit(from, c if Rules.inside(c) else OUTSIDE)
+			accept_event()
+	elif event is InputEventMouseMotion and _press_cell.x >= 0:
+		if (event.position - _press_pos).length() >= DRAG_MIN_PX:
+			for p in placements:
+				if p["cell"] == _press_cell:
+					drag_ghost = p["type"]
+			drag_pos = event.position
+			queue_redraw()
+
+
+## P23: o que `p` faria sozinho (Rules.resolve numa cópia da fase, só com ele). Não mexe em
+## `placements`. Cache por (tipo, casa, direção, alvo) + Poder; `preview_computes` conta os cálculos.
+func preview_alone(p: Dictionary, power: Variant) -> Dictionary:
+	var key: Array = [p["type"], p["cell"], int(p.get("dir", 0)), p.get("target", null)]
+	var ck := var_to_str([key, power])
+	if _preview_cache.has(ck):
+		var hit: Dictionary = _preview_cache[ck]
+		return hit
+	preview_computes += 1
+	var solo: Dictionary = p.duplicate(true)
+	var res := {"key": key, "events": [], "cells": [], "arrows": [], "marks": []}
+	if Rules.is_targeted(solo["type"]) and not solo.has("target"):
+		res["cells"] = Rules.reach_cells(level, [solo], solo)  # ET sem alvo: só a zona
+	else:
+		var evs: Array = Rules.resolve(level.duplicate(true), [solo], power)["events"]
+		res["events"] = evs
+		_fill_preview(res, evs)
+	_preview_cache[ck] = res
+	return res
+
+
+## Casas atingidas, setas e marcas (-N / ✕) a partir dos eventos; segue as posições dos invasores.
+func _fill_preview(res: Dictionary, evs: Array) -> void:
+	var pos := {}
+	for e in Rules.new_enemies(level):
+		pos[e["id"]] = Vector2i(e["pos"])
+	var cells: Array = res["cells"]
+	var arrows: Array = res["arrows"]
+	var marks: Array = res["marks"]
+	for ev in evs:
+		var kind: String = ev["kind"]
+		match kind:
+			"act":
+				cells.append_array(ev["cells"])
+			"move", "pull", "drop":
+				pos[ev["id"]] = Vector2i(ev["to"])
+				arrows.append({"from": Vector2i(ev["from"]), "to": Vector2i(ev["to"])})
+			"hit", "drown", "bump", "tonto", "burn":
+				var at: Vector2i = ev.get("pos", pos.get(ev["id"], OUTSIDE))
+				cells.append(at)
+				marks.append({"cell": at, "text": "-%d" % int(ev.get("dmg", 1))})
+			"defeat":
+				var at2: Vector2i = ev.get("pos", pos.get(ev["id"], OUTSIDE))
+				marks.append({"cell": at2, "text": ""})  # texto vazio = ✕
 
 
 func _draw() -> void:
@@ -234,6 +337,10 @@ func _draw() -> void:
 		_draw_boto_targets(o, cs)
 	if not resolved:
 		_draw_et_targets(o, cs)
+	if previewing() and not preview.is_empty():
+		_draw_preview(o, cs)
+	if drag_ghost != "":
+		_draw_ghost(o, cs)
 	# erro
 	if error_cell.x >= 0:
 		draw_rect(Rect2(o + Vector2(error_cell) * cs, Vector2(cs, cs)).grow(-3), Color(1, 0.2, 0.2), false, 5.0)
@@ -256,6 +363,57 @@ func _draw() -> void:
 		var cpos := o + Vector2(0, cs * Rules.SIZE * 0.5 + fs * 0.35)
 		draw_string_outline(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, 10, Color(0, 0, 0, ca * 0.85))
 		draw_string(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, Color(1, 0.88, 0.3, ca))
+
+
+## P23: prévia em tinta fraca (sem animação, som nem combo).
+func _draw_preview(o: Vector2, cs: float) -> void:
+	var ink := Color(1, 1, 1, 0.16)
+	for c in preview["cells"]:
+		draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-3), ink)
+	for ev in preview["events"]:
+		if ev["kind"] == "pegadas":  # Curupira mostra as pegadas
+			for c in ev["cells"]:
+				var pc := o + (Vector2(c) + Vector2(0.5, 0.5)) * cs
+				draw_string(_font, pc + Vector2(-cs * 0.5, cs * 0.16), "↶", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.5), Color(1, 1, 1, 0.45))
+	for a in preview["arrows"]:
+		var from: Vector2 = o + (Vector2(a["from"]) + Vector2(0.5, 0.5)) * cs
+		var to: Vector2 = o + (Vector2(a["to"]) + Vector2(0.5, 0.5)) * cs
+		var d := (to - from).normalized()
+		var side := Vector2(-d.y, d.x) * cs * 0.1
+		draw_line(from, to - d * cs * 0.1, Color(1, 1, 1, 0.5), 4.0)
+		draw_colored_polygon(PackedVector2Array([to, to - d * cs * 0.2 + side, to - d * cs * 0.2 - side]), Color(1, 1, 1, 0.55))
+	for m in preview["marks"]:
+		var c: Vector2i = m["cell"]
+		if not Rules.inside(c):
+			continue
+		var center := o + (Vector2(c) + Vector2(0.5, 0.5)) * cs
+		var txt: String = m["text"]
+		if txt == "":  # ✕ em quem cairia
+			var r := cs * 0.22
+			var xc := Color(1, 0.35, 0.3, 0.7)
+			draw_line(center + Vector2(-r, -r), center + Vector2(r, r), xc, 6.0)
+			draw_line(center + Vector2(-r, r), center + Vector2(r, -r), xc, 6.0)
+		else:
+			var fs := int(cs * 0.3)
+			var tp := center + Vector2(-cs * 0.5, -cs * 0.12)
+			draw_string_outline(_font, tp, txt, HORIZONTAL_ALIGNMENT_CENTER, cs, fs, 4, Color(0, 0, 0, 0.5))
+			draw_string(_font, tp, txt, HORIZONTAL_ALIGNMENT_CENTER, cs, fs, Color(1, 0.55, 0.5, 0.75))
+	var cap_fs := maxi(16, int(cs * 0.2))
+	var cap_pos := o + Vector2(6, cs * Rules.SIZE - 6)
+	draw_string_outline(_font, cap_pos, "Sozinho, faria isto.", HORIZONTAL_ALIGNMENT_LEFT, cs * Rules.SIZE - 12, cap_fs, 4, Color(0, 0, 0, 0.5))
+	draw_string(_font, cap_pos, "Sozinho, faria isto.", HORIZONTAL_ALIGNMENT_LEFT, cs * Rules.SIZE - 12, cap_fs, Color(1, 1, 1, 0.7))
+
+
+## Guardião sendo arrastado: círculo com a letra sob o dedo e moldura na casa de destino.
+func _draw_ghost(o: Vector2, cs: float) -> void:
+	var c := cell_at(drag_pos)
+	if Rules.inside(c):
+		draw_rect(Rect2(o + Vector2(c) * cs, Vector2(cs, cs)).grow(-3), Color(1, 1, 1, 0.8), false, 4.0)
+	var col: Color = Guardians.GUARDIANS[drag_ghost]["color"]
+	col.a = 0.75
+	draw_circle(drag_pos, cs * 0.36, col)
+	var letter: String = Guardians.GUARDIANS[drag_ghost]["letter"]
+	draw_string(_font, drag_pos + Vector2(-cs * 0.5, cs * 0.13), letter, HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.38), Color.WHITE)
 
 
 ## Pré-visualização só antes de resolver: depois os invasores já não estão na posição inicial.
