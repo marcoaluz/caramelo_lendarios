@@ -1,5 +1,13 @@
 # Changelog
 
+## P26 — Modo Infinito (2026-12-07)
+- 300 fases por semente em `data/infinite/bloco_1.json`, geradas por `tools/generate_infinite.gd` (`bash tools/godot.sh infinite`), com solução conferida e âncora da regra 4 do INFINITO §3
+- Perfil v4 com migração; botão "Modo Infinito" abre ao vencer o Capítulo 1 (101+ pede o 2, 201+ pede o 3)
+- 5 moedas por fase nova vencida
+- Alvo de playtest `infinito` (10 fases, 0 falhas)
+- Gate com 754 testes e `GATE: OK` (conferência do Infinito ~52 s, teto de 60 s); revisor `APROVADO`
+- Pendências em docs/STATUS.md: teste da âncora confere só a leitura fraca, `validate` com filtro roda o `--check` do Infinito, custo do `_tick` no solve sem bench
+
 ## Curupira pago — compra falsa (2026-12-07)
 - Curupira sai do desbloqueio do Capítulo 1; nas fases que o têm, entra emprestado em Poder 1, e nenhuma fase exige pagamento
 - Comprar o Curupira o torna seu (coleção e evolução); a compra é falsa (`PurchaseProvider` e `FakePurchaseProvider` em `scripts/purchases/`), só em debug, sem dinheiro e sem rede

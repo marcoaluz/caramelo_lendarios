@@ -9,6 +9,7 @@ const Enemies = preload("res://scripts/data/enemies.gd")
 const Guardians = preload("res://scripts/data/guardians.gd")
 
 const DailyCalendar = preload("res://scripts/daily/calendar.gd")
+const InfiniteData = preload("res://scripts/infinite/infinite.gd")
 
 const ROOT := "res://data/levels"
 const DAILY_ROOT := "res://data/daily"  # P18: um arquivo por ano, <AAAA>.json
@@ -24,6 +25,9 @@ const GAME_CHAPTERS := [
 	{"dir": "res://data/levels/cap2_rio", "name": "O Rio", "win": "O rio está a salvo!"},
 	{"dir": "res://data/levels/cap3_interior", "name": "O Interior", "win": "O interior está a salvo!"},
 ]
+
+static var _block_file := ""
+static var _block_levels: Array = []
 
 
 ## Lê e valida uma fase. `path` pode ser caminho (res://..., user://... ou relativo) ou id (`p05`).
@@ -72,6 +76,44 @@ static func load_daily(date_str: String, root := DAILY_ROOT) -> Dictionary:
 			lv["n"] = int(data.get("n", 0))
 			return lv
 	return {"error": "%s: sem fase para %s." % [file, date_str], "path": path}
+
+
+## Modo Infinito (P26, INFINITO §5.2): a fase `n` de `<root>/bloco_<block_seed>.json`,
+## validada e normalizada como load_file, com "n" e "band" inteiros e "path"
+## "<arquivo>#<n>". Erro: {"error", "path"}.
+static func load_infinite(n: int, block_seed := InfiniteData.SEED, root := InfiniteData.ROOT) -> Dictionary:
+	var file: String = root.path_join("bloco_%d.json" % block_seed)
+	if not FileAccess.file_exists(file):
+		return {"error": "%s: bloco do Modo Infinito não existe." % file, "path": file}
+	var levels: Variant = _read_block(file)
+	if not levels is Array:
+		return {"error": "%s: JSON inválido (esperava {\"levels\": [...]})." % file, "path": file}
+	var path := "%s#%d" % [file, n]
+	for entry in levels:
+		if n >= 1 and entry is Dictionary and int((entry as Dictionary).get("n", 0)) == n:
+			var data: Dictionary = entry
+			var err := validate(data)
+			if err != "":
+				return {"error": "%s: %s" % [path, err], "path": path}
+			var lv := normalize(data, path)
+			lv["n"] = n
+			lv["band"] = int(data.get("band", 0))
+			return lv
+	return {"error": "%s: sem a fase %d." % [file, n], "path": path}
+
+
+## Lista "levels" do bloco (null se inválido). Guarda o último bloco de res:// lido.
+static func _read_block(file: String) -> Variant:
+	if file == _block_file:
+		return _block_levels
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	if not parsed is Dictionary or not (parsed as Dictionary).get("levels") is Array:
+		return null
+	var levels: Array = (parsed as Dictionary)["levels"]
+	if file.begins_with("res://"):
+		_block_file = file
+		_block_levels = levels
+	return levels
 
 
 ## Fases de uma pasta, ordenadas por id. Fases inválidas entram como {"error", "path"};

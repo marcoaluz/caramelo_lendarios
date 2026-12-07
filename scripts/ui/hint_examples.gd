@@ -25,16 +25,21 @@ static func parse(text: String) -> Dictionary:
 		return out
 	var raw: Dictionary = data
 	for id in raw:
-		var list: Array = []
 		var items: Array = raw[id]
-		for item in items:
-			var d: Dictionary = item
-			var p := {"type": str(d["type"]), "cell": Vector2i(int(d["x"]), int(d["y"])), "dir": int(d["dir"])}
-			if d.has("tx") and d.has("ty"):  # alvo do ET (RULES 2.7)
-				p["target"] = Vector2i(int(d["tx"]), int(d["ty"]))
-			list.append(p)
-		out[str(id)] = list
+		out[str(id)] = parse_list(items)
 	return out
+
+
+## Um exemplo no formato do arquivo (também o `meta.example` do Infinito, INFINITO §5.1).
+static func parse_list(items: Array) -> Array:
+	var list: Array = []
+	for item in items:
+		var d: Dictionary = item
+		var p := {"type": str(d["type"]), "cell": Vector2i(int(d["x"]), int(d["y"])), "dir": int(d["dir"])}
+		if d.has("tx") and d.has("ty"):  # alvo do ET (RULES 2.7)
+			p["target"] = Vector2i(int(d["tx"]), int(d["ty"]))
+		list.append(p)
+	return list
 
 
 ## Formato do arquivo: {"p01": [{"type": "caramelo", "x": 1, "y": 0, "dir": 2}], ...}; o ET leva

@@ -87,6 +87,7 @@ tools/make_golden.gd      regenera tests/golden/prototipo.json (usado pelo test_
 tools/bench_solver.gd     mede o tempo do solucionador (subcomando `bench` do godot.sh)
 tools/generate_daily.gd   gera o Desafio do Dia (`data/daily/2027.json`; subcomando `daily` do godot.sh, `daily --check` confere)
 tools/make_hints.gd       gera `data/hint_examples.json` das Dicas (subcomando `hints` do godot.sh)
+tools/generate_infinite.gd gera as 300 fases do Modo Infinito em `data/infinite/bloco_1.json` (subcomando `infinite` do godot.sh; `infinite --check` confere)
 tools/ui_driver.gd        dirige a interface nos testes e no playtest (compartilhado)
 tests/test_capitulos.gd   confere a lista de capítulos do jogo (`LevelLoader.GAME_CHAPTERS`) e as 50 fases carregadas
 tests/test_lobisomem.gd   testes do Lobisomem (dia, noite, alcance e terreno)
@@ -117,6 +118,9 @@ bash tools/godot.sh playtest cap2
 
 # Regerar as soluções das Dicas (data/hint_examples.json) depois de mudar uma fase
 bash tools/godot.sh hints
+
+# Gerar as 300 fases do Modo Infinito (data/infinite/bloco_1.json; ~17 min); `infinite --check` confere
+bash tools/godot.sh infinite
 ```
 
 As ferramentas aceitam o id da fase (ex.: `9`) ou o caminho do arquivo JSON (ex.: `res://data/levels/cap0_prototipo/p09.json`).

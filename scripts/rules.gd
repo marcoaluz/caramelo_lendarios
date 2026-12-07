@@ -389,6 +389,17 @@ static func solve(level: Dictionary, power = 1, max_size := 99, limit := 0) -> D
 	return _solve(level, power, max_size, limit, SEARCH_FAST)
 
 
+## P26 (INFINITO §4.5): a mesma busca de solve(level, power) completo (sem max_size nem limit),
+## com a chave extra "work" = contador de trabalho determinístico (nós da busca, ver _tick). As
+## outras chaves são as de solve. work_cap > 0: para assim que work passa de work_cap e devolve
+## "over_cap": true e complete = false (números parciais; serve só para recusar). Com work_cap = 0,
+## ou quando a busca acaba antes do teto, par/count/example/by_size/complete são exatamente os de
+## solve(level, power): o contador só soma um int e o teto só liga ctx.stopped, que toda busca já
+## respeita (o mesmo caminho do `limit`). O relógio nunca entra: mesma fase = mesmo "work".
+static func solve_work(level: Dictionary, power = 1, work_cap := 0) -> Dictionary:
+	return _solve(level, power, 99, 0, SEARCH_FAST, work_cap, true)
+
+
 ## Modos de _solve. DIRECT desliga as otimizações 3 e 4 (resolve completo em cada folha,
 ## com _run): é a definição direta, que tests/test_solver.gd compara com a rápida.
 ## FORCE_REPLAY = FAST refazendo a parte já resolvida em toda casa (só para testes: com as
@@ -398,11 +409,12 @@ const SEARCH_FAST := 1
 const SEARCH_FORCE_REPLAY := 2
 
 
-static func _solve(level: Dictionary, power, max_size: int, limit: int, mode: int) -> Dictionary:
+static func _solve(level: Dictionary, power, max_size: int, limit: int, mode: int, work_cap := 0, with_work := false) -> Dictionary:
 	var hand: Array = level["hand"]
 	var result := {"par": -1, "count": 0, "example": [], "by_size": {}, "complete": true}
 	var n := hand.size()
 	var ctx := _new_ctx(level, power, limit, mode)
+	ctx.work_cap = work_cap
 	for size in range(1, min(n, max_size) + 1):
 		var before := ctx.wins
 		ctx.first = []
@@ -435,6 +447,9 @@ static func _solve(level: Dictionary, power, max_size: int, limit: int, mode: in
 		if ctx.stopped:
 			result["complete"] = false
 			break
+	if with_work:  # só solve_work: solve e os testes que comparam str(_solve) não veem a chave
+		result["work"] = ctx.work
+		result["over_cap"] = ctx.over_cap
 	return result
 
 
@@ -789,6 +804,9 @@ class SolveCtx:
 	var wins := 0
 	var first: Array = []  # primeira vitória do tamanho atual
 	var stopped := false
+	var work := 0  # P26: contador de trabalho (_tick); não muda a busca
+	var work_cap := 0  # P26: > 0 = parar ao passar deste trabalho (solve_work)
+	var over_cap := false
 
 	func _init(p_level: Dictionary, p_power, p_limit: int, n: int) -> void:
 		limit = p_limit
@@ -811,6 +829,18 @@ static func _bits(m: int) -> int:
 		c += m & 1
 		m >>= 1
 	return c
+
+
+## P26 (INFINITO §4.5): soma `w` ao contador de trabalho. Uma unidade = um passo de guardião
+## executado pela busca (ação ou fase 0: cada nó resolvido de _search_inc/_search_leaf, cada passo
+## refeito por _replay, cada passo de uma folha da busca direta). É o que domina o tempo do solve, e
+## só depende da fase, do Poder e da ordem de busca (nada de relógio). Não muda a busca: só lê/soma
+## ints; com work_cap > 0 liga ctx.stopped ao passar do teto (como o `limit` faz em _win).
+static func _tick(ctx: SolveCtx, w: int) -> void:
+	ctx.work += w
+	if ctx.work_cap > 0 and ctx.work > ctx.work_cap and not ctx.over_cap:
+		ctx.over_cap = true
+		ctx.stopped = true
 
 
 ## Conta uma vitória na posição atual de ctx.placed.
@@ -842,6 +872,7 @@ static func _search(ctx: SolveCtx, subset: Array, idx: int) -> void:
 		var st := ctx.st
 		st.reset(placed)
 		st.enemies = ctx.enemies0.duplicate(true)
+		_tick(ctx, subset.size())  # P26: a folha resolve todos os passos
 		_run(st)
 		if _all_down(st):
 			_win(ctx)
@@ -1103,6 +1134,7 @@ static func _search_inc(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSta
 					continue
 			var p := _mk_p(gtype, cell, cdirs[di])
 			placed.append(p)
+			_tick(ctx, 1)  # P26: um nó (o passo deste guardião)
 			if last:
 				# Último guardião: ninguém depois dele, então não é preciso anotar perguntas.
 				var occ := {}
@@ -1230,6 +1262,7 @@ static func _search_leaf(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSt
 		if t_only and b == base:  # (o): o mesmo resultado em todas as folhas com b = base
 			placed.append(p)
 			if base_won < 0:
+				_tick(ctx, 1)  # P26
 				var occ0 := {}
 				for q in placed:
 					occ0[q["cell"]] = true
@@ -1266,6 +1299,7 @@ static func _search_leaf(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSt
 				if touch_skip:
 					continue
 		placed.append(p)
+		_tick(ctx, 1)  # P26: uma folha (alcance e talvez a ação)
 		var occ := {}
 		for q in placed:
 			occ[q["cell"]] = true
@@ -1504,6 +1538,7 @@ static func _replay(ctx: SolveCtx, st: ResolveState, idx: int, cell: Vector2i) -
 		v.cells[q["cell"]] = true
 	v.cells[cell] = true
 	st.occ = v
+	_tick(ctx, idx)  # P26: os passos refeitos
 	for k in idx:
 		var q: Dictionary = placed[k]
 		_step(st, q)

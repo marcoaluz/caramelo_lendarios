@@ -1,6 +1,6 @@
 extends Control
 ## Tela Jogo (P19): tabuleiro, mão, Poder/Evolução, dica, resolução animada e o painel de
-## Resultado (campanha e Desafio do Dia). Só lê eventos de Rules e desenha.
+## Resultado (campanha, Desafio do Dia e Modo Infinito). Só lê eventos de Rules e desenha.
 
 const Rules = preload("res://scripts/rules.gd")
 const BoardScript = preload("res://scripts/board.gd")
@@ -16,6 +16,7 @@ const HintExamples = preload("res://scripts/ui/hint_examples.gd")
 const HintPanel = preload("res://scripts/ui/hint_panel.gd")
 
 const STEP := 0.32
+const EVOLVED_TEXT := "Venceu com guardião evoluído. Desligue a evolução para mais estrelas."
 const ET_WAIT_TEXT := "Toque numa casa para o ET soltar."
 const DIR_NAMES := ["cima", "a direita", "baixo", "a esquerda"]
 
@@ -37,6 +38,7 @@ var daily_mode := false
 var daily_saved := false     # painel "já jogado hoje" aberto
 var daily_date := ""
 var daily_attempt: Dictionary = {}
+var infinite_mode := false   # Modo Infinito (PROGRESSAO §16)
 
 var board: Control
 var backdrop: TextureRect    # P-ARTE: fundo pintado, só quando a fase usa arte
@@ -269,6 +271,7 @@ func _build_hint_panel() -> void:
 # ------------------------------------------------------------------ abrir e sair
 
 func start_level(i: int) -> void:
+	infinite_mode = false
 	daily_mode = false
 	daily_saved = false
 	level_index = i
@@ -277,7 +280,16 @@ func start_level(i: int) -> void:
 	title_label.text = "%s · Fase %d\n%s" % [info["name"], int(level["number"]), level["name"]]
 
 
+func start_infinite(lv: Dictionary) -> void:
+	infinite_mode = true
+	daily_mode = false
+	daily_saved = false
+	_show_level(lv)
+	title_label.text = "Infinito · Fase %d" % int(lv["n"])
+
+
 func start_daily(date_str: String, lv: Dictionary) -> void:
+	infinite_mode = false
 	daily_mode = true
 	daily_saved = false
 	daily_date = date_str
@@ -288,6 +300,7 @@ func start_daily(date_str: String, lv: Dictionary) -> void:
 
 ## Painel do dia já jogado: texto salvo, Copiar resultado e Voltar (sem jogada nova).
 func show_daily_saved(date_str: String, lv: Dictionary) -> void:
+	infinite_mode = false
 	daily_mode = false
 	daily_saved = true
 	daily_date = date_str
@@ -326,9 +339,10 @@ func leave() -> void:
 	hint_panel.close()
 	daily_mode = false
 	daily_saved = false
+	infinite_mode = false
 
 
-## Parte comum a campanha e desafio: tabuleiro, dica, faixa do período, mão.
+## Parte comum a campanha, desafio e Infinito: tabuleiro, dica, faixa do período, mão.
 func _show_level(lv: Dictionary) -> void:
 	level = lv
 	overlay.visible = false
@@ -356,7 +370,7 @@ func _show_backdrop() -> void:
 
 
 func _apply_mode_ui() -> void:
-	var testing: bool = app.testing()
+	var testing := _testing()
 	power_row.visible = testing and not _daily_any()
 	evo_row.visible = not testing and not _daily_any()
 	for i in power_buttons.size():
@@ -368,6 +382,11 @@ func _apply_mode_ui() -> void:
 
 func _daily_any() -> bool:
 	return daily_mode or daily_saved
+
+
+## Modo Teste valendo nesta tela: o Infinito é igual nos dois modos (INFINITO §8).
+func _testing() -> bool:
+	return app.testing() and not infinite_mode
 
 
 # ------------------------------------------------------------------ mão e textos
@@ -433,7 +452,8 @@ func _refresh() -> void:
 	if _daily_any():
 		band_label.text = "%s · Poder 1 para todos · uma tentativa · 3★ = Nv1 com %d" % [period, int(level["par"])]
 	else:
-		var s: int = int(app.profile.stars.get(level["id"], 0))
+		var records: Dictionary = app.profile.inf_stars if infinite_mode else app.profile.stars
+		var s: int = int(records.get(level["id"], 0))
 		band_label.text = "%s · Recorde %s · 3★ = Nv1 com %d" % [period, Kit.stars_text(s), int(level["par"])]
 	for gtype in hand_buttons:
 		var b: Button = hand_buttons[gtype]
@@ -455,7 +475,7 @@ func _refresh() -> void:
 	for pb in power_buttons:
 		(pb as Button).disabled = busy
 	speed_btn.text = "Velocidade %d×" % speed
-	if app.testing():
+	if _testing():
 		hint_btn.text = "Dica (grátis)"
 	else:
 		hint_btn.text = "Dica (%d)" % app.profile.hints
@@ -495,7 +515,7 @@ func _toggle_evolution() -> void:
 
 ## PROGRESSAO §8: Poder passado para Rules.resolve.
 func _resolve_power() -> Variant:
-	if app.testing():
+	if _testing():
 		return app.profile.test_power
 	if app.profile.evolution:
 		return app.profile.power_dict(level["hand"])
@@ -809,7 +829,7 @@ func use_hint() -> void:
 	if target.is_empty():
 		_set_msg("Tudo no lugar: aperte RESOLVER.")
 		return
-	if not app.testing() and board.hint != target:  # a mesma marca de novo não gasta
+	if not _testing() and board.hint != target:  # a mesma marca de novo não gasta
 		var profile: Profile = app.profile
 		if not profile.spend_hint():
 			hint_panel.open()
@@ -830,9 +850,13 @@ func _on_hint_gained() -> void:
 	_refresh()
 
 
-## Exemplo da dica: o pré-calculado em data/hint_examples.json (Rules.solve leva até
+## Exemplo da dica: no Infinito, o meta.example do bloco (o aparelho nunca resolve,
+## INFINITO §5.1); nas outras fases, o pré-calculado em data/hint_examples.json (Rules.solve leva até
 ## ~200 ms nas fases grandes); fora dele (sandbox), calcula na hora e guarda.
 func _hint_example(id: String) -> Array:
+	if infinite_mode:
+		var meta: Dictionary = level["meta"]
+		return HintExamples.parse_list(meta.get("example", []))
 	if not hint_cache.has(id):
 		var pre: Dictionary = HintExamples.load_all()
 		if pre.has(id):
@@ -881,6 +905,9 @@ func resolve() -> void:
 		return
 	if daily_mode:
 		await _resolve_daily()
+		return
+	if infinite_mode:
+		await _resolve_infinite()
 		return
 	_begin_anim()
 	var pw: Variant = _resolve_power()
@@ -1182,6 +1209,7 @@ func _roll_ball(start: Vector2i, cells: Array) -> void:
 func _show_result(result: Dictionary, s: int) -> void:
 	_play_result_sounds(result["win"], s)
 	_set_overlay_daily(false)
+	_set_overlay_buttons("Tentar de novo", "Próxima fase", "Lista de fases")
 	overlay.visible = true
 	var info: Dictionary = app.chapter_info(int(level["book"]))
 	if result["win"]:
@@ -1193,7 +1221,7 @@ func _show_result(result: Dictionary, s: int) -> void:
 		elif s == 2:
 			why = "Solução pura. Dá para vencer com %d guardião(ões)." % level["par"]
 		elif not app.testing():
-			why = "Venceu com guardião evoluído. Desligue a evolução para mais estrelas."
+			why = EVOLVED_TEXT
 		else:
 			why = "Venceu com poder Nv%d. Tente no Nv1 para mais estrelas." % app.profile.test_power
 		overlay_text.text = "%s\n%s\nCombo: %d golpes." % [info["win"], why, result["combo"]]
@@ -1207,14 +1235,18 @@ func _show_result(result: Dictionary, s: int) -> void:
 		if level_index == app.game_count - 1:
 			overlay_text.text += "\n\nFim dos capítulos disponíveis. Obrigado por testar!"
 	else:
-		var left := 0
-		for e in result["enemies"]:
-			if e["alive"]:
-				left += 1
 		overlay_title.add_theme_color_override("font_color", Kit.WARN)
 		overlay_title.text = "Invadiram a vila!"
-		overlay_text.text = "Sobrou %d invasor(es) de pé.\nMude a posição ou a ordem do combo." % left
+		overlay_text.text = "Sobrou %d invasor(es) de pé.\nMude a posição ou a ordem do combo." % _alive_count(result)
 		overlay_next.visible = false
+
+
+func _alive_count(result: Dictionary) -> int:
+	var left := 0
+	for e in result["enemies"]:
+		if e["alive"]:
+			left += 1
+	return left
 
 
 func _has_next() -> bool:
@@ -1225,6 +1257,11 @@ func _has_next() -> bool:
 
 
 func next_level() -> void:
+	if infinite_mode:
+		var n := int(level["n"]) + 1
+		if _infinite_open(n):
+			app.play_infinite(n)
+		return
 	if not _has_next():
 		return
 	app.play_level(level_index + 1)
@@ -1235,6 +1272,12 @@ func retry() -> void:
 	board.reset_enemies()
 	_set_msg(_enemy_summary())
 	_refresh()
+
+
+func _set_overlay_buttons(again: String, next: String, back: String) -> void:
+	retry_btn.text = again
+	overlay_next.text = next
+	list_btn.text = back
 
 
 ## Alterna os botões do painel entre campanha e desafio (e o tamanho do título).
@@ -1340,3 +1383,61 @@ func copy_daily() -> void:
 	DisplayServer.clipboard_set(str(entry["text"]))
 	if not overlay_text.text.ends_with("Resultado copiado!"):
 		overlay_text.text += "\n\nResultado copiado!"
+
+
+# ------------------------------------------------------------------ modo infinito
+
+## PROGRESSAO §16.3: a vitória é gravada e salva ANTES da animação; derrota não muda nada.
+## Nunca chama record_result: a campanha não muda.
+func _resolve_infinite() -> void:
+	_begin_anim()
+	var pw: Variant = _resolve_power()
+	var result := Rules.resolve(level, board.placements, pw)
+	var used: int = board.placements.size()
+	var s := Rules.stars(result["win"], Econ.power_in_use(pw, board.placements), used, level["par"])
+	last_reward = {}
+	if result["win"]:
+		last_reward = Infinite.record_win(app.profile, int(level["n"]), s)
+		app.save()
+	board.reset_enemies()
+	await _animate(result["events"])
+	await _celebrate(result["win"])
+	_end_anim()
+	_show_infinite_result(result, s)
+
+
+## A fase n existe no bloco e está liberada (INFINITO §6).
+func _infinite_open(n: int) -> bool:
+	return n <= Infinite.TOTAL and Infinite.lock_message(app.profile, n, app.chapter_last_ids()) == ""
+
+
+func _show_infinite_result(result: Dictionary, s: int) -> void:
+	_play_result_sounds(result["win"], s)
+	_set_overlay_daily(false)
+	var win: bool = result["win"]
+	_set_overlay_buttons("Jogar de novo" if win else "Tentar de novo", "Próxima", "Voltar")
+	overlay_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25) if win else Kit.WARN)
+	overlay_title.text = Kit.stars_text(s) if win else "Invadiram a vila!"
+	overlay_next.visible = win and _infinite_open(int(level["n"]) + 1)
+	if win:
+		overlay_text.text = "\n".join(_infinite_win_lines(s))
+	else:
+		overlay_text.text = "Sobrou %d invasor(es) de pé." % _alive_count(result)
+	overlay.visible = true
+
+
+## PROGRESSAO §16.3: só estas linhas, nesta ordem, cada uma só se valer.
+func _infinite_win_lines(s: int) -> Array:
+	var n := int(level["n"])
+	var first := bool(last_reward.get("first", false))
+	var lines: Array = ["Fase %d vencida!" % n]
+	if first:
+		lines.append("+%d moedas" % int(last_reward["coins"]))
+	if s == 1:
+		lines.append(EVOLVED_TEXT)
+	if n == Infinite.TOTAL:
+		if first:
+			lines.append("Você venceu as %d fases do Infinito!" % Infinite.TOTAL)
+	elif not _infinite_open(n + 1):
+		lines.append(Infinite.lock_message(app.profile, n + 1, app.chapter_last_ids()))
+	return lines

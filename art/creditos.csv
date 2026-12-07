@@ -78,3 +78,6 @@ data,id,comando,creditos,saldo_depois
 2026-12-07,trator_parado_v3,sprite animate,9,809.01
 2026-12-07,caramelo_acao_v3,sprite animate,9,800.01
 2026-12-07,saci_acao_v3,sprite animate,9,791.01
+2026-12-07,fx_latido_v3,sprite animate,9,782.01
+2026-12-07,fx_splash_v3,sprite animate,9,773.01
+2026-12-07,fx_redemoinho_v3,sprite animate,9,764.01

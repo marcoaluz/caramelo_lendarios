@@ -1,11 +1,12 @@
 class_name Profile
 extends RefCounted
 ## Perfil do jogador (docs/PROGRESSAO.md §5-9). Modelo + arquivo user://perfil.cfg
-## (ConfigFile, versão 3) + migração do progresso.cfg legado ("v0"). Sem Node e sem cena.
+## (ConfigFile, versão 4) + migração do progresso.cfg legado ("v0"). Sem Node e sem cena.
 
 const Econ = preload("res://scripts/progress/economy.gd")
 const GuardianData = preload("res://scripts/data/guardians.gd")
 const Calendar = preload("res://scripts/daily/calendar.gd")
+const InfiniteData = preload("res://scripts/infinite/infinite.gd")
 
 const DEFAULT_PATH := "user://perfil.cfg"
 const LEGACY_PATH := "user://progresso.cfg"
@@ -34,6 +35,11 @@ var hints: int = Econ.HINTS_START
 var hints_used: int = 0
 var ad_date: String = ""
 var ad_count: int = 0
+# PROGRESSAO §9.1 (P26): Modo Infinito.
+var inf_seed: int = InfiniteData.SEED
+var inf_current: int = 1
+var inf_best: int = 0
+var inf_stars: Dictionary = {}
 var read_only: bool = false
 
 
@@ -54,6 +60,8 @@ func to_dict() -> Dictionary:
 		"daily": daily.duplicate(true), "streak": streak, "best_streak": best_streak,
 		"daily_last": daily_last,
 		"hints": hints, "hints_used": hints_used, "ad_date": ad_date, "ad_count": ad_count,
+		"inf_seed": inf_seed, "inf_current": inf_current, "inf_best": inf_best,
+		"inf_stars": inf_stars.duplicate(),
 	}
 
 
@@ -179,6 +187,7 @@ func save_to(path: String) -> Error:
 		})
 	_write_daily(cf)
 	_write_hints(cf)
+	_write_infinite(cf)
 	return cf.save(path)
 
 
@@ -199,6 +208,13 @@ func _write_hints(cf: ConfigFile) -> void:
 	cf.set_value("dicas", "usadas", hints_used)
 	cf.set_value("dicas", "anuncio_data", ad_date)
 	cf.set_value("dicas", "anuncio_qtd", ad_count)
+
+
+func _write_infinite(cf: ConfigFile) -> void:
+	cf.set_value("infinito", "semente", inf_seed)
+	cf.set_value("infinito", "atual", inf_current)
+	cf.set_value("infinito", "melhor", inf_best)
+	cf.set_value("infinito", "estrelas", inf_stars)
 
 
 ## PROGRESSAO §9.3: só lê. {"ok", "profile" (nunca nulo), "error", "migrated"}.
@@ -232,6 +248,10 @@ static func load_from(path: String, level_ids: Array, legacy_path := LEGACY_PATH
 		_migrate_v2_to_v3(p)
 	else:
 		_read_hints(cf, p)
+	if int(version) <= 3:
+		_migrate_v3_to_v4(p)
+	else:
+		_read_infinite(cf, p)
 	return _result(true, p, "", false)
 
 
@@ -249,6 +269,29 @@ static func _migrate_v2_to_v3(p: Profile) -> void:
 	p.hints_used = 0
 	p.ad_date = ""
 	p.ad_count = 0
+
+
+## PROGRESSAO §9.3: a v3 não tem [infinito]; começa na fase 1, sem nada retroativo.
+static func _migrate_v3_to_v4(p: Profile) -> void:
+	p.inf_seed = InfiniteData.SEED
+	p.inf_current = 1
+	p.inf_best = 0
+	p.inf_stars = {}
+
+
+## PROGRESSAO §9.2: lê [infinito] saturando valores ruins (seção ausente = padrões).
+static func _read_infinite(cf: ConfigFile, p: Profile) -> void:
+	var block_seed := _int_or(cf.get_value("infinito", "semente", InfiniteData.SEED), InfiniteData.SEED)
+	p.inf_best = clampi(_int_or(cf.get_value("infinito", "melhor", 0), 0), 0, InfiniteData.TOTAL)
+	var stars_read := _read_counts(cf.get_value("infinito", "estrelas", {}), 3)
+	p.inf_stars = {}
+	if block_seed == InfiniteData.SEED:  # bloco trocado: estrelas zeram, a posição fica
+		for id: String in stars_read:
+			var n := id.trim_prefix("inf-").to_int()
+			if n >= 1 and n <= InfiniteData.TOTAL and id == InfiniteData.level_id(n):
+				p.inf_stars[id] = stars_read[id]
+	p.inf_seed = InfiniteData.SEED
+	p.inf_current = mini(p.inf_best + 1, InfiniteData.TOTAL)
 
 
 ## PROGRESSAO §9.2: lê [dicas] saturando valores ruins (seção ausente = padrões).

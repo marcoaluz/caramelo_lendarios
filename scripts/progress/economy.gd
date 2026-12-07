@@ -12,7 +12,7 @@ const COINS_PER_GOLD := 5
 const FRAGMENTS_TO_UNLOCK := 10
 const GUARDIAN_STARS_MIN := 1
 const GUARDIAN_STARS_MAX := 5
-const FORMAT_VERSION := 3  # P18: v2 soma [desafio]; P25: v3 soma [dicas] (PROGRESSAO §9.2)
+const FORMAT_VERSION := 4  # P18: v2 soma [desafio]; P25: v3 [dicas]; P26: v4 [infinito] (§9.2)
 # PROGRESSAO §13: dicas
 const HINTS_START := 3
 const HINTS_MAX := 99

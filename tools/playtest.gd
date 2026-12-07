@@ -11,6 +11,8 @@ extends SceneTree
 ##   com o mesmo esticamento do projeto (canvas_items + expand, base 720×1280). Ex.: 1080x2400.
 ## `daily <AAAA-MM-DD> <pasta> [tamanho LxA]`: abre o Desafio do Dia dessa data, joga a solução
 ## em Poder 1, captura o resultado e depois o painel "já jogado" (sem jogada nova).
+## `infinito <pasta> [tamanho LxA]`: com os três capítulos vencidos no perfil de teste, entra pelo
+## botão "Modo Infinito" da Início e joga as fases de INFINITE_PHASES com o meta.example.
 ## Joga no modo Progressão com perfil e ajustes isolados (apagados no começo e no fim): nunca
 ## toca em user://perfil.cfg nem user://ajustes.cfg. Fase avulsa, capítulo avulso e o sandbox
 ## ligam o debug (libera as fases); all-chapters/cap0 jogam só o que a Progressão libera.
@@ -18,6 +20,8 @@ extends SceneTree
 
 const Rules = preload("res://scripts/rules.gd")
 const UiDriver = preload("res://tools/ui_driver.gd")
+const HintExamples = preload("res://scripts/ui/hint_examples.gd")
+const INFINITE_PHASES := [1, 30, 60, 90, 120, 150, 180, 220, 260, 300]
 const PROFILE_PATH := "user://playtest_perfil.cfg"
 const SETTINGS_PATH := "user://playtest_ajustes.cfg"
 const LEGACY_PATH := "user://playtest_sem_legado.cfg"  # nunca existe: sem migração
@@ -62,6 +66,12 @@ func _run() -> void:
 		_finish(0 if ok else 1)
 		return
 	var out: String = args[1] if args.size() > 1 else "user://"
+	if alvo == "infinito":
+		DirAccess.make_dir_recursive_absolute(out)
+		var erros := await _play_infinite(out)
+		print("PLAYTEST INFINITO: %d fases, %d falhas (%dx%d)" % [INFINITE_PHASES.size(), erros, px.x, px.y])
+		_finish(0 if erros == 0 else 1)
+		return
 	var tag: String = args[2] if args.size() > 2 else ""
 	DirAccess.make_dir_recursive_absolute(out)
 	var lista := _targets(alvo)
@@ -205,6 +215,56 @@ func _play_daily(dia: String, out: String) -> bool:
 	print("Painel: ", game.overlay_title.text)
 	main.go_back()
 	return venceu and painel_ok and main.current == "home"
+
+
+## Modo Infinito (PROGRESSAO §16): devolve o número de fases que falharam.
+func _play_infinite(out: String) -> int:
+	for i in main.game_count:  # campanha vencida só no perfil isolado
+		main.profile.stars[main.levels[i]["id"]] = 3
+	main.open_home()
+	await _frames(10)
+	await _shot(out + "/infinito_inicio.png")
+	var falhas := 0
+	for n in INFINITE_PHASES:
+		if not await _play_infinite_level(n, out):
+			falhas += 1
+			print("FALHOU playtest do Infinito, fase %d" % n)
+	return falhas
+
+
+## Entra pelo botão da Início, joga o meta.example e volta. O perfil é levado até a fase n
+## (as anteriores contam como vencidas), para a vitória ser a primeira e pagar moedas.
+func _play_infinite_level(n: int, out: String) -> bool:
+	main.profile.inf_best = n - 1
+	main.profile.inf_current = n
+	var coins: int = main.profile.coins
+	main.open_home()
+	var button: Button = main.home.find_child("Modo Infinito", true, false)
+	button.pressed.emit()
+	var id := Infinite.level_id(n)
+	if main.current != "game" or not game.infinite_mode or game.level["id"] != id:
+		print("Fase %s não abriu: %s" % [id, main.home.msg_label.text])
+		return false
+	await _frames(5)
+	var meta: Dictionary = game.level["meta"]
+	_place(HintExamples.parse_list(meta["example"]))
+	await _frames(10)
+	await _shot(out + "/%s_1_posicionado.png" % id)
+	game.resolve()
+	while game.busy:
+		await process_frame
+	await _frames(10)
+	if not game.overlay.visible:
+		print("ERRO %s: painel de Resultado não abriu." % id)
+		return false
+	await _shot(out + "/%s_2_resultado.png" % id)
+	var titulo: String = game.overlay_title.text
+	print("Fase %s: %s | %s" % [id, titulo, game.overlay_text.text.replace("
+", " / ")])
+	var venceu: bool = titulo.contains("★")
+	var gravou: bool = main.profile.inf_best == n and main.profile.coins == coins + Infinite.COINS_PER_WIN
+	main.go_back()
+	return venceu and gravou and main.current == "home"
 
 
 ## Capturas das telas de menu e da tela Guardiões (antes e depois de evoluir o Caramelo).

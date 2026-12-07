@@ -8,6 +8,8 @@ Especificação do meta-jogo. Fonte única da verdade para `scripts/progress/eco
 entrada falso, §13), compra real (o Curupira pago só tem um ponto de compra falso, §15),
 efeitos das estrelas de guardião.
 O Desafio do Dia (P18) está em `docs/DESAFIO.md`; aqui ficam só os campos dele no perfil (§9).
+O Modo Infinito (P26) está em `docs/INFINITO.md`; aqui ficam os campos dele no perfil (§9) e a
+tela (§16).
 
 Tudo aqui é **determinístico**: nenhuma função usa `randi`, `Time` ou estado global. Mesmo
 perfil + mesmo resultado = mesmo perfil novo.
@@ -24,7 +26,7 @@ perfil + mesmo resultado = mesmo perfil novo.
 | `COINS_PER_GOLD` | 5 | moedas por evento `gold` **novo** numa fase (RULES 4.11.6) |
 | `FRAGMENTS_TO_UNLOCK` | 10 | fragmentos que desbloqueiam um guardião |
 | `GUARDIAN_STARS_MIN/MAX` | 1 / 5 | estrelas de guardião (só dado, sem efeito no P17) |
-| `FORMAT_VERSION` | 3 | versão do arquivo `user://perfil.cfg` (P18: 1 → 2, seção `[desafio]`; P25: 2 → 3, seção `[dicas]`, §9 e §13) |
+| `FORMAT_VERSION` | 4 | versão do arquivo `user://perfil.cfg` (P18: 1 → 2, seção `[desafio]`; P25: 2 → 3, seção `[dicas]`, §9 e §13; P26: 3 → 4, seção `[infinito]`, §9 e §16) |
 | `HINTS_START` | 3 | saldo de dicas de um perfil novo ou migrado (§13) |
 | `HINTS_MAX` | 99 | teto do saldo de dicas; somar acima **satura** (§13) |
 | `HINT_PRICE` | 60 | moedas por 1 dica comprada (§13.3) |
@@ -186,22 +188,29 @@ desligar volta tudo a Poder 1 e as 3★ continuam possíveis.
 | `hints_used` | int ≥ 0 (dicas gastas no total, nunca diminui) | 0 |
 | `ad_date` | String `"AAAA-MM-DD"` ou `""` (data do último anúncio que deu dica) | `""` |
 | `ad_count` | int 0–3 (dicas por anúncio na data `ad_date`) | 0 |
+| `inf_seed` | int (semente do bloco do Modo Infinito a que o progresso se refere, P26) | `Infinite.SEED` (1) |
+| `inf_current` | int 1–`Infinite.TOTAL` (fase do Infinito em que o jogador está) | 1 |
+| `inf_best` | int 0–`Infinite.TOTAL` (maior fase do Infinito vencida) | 0 |
+| `inf_stars` | Dictionary id `inf-NNNN` → 1–3 (recorde de estrelas, só fases vencidas) | `{}` |
 | `read_only` | bool (não é salvo) | false |
 
+Invariante do Infinito: `inf_current == min(inf_best + 1, Infinite.TOTAL)` (o jogo é em
+sequência, sem lista de fases; INFINITO §7).
+
 Funções: `static fresh(first_id) -> Profile`, `to_dict() -> Dictionary` (tudo menos
-`read_only`, para comparar; inclui os 4 campos do desafio e os 4 das dicas), `save_to(path) -> Error`, `static load_from(path, level_ids,
+`read_only`, para comparar; inclui os 4 campos do desafio, os 4 das dicas e os 4 do Infinito), `save_to(path) -> Error`, `static load_from(path, level_ids,
 legacy_path := "user://progresso.cfg") -> Dictionary`, `power_dict(hand)`, `evolve(gid)`,
 `record_result(...)`, `spend_hint()`, `buy_hint()`, `reward_ad(date_str)` (§13). (Nomes `save_to`/
 `load_from` e não `save`/`load` para não sombrear o `load()` global do GDScript.)
 
-### 9.2 Arquivo `user://perfil.cfg` (ConfigFile), versão 3
+### 9.2 Arquivo `user://perfil.cfg` (ConfigFile), versão 4
 
-`save_to` grava sempre `versao=3`. A v2 era igual, sem a seção `[dicas]`; a v1, também sem
-a seção `[desafio]`.
+`save_to` grava sempre `versao=4`. A v3 era igual, sem a seção `[infinito]`; a v2, também sem
+a seção `[dicas]`; a v1, também sem a seção `[desafio]`.
 
 ```ini
 [perfil]
-versao=3
+versao=4
 moedas=137
 modo="progressao"
 nivel_teste=1
@@ -228,21 +237,37 @@ saldo=4
 usadas=6
 anuncio_data="2027-01-05"
 anuncio_qtd=2
+
+[infinito]
+semente=1
+atual=13
+melhor=12
+estrelas={"inf-0001": 3, "inf-0002": 2}
 ```
 
-Ao carregar `[dicas]` (só na v3; seção ausente → os 4 padrões): `saldo` não int → 3, satura
+Ao carregar `[infinito]` (só na v4; seção ausente → os 4 padrões), nesta ordem:
+1. `semente` não int → `Infinite.SEED`.
+2. `melhor` não int → 0; satura 0–`Infinite.TOTAL`.
+3. `estrelas` não Dictionary → `{}`; chave que não é `inf-` + 4 dígitos com número
+   1–`TOTAL` → descartada; valor não int → descartado; satura 0–3 e 0 é removido.
+4. `semente != Infinite.SEED` (o jogo trocou de bloco numa atualização): `semente = SEED`,
+   `estrelas = {}`; `melhor` fica (a posição na curva é a mesma em qualquer bloco). Sem aviso.
+5. `atual = min(melhor + 1, TOTAL)` sempre (o valor gravado só confere; diferente é
+   corrigido sem aviso).
+
+Ao carregar `[dicas]` (na v3 e na v4; seção ausente → os 4 padrões): `saldo` não int → 3, satura
 0–99; `usadas` não int → 0, mínimo 0; `anuncio_data` não String ou data inválida
 (`Calendar.is_valid`) → `""`; `anuncio_qtd` não int → 0, satura 0–3; se `anuncio_data` ficou
 `""`, `anuncio_qtd = 0`.
 
-Ao carregar `[desafio]` (na v2 e na v3): `dias` que não é Dictionary → `{}`; chave que não é data
+Ao carregar `[desafio]` (na v2, na v3 e na v4): `dias` que não é Dictionary → `{}`; chave que não é data
 válida (`Calendar.is_valid`) → descartada; entrada que não é Dictionary → descartada;
 `venceu` não bool → false; `estrelas` não int → 0, satura 0–3, e vira 0 se `venceu` é false;
 `combo` não int → 0, mínimo 0; `texto` não String → `""`. `sequencia`/`melhor_sequencia` não
 int → 0, mínimo 0; `ultimo_dia` não String ou data inválida → `""` e `sequencia = 0`; por fim
 `melhor_sequencia = max(melhor_sequencia, sequencia)`.
 
-Ao carregar a v1 (e as seções comuns da v2 e da v3): valor de tipo errado → padrão do campo; número fora da faixa → satura
+Ao carregar a v1 (e as seções comuns da v2, da v3 e da v4): valor de tipo errado → padrão do campo; número fora da faixa → satura
 (nível 1–30, estrelas de guardião 1–5, estrelas de fase 0–3 e 0 é removido, moedas e
 fragmentos ≥ 0, `nivel_teste` 1–3); `modo` desconhecido → `"progressao"`; guardião ausente →
 padrão; id de guardião desconhecido → descartado; Caramelo sempre desbloqueado; a primeira fase
@@ -263,12 +288,13 @@ Na tabela abaixo, "`progresso.cfg`" quer dizer "o arquivo em `legacy_path`".
 | `perfil.cfg` não existe e `user://progresso.cfg` (legado, "v0") também não | true | `""` | novo |
 | `perfil.cfg` não existe e `progresso.cfg` existe e é legível | true | `""` | **migrado** (`migrated: true`) |
 | `perfil.cfg` não existe e `progresso.cfg` existe mas é ilegível (`ConfigFile.load` ≠ OK) | false | `Progresso antigo ilegível: começando um perfil novo.` | novo (`migrated: false`) |
-| `versao == 1` | true | `""` | lido (9.2) e migrado v1 → v2 → v3: campos do desafio e das dicas no padrão (`migrated: false`; nada a avisar) |
-| `versao == 2` | true | `""` | lido (9.2, inclusive `[desafio]`) e migrado v2 → v3: dicas no padrão (`migrated: false`; nada a avisar) |
-| `versao == 3` | true | `""` | lido (9.2, inclusive `[desafio]` e `[dicas]`) |
+| `versao == 1` | true | `""` | lido (9.2) e migrado v1 → v2 → v3 → v4: campos do desafio, das dicas e do Infinito no padrão (`migrated: false`; nada a avisar) |
+| `versao == 2` | true | `""` | lido (9.2, inclusive `[desafio]`) e migrado v2 → v3 → v4: dicas e Infinito no padrão (`migrated: false`; nada a avisar) |
+| `versao == 3` | true | `""` | lido (9.2, inclusive `[desafio]` e `[dicas]`) e migrado v3 → v4: Infinito no padrão (`migrated: false`; nada a avisar) |
+| `versao == 4` | true | `""` | lido (9.2, inclusive `[desafio]`, `[dicas]` e `[infinito]`) |
 | arquivo ilegível (`ConfigFile.load` ≠ OK) | false | `Perfil ilegível: começando um perfil novo.` | novo |
 | sem `versao`, ou `versao` não inteira, ou `< 1` | false | `Perfil sem versão válida: começando um perfil novo.` | novo |
-| `versao > 3` (`> FORMAT_VERSION`) | false | `Perfil de versão mais nova (vN); atualize o jogo. Nada será salvo nesta sessão.` | novo, `read_only = true` |
+| `versao > 4` (`> FORMAT_VERSION`) | false | `Perfil de versão mais nova (vN); atualize o jogo. Nada será salvo nesta sessão.` | novo, `read_only = true` |
 
 - **Migração v0 → v1** (`progresso.cfg` do P12b: `[progresso] liberada` = índice da maior fase
   liberada, `[estrelas] "<índice>"` = recorde): `liberadas` = `level_ids[0..liberada]`
@@ -285,7 +311,7 @@ Na tabela abaixo, "`progresso.cfg`" quer dizer "o arquivo em `legacy_path`".
   - `Progresso antigo ilegível`: não copia nada. O legado fica **intacto** (nunca é apagado
     nem alterado) e o `perfil.cfg` novo é salvo normalmente. Como agora o `perfil.cfg` existe,
     o legado nunca mais é lido.
-  - `versao > 3`: com `read_only`, `save_to` devolve `ERR_UNAUTHORIZED` e não toca no arquivo.
+  - `versao > 4`: com `read_only`, `save_to` devolve `ERR_UNAUTHORIZED` e não toca no arquivo.
 - **Migração v1 → v2** (P18, `_migrate_v1_to_v2`): lê a v1 como antes e põe `daily = {}`,
   `streak = 0`, `best_streak = 0`, `daily_last = ""`. O arquivo só vira v2 no próximo
   `save_to`. A migração v0 → v1 continua e é seguida da v1 → v2 (cadeia).
@@ -294,6 +320,11 @@ Na tabela abaixo, "`progresso.cfg`" quer dizer "o arquivo em `legacy_path`".
   (o `to_dict()` do migrado só difere do lido nesses 4). **Sem dica retroativa**: quem já
   venceu capítulos na v2 (ou no legado v0) recebe só as 3 iniciais. Cadeia completa:
   v0 → v1 → v2 → v3. O arquivo só vira v3 no próximo `save_to`.
+- **Migração v3 → v4** (P26, `_migrate_v3_to_v4`, **silenciosa**): lê a v3 como antes e põe
+  `inf_seed = Infinite.SEED`, `inf_current = 1`, `inf_best = 0`, `inf_stars = {}`. Nenhum outro
+  campo muda (o `to_dict()` do migrado só difere do lido nesses 4). Sem Infinito retroativo:
+  quem já venceu capítulos começa na fase 1 (a liberação é recalculada, INFINITO §6). Cadeia
+  completa: v0 → v1 → v2 → v3 → v4. O arquivo só vira v4 no próximo `save_to`.
 - Versão futura: cada mudança de formato soma 1 em `FORMAT_VERSION` e ganha uma função
   `_migrate_vN_to_vN+1`, aplicadas em cadeia.
 
@@ -351,6 +382,8 @@ outros guardiões ficam em Poder 1 em todas as fases; logo `min_power = 1` em to
 tem outro guardião na mão. Se o número de fases mudar, a tabela é recalculada pela ferramenta.
 O jogador sem gastar **nunca compra** (§15.7): o Curupira fica emprestado em Poder 1 em todas as
 fases e não aparece em `unlocked`; a tabela acima e o `min_power` de cada fase não mudam.
+O Modo Infinito (P26) **não entra** na simulação: ela só joga as fases de `load_game()` e não
+ganha as moedas do Infinito (INFINITO §7). A tabela acima não muda.
 
 ## 11. Validador (`tools/validate_levels.gd`)
 
@@ -439,7 +472,7 @@ perfil**. Todas as funções abaixo são puras e determinísticas; a data entra 
 - Perfil novo: `hints = 3`. Perfil migrado (v0, v1 ou v2): `hints = 3` (§9.3).
 - Faixa 0–99. Toda soma **satura** em 99 (o excedente se perde, sem mensagem de erro); o saldo
   nunca fica negativo.
-- O saldo é do perfil: vale na campanha (Progressão) e, no futuro, no Modo Infinito (P26).
+- O saldo é do perfil: vale na campanha (Progressão) e no Modo Infinito (P26, INFINITO §8).
 
 ### 13.2 Como ganhar
 
@@ -507,6 +540,10 @@ Ordem em `use_hint` (as checagens 1–4 já existem no P19; nenhuma delas gasta)
 | 7 | Progressão, `hints == 0` | não | **não marca**; abre o painel `Sem dicas` (§13.6) |
 | 8 | Progressão, `hints ≥ 1` | **1** | `spend_hint()`, salva, marca a casa |
 
+**Modo Infinito** (P26): segue as linhas 1–4 e 6–8 como a Progressão, em qualquer modo (a
+linha 5 não vale: no Infinito a dica nunca é grátis). O exemplo vem de `meta.example` da fase
+(INFINITO §5.1), nunca de `Rules.solve` no aparelho. Botão `Dica (N)`.
+
 ### 13.6 Interface (sem arte)
 
 - Botão: `Dica (N)` na Progressão (N = `hints`), `Dica (grátis)` no Teste, escondido no
@@ -536,7 +573,7 @@ Só desenho, para o P25 não fechar portas. Nada disto entra em código, teste o
 - **Lista de fases**: a pulada aparece com `»` (no lugar das estrelas) e continua jogável.
   Vencer depois paga **tudo como primeira vitória** (`best_stars == 0`) e tira a marca.
 - **Perfil (quando implementar)**: `[fases] puladas=[ids]`, no próximo `FORMAT_VERSION` livre
-  (a v4 é do P26), com migração silenciosa (`puladas = []`).
+  (a v4 é do P26, então a v5), com migração silenciosa (`puladas = []`).
 - **Simulação do §10 e validador**: o jogador sem gastar nunca pula; nada muda.
 
 ## 14. Fora do P17 (fica registrado)
@@ -580,8 +617,9 @@ o guardião **seu** (evoluir e coleção). Nenhuma fase exige pagamento. A compr
 - **Não evolui**: `evolve("curupira")` devolve `O Curupira ainda está bloqueado.` (§6 item 1,
   sem texto novo); nível fica 1.
 - Modo Teste: igual hoje (Poder fixo 1–3 para todos, inclusive o Curupira não comprado).
-  Desafio do Dia: igual hoje (ignora desbloqueio, sempre Poder 1, DESAFIO). Futuro Modo
-  Infinito: mesmo empréstimo.
+  Desafio do Dia: igual hoje (ignora desbloqueio, sempre Poder 1, DESAFIO). Modo Infinito
+  (P26): mesmo empréstimo, Poder 1 com evolução ligada ou não (INFINITO §3 regra 2 e §8); nenhuma
+  fase do Infinito exige a compra.
 
 ### 15.4 Comprar (`Profile.buy_guardian(gid) -> String`)
 
@@ -644,7 +682,8 @@ Linha do Curupira (as outras linhas não mudam, §12):
 
 ### 15.8 Perfil
 
-- **Sem mudança de formato**: `FORMAT_VERSION` continua 3 (a v4 continua reservada ao P26).
+- **Sem mudança de formato** no P-Curupira: `FORMAT_VERSION` ficou 3 (a v4 veio depois, do
+  P26, só com `[infinito]`, §9).
   Comprado = `desbloqueado=true` em `[guardioes] curupira`.
 - Quem já tinha o Curupira desbloqueado (por c1-20 ou por fragmentos), evoluído ou não:
   **continua dono**, com nível, fragmentos e estrelas, sem migração e sem aviso. O carregador
@@ -652,3 +691,54 @@ Linha do Curupira (as outras linhas não mudam, §12):
 - Migração v0 → v1 (§9.3): o desbloqueio por capítulo usa a tabela nova; legado com o cap. 1
   vencido **não** recebe o Curupira (o v0 não guardava guardiões; nada se perde).
 - Perfil novo: Curupira bloqueado (emprestado), como hoje.
+
+## 16. Modo Infinito na interface (P26)
+
+Regras do bloco, liberação e recompensa em `docs/INFINITO.md`. Aqui só a tela. Sem arte.
+`last_ids` = id da última fase de cada capítulo de `GAME_CHAPTERS` (de `load_game()`).
+
+### 16.1 Botão na tela Início
+
+`Modo Infinito`, entre `Desafio do Dia` e `Guardiões` (ordem: `Jogar`, `Desafio do Dia`,
+`Modo Infinito`, `Guardiões`, `Ajustes`; a mesma posição relativa do P29). Sempre visível e
+ativo. Ao tocar, nesta ordem:
+
+1. `m = Infinite.lock_message(profile, inf_current, last_ids)`; `m != ""` → mostra `m` na
+   linha de mensagem da Início e fica nela.
+2. `LevelLoader.load_infinite(inf_current)` com erro → mostra
+   `Modo Infinito indisponível. Atualize o jogo.` (o `error` vai só para o log) e fica.
+3. Senão abre a tela de jogo na fase `inf_current`.
+
+### 16.2 Tela de jogo no Infinito
+
+- Título: `Infinito · Fase N` (N = número da fase aberta).
+- Como na Progressão: faixa do período, `Evolução: ligada/desligada`, linha de Poder da mão
+  (`C P2 · S P1`), `Recorde` (de `inf_stars`), `Dica (N)` (§13.5), posicionar/girar/tirar.
+- Some: seletor de modo, fileira de Nv do Teste, ◀ ▶ e qualquer acesso à lista de fases.
+- Igual em qualquer modo (Progressão ou Teste): INFINITO §8.
+
+### 16.3 RESOLVER e resultado
+
+- Vitória: `Infinite.record_win(profile, N, stars)` e **salva antes da animação** (fechar o
+  app no meio não perde a vitória; no `read_only`, só em memória). Derrota: nada muda, nada
+  é salvo. `record_result` da campanha **nunca** é chamado no Infinito (estrelas, liberadas,
+  ouro, fragmentos e desbloqueios da campanha não mudam).
+- **Vitória** — título = estrelas (como na campanha). Linhas, nesta ordem, cada uma só se
+  valer:
+  1. `Fase N vencida!`
+  2. `+5 moedas` (só se `first`)
+  3. `Venceu com guardião evoluído. Desligue a evolução para mais estrelas.` (como §12)
+  4. `Você venceu as 300 fases do Infinito!` (`N == TOTAL` e `first`)
+  5. `lock_message(profile, N + 1, last_ids)` (`N < TOTAL` e a próxima trancada)
+
+  Botões: `Próxima` (só se `N < TOTAL` e a próxima liberada; abre `N + 1`), `Jogar de novo`
+  (mesma fase; não paga de novo, só pode subir o recorde de estrelas), `Voltar`.
+- **Derrota** — título `Invadiram a vila!`, linha `Sobrou K invasor(es) de pé.` (texto da
+  campanha). Botões: `Tentar de novo` (mesma fase, como na campanha) e `Voltar`.
+- `Voltar` (botão, Esc ou Voltar do Android) na tela de jogo do Infinito → tela Início.
+
+### 16.4 Fechar e abrir
+
+O botão `Modo Infinito` sempre abre `inf_current` (§16.1). Depois de vencer a fase N pela
+primeira vez, `inf_current = N + 1` já está salvo: fechar e abrir volta na próxima fase não
+vencida. Depois da fase 300, abre a 300 (só para rejogar).
