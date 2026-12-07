@@ -1,0 +1,91 @@
+{
+  "lote": "lote_onda2_ui_20261206-1700",
+  "onda": 2,
+  "descricao": "Kit de interface da onda 2 (categoria ui + fundo_menu + logo com texto), autorizado pelo Marco. Fora: Capitulo 1, personagens, icone_app_v3 (aprovado), ui_botao_primario_pressionado (feito pelo Godot, guia 8), fx_estrela_ganha/fx_combo_explosao, logo_mascote (depende das bases de Curupira e Boitata), ref_tela_* (referencias). docs/ESTILO_ARTE.md v3.0 secoes 4, 8 e 10.",
+  "criado_em": "2026-12-06",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "credito_estimado_piloto": 6,
+  "credito_estimado_fase_2": 14,
+  "credito_estimado_total": 20,
+  "teto_max_credits_piloto": 12,
+  "teto_max_credits_total": 40,
+  "precisa_aprovacao_do_marco": false,
+  "motivo_aprovacao": "Total 20 creditos, abaixo do limite de 80. Mesmo assim a fase 2 so roda depois que o Marco aprovar o piloto.",
+  "referencias_de_estilo": {
+    "ui": "art/referencias/estilo_v3_ui.png (madeira clara, papel, folhas; so como estilo de pintura e materiais)",
+    "fundo": "art/referencias/estilo_v3_cenario.png",
+    "composicao_menu": "art/referencias/Menu inicial de login.png: SO a disposicao (logo no alto, botoes empilhados no centro-baixo). E pixel art e noturna: NAO copiar estilo, hora, textos nem bandeira."
+  },
+  "observacoes_runner": [
+    "Antes de tudo: 'ludo account --json' (saldo) e, nesta sessao, '--help' de image create e image edit. Use EXATAMENTE os nomes de flag do --help.",
+    "Prompts: copiar do campo prompt de cada id no manifesto (este lote nao repete os textos). Nao altere o prompt.",
+    "image create: --art-style Hand-Painted (valor que funcionou na onda 0). --image-type: usar 'ui' (peca de UI) ou 'icon' (icone/folha) SE o --help listar; senao 'sprite' (fundo transparente). Fundo: fixed_background com --aspect-ratio ar_9_16. NUNCA anime, manga, chibi, flat, vector, pixel, 3d, realistic, photo.",
+    "imagem_estilo: se 'image create' tiver flag de imagem de estilo/referencia, passe o arquivo indicado no item. Se NAO tiver, NAO use generate-with-style por conta propria (saiu 3D na v2.0): gere so com o prompt e avise no relatorio.",
+    "image edit (secundario, perigo, estrela vazia): --image <variacao APROVADA pelo Marco do item de origem> --image-type igual ao do item de origem.",
+    "Tamanho: gerar no maior tamanho/proporcao que o --help permitir e deixar o redimensionamento final (512x192, 512x512, 128x128, recortes das folhas) para a etapa offline; nao gaste credito com resize.",
+    "Fundo transparente: se vier com fundo, NAO regerar nem rodar remove-background sozinho; avise (o diretor-arte decide). fundo_menu e opaco.",
+    "Rode o primeiro comando de cada fase com --dry-run e mostre o custo real. Se algum comando custar mais que o max_credits do item, pare e avise. Pare se o gasto passar de 20% acima do estimado.",
+    "Saida em art/raw/<id>/ com --name <id>. Nunca sobrescrever art/raw/, art/referencias/ nem assets/. Copia para assets/ so depois da aprovacao do Marco.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv."
+  ],
+  "fases": [
+    {
+      "fase": "P",
+      "nome": "Piloto (testa botao 9-slice, painel 9-slice, estrela e icone antes do resto)",
+      "depende_de": null,
+      "credito_estimado": 6,
+      "teto_max_credits": 12,
+      "itens": [
+        { "id": "ui_botao_primario", "comando": "image create", "n": 3, "tipo_imagem": "ui", "art_style": "Hand-Painted", "imagem_estilo": "art/referencias/estilo_v3_ui.png", "credito_estimado": 1.5, "max_credits": 3, "out": "art/raw/ui_botao_primario", "name": "ui_botao_primario", "destino_apos_aprovacao": "assets/ui/botao_primario.png" },
+        { "id": "ui_painel", "comando": "image create", "n": 3, "tipo_imagem": "ui", "art_style": "Hand-Painted", "imagem_estilo": "art/referencias/estilo_v3_ui.png", "credito_estimado": 1.5, "max_credits": 3, "out": "art/raw/ui_painel", "name": "ui_painel", "destino_apos_aprovacao": "assets/ui/painel.png" },
+        { "id": "ui_estrela_cheia", "comando": "image create", "n": 3, "tipo_imagem": "ui", "art_style": "Hand-Painted", "imagem_estilo": "art/referencias/estilo_v3_ui.png", "credito_estimado": 1.5, "max_credits": 3, "out": "art/raw/ui_estrela_cheia", "name": "ui_estrela_cheia", "destino_apos_aprovacao": "assets/ui/estrela_cheia.png" },
+        { "id": "icone_moeda", "comando": "image create", "n": 3, "tipo_imagem": "icon", "art_style": "Hand-Painted", "imagem_estilo": "art/referencias/estilo_v3_ui.png", "credito_estimado": 1.5, "max_credits": 3, "out": "art/raw/icone_moeda", "name": "icone_moeda", "destino_apos_aprovacao": "assets/ui/icones/moeda.png" }
+      ],
+      "criterios_do_piloto": [
+        "Botao e painel: borda de espessura uniforme, miolo liso, simetrico, sem ornamento fora dos cantos do painel. Teste: fatiar em 9-slice no Godot e esticar para 3 tamanhos; nada pode deformar ou repetir feio.",
+        "Estrela e moeda: legiveis a 48 px, contorno sepia, fundo transparente sem halo.",
+        "Todos: sem texto, mesma mao da referencia estilo_v3_ui.png, sem cara de plastico ou de vetor."
+      ]
+    },
+    {
+      "fase": "2",
+      "nome": "Resto do kit (so depois do Marco aprovar o piloto)",
+      "depende_de": "ui_botao_primario, ui_estrela_cheia e ui_painel com status 'aprovado'",
+      "credito_estimado": 14,
+      "teto_max_credits": 28,
+      "itens": [
+        { "id": "ui_botao_secundario", "comando": "image edit", "n": 2, "entrada": "ui_botao_primario aprovado", "credito_estimado": 1, "max_credits": 2, "out": "art/raw/ui_botao_secundario", "name": "ui_botao_secundario", "depende_de": "ui_botao_primario" },
+        { "id": "ui_botao_perigo", "comando": "image edit", "n": 2, "entrada": "ui_botao_primario aprovado", "credito_estimado": 1, "max_credits": 2, "out": "art/raw/ui_botao_perigo", "name": "ui_botao_perigo", "depende_de": "ui_botao_primario" },
+        { "id": "ui_estrela_vazia", "comando": "image edit", "n": 2, "entrada": "ui_estrela_cheia aprovada", "credito_estimado": 1, "max_credits": 2, "out": "art/raw/ui_estrela_vazia", "name": "ui_estrela_vazia", "depende_de": "ui_estrela_cheia" },
+        { "id": "ui_barra_mao", "comando": "image create", "n": 3, "tipo_imagem": "ui", "imagem_estilo": "art/referencias/estilo_v3_ui.png", "credito_estimado": 1.5, "max_credits": 3, "out": "art/raw/ui_barra_mao", "name": "ui_barra_mao", "depende_de": "ui_painel (mesma madeira)" },
+        { "id": "folha_pecas_pequenas", "comando": "image create", "n": 3, "tipo_imagem": "icon", "imagem_estilo": "art/referencias/estilo_v3_ui.png", "credito_estimado": 1.5, "max_credits": 3, "out": "art/raw/folha_pecas_pequenas", "name": "folha_pecas_pequenas", "recorte": ["ui_botao_redondo", "ui_slot_guardiao", "ui_badge_ordem", "ui_cadeado"] },
+        { "id": "folha_icones_recursos", "comando": "image create", "n": 3, "tipo_imagem": "icon", "imagem_estilo": "art/referencias/estilo_v3_ui.png", "credito_estimado": 1.5, "max_credits": 3, "out": "art/raw/folha_icones_recursos", "name": "folha_icones_recursos", "recorte": ["icone_fragmento", "icone_dica", "icone_loja", "icone_video_anuncio"], "depende_de": "icone_moeda (conferir a mesma mao)" },
+        { "id": "folha_icones_sistema", "comando": "image create", "n": 3, "tipo_imagem": "icon", "imagem_estilo": "art/referencias/estilo_v3_ui.png", "credito_estimado": 1.5, "max_credits": 3, "out": "art/raw/folha_icones_sistema", "name": "folha_icones_sistema", "recorte": ["icone_config", "icone_som", "icone_musica", "icone_compartilhar"] },
+        { "id": "folha_icones_navegacao", "comando": "image create", "n": 3, "tipo_imagem": "icon", "imagem_estilo": "art/referencias/estilo_v3_ui.png", "credito_estimado": 1.5, "max_credits": 3, "out": "art/raw/folha_icones_navegacao", "name": "folha_icones_navegacao", "recorte": ["icone_voltar", "icone_fechar", "icone_check", "icone_tentar_de_novo", "icone_velocidade", "icone_calendario"] },
+        { "id": "logo_titulo_v3", "comando": "image create", "n": 4, "tipo_imagem": "sprite", "imagem_estilo": "art/referencias/estilo_v3_ui.png", "credito_estimado": 2, "max_credits": 4, "out": "art/raw/logo_titulo_v3", "name": "logo_titulo_v3", "nota": "Unico item com texto na imagem (ordem do Marco). Revisar a grafia exata." },
+        { "id": "fundo_menu", "comando": "image create", "n": 3, "tipo_imagem": "fixed_background", "aspect_ratio": "ar_9_16", "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "credito_estimado": 1.5, "max_credits": 3, "out": "art/raw/fundo_menu", "name": "fundo_menu", "nota": "Opaco, sem personagens. Conferir faixas transparentes nas laterais (aviso da onda 0)." }
+      ]
+    }
+  ],
+  "juntados_em_folha": {
+    "economia": "Os 18 itens que viram recorte (14 icones + redondo, slot, badge, cadeado) individuais custariam 41 creditos no kit todo; com 4 folhas o kit custa 20. Economia de 21 creditos.",
+    "folhas": {
+      "folha_icones_recursos": ["icone_fragmento", "icone_dica", "icone_loja", "icone_video_anuncio"],
+      "folha_icones_sistema": ["icone_config", "icone_som", "icone_musica", "icone_compartilhar"],
+      "folha_icones_navegacao": ["icone_voltar", "icone_fechar", "icone_check", "icone_tentar_de_novo", "icone_velocidade", "icone_calendario"],
+      "folha_pecas_pequenas": ["ui_botao_redondo", "ui_slot_guardiao", "ui_badge_ordem", "ui_cadeado"]
+    },
+    "risco": "Recorte offline pode pegar sobra de outro icone se a Ludo juntar os desenhos. Plano B: prompt individual no manifesto (1,5 cr por item). Botoes e painel NAO entram em folha (precisam de 9-slice exato)."
+  },
+  "fora_do_lote": [
+    "ui_botao_primario_pressionado: efeito do Godot (afunda 4 px, sem sombra) - ESTILO 8",
+    "estado desativado dos botoes: dessaturar 60% no Godot - ESTILO 8",
+    "logo_mascote (com personagens): espera as bases v3 de Curupira e Boitata",
+    "fx_estrela_ganha_base, fx_combo_explosao_base: efeitos, nao pedidos",
+    "ref_tela_inicio, ref_tela_resultado, ref_tela_capitulos: referencias, nao pedidas",
+    "icone_app_v3: ja aprovado"
+  ],
+  "verificacao_secao_9": "Prompts conferidos: sem marcas, obras, estudios, artistas ou pessoas reais; sem 'flat', 'sticker', 'vector', 'anime', 'chibi', 'pixel art', '3D render' (aparece so 'not 3D'); sem violencia. Texto na imagem proibido em todos, EXCETO logo_titulo_v3 (ordem do Marco, registrada na nota). A palavra 'brass' e 'play symbol' sao so materiais/formas. Referencia de menu e pixel art: usada so como composicao."
+}

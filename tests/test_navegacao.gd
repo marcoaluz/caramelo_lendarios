@@ -137,16 +137,16 @@ func test_dica_mostra_casa_e_gasta_so_na_progressao() -> void:
 	var app := _app()
 	app.play_level(0)
 	var game: Control = app.game
-	var before: int = app.hints_left
+	var before: int = app.profile.hints
 	game.use_hint()
 	ok(not game.board.hint.is_empty(), "dica marcou uma casa")
 	ok(Rules.solve(game.level, 1)["example"].has(game.board.hint), "dica é uma casa da solução")
-	eq(app.hints_left, before - 1, "Progressão gasta 1 dica")
+	eq(app.profile.hints, before - 1, "Progressão gasta 1 dica")
 	app.set_mode("teste")
 	app.play_level(3)
 	game.use_hint()
 	ok(not game.board.hint.is_empty(), "dica no Teste")
-	eq(app.hints_left, before - 1, "Teste não gasta dica")
+	eq(app.profile.hints, before - 1, "Teste não gasta dica")
 	_close(app)
 
 
@@ -277,11 +277,11 @@ func test_dica_pede_para_tirar_guardiao_que_atrapalha() -> void:
 	var q: Dictionary = sol0[0]
 	var wrong := _legal_spot(game.level, q["type"], sol0)
 	ok(not wrong.is_empty(), "casa errada na p01")
-	var before: int = app.hints_left
+	var before: int = app.profile.hints
 	UiDriver.place(game, [wrong])
 	game.use_hint()
 	eq(game.board.hint, q, "dica corrige a casa")
-	eq(app.hints_left, before - 1, "gastou 1")
+	eq(app.profile.hints, before - 1, "gastou 1")
 	_close(app)
 
 
@@ -289,13 +289,13 @@ func test_dica_pede_para_tirar_guardiao_que_atrapalha() -> void:
 func _expect_blocker(app: Control, gtype: String, msg: String) -> void:
 	var game: Control = app.game
 	app.profile.mode = "progressao"
-	var before: int = app.hints_left
+	var before: int = app.profile.hints
 	game.use_hint()
 	app.profile.mode = "teste"
 	ok(game.board.hint.is_empty(), msg + ": não marca casa")
 	ok(game.msg_label.text.begins_with("Dica: tire"), "%s: pede para tirar (%s)" % [msg, game.msg_label.text])
 	ok(game.msg_label.text.contains(Guardians.GUARDIANS[gtype]["name"]), msg + ": nomeia o guardião")
-	eq(app.hints_left, before, msg + ": não gasta dica")
+	eq(app.profile.hints, before, msg + ": não gasta dica")
 
 
 ## Uma casa livre e válida para `gtype` que não é casa de nenhum guardião da solução.

@@ -84,7 +84,7 @@ Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-art
 
 - [x] P23 — Ritmo casual (arrastar para posicionar, prévia do primeiro golpe, tremor em outros acertos) · depende: P22 — concluído 2026-12-06
 - [x] P24 — Espetáculo e som (invasor voa para fora, gerenciador de áudio, volume e mudo) · depende: P23 · pré-condição: escopo de som — concluído 2026-12-06 · pendências: Marco ainda não ouviu uma cadeia nem aprovou os 12 sons (manifesto: gerado); rotação do voo sem teste nem captura
-- [ ] P25 — Dicas no perfil v3 + AdProvider falso, sem rede ("pular fase" só desenhado) · depende: P22 · pré-condição: escopo de monetização sem rede
+- [x] P25 — Dicas no perfil v3 + AdProvider falso, sem rede ("pular fase" só desenhado) · depende: P22 · pré-condição: escopo de monetização sem rede — concluído 2026-12-07 · pendências: (1) o Voltar do painel "Sem dicas" não tem teste; (2) sem teste da linha "+1 dica" na tela de resultado; (3) a varredura sem rede do teste não olha tools/ nem addons/; (4) painel sem conferência visual (playtest com capturas não rodado); (5) o anúncio falso exige settings.debug e OS.is_debug_build(), então não aparece em APK release
 - [ ] P26 — Modo Infinito (300 fases por semente, perfil v4) · depende: P25
 - [ ] P27 — Telemetria local (exportar em texto, sem rede e sem dado pessoal) · depende: P25
 - [ ] P28 — Clareza (cartão de uma frase, estrelas como chave com padrão 0, opção `launch_chapters`) · depende: P23, P26
@@ -224,3 +224,15 @@ Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-art
 | test-writer (determinismo do gerador) | Sonnet | padrão |
 
 (designer-regras e test-writer iniciais foram feitos em sessão anterior, commit "as".)
+
+### P25 — uso de modelos
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| designer-regras | Opus | padrão |
+| test-writer | Sonnet | padrão |
+| dev-gdscript | Sonnet | padrão |
+| revisor | Opus | padrão |
+| doc-keeper | Haiku | padrão |
+
+Gate: 249 s.

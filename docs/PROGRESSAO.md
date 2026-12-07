@@ -4,7 +4,8 @@ Especificação do meta-jogo. Fonte única da verdade para `scripts/progress/eco
 `scripts/progress/profile.gd`, a tela "Guardiões", o seletor de modo e a checagem
 "jogador sem gastar" do validador. As regras do tabuleiro continuam na `docs/RULES.md`
 (§3.3 Poder, §7 Estrelas, §10 qualidade). Só o `designer-regras` edita este arquivo.
-**Fora do escopo:** loja, dinheiro real, anúncios, efeitos das estrelas de guardião.
+**Fora do escopo:** loja, dinheiro real, rede/SDK de anúncios (o P25 só tem um ponto de
+entrada falso, §13), efeitos das estrelas de guardião.
 O Desafio do Dia (P18) está em `docs/DESAFIO.md`; aqui ficam só os campos dele no perfil (§9).
 
 Tudo aqui é **determinístico**: nenhuma função usa `randi`, `Time` ou estado global. Mesmo
@@ -22,7 +23,11 @@ perfil + mesmo resultado = mesmo perfil novo.
 | `COINS_PER_GOLD` | 5 | moedas por evento `gold` **novo** numa fase (RULES 4.11.6) |
 | `FRAGMENTS_TO_UNLOCK` | 10 | fragmentos que desbloqueiam um guardião |
 | `GUARDIAN_STARS_MIN/MAX` | 1 / 5 | estrelas de guardião (só dado, sem efeito no P17) |
-| `FORMAT_VERSION` | 2 | versão do arquivo `user://perfil.cfg` (P18: era 1; a v2 soma a seção `[desafio]`, §9) |
+| `FORMAT_VERSION` | 3 | versão do arquivo `user://perfil.cfg` (P18: 1 → 2, seção `[desafio]`; P25: 2 → 3, seção `[dicas]`, §9 e §13) |
+| `HINTS_START` | 3 | saldo de dicas de um perfil novo ou migrado (§13) |
+| `HINTS_MAX` | 99 | teto do saldo de dicas; somar acima **satura** (§13) |
+| `HINT_PRICE` | 60 | moedas por 1 dica comprada (§13.3) |
+| `ADS_PER_DAY` | 3 | dicas por anúncio por data (§13.4) |
 
 ## 2. Nível → Poder (`power_for_level`)
 
@@ -133,7 +138,9 @@ modo Progressão; no Teste não é chamado). `next_id` = id da próxima fase do 
    e `ouro[id] = r.best_gold` (só se ≥ 1).
 3. Se `win`: libera `next_id` (se não vazio e ainda não liberada).
 4. Desbloqueio por fragmentos, depois por capítulo (`win` e `chapter_done ≥ 0`).
-5. Devolve `{"coins", "fragments", "unlocked": Array}` para a tela de resultado.
+5. Dica de capítulo (P25, §13.2): se `win`, `chapter_done ≥ 0` e `level_result.best_stars == 0`
+   (primeira vitória), `hints = min(hints + 1, 99)`; `got = ` quanto subiu (0 ou 1).
+6. Devolve `{"coins", "fragments", "unlocked": Array, "hints": got}` para a tela de resultado.
 
 ## 8. Poder usado na resolução
 
@@ -169,21 +176,26 @@ desligar volta tudo a Poder 1 e as 3★ continuam possíveis.
 | `streak` | int ≥ 0 (sequência do Desafio do Dia, DESAFIO §4) | 0 |
 | `best_streak` | int ≥ 0 | 0 |
 | `daily_last` | String `"AAAA-MM-DD"` ou `""` (último dia que contou na sequência) | `""` |
+| `hints` | int 0–99 (saldo de dicas, P25 §13) | 3 |
+| `hints_used` | int ≥ 0 (dicas gastas no total, nunca diminui) | 0 |
+| `ad_date` | String `"AAAA-MM-DD"` ou `""` (data do último anúncio que deu dica) | `""` |
+| `ad_count` | int 0–3 (dicas por anúncio na data `ad_date`) | 0 |
 | `read_only` | bool (não é salvo) | false |
 
 Funções: `static fresh(first_id) -> Profile`, `to_dict() -> Dictionary` (tudo menos
-`read_only`, para comparar; inclui os 4 campos do desafio), `save_to(path) -> Error`, `static load_from(path, level_ids,
+`read_only`, para comparar; inclui os 4 campos do desafio e os 4 das dicas), `save_to(path) -> Error`, `static load_from(path, level_ids,
 legacy_path := "user://progresso.cfg") -> Dictionary`, `power_dict(hand)`, `evolve(gid)`,
-`record_result(...)`. (Nomes `save_to`/
+`record_result(...)`, `spend_hint()`, `buy_hint()`, `reward_ad(date_str)` (§13). (Nomes `save_to`/
 `load_from` e não `save`/`load` para não sombrear o `load()` global do GDScript.)
 
-### 9.2 Arquivo `user://perfil.cfg` (ConfigFile), versão 2
+### 9.2 Arquivo `user://perfil.cfg` (ConfigFile), versão 3
 
-`save_to` grava sempre `versao=2`. A v1 era igual, sem a seção `[desafio]`.
+`save_to` grava sempre `versao=3`. A v2 era igual, sem a seção `[dicas]`; a v1, também sem
+a seção `[desafio]`.
 
 ```ini
 [perfil]
-versao=2
+versao=3
 moedas=137
 modo="progressao"
 nivel_teste=1
@@ -204,16 +216,27 @@ sequencia=2
 melhor_sequencia=5
 ultimo_dia="2027-01-05"
 dias={"2027-01-04": {"venceu": true, "estrelas": 3, "combo": 2, "texto": "Caramelo #4  ★★★  2 guardiões\n..."}}
+
+[dicas]
+saldo=4
+usadas=6
+anuncio_data="2027-01-05"
+anuncio_qtd=2
 ```
 
-Ao carregar `[desafio]` (só na v2): `dias` que não é Dictionary → `{}`; chave que não é data
+Ao carregar `[dicas]` (só na v3; seção ausente → os 4 padrões): `saldo` não int → 3, satura
+0–99; `usadas` não int → 0, mínimo 0; `anuncio_data` não String ou data inválida
+(`Calendar.is_valid`) → `""`; `anuncio_qtd` não int → 0, satura 0–3; se `anuncio_data` ficou
+`""`, `anuncio_qtd = 0`.
+
+Ao carregar `[desafio]` (na v2 e na v3): `dias` que não é Dictionary → `{}`; chave que não é data
 válida (`Calendar.is_valid`) → descartada; entrada que não é Dictionary → descartada;
 `venceu` não bool → false; `estrelas` não int → 0, satura 0–3, e vira 0 se `venceu` é false;
 `combo` não int → 0, mínimo 0; `texto` não String → `""`. `sequencia`/`melhor_sequencia` não
 int → 0, mínimo 0; `ultimo_dia` não String ou data inválida → `""` e `sequencia = 0`; por fim
 `melhor_sequencia = max(melhor_sequencia, sequencia)`.
 
-Ao carregar a v1 (e as seções comuns da v2): valor de tipo errado → padrão do campo; número fora da faixa → satura
+Ao carregar a v1 (e as seções comuns da v2 e da v3): valor de tipo errado → padrão do campo; número fora da faixa → satura
 (nível 1–30, estrelas de guardião 1–5, estrelas de fase 0–3 e 0 é removido, moedas e
 fragmentos ≥ 0, `nivel_teste` 1–3); `modo` desconhecido → `"progressao"`; guardião ausente →
 padrão; id de guardião desconhecido → descartado; Caramelo sempre desbloqueado; a primeira fase
@@ -234,11 +257,12 @@ Na tabela abaixo, "`progresso.cfg`" quer dizer "o arquivo em `legacy_path`".
 | `perfil.cfg` não existe e `user://progresso.cfg` (legado, "v0") também não | true | `""` | novo |
 | `perfil.cfg` não existe e `progresso.cfg` existe e é legível | true | `""` | **migrado** (`migrated: true`) |
 | `perfil.cfg` não existe e `progresso.cfg` existe mas é ilegível (`ConfigFile.load` ≠ OK) | false | `Progresso antigo ilegível: começando um perfil novo.` | novo (`migrated: false`) |
-| `versao == 1` | true | `""` | lido (9.2) e migrado v1 → v2: campos do desafio no padrão (`migrated: false`; nada a avisar) |
-| `versao == 2` | true | `""` | lido (9.2, inclusive `[desafio]`) |
+| `versao == 1` | true | `""` | lido (9.2) e migrado v1 → v2 → v3: campos do desafio e das dicas no padrão (`migrated: false`; nada a avisar) |
+| `versao == 2` | true | `""` | lido (9.2, inclusive `[desafio]`) e migrado v2 → v3: dicas no padrão (`migrated: false`; nada a avisar) |
+| `versao == 3` | true | `""` | lido (9.2, inclusive `[desafio]` e `[dicas]`) |
 | arquivo ilegível (`ConfigFile.load` ≠ OK) | false | `Perfil ilegível: começando um perfil novo.` | novo |
 | sem `versao`, ou `versao` não inteira, ou `< 1` | false | `Perfil sem versão válida: começando um perfil novo.` | novo |
-| `versao > 2` (`> FORMAT_VERSION`) | false | `Perfil de versão mais nova (vN); atualize o jogo. Nada será salvo nesta sessão.` | novo, `read_only = true` |
+| `versao > 3` (`> FORMAT_VERSION`) | false | `Perfil de versão mais nova (vN); atualize o jogo. Nada será salvo nesta sessão.` | novo, `read_only = true` |
 
 - **Migração v0 → v1** (`progresso.cfg` do P12b: `[progresso] liberada` = índice da maior fase
   liberada, `[estrelas] "<índice>"` = recorde): `liberadas` = `level_ids[0..liberada]`
@@ -255,10 +279,15 @@ Na tabela abaixo, "`progresso.cfg`" quer dizer "o arquivo em `legacy_path`".
   - `Progresso antigo ilegível`: não copia nada. O legado fica **intacto** (nunca é apagado
     nem alterado) e o `perfil.cfg` novo é salvo normalmente. Como agora o `perfil.cfg` existe,
     o legado nunca mais é lido.
-  - `versao > 2`: com `read_only`, `save_to` devolve `ERR_UNAUTHORIZED` e não toca no arquivo.
+  - `versao > 3`: com `read_only`, `save_to` devolve `ERR_UNAUTHORIZED` e não toca no arquivo.
 - **Migração v1 → v2** (P18, `_migrate_v1_to_v2`): lê a v1 como antes e põe `daily = {}`,
   `streak = 0`, `best_streak = 0`, `daily_last = ""`. O arquivo só vira v2 no próximo
   `save_to`. A migração v0 → v1 continua e é seguida da v1 → v2 (cadeia).
+- **Migração v2 → v3** (P25, `_migrate_v2_to_v3`, **silenciosa**): lê a v2 como antes e põe
+  `hints = 3`, `hints_used = 0`, `ad_date = ""`, `ad_count = 0`. Nenhum outro campo muda
+  (o `to_dict()` do migrado só difere do lido nesses 4). **Sem dica retroativa**: quem já
+  venceu capítulos na v2 (ou no legado v0) recebe só as 3 iniciais. Cadeia completa:
+  v0 → v1 → v2 → v3. O arquivo só vira v3 no próximo `save_to`.
 - Versão futura: cada mudança de formato soma 1 em `FORMAT_VERSION` e ganha uma função
   `_migrate_vN_to_vN+1`, aplicadas em cadeia.
 
@@ -372,7 +401,8 @@ tem outro guardião na mão. Se o número de fases mudar, a tabela é recalculad
     vale 1★ no máximo.` Ao desligar: `Evolução desligada: todos em Poder 1, vale 3★.`
     Fases navegáveis = `liberadas`. Topo mostra `Moedas: N`.
 - **Resultado** (Progressão): linha de recompensa `+20 moedas · +2 fragmentos (Caramelo, Saci)`
-  (omite partes zeradas; nada novo → `Sem recompensa nova.`); uma linha `Saci desbloqueado!`
+  (omite partes zeradas; nada novo → `Sem recompensa nova.`; a dica de capítulo entra no fim,
+  `· +1 dica`, §13.2); uma linha `Saci desbloqueado!`
   por guardião novo. Vitória com evoluído: `Venceu com guardião evoluído. Desligue a evolução
   para mais estrelas.`
 - **Tela "Guardiões"** (botão `Guardiões` na tela de jogo; `Voltar` retorna): `Moedas: N` no
@@ -386,9 +416,123 @@ tem outro guardião na mão. Se o número de fases mudar, a tabela é recalculad
     guardião fica **desativado**, com o mesmo texto que teria na Progressão (`Evoluir (C)`,
     `Bloqueado` ou `Máximo`). Tocar não chama `evolve`, não gasta moedas e não salva nada.
 
-## 13. Fora do P17 (fica registrado)
+## 13. Dicas (P25)
+
+A dica é a casa (e a direção, se direcional) de **1 guardião** de uma solução, como no P19
+(`game_screen.use_hint`). O P25 troca "3 dicas por sessão, em memória" por um **saldo no
+perfil**. Todas as funções abaixo são puras e determinísticas; a data entra **por parâmetro**
+(`"AAAA-MM-DD"`, a mesma do Desafio do Dia); nada de `Time` em `economy.gd`/`profile.gd`.
+`HINTS_PER_SESSION` e `hints_left` **saem** do `main.gd`; a interface lê `app.profile.hints`.
+
+### 13.1 Saldo
+
+- Perfil novo: `hints = 3`. Perfil migrado (v0, v1 ou v2): `hints = 3` (§9.3).
+- Faixa 0–99. Toda soma **satura** em 99 (o excedente se perde, sem mensagem de erro); o saldo
+  nunca fica negativo.
+- O saldo é do perfil: vale na campanha (Progressão) e, no futuro, no Modo Infinito (P26).
+
+### 13.2 Como ganhar
+
+| Fonte | Quanto | Regra exata |
+| --- | --- | --- |
+| Última fase de capítulo | +1 por capítulo (4 no jogo atual: Protótipo, Mata, Rio, Interior) | `record_result` passo 5 (§7): vitória (≥ 1★) no modo Progressão, `chapter_done ≥ 0` e `best_stars == 0` antes (primeira vitória). Rejogar não dá de novo. Teste e Desafio do Dia nunca dão. |
+| Anúncio (falso, §13.4) | +1 por anúncio terminado | até 3 por data (`ADS_PER_DAY`) |
+| Comprar com moedas (§13.3) | +1 por compra | 60 moedas cada |
+
+Sem dica retroativa por capítulos vencidos antes do P25. No jogo atual, quem nunca vê anúncio
+nem compra recebe **3 + 4 = 7** dicas grátis na campanha inteira.
+
+### 13.3 Comprar com moedas (`Profile.buy_hint() -> String`)
+
+Texto vazio = deu certo. Checagens, nesta ordem, com estes textos exatos:
+
+1. `hints ≥ 99`: `Limite de 99 dicas.`
+2. `coins < 60`: `Faltam N moedas.` (N = 60 − moedas; mesmo texto do evoluir, §6)
+3. senão: `coins -= 60`, `hints += 1`, devolve `""`.
+
+Só no modo Progressão (no Teste a dica é grátis e o painel não abre). Não muda `hints_used`.
+
+**Por que 60 (conferido contra a curva do P17):** 60 moedas = **2 fases em 3★** (30 cada) e
+≈ 2,9 % das 2.100 moedas da campanha. Cada dica comprada atrasa o Poder 2 do Caramelo (Nv10,
+1.125 moedas, hoje em c2-09, §10) em 2 fases; 7 dicas compradas = 420 moedas (14 fases). Isso **não trava** quem não paga porque: (a) nenhuma fase precisa de dica nem de
+evolução (RULES 10.1: solução em Poder 1; as 3★ exigem Poder 1); (b) a simulação do jogador sem
+gastar (§10) **não compra dicas**, então a tabela do §10, a checagem 10.6 e o validador não
+mudam; (c) a compra é sempre opcional e só aparece com saldo 0. 30 (1 fase) deixaria o anúncio
+sem sentido; 100+ passaria do custo de um nível no começo do jogo (Nv2→3 = 50, Nv3→4 = 75).
+
+### 13.4 Anúncio com recompensa (ponto de entrada falso, sem rede)
+
+- `Economy.can_watch_ad(profile, date_str) -> bool` = verdadeiro **só se** todas valem:
+  1. `date_str` é data válida (`Calendar.is_valid`);
+  2. `profile.hints < 99`;
+  3. `date_str > ad_date` (comparação de texto `AAAA-MM-DD`; `""` é menor que qualquer data),
+     **ou** `date_str == ad_date` e `ad_count < 3`.
+  Data **anterior** a `ad_date` → falso (relógio voltou: não zera o limite).
+- `Profile.reward_ad(date_str) -> String`: se `can_watch_ad` é falso, devolve
+  `Anúncios de hoje acabaram.` e não muda nada; senão, se `date_str != ad_date` faz
+  `ad_date = date_str`, `ad_count = 0`; depois `ad_count += 1`, `hints += 1`, devolve `""`.
+  A interface só chama depois de `on_done(true)`; `on_done(false)` → mensagem
+  `Anúncio não terminou: sem dica.` e nada muda.
+- O provedor (`AdProvider`/`FakeAdProvider`, P25 tarefa 3) **não faz rede**: `is_available()`
+  é falso fora do modo debug; no debug, `show_rewarded` chama `on_done(true)` na hora. Logo, no
+  build de lançamento o botão de anúncio **não aparece** e as fontes de dica são só capítulo e
+  compra.
+
+### 13.5 O que gasta
+
+`Profile.spend_hint() -> bool`: se `hints ≥ 1`, `hints -= 1`, `hints_used += 1`, `true`;
+senão `false` e nada muda. A interface salva o perfil logo depois de gastar (se não é
+`read_only`; no `read_only` gasta só em memória).
+
+Ordem em `use_hint` (as checagens 1–4 já existem no P19; nenhuma delas gasta):
+
+| # | Situação | Gasta? | Resultado |
+| --- | --- | --- | --- |
+| 1 | ocupado, painel aberto ou Desafio do Dia | não | nada (no Desafio o botão nem aparece) |
+| 2 | sem exemplo | não | `Sem dica para esta fase.` |
+| 3 | um guardião posicionado atrapalha a solução | não | `Dica: tire o X do tabuleiro.` |
+| 4 | tudo no lugar | não | `Tudo no lugar: aperte RESOLVER.` |
+| 5 | modo Teste | **não (grátis)** | marca a casa |
+| 6 | a marca já está no tabuleiro com **o mesmo alvo** (`board.hint == alvo`) | não | repete a mensagem da dica |
+| 7 | Progressão, `hints == 0` | não | **não marca**; abre o painel `Sem dicas` (§13.6) |
+| 8 | Progressão, `hints ≥ 1` | **1** | `spend_hint()`, salva, marca a casa |
+
+### 13.6 Interface (sem arte)
+
+- Botão: `Dica (N)` na Progressão (N = `hints`), `Dica (grátis)` no Teste, escondido no
+  Desafio do Dia (como hoje).
+- Painel `Sem dicas` (só na Progressão, só com saldo 0), de cima para baixo: título
+  `Sem dicas`; linha `Moedas: N`; botão `Comprar 1 dica (60 moedas)` (sempre ativo; tocar chama
+  `buy_hint` e, se falhar, mostra o texto de §13.3 no painel); botão `Ver anúncio: +1 dica`
+  **só se** `is_available()` (se `can_watch_ad` é falso, fica **desativado** com o texto
+  `Anúncios de hoje acabaram`); botão `Voltar`.
+- Compra ou anúncio que deu certo: salva o perfil, **fecha o painel** e mostra
+  `Você ganhou 1 dica. Toque em Dica para usar.`; **não** gasta a dica automaticamente.
+
+### 13.7 Pular fase — **desenhado, não implementado**
+
+Só desenho, para o P25 não fechar portas. Nada disto entra em código, teste ou perfil agora.
+
+- **Onde**: só na campanha, modo Progressão, numa fase **liberada e ainda não vencida**, depois
+  de **1 derrota** nela na sessão (contador em memória). Nunca no Teste, no Desafio do Dia nem
+  no Modo Infinito.
+- **Custo**: **3 dicas** do saldo (botão `Pular fase (3 dicas)`; com menos de 3, desativado).
+  Não vende por moedas direto: quem não tem dica compra dica (§13.3), 180 moedas no total.
+- **Última fase de capítulo não pula** (o botão não aparece). Assim o desbloqueio de guardiões
+  por capítulo (§5.2) e a dica de capítulo (§13.2) continuam exigindo vencer.
+- **Efeito**: libera a próxima fase (como `record_result` passo 3) e marca a fase como
+  **pulada**. Estrelas 0, sem moedas, sem fragmentos, sem ouro, sem desbloqueio, não conta para
+  `hints_used`.
+- **Lista de fases**: a pulada aparece com `»` (no lugar das estrelas) e continua jogável.
+  Vencer depois paga **tudo como primeira vitória** (`best_stars == 0`) e tira a marca.
+- **Perfil (quando implementar)**: `[fases] puladas=[ids]`, no próximo `FORMAT_VERSION` livre
+  (a v4 é do P26), com migração silenciosa (`puladas = []`).
+- **Simulação do §10 e validador**: o jogador sem gastar nunca pula; nada muda.
+
+## 14. Fora do P17 (fica registrado)
 
 Loja, compra de moedas, efeitos das estrelas de guardião (1–5★), custo em fragmentos para
-subir estrela, recompensa de capítulo, dicas pagas. (A recompensa diária saiu desta lista no
-P18: o Desafio do Dia dá 10 moedas por estrela, uma vez por data — `docs/DESAFIO.md` §5.) O formato do perfil já guarda
-`fragmentos` e `estrelas` por guardião para isso.
+subir estrela, recompensa de capítulo em moedas. (A recompensa diária saiu desta lista no
+P18: o Desafio do Dia dá 10 moedas por estrela, uma vez por data — `docs/DESAFIO.md` §5. As
+dicas saíram no P25: §13.) O formato do perfil já guarda `fragmentos` e `estrelas` por
+guardião para isso.

@@ -292,9 +292,9 @@
       "laco": true,
       "tamanho": "256x256",
       "quadro_final": "240x208",
-      "destino": "assets/sprites/caramelo/caramelo_parado_v3.png",
+      "destino": "assets/sprites/caramelo/caramelo_idle_v3.png",
       "nota": "[diretor-arte 2026-12-06] Onda 1: id/destino com _v3; sufixo_motion + laço acrescentados. Depende de caramelo_base_v3 APROVADO.",
-      "status": "gerado",
+      "status": "aprovado",
       "nota_revisao": "[diretor-arte 2026-12-06] Folha 6x6 = 36 quadros 512x440, .tres com speed 16,94 (~2,1 s): reduzir para 12 quadros a 8 fps. Rosto, bandana e cores fieis a base v3, sem texto. Problemas: (1) quadros ~9 a 17 levantam as orelhas em ponta (lado de dentro rosa), perdendo as orelhas caidas do guia; (2) rabo varre na horizontal em alguns quadros e desloca o contorno (deriva de ~3-6% na largura); (3) corpo oscila 1-2% de altura. Laco: quadro 1 e quadro 36 muito parecidos (ok). Sugestao para sprite frames: escolher 12 entre os quadros 1-8 e 19-36 (so o piscar e a orelha meio levantada, sem a orelha em pe) e alinhar o sprite pack pelos pes, nao pelo contorno total. Nao e inutilizavel.",
       "credito_estimado": 9,
       "arquivos": [
@@ -305,7 +305,8 @@
       ],
       "credito_gasto": 9,
       "quadros_reduzidos": "[2026-12-06] Folha original de 36 quadros reduzida a 12 quadros a 8 fps, só a parte calma (quadros 19,22,25,28,31,34,36 em vaivém: 19,22,25,28,31,34,36,34,31,28,25,22), sem os quadros 9–17 de orelhas em ponta. Qualidade de laço 0,88; pés todos na linha 414 (pivô feet). Exportada para assets/sprites/caramelo/caramelo_idle_v3.png/.tres/.tscn. Falta aprovação do Marco.",
-      "arquivo_12_quadros": "assets/sprites/caramelo/caramelo_idle_v3.png"
+      "arquivo_12_quadros": "assets/sprites/caramelo/caramelo_idle_v3.png",
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07: versao de 12 quadros a 8 fps (assets/sprites/caramelo/caramelo_idle_v3.png/.tres/.tscn)."
     },
     {
       "id": "caramelo_acao_v3",
@@ -523,15 +524,25 @@
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "iara_base_v3",
-      "motion_prompt": "calm idle, the girl sits upright and breathes, plays with a lock of her hair, the tail sways and the tail fin ripples, a few water drops float up, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on hair, tail fin, flower and water drops, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
+      "motion_prompt": "calm subtle idle, the girl sits upright, breathes, blinks and lightly touches a lock of her hair with one hand, only the tail fin ripples gently, small contained movement, the hair, flower and tail keep exactly the same shape, the lowest curve of the tail stays fixed on the ground line, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on hair, tail fin and flower, same character design, colors and line thickness in every frame, side view facing right, seamless loop back to the first pose",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/iara/iara_parado_v3.png",
-      "nota": "[diretor-arte 2026-12-06] Onda 1: sufixo_motion + laço. Depende de iara_base_v3 APROVADA.",
-      "status": "pendente",
-      "credito_estimado": 9
+      "nota": "[diretor-arte 2026-12-06] Onda 1: sufixo_motion + laço. Depende de iara_base_v3 APROVADA. [diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): sem gotas soltas (mudam o contorno), apoio é a cauda, formas estáveis. [arte-runner 2026-12-07] Gerado (36 quadros, loop_score 0,943) e reduzido a 12 quadros a 8 fps (pingpong 9-15, loop 0,92, pes na linha 501 px) em art/raw/iara_parado_v3/12q/. Aguarda aprovacao do Marco; destino nao copiado.",
+      "status": "gerado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/iara_parado_v3/iara_parado_v3-1.png",
+        "art/raw/iara_parado_v3/iara_parado_v3-1.tres",
+        "art/raw/iara_parado_v3/iara_parado_v3-2.mp4",
+        "art/raw/iara_parado_v3/iara_parado_v3-3.wav",
+        "art/raw/iara_parado_v3/12q/iara_parado_v3-1.png",
+        "art/raw/iara_parado_v3/12q/iara_parado_v3-1.tres",
+        "art/raw/iara_parado_v3/12q/iara_parado_v3-1.gif"
+      ],
+      "credito_gasto": 9
     },
     {
       "id": "iara_acao_v3",
@@ -616,7 +627,8 @@
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "saci_base_v3",
-      "motion_prompt": "impatient idle, the boy bounces lightly on his one leg, the cap tip bobbing and the leaves of the whirlwind circling his leg, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on cap tip, whirlwind leaves and shorts, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
+      "motion_prompt": "subtle impatient idle in place, the boy gently bends and straightens the knee of his single leg while his one foot stays planted, exactly one leg in every frame, the cap tip bobs a little and the leaves around the leg drift slightly, small contained movement, the cap, head and body keep exactly the same shape, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on cap tip, whirlwind leaves and shorts, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
+      "nota": "[diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): pé plantado para o alinhamento pelos pés não anular o quique; uma perna em todos os quadros; formas estáveis.",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
@@ -1325,13 +1337,13 @@
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "turista_base_v3",
-      "motion_prompt": "cheerful idle, the tourist sways slightly and tilts the raised selfie stick as if framing a photo, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on shirt and selfie stick, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
+      "motion_prompt": "calm cheerful idle, the tourist breathes, blinks and sways very slightly with both arms relaxed at his sides, no new objects appear, small contained movement, the head, hair and body keep exactly the same shape, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on shirt and fanny pack, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/turista/turista_parado_v3.png",
-      "nota": "[diretor-arte 2026-12-05] Base trocada para turista_base_v3.",
+      "nota": "[diretor-arte 2026-12-05] Base trocada para turista_base_v3. [diretor-arte 2026-12-07] motion_prompt sem pau de selfie: as bases aprovadas não o têm, e pedir faria o acessório surgir no meio da animação (ESTILO 13.2.3). Movimento contido.",
       "status": "pendente",
       "credito_estimado": 9
     },
@@ -1460,7 +1472,8 @@
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "lenhador_base_v3",
-      "motion_prompt": "sheepish idle, the lumberjack shifts his weight and fidgets nervously with the toy chainsaw, scratching under his cap, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on beard and cap brim, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
+      "motion_prompt": "subtle sheepish idle, the lumberjack breathes, blinks and shifts his weight very slightly while both hands keep holding the toy chainsaw still, the chainsaw is switched off, small contained movement, the cap, beard and chainsaw keep exactly the same shape, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on beard and cap brim, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
+      "nota": "[diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): sem coçar o boné (mudaria braços e boné); motosserra parada.",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
@@ -1583,7 +1596,8 @@
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "grileiro_base_v3",
-      "motion_prompt": "sly idle, the man adjusts his tie, taps the rolled map under his arm and gives a fake smile, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on tie and map tip, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
+      "motion_prompt": "subtle sly idle, the man breathes, blinks, raises one eyebrow and widens his fake smile while the briefcase stays in his hand and the rolled map stays under his arm, small contained movement, the hair, suit, briefcase and map keep exactly the same shape, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on tie and map tip, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
+      "nota": "[diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): mãos ocupadas na base, sem ajustar gravata nem bater no mapa.",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
@@ -1699,7 +1713,8 @@
       "categoria": "invasor",
       "comando": "sprite animate",
       "base": "trator_base_v3",
-      "motion_prompt": "idle engine rumbling, the whole body vibrating slightly and black smoke puffing from the exhaust, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on smoke and engine vibration, same character design, colors and line thickness in every frame, side view facing right, wheels and tracks stay on the same ground line, seamless loop back to the first pose",
+      "motion_prompt": "subtle idle engine rumble, the cabin and engine vibrate very slightly while the blade and tracks stay still, small soft puffs of smoke rise from the exhaust and fade, small contained movement, the tractor keeps exactly the same shape and does not drive, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on smoke and engine vibration, same character design, colors and line thickness in every frame, side view facing right, wheels and tracks stay on the same ground line, seamless loop back to the first pose",
+      "nota": "[diretor-arte 2026-12-07] motion_prompt contido (lições do piloto): lâmina e esteiras paradas para o laço fechar e a base não deslizar.",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
@@ -2047,9 +2062,13 @@
       "origem": "estilo_v3_tiles_mata (3 variações aprovadas na onda 0)",
       "tamanho": "256x256",
       "destino": "assets/tiles/mata/",
-      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1.",
-      "status": "pendente",
-      "credito_estimado": 0
+      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1. [arte-runner 2026-12-07] Copia de origem (sem credito) para art/raw; aguarda aprovacao do Marco para ir ao destino.",
+      "status": "gerado",
+      "credito_estimado": 0,
+      "arquivos": [
+        "art/raw/tile_mata_v3/mata.png"
+      ],
+      "credito_gasto": 0
     },
     {
       "id": "tile_rio",
@@ -2081,9 +2100,13 @@
       "origem": "estilo_v3_tiles_rio (3 variações aprovadas na onda 0)",
       "tamanho": "256x256",
       "destino": "assets/tiles/rio/",
-      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1.",
-      "status": "pendente",
-      "credito_estimado": 0
+      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1. [arte-runner 2026-12-07] Copia de origem (sem credito) para art/raw; aguarda aprovacao do Marco para ir ao destino.",
+      "status": "gerado",
+      "credito_estimado": 0,
+      "arquivos": [
+        "art/raw/tile_rio_v3/rio.png"
+      ],
+      "credito_gasto": 0
     },
     {
       "id": "tile_pedra",
@@ -2115,9 +2138,13 @@
       "origem": "estilo_v3_tiles_pedra (3 variações aprovadas na onda 0)",
       "tamanho": "256x256",
       "destino": "assets/tiles/pedra/",
-      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1.",
-      "status": "pendente",
-      "credito_estimado": 0
+      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1. [arte-runner 2026-12-07] Copia de origem (sem credito) para art/raw; aguarda aprovacao do Marco para ir ao destino.",
+      "status": "gerado",
+      "credito_estimado": 0,
+      "arquivos": [
+        "art/raw/tile_pedra_v3/pedra.png"
+      ],
+      "credito_gasto": 0
     },
     {
       "id": "tile_trilha",
@@ -2259,8 +2286,13 @@
       "origem": "estilo_v3_cenario_mata (variação aprovada na onda 0)",
       "tamanho": "1080x1920",
       "destino": "assets/backgrounds/mata/mata_manha_v3.png",
-      "status": "pendente",
-      "credito_estimado": 0
+      "status": "gerado",
+      "credito_estimado": 0,
+      "arquivos": [
+        "art/raw/fundo_cap1_v3/estilo_v3_cenario.png"
+      ],
+      "credito_gasto": 0,
+      "nota": " [arte-runner 2026-12-07] Copia de origem (sem credito) para art/raw; aguarda aprovacao do Marco para ir ao destino."
     },
     {
       "id": "fundo_cap2",
@@ -2313,10 +2345,26 @@
       "tipo_imagem": "background",
       "tamanho": "1080x1920",
       "n": 3,
-      "prompt": "flat 2D cartoon illustration, soft cel shading, vibrant warm Brazilian colors, simple rounded shapes, portrait 9:16 mobile game background, calm center area with low detail, no characters, no text, lush Brazilian forest clearing at golden hour, path leading into the woods, magical atmosphere",
+      "prompt": "hand-painted 2D animation background art, gouache and watercolor painting, lush and detailed Brazilian tropical landscape, organic trees and roots, layered depth with dark framing foreground, detailed midground and misty background, cinematic soft diffused light, gentle reflections, natural vibrant palette of forest green, emerald, turquoise and golden yellow, cozy and magical mood, portrait 9:16 mobile game background, no characters, no text, a forest clearing at dawn with low mist and golden sun rays between the tree trunks, enormous roots and dark leaves framing the left and right edges in the foreground, tall misty trees in the background, the upper center slightly calm and open for a title, and a wide calm open area of soft low grass and packed earth path in the lower center with very low detail and soft even light where menu buttons will sit, important elements kept within the central 80 percent of the width, fill the entire canvas edge to edge with painted scenery, no transparent areas and no empty strips at the sides, no buildings, no signs, painterly brush strokes and watercolor granulation, not 3D, not photorealistic",
+      "art_style": "Hand-Painted",
+      "imagem_estilo": "art/referencias/estilo_v3_cenario.png",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI. Prompt v1 (cartoon, cel, golden hour) reescrito com o prefixo de fundo v3 e o lugar do guia 7.2 (clareira ao amanhecer, nevoa, raios dourados). Composicao do 'Menu inicial de login.png' usada so como disposicao (espaco livre no centro-baixo; ela e pixel art e noturna: NAO copiar estilo nem hora). Aviso da onda 0: a saida pode ter faixas transparentes nas laterais; prompt pede preencher a tela toda. Opaco.",
       "destino": "assets/backgrounds/fundo_menu.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_fase2/fundo_menu/fundo_menu-v1.png",
+        "art/raw/ui_fase2/fundo_menu/fundo_menu-v2.png",
+        "art/raw/ui_fase2/fundo_menu/fundo_menu-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "nota_geracao": "Opaco (1168x2032 RGB). Sem personagens.",
+      "variacao_recomendada": "art/raw/ui_fase2/fundo_menu/fundo_menu-v3.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] v3: amanhecer com raios dourados (guia 7.2), centro-baixo calmo, sem faixas nas laterais. Alternativa v2 (area mais lisa, porem clara demais para o botao dourado). Ajustar para 1080x1920 na integracao.",
+      "variacoes_aprovadas": [
+        "v3"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07 (fase 2 do lote_onda2_ui_20261206-1700), variacao v3."
     },
     {
       "id": "mapa_capitulos",
@@ -3052,10 +3100,23 @@
       "tipo_imagem": "ui",
       "tamanho": "512x192",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, a wide rounded pill button in bright ipe yellow, plain empty center",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, a wide horizontal button made of one smooth plank of light carved wood painted golden yellow, softly rounded corners, a plain simple border running all the way around with straight uniform edges, a smooth plain empty center with only very faint wood grain, absolutely no ornaments, no leaves, no vines, no symbols, no paw, no engraving, symmetrical left to right, a thin darker golden strip along the bottom edge as a painted shadow, softly painted shading, hand-inked dark sepia outline of even thickness, seen straight from the front, filling the canvas width with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "art_style": "Hand-Painted",
+      "imagem_estilo": "art/referencias/estilo_v3_ui.png",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI, PILOTO (lote_onda2_ui_20261206-1700). Prompt v1 (flat, cartoon, sticker, pill, drop shadow: proibidos pelo guia 9.7 e 8) reescrito com o prefixo v3 de UI. 9-slice: sem ornamento nenhum, borda reta de espessura uniforme, miolo liso, simetrico. Cor #E8B64A. Pressionado e desativado sao feitos pelo Godot (guia 8), por isso ui_botao_primario_pressionado nao entra no lote. Esta imagem, se aprovada, e a entrada de image edit para o secundario e o perigo.",
       "destino": "assets/ui/botao_primario.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_piloto/ui_botao_primario/ui_botao_primario-v1.png",
+        "art/raw/ui_piloto/ui_botao_primario/ui_botao_primario-v2.png",
+        "art/raw/ui_piloto/ui_botao_primario/ui_botao_primario-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "variacoes_aprovadas": [
+        "v1"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-06 (piloto do lote_onda2_ui_20261206-1700). Copiado de art/raw/ui_piloto/ui_botao_primario/ui_botao_primario-v1.png para assets/ui/botao_primario.png."
     },
     {
       "id": "ui_botao_primario_pressionado",
@@ -3066,7 +3127,8 @@
       "tipo_imagem": "ui",
       "tamanho": "512x192",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, a wide rounded pill button in bright ipe yellow pressed down, no shadow, plain empty center",
+      "prompt": "(nao gerar) pressionado = o Godot afunda o botao 4 px e remove a sombra pintada (ESTILO 8)",
+      "nota": "[diretor-arte 2026-12-06] Fora do lote do kit de UI: o guia (secao 8) define pressionado e desativado como efeito do Godot (afunda 4 px, dessatura 60%). Economiza 1,5 credito. Se o Marco quiser uma versao pintada, gerar por image edit sobre o primario aprovado.",
       "destino": "assets/ui/botao_primario_pressionado.png",
       "status": "pendente",
       "credito_estimado": 1.5
@@ -3076,28 +3138,55 @@
       "onda": 2,
       "estilo": "v3",
       "categoria": "ui",
-      "comando": "image create",
+      "comando": "image edit",
+      "imagem_entrada": "ui_botao_primario (variacao aprovada pelo Marco, art/raw/ui_botao_primario/)",
       "tipo_imagem": "ui",
       "tamanho": "512x192",
-      "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, a wide rounded pill button in leaf green, plain empty center",
+      "n": 2,
+      "prompt": "Redraw this exact wooden button with the same shape, size, proportions, rounded corners, border thickness, outline and plain empty center, changing only the color of the wood paint from golden yellow to emerald green. Keep the transparent background, no ornaments, no leaves, no symbols, no text, no letters, no numbers, same hand-painted look and sepia outline, not 3D.",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI, fase 2. Prompt v1 substituido por image edit sobre o primario aprovado (garante a mesma forma para o 9-slice). So gerar com ui_botao_primario APROVADO. Cor alvo #2E9E6B.",
       "destino": "assets/ui/botao_secundario.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_fase2/ui_botao_secundario/ui_botao_secundario-v1.png",
+        "art/raw/ui_fase2/ui_botao_secundario/ui_botao_secundario-v2.png"
+      ],
+      "credito_gasto": 1.0,
+      "variacao_recomendada": "art/raw/ui_fase2/ui_botao_secundario/ui_botao_secundario-v1.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] v1: mesma forma do primario, verde mais perto de #2E9E6B, miolo calmo para texto. v2 mais saturada e riscada.",
+      "variacoes_aprovadas": [
+        "v2"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07 (fase 2 do lote_onda2_ui_20261206-1700), variacao v2."
     },
     {
       "id": "ui_botao_perigo",
       "onda": 2,
       "estilo": "v3",
       "categoria": "ui",
-      "comando": "image create",
+      "comando": "image edit",
+      "imagem_entrada": "ui_botao_primario (variacao aprovada pelo Marco, art/raw/ui_botao_primario/)",
       "tipo_imagem": "ui",
       "tamanho": "512x192",
-      "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, a wide rounded pill button in urucum red, plain empty center",
+      "n": 2,
+      "prompt": "Redraw this exact wooden button with the same shape, size, proportions, rounded corners, border thickness, outline and plain empty center, changing only the color of the wood paint from golden yellow to warm urucum red. Keep the transparent background, no ornaments, no leaves, no symbols, no text, no letters, no numbers, same hand-painted look and sepia outline, not 3D.",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI, fase 2. Prompt v1 substituido por image edit sobre o primario aprovado. So gerar com ui_botao_primario APROVADO. Cor alvo #D9533F.",
       "destino": "assets/ui/botao_perigo.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_fase2/ui_botao_perigo/ui_botao_perigo-v1.png",
+        "art/raw/ui_fase2/ui_botao_perigo/ui_botao_perigo-v2.png"
+      ],
+      "credito_gasto": 1.0,
+      "nota_geracao": "Borda externa ainda dourada (sobrou da primaria); conferir na aprovacao.",
+      "variacao_recomendada": "art/raw/ui_fase2/ui_botao_perigo/ui_botao_perigo-v2.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] v2: borda avermelhada coerente e vermelho mais vivo. A borda dourada e so da v1.",
+      "variacoes_aprovadas": [
+        "v2"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07 (fase 2 do lote_onda2_ui_20261206-1700), variacao v2."
     },
     {
       "id": "ui_botao_redondo",
@@ -3108,10 +3197,12 @@
       "tipo_imagem": "ui",
       "tamanho": "192x192",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, a round icon button in cream color, plain empty center",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, a small round button made of smooth light wood painted cream, a plain simple border of uniform thickness, a smooth plain empty center, no ornaments, no leaves, no symbols, softly painted shading, hand-inked dark sepia outline, seen straight from the front, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_pecas_pequenas (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/botao_redondo.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_pecas_pequenas, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "ui_painel",
@@ -3122,10 +3213,23 @@
       "tipo_imagem": "ui",
       "tamanho": "512x512",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, a cream paper panel with a light wooden border and small leaves on the corners, plain empty center, 9-slice friendly",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, a square panel of cream handmade paper with visible fibers inside a plain frame of light carved wood, the frame border of uniform thickness with straight edges and softly rounded outer corners, a few tiny green vine leaves only inside the four corner areas and nowhere along the straight edges, a smooth plain empty paper center with only very faint fiber texture, symmetrical, softly painted shading, hand-inked dark sepia outline of even thickness, seen straight from the front, filling the canvas with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "art_style": "Hand-Painted",
+      "imagem_estilo": "art/referencias/estilo_v3_ui.png",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI, PILOTO. Prompt v1 (flat cartoon, drop shadow) reescrito com o prefixo v3 de UI. 9-slice: folhinhas so nos 4 cantos (guia 8), bordas retas e miolo de papel #F6EBD3 liso. Margem do 9-slice sugerida: ~96 px nos 512.",
       "destino": "assets/ui/painel.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_piloto/ui_painel/ui_painel-v1.png",
+        "art/raw/ui_piloto/ui_painel/ui_painel-v2.png",
+        "art/raw/ui_piloto/ui_painel/ui_painel-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "variacoes_aprovadas": [
+        "v2"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-06 (piloto do lote_onda2_ui_20261206-1700). Copiado de art/raw/ui_piloto/ui_painel/ui_painel-v2.png para assets/ui/painel.png."
     },
     {
       "id": "ui_barra_mao",
@@ -3136,10 +3240,26 @@
       "tipo_imagem": "ui",
       "tamanho": "1024x256",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, a long horizontal wooden tray with rounded ends to hold game pieces, plain empty slots",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, a long horizontal wooden tray of light carved wood with softly rounded ends, a shallow recessed plain empty interior of slightly darker wood with faint grain, the raised rim of uniform thickness with straight edges, no slots, no dividers, no ornaments, no leaves, symmetrical left to right, softly painted shading, hand-inked dark sepia outline of even thickness, seen straight from the front, filling the canvas width with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "art_style": "Hand-Painted",
+      "imagem_estilo": "art/referencias/estilo_v3_ui.png",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI, fase 2. Prompt v1 reescrito: 'empty slots' tirado (os slots sao pecas separadas, ui_slot_guardiao) para o 9-slice esticar sem quebrar: miolo liso, borda reta. Gerar largo (ex.: 1024x256).",
       "destino": "assets/ui/barra_mao.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_fase2/ui_barra_mao/ui_barra_mao-v1.png",
+        "art/raw/ui_fase2/ui_barra_mao/ui_barra_mao-v2.png",
+        "art/raw/ui_fase2/ui_barra_mao/ui_barra_mao-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "nota_geracao": "Tipo enviado como sprite (ui nao listado no --help). Fundo com alfa.",
+      "variacao_recomendada": "art/raw/ui_fase2/ui_barra_mao/ui_barra_mao-v2.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] v2: veio reto, miolo liso e borda uniforme, melhor para 9-slice (esticar so na horizontal; pontas semicirculares). 9-slice ainda nao testado no Godot.",
+      "variacoes_aprovadas": [
+        "v3"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07 (fase 2 do lote_onda2_ui_20261206-1700), variacao v3."
     },
     {
       "id": "ui_slot_guardiao",
@@ -3150,10 +3270,12 @@
       "tipo_imagem": "ui",
       "tamanho": "192x192",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, a rounded square card slot with a soft green border, empty",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, a rounded square slot carved into light wood, a soft emerald green painted border of uniform thickness, a shallow recessed plain empty center of slightly darker wood with faint grain, no ornaments, no leaves, no symbols, softly painted shading, hand-inked dark sepia outline, seen straight from the front, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_pecas_pequenas (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/slot_guardiao.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_pecas_pequenas, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "ui_badge_ordem",
@@ -3164,10 +3286,12 @@
       "tipo_imagem": "ui",
       "tamanho": "96x96",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, a small round wooden badge, empty center",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, a small round badge of dark carved wood with a plain rim of uniform thickness and a smooth plain empty cream center where a number will be added later, no ornaments, no symbols, softly painted shading, hand-inked dark sepia outline, seen straight from the front, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_pecas_pequenas (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/badge_ordem.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_pecas_pequenas, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "ui_estrela_cheia",
@@ -3178,24 +3302,50 @@
       "tipo_imagem": "ui",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, a chunky shiny yellow star",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a chunky five-point star with softly rounded points, golden yellow with a lighter warm yellow highlight on the upper left and a warm orange shade on the lower right, softly painted shading with subtle watercolor texture, hand-inked dark sepia outline a bit bolder on the outside, centered with a small transparent margin, transparent background, no face, no text, no letters, no numbers, painted illustration, not 3D",
+      "art_style": "Hand-Painted",
+      "imagem_estilo": "art/referencias/estilo_v3_ui.png",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI, PILOTO. Prompt v1 reescrito (tirado 'shiny', brilho plastico; guia 1). Gerar 512 e reduzir para 128. Se aprovada, e a entrada de image edit da estrela vazia.",
       "destino": "assets/ui/estrela_cheia.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_piloto/ui_estrela_cheia/ui_estrela_cheia-v1.png",
+        "art/raw/ui_piloto/ui_estrela_cheia/ui_estrela_cheia-v2.png",
+        "art/raw/ui_piloto/ui_estrela_cheia/ui_estrela_cheia-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "variacoes_aprovadas": [
+        "v1"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-06 (piloto do lote_onda2_ui_20261206-1700). Copiado de art/raw/ui_piloto/ui_estrela_cheia/ui_estrela_cheia-v1.png para assets/ui/estrela_cheia.png."
     },
     {
       "id": "ui_estrela_vazia",
       "onda": 2,
       "estilo": "v3",
       "categoria": "ui",
-      "comando": "image create",
+      "comando": "image edit",
+      "imagem_entrada": "ui_estrela_cheia (variacao aprovada pelo Marco, art/raw/ui_estrela_cheia/)",
       "tipo_imagem": "ui",
       "tamanho": "128x128",
-      "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, a chunky star outline, empty grey inside",
+      "n": 2,
+      "prompt": "Redraw this exact star with the same shape, size, position and sepia outline, changing only the fill: make the inside a muted warm grey-beige like dry unpainted clay with no highlight and no bright color, so it reads as an empty, not yet earned star. Keep the transparent background, no text, no letters, no numbers, same hand-painted look, not 3D.",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI, fase 2. Prompt v1 substituido por image edit sobre a estrela cheia aprovada (mesma forma). So gerar com ui_estrela_cheia APROVADA.",
       "destino": "assets/ui/estrela_vazia.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_fase2/ui_estrela_vazia/ui_estrela_vazia-v1.png",
+        "art/raw/ui_fase2/ui_estrela_vazia/ui_estrela_vazia-v2.png"
+      ],
+      "credito_gasto": 1.0,
+      "variacao_recomendada": "art/raw/ui_fase2/ui_estrela_vazia/ui_estrela_vazia-v1.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] v1: mesma forma da cheia e textura de aquarela. Leve franja clara na borda esquerda, sem efeito visivel esperado a 128 px.",
+      "variacoes_aprovadas": [
+        "v1"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07 (fase 2 do lote_onda2_ui_20261206-1700), variacao v1."
     },
     {
       "id": "ui_cadeado",
@@ -3206,10 +3356,12 @@
       "tipo_imagem": "ui",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, a chunky cartoon padlock",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a chunky padlock with a warm dark wood body and a worn brass shackle, a simple round keyhole, natural wood grain texture, softly painted shading, hand-inked dark sepia outline, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_pecas_pequenas (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/cadeado.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_pecas_pequenas, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_moeda",
@@ -3220,10 +3372,24 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a shiny gold coin with a small paw print emboss",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a round gold coin seen straight from the front with a plain raised rim and a small paw print embossed in the center, warm golden yellow with a soft lighter highlight on the upper left and an amber shade on the lower right, subtle watercolor texture, softly painted shading, hand-inked dark sepia outline, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "art_style": "Hand-Painted",
+      "imagem_estilo": "art/referencias/estilo_v3_ui.png",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI, PILOTO (item individual, nao entra em folha: serve de teste de icone). Prompt v1 reescrito com o prefixo v3 de icone. Pegada = simbolo, nao texto. Gerar 512 e reduzir para 128.",
       "destino": "assets/ui/icones/moeda.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_piloto/icone_moeda/icone_moeda-v1.png",
+        "art/raw/ui_piloto/icone_moeda/icone_moeda-v2.png",
+        "art/raw/ui_piloto/icone_moeda/icone_moeda-v3.png",
+        "art/raw/ui_piloto/icone_moeda/icone_moeda-v1_alpha.png"
+      ],
+      "credito_gasto": 2.0,
+      "variacoes_aprovadas": [
+        "v1_alpha"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-06 (piloto do lote_onda2_ui_20261206-1700). Copiado de art/raw/ui_piloto/icone_moeda/icone_moeda-v1_alpha.png para assets/ui/icones/moeda.png."
     },
     {
       "id": "icone_fragmento",
@@ -3234,10 +3400,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a glowing crystal shard with a leaf inside",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a soft turquoise crystal shard with a small green leaf trapped inside, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_recursos (recorte; creditos contados na folha). Este prompt individual e so o plano B (1,5 cr) se o recorte falhar. Prompt v1 reescrito (tirado 'glowing', flat, drop shadow).",
       "destino": "assets/ui/icones/fragmento.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_recursos, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_dica",
@@ -3248,10 +3416,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a glowing light bulb with a leaf",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a warm yellow light bulb with a small green leaf growing from its base, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_recursos (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/icones/dica.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_recursos, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_config",
@@ -3262,10 +3432,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a wooden gear",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a chunky carved wooden gear with a round hole in the middle, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_sistema (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/icones/config.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_sistema, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_som",
@@ -3276,10 +3448,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a speaker with sound waves",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a small carved wooden speaker with three curved sound waves in front, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_sistema (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/icones/som.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_sistema, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_musica",
@@ -3290,10 +3464,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a musical note made of a leaf",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a musical eighth note with an emerald green leaf as its flag, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_sistema (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/icones/musica.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_sistema, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_voltar",
@@ -3304,10 +3480,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a left-pointing arrow",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a chunky left-pointing arrow cut from a smooth wooden plank, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_navegacao (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/icones/voltar.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_navegacao, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_fechar",
@@ -3318,10 +3496,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a chunky X mark",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a chunky X mark made of two crossed wooden sticks with rounded ends, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_navegacao (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/icones/fechar.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_navegacao, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_compartilhar",
@@ -3332,10 +3512,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a share arrow coming out of a box",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a chunky curved arrow leaving a small open wooden box, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_sistema (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/icones/compartilhar.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_sistema, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_calendario",
@@ -3346,10 +3528,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a small calendar page with a sun",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a small cream paper calendar page with two small wooden rings on top and a golden sun painted in the middle, no grid and no numbers, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_navegacao (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito (sem grade de dias: numeros proibidos na imagem).",
       "destino": "assets/ui/icones/calendario.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_navegacao, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_video_anuncio",
@@ -3360,10 +3544,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a small play-button screen with a gift ribbon",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a small rounded wooden frame holding a cream triangular play symbol, with a red ribbon bow on top like a gift, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_recursos (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/icones/video_anuncio.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_recursos, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_check",
@@ -3374,10 +3560,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a chunky check mark",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a chunky check mark painted emerald green with softly rounded ends, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_navegacao (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/icones/check.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_navegacao, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_tentar_de_novo",
@@ -3388,10 +3576,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a circular arrow",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a chunky circular arrow shaped like a curled green vine going around once with an arrowhead, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_navegacao (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/icones/tentar_de_novo.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_navegacao, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_velocidade",
@@ -3402,10 +3592,12 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: two right-pointing arrows",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: two chunky right-pointing arrows side by side cut from smooth wooden plank, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_navegacao (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/icones/velocidade.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_navegacao, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
     },
     {
       "id": "icone_loja",
@@ -3416,10 +3608,163 @@
       "tipo_imagem": "icon",
       "tamanho": "128x128",
       "n": 3,
-      "prompt": "flat 2D cartoon game UI element, thick continuous dark brown outline, chunky rounded shapes, solid drop shadow below with no blur, vibrant warm colors, clean transparent background, no text, no letters, mobile game asset, game icon: a small market stall with an awning",
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, single simple symbol, bold readable shape at small size: a small wooden market stall with a striped red and cream fabric awning, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, warm natural colors matching a Brazilian forest, centered with a small transparent margin, transparent background, no text, no letters, no numbers, painted illustration, not 3D",
+      "nota": "[diretor-arte 2026-12-06] Kit de UI: sai da folha_icones_recursos (recorte; creditos contados na folha). Prompt individual = plano B. Prompt v1 reescrito.",
       "destino": "assets/ui/icones/loja.png",
-      "status": "pendente",
-      "credito_estimado": 1.5
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "nota_aprovacao": "Recorte offline (tools/slice_sheets.gd) da folha_icones_recursos, folha aprovada pelo Marco em 2026-12-07. 0 creditos."
+    },
+    {
+      "id": "folha_icones_recursos",
+      "onda": 2,
+      "estilo": "v3",
+      "categoria": "ui",
+      "comando": "image create",
+      "tipo_imagem": "icon",
+      "tamanho": "1024x1024",
+      "n": 3,
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, a sheet of four separate game icons in a 2 by 2 grid, each icon a single simple symbol with a bold readable shape, all four the same size with the same line weight, the same warm palette and the same painted look, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, wide empty transparent space between the icons so that nothing touches, each icon centered in its own quarter, transparent background, no text, no letters, no numbers, no labels, painted illustration, not 3D. Top left: a soft turquoise crystal shard with a small green leaf trapped inside. Top right: a warm yellow light bulb with a small green leaf growing from its base. Bottom left: a small wooden market stall with a striped red and cream fabric awning. Bottom right: a small rounded wooden frame holding a cream triangular play symbol, with a red ribbon bow on top like a gift",
+      "art_style": "Hand-Painted",
+      "imagem_estilo": "art/referencias/estilo_v3_ui.png",
+      "destino": "art/raw/folha_icones_recursos/ (recortar em icone_fragmento, icone_dica, icone_loja, icone_video_anuncio; reduzir a 128x128)",
+      "nota": "[diretor-arte 2026-12-06] Folha para economizar creditos (1,5 em vez de 6) e garantir a mesma mao entre os icones. Recorte offline (sem credito). Se um icone sair ruim, usar o prompt individual dele (plano B).",
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_fase2/folha_icones_recursos/folha_icones_recursos-v1.png",
+        "art/raw/ui_fase2/folha_icones_recursos/folha_icones_recursos-v2.png",
+        "art/raw/ui_fase2/folha_icones_recursos/folha_icones_recursos-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "variacao_recomendada": "art/raw/ui_fase2/folha_icones_recursos/folha_icones_recursos-v2.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] v2: 4 pecas presentes e separadas, contorno mais firme. Fundo branco opaco: remover no recorte (offline), sem regerar.",
+      "nota_geracao": "Fundo OPACO (RGB, sem alfa). remove-background NAO rodado; decidir antes do recorte.",
+      "variacoes_aprovadas": [
+        "v2"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07 (fase 2 do lote_onda2_ui_20261206-1700), variacao v2."
+    },
+    {
+      "id": "folha_icones_sistema",
+      "onda": 2,
+      "estilo": "v3",
+      "categoria": "ui",
+      "comando": "image create",
+      "tipo_imagem": "icon",
+      "tamanho": "1024x1024",
+      "n": 3,
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, a sheet of four separate game icons in a 2 by 2 grid, each icon a single simple symbol with a bold readable shape, all four the same size with the same line weight, the same warm palette and the same painted look, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, wide empty transparent space between the icons so that nothing touches, each icon centered in its own quarter, transparent background, no text, no letters, no numbers, no labels, painted illustration, not 3D. Top left: a chunky carved wooden gear with a round hole in the middle. Top right: a small carved wooden speaker with three curved sound waves in front. Bottom left: a musical eighth note with an emerald green leaf as its flag. Bottom right: a chunky curved arrow leaving a small open wooden box",
+      "art_style": "Hand-Painted",
+      "imagem_estilo": "art/referencias/estilo_v3_ui.png",
+      "destino": "art/raw/folha_icones_sistema/ (recortar em icone_config, icone_som, icone_musica, icone_compartilhar; reduzir a 128x128)",
+      "nota": "[diretor-arte 2026-12-06] Folha para economizar creditos. Recorte offline. Plano B: prompt individual de cada icone.",
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_fase2/folha_icones_sistema/folha_icones_sistema-v1.png",
+        "art/raw/ui_fase2/folha_icones_sistema/folha_icones_sistema-v2.png",
+        "art/raw/ui_fase2/folha_icones_sistema/folha_icones_sistema-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "variacao_recomendada": "art/raw/ui_fase2/folha_icones_sistema/folha_icones_sistema-v1.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] v1: 4 pecas presentes. Compartilhar tem 2 partes soltas (seta e caixa): recortar juntas. Som e compartilhar sao os mais fracos a 48 px. v2 le como baixar; v3 como refazer. Fundo branco opaco: remover no recorte.",
+      "nota_geracao": "Fundo OPACO (RGB, sem alfa). remove-background NAO rodado; decidir antes do recorte.",
+      "variacoes_aprovadas": [
+        "v1"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07 (fase 2 do lote_onda2_ui_20261206-1700), variacao v1."
+    },
+    {
+      "id": "folha_icones_navegacao",
+      "onda": 2,
+      "estilo": "v3",
+      "categoria": "ui",
+      "comando": "image create",
+      "tipo_imagem": "icon",
+      "tamanho": "1024x1024",
+      "n": 3,
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, a sheet of six separate game icons in a grid of 3 columns and 2 rows, each icon a single simple symbol with a bold readable shape, all six the same size with the same line weight, the same warm palette and the same painted look, natural paper or wood grain texture, softly painted shading, hand-inked dark sepia outline, wide empty transparent space between the icons so that nothing touches, each icon centered in its own cell, transparent background, no text, no letters, no numbers, no labels, painted illustration, not 3D. Top row from left to right: a chunky left-pointing arrow cut from a smooth wooden plank; a chunky X mark made of two crossed wooden sticks with rounded ends; a chunky check mark painted emerald green with softly rounded ends. Bottom row from left to right: a chunky circular arrow shaped like a curled green vine going around once with an arrowhead; two chunky right-pointing arrows side by side cut from smooth wooden plank; a small cream paper calendar page with two small wooden rings on top and a golden sun painted in the middle, no grid and no numbers",
+      "art_style": "Hand-Painted",
+      "imagem_estilo": "art/referencias/estilo_v3_ui.png",
+      "destino": "art/raw/folha_icones_navegacao/ (recortar em icone_voltar, icone_fechar, icone_check, icone_tentar_de_novo, icone_velocidade, icone_calendario; reduzir a 128x128)",
+      "nota": "[diretor-arte 2026-12-06] Folha de 6 para economizar creditos (1,5 em vez de 9). Recorte offline. Plano B: prompt individual de cada icone.",
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_fase2/folha_icones_navegacao/folha_icones_navegacao-v1.png",
+        "art/raw/ui_fase2/folha_icones_navegacao/folha_icones_navegacao-v2.png",
+        "art/raw/ui_fase2/folha_icones_navegacao/folha_icones_navegacao-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "variacao_recomendada": "art/raw/ui_fase2/folha_icones_navegacao/folha_icones_navegacao-v2.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] v2: 6 pecas presentes e separadas. v1 descartada (velocidade com uma seta so; tentar de novo parece letra G). v3 tem xadrez de transparencia pintado no fundo. Fundo branco opaco da v2: remover no recorte.",
+      "nota_geracao": "Fundo OPACO (RGB, sem alfa). remove-background NAO rodado; decidir antes do recorte.",
+      "variacoes_aprovadas": [
+        "v2"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07 (fase 2 do lote_onda2_ui_20261206-1700), variacao v2."
+    },
+    {
+      "id": "folha_pecas_pequenas",
+      "onda": 2,
+      "estilo": "v3",
+      "categoria": "ui",
+      "comando": "image create",
+      "tipo_imagem": "icon",
+      "tamanho": "1024x1024",
+      "n": 3,
+      "prompt": "hand-painted 2D game interface element, handcrafted natural materials, a sheet of four separate small game interface pieces in a 2 by 2 grid, all four the same size with the same line weight, the same warm palette and the same painted look, softly painted shading, hand-inked dark sepia outline of even thickness, wide empty transparent space between the pieces so that nothing touches, each piece centered in its own quarter, seen straight from the front, transparent background, no text, no letters, no numbers, no labels, painted illustration, not 3D. Top left: a small round button made of smooth light wood painted cream, a plain simple border and a smooth plain empty center. Top right: a rounded square slot carved into light wood with a soft emerald green painted border and a shallow recessed plain empty center of slightly darker wood. Bottom left: a small round badge of dark carved wood with a plain rim and a smooth plain empty cream center. Bottom right: a chunky padlock with a warm dark wood body and a worn brass shackle and a simple round keyhole",
+      "art_style": "Hand-Painted",
+      "imagem_estilo": "art/referencias/estilo_v3_ui.png",
+      "destino": "art/raw/folha_pecas_pequenas/ (recortar em ui_botao_redondo, ui_slot_guardiao, ui_badge_ordem, ui_cadeado)",
+      "nota": "[diretor-arte 2026-12-06] Folha para economizar creditos (1,5 em vez de 6). Recorte offline. Redondo, slot e badge: centro liso, sem ornamento (o Godot poe icone/numero por cima). Plano B: prompt individual de cada peca.",
+      "status": "aprovado",
+      "credito_estimado": 1.5,
+      "arquivos": [
+        "art/raw/ui_fase2/folha_pecas_pequenas/folha_pecas_pequenas-v1.png",
+        "art/raw/ui_fase2/folha_pecas_pequenas/folha_pecas_pequenas-v2.png",
+        "art/raw/ui_fase2/folha_pecas_pequenas/folha_pecas_pequenas-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "variacao_recomendada": "art/raw/ui_fase2/folha_pecas_pequenas/folha_pecas_pequenas-v1.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] v1: unica com o slot de miolo vazio (v2 tem furo, v3 tem fenda de cofre). Fundo branco opaco: remover no recorte.",
+      "nota_geracao": "Fundo OPACO (RGB, sem alfa). remove-background NAO rodado; decidir antes do recorte.",
+      "variacoes_aprovadas": [
+        "v1"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07 (fase 2 do lote_onda2_ui_20261206-1700), variacao v1."
+    },
+    {
+      "id": "logo_titulo_v3",
+      "onda": 2,
+      "estilo": "v3",
+      "categoria": "ui",
+      "comando": "image create",
+      "tipo_imagem": "sprite",
+      "tamanho": "1024x1024",
+      "n": 4,
+      "prompt": "hand-painted 2D animation title logo, a carved light wooden sign with softly rounded corners, a hand-lettered game title on it reading exactly the words Caramelo e os Lendários in Portuguese, the word Caramelo very large in golden yellow rounded painted letters with a dark sepia outline on the first line, and below it the words e os Lendários slightly smaller in cream painted letters with a dark sepia outline, a red bandana tied around the left end of the sign with its tip hanging down, a few green tropical leaves at the corners, a small golden paw print above the last letter, handcrafted natural materials, hand-inked dark sepia outline, softly painted shading, warm natural colors matching a Brazilian forest, no characters, no animals, wide horizontal composition centered with a transparent margin, transparent background, painted illustration, not 3D",
+      "art_style": "Hand-Painted",
+      "imagem_estilo": "art/referencias/estilo_v3_ui.png",
+      "destino": "assets/ui/logo_titulo_v3.png",
+      "nota": "[diretor-arte 2026-12-06] EXCECAO ORDENADA PELO MARCO ao guia 9.4/8 (texto na imagem) so para o logo. Risco: a IA erra letras e o acento de 'Lendarios'; por isso n=4 e a revisao exige a grafia exata 'Caramelo e os Lendarios'. Plano B se falhar: gerar a placa sem texto (image edit sobre a melhor variacao pedindo 'blank sign') e montar o letreiro no Godot/editor. Sem personagens (nao depende de bases de Curupira e Boitatá); logo_mascote continua pendente e separado.",
+      "status": "aprovado",
+      "credito_estimado": 2,
+      "arquivos": [
+        "art/raw/ui_fase2/logo_titulo_v3/logo_titulo_v3-v1.png",
+        "art/raw/ui_fase2/logo_titulo_v3/logo_titulo_v3-v2.png",
+        "art/raw/ui_fase2/logo_titulo_v3/logo_titulo_v3-v3.png",
+        "art/raw/ui_fase2/logo_titulo_v3/logo_titulo_v3-v4.png"
+      ],
+      "credito_gasto": 2.0,
+      "nota_geracao": "Grafia conferida nas 4 variacoes. Fundo com alfa.",
+      "variacao_recomendada": "art/raw/ui_fase2/logo_titulo_v3/logo_titulo_v3-v1.png",
+      "nota_revisao": "[diretor-arte 2026-12-07] Contradiz a nota de geracao: em v2, v3 e v4 o i parece ter acento agudo (Lendaríos). v1 parece correta, mas confirmar o i com zoom de 100%. v1 tem desenhos brancos na bandana que lembram glifos (a bandana do Caramelo e lisa).",
+      "variacoes_aprovadas": [
+        "v1"
+      ],
+      "nota_aprovacao": "Aprovado pelo Marco em 2026-12-07 (fase 2 do lote_onda2_ui_20261206-1700), variacao v1."
     },
     {
       "id": "logo_mascote",
