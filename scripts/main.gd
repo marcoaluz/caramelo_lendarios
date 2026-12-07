@@ -1,7 +1,7 @@
 extends Control
 ## Raiz do jogo (P19): carrega fases, perfil e ajustes e troca de tela.
 ## Telas: Início → Capítulos → Fases → Jogo (com o painel de Resultado); Guardiões; Ajustes.
-## Desafio do Dia abre o Jogo em modo desafio. Nenhuma regra mora aqui.
+## Desafio do Dia e Modo Infinito abrem o Jogo no modo deles. Nenhuma regra mora aqui.
 
 const Econ = preload("res://scripts/progress/economy.gd")
 const Daily = preload("res://scripts/daily/daily.gd")
@@ -15,6 +15,7 @@ const GameScreen = preload("res://scripts/ui/game_screen.gd")
 
 const SANDBOX_DIR := "res://data/levels/sandbox"
 const SANDBOX_INFO := {"name": "Sandbox", "win": "Sandbox vencido!"}
+const INFINITE_UNAVAILABLE := "Modo Infinito indisponível. Atualize o jogo."
 
 var levels: Array = []      # fases do jogo (cap0..cap3) e, no fim, o sandbox
 var game_count := 0         # fases do jogo em `levels`
@@ -103,6 +104,15 @@ func chapter_range(book: int) -> Array:
 	return r
 
 
+## Id da última fase de cada capítulo do jogo (liberação do Infinito, INFINITO §6).
+func chapter_last_ids() -> Array:
+	var out: Array = []
+	for b in game_chapter_count():
+		var r: Array = ranges[b]
+		out.append(str(levels[int(r[1]) - 1]["id"]) if int(r[1]) > int(r[0]) else "")
+	return out
+
+
 func is_sandbox(i: int) -> bool:
 	return i >= game_count
 
@@ -185,6 +195,29 @@ func open_daily() -> void:
 	_show("game")
 
 
+## PROGRESSAO §16.1: abre a fase atual do Infinito, ou diz na Início por que não.
+func open_infinite() -> void:
+	var n := profile.inf_current
+	var locked := Infinite.lock_message(profile, n, chapter_last_ids())
+	if locked != "":
+		home.set_msg(locked)
+		return
+	play_infinite(n)
+
+
+func play_infinite(n: int) -> void:
+	var lv := LevelLoader.load_infinite(n)
+	if lv.has("error"):
+		push_warning(str(lv["error"]))
+		game.leave()
+		open_home()
+		home.set_msg(INFINITE_UNAVAILABLE)
+		return
+	home.set_msg("")
+	game.start_infinite(lv)
+	_show("game")
+
+
 func open_guardians() -> void:
 	var fake := purchase_provider as FakePurchaseProvider
 	if fake != null:  # PROGRESSAO §15.5: compra falsa só com Debug num build de debug
@@ -211,7 +244,7 @@ func go_back() -> void:
 			if game.hint_panel.visible:  # Voltar fecha o painel "Sem dicas" primeiro
 				game.hint_panel.close()
 				return
-			if game.daily_mode or game.daily_saved:
+			if game.daily_mode or game.daily_saved or game.infinite_mode:
 				game.leave()
 				open_home()
 			else:

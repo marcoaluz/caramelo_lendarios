@@ -1,5 +1,5 @@
 extends Control
-## Tela Início (P19): Jogar, Desafio do Dia, Guardiões, Ajustes.
+## Tela Início (P19): Jogar, Desafio do Dia, Modo Infinito, Guardiões, Ajustes.
 
 const Kit = preload("res://scripts/ui/ui_kit.gd")
 const Econ = preload("res://scripts/progress/economy.gd")
@@ -25,7 +25,7 @@ func setup(main: Control) -> void:
 	gap.custom_minimum_size = Vector2(0, 30)
 	col.add_child(gap)
 	for item in [["Jogar", app.open_chapters], ["Desafio do Dia", app.open_daily],
-			["Guardiões", app.open_guardians], ["Ajustes", app.open_settings]]:
+			["Modo Infinito", app.open_infinite], ["Guardiões", app.open_guardians], ["Ajustes", app.open_settings]]:
 		var b := Kit.button(item[0], item[1], 36)
 		b.name = String(item[0])
 		b.custom_minimum_size = Vector2(440, 96)
