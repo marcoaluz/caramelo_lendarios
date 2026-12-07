@@ -2580,8 +2580,39 @@
       "tamanho": "256x256",
       "destino": "assets/fx/latido/latido_v3.png",
       "nota": "[diretor-arte 2026-12-05] Base trocada para fx_latido_base_v3.",
-      "status": "pendente",
-      "credito_estimado": 9
+      "status": "gerado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/fx_latido_v3/fx_latido_v3-1.png",
+        "art/raw/fx_latido_v3/fx_latido_v3-1.tres",
+        "art/raw/fx_latido_v3/fx_latido_v3-2.mp4",
+        "art/raw/fx_latido_v3/fx_latido_v3-3.wav",
+        "art/raw/fx_latido_v3/12q/fx_latido_v3-1.png",
+        "art/raw/fx_latido_v3/12q/fx_latido_v3-1.gif",
+        "art/raw/fx_latido_v3/ajuste/fx_latido_v3-1.png",
+        "art/raw/fx_latido_v3/ajuste/fx_latido_v3-1.gif"
+      ],
+      "credito_gasto": 9,
+      "nota_geracao": "Gerado (9 creditos). Corte 12q: 9 quadros 1-9 a 12 fps, GIF nao-loop. Arcos grandes quase o tempo todo; desvanece so no fim da folha. Usar com revisao do Marco.",
+      "ajuste": {
+        "quadros_origem": [
+          1,
+          5,
+          9,
+          13,
+          17,
+          21,
+          25,
+          29,
+          33,
+          36
+        ],
+        "grade": "5x2",
+        "fps": 12,
+        "matte": "#7a8f6a",
+        "formato": "png+gif",
+        "nota": "Sequencia 1..36 de 10 quadros cobrindo a animacao inteira; 12q preservada."
+      }
     },
     {
       "id": "fx_splash_base",
@@ -2642,8 +2673,39 @@
       "tamanho": "256x256",
       "destino": "assets/fx/splash/splash_v3.png",
       "nota": "[diretor-arte 2026-12-05] Base trocada para fx_splash_base_v3.",
-      "status": "pendente",
-      "credito_estimado": 9
+      "status": "gerado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/fx_splash_v3/fx_splash_v3-1.png",
+        "art/raw/fx_splash_v3/fx_splash_v3-1.tres",
+        "art/raw/fx_splash_v3/fx_splash_v3-2.mp4",
+        "art/raw/fx_splash_v3/fx_splash_v3-3.wav",
+        "art/raw/fx_splash_v3/12q/fx_splash_v3-1.png",
+        "art/raw/fx_splash_v3/12q/fx_splash_v3-1.gif",
+        "art/raw/fx_splash_v3/ajuste/fx_splash_v3-1.png",
+        "art/raw/fx_splash_v3/ajuste/fx_splash_v3-1.gif"
+      ],
+      "credito_gasto": 9,
+      "nota_geracao": "Gerado (9 creditos). Corte 12q: quadros 1-9 a 12 fps, GIF nao-loop. A coroa nao some na janela 1-9; sumico fica para a parte final da folha (nao usada).",
+      "ajuste": {
+        "quadros_origem": [
+          1,
+          5,
+          9,
+          13,
+          17,
+          21,
+          25,
+          29,
+          33,
+          36
+        ],
+        "grade": "5x2",
+        "fps": 12,
+        "matte": "#7a8f6a",
+        "formato": "png+gif",
+        "nota": "Sequencia 1..36 de 10 quadros cobrindo a animacao inteira; 12q preservada."
+      }
     },
     {
       "id": "fx_afogar_base",
@@ -2837,8 +2899,39 @@
       "laco": false,
       "tamanho": "256x256",
       "destino": "assets/fx/redemoinho/redemoinho_v3.png",
-      "status": "pendente",
-      "credito_estimado": 9
+      "status": "gerado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/fx_redemoinho_v3/fx_redemoinho_v3-1.png",
+        "art/raw/fx_redemoinho_v3/fx_redemoinho_v3-1.tres",
+        "art/raw/fx_redemoinho_v3/fx_redemoinho_v3-2.mp4",
+        "art/raw/fx_redemoinho_v3/fx_redemoinho_v3-3.wav",
+        "art/raw/fx_redemoinho_v3/12q/fx_redemoinho_v3-1.png",
+        "art/raw/fx_redemoinho_v3/12q/fx_redemoinho_v3-1.gif",
+        "art/raw/fx_redemoinho_v3/ajuste/fx_redemoinho_v3-1.png",
+        "art/raw/fx_redemoinho_v3/ajuste/fx_redemoinho_v3-1.gif"
+      ],
+      "credito_gasto": 9,
+      "nota_geracao": "Gerado (9 creditos). Corte 12q: quadros 1-9 a 12 fps, GIF nao-loop. Manchas cinza/rosa; dissipacao so nos quadros finais (31-36). loop_score 0.27.",
+      "ajuste": {
+        "quadros_origem": [
+          1,
+          5,
+          9,
+          13,
+          17,
+          21,
+          25,
+          29,
+          33,
+          36
+        ],
+        "grade": "5x2",
+        "fps": 12,
+        "matte": "#7a8f6a",
+        "formato": "png+gif",
+        "nota": "Sequencia 1..36 de 10 quadros cobrindo a animacao inteira; 12q preservada."
+      }
     },
     {
       "id": "fx_bola_fogo_base",
