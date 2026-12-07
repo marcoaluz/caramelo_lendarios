@@ -43,6 +43,7 @@ func _ready() -> void:
 	_load_levels()
 	_build_theme()
 	settings = Settings.load_from(settings_path)
+	apply_audio()
 	var startup_msg := _load_profile()
 	_build_screens()
 	open_home()
@@ -241,6 +242,14 @@ func save() -> void:
 	if profile.read_only:
 		return
 	profile.save_to(profile_path)
+
+
+## P24: copia volume e mudo dos ajustes para o autoload Sfx.
+func apply_audio() -> void:
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx != null:
+		sfx.set("volume", settings.volume)
+		sfx.set("muted", settings.mudo)
 
 
 func save_settings() -> void:

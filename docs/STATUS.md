@@ -83,7 +83,7 @@ Origem: `docs/Caramelo e os Lendários — Plano de Melhorias e Estratégia.md`.
 Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-arte`) só contam como cumpridas quando o Marco anotar aqui.
 
 - [x] P23 — Ritmo casual (arrastar para posicionar, prévia do primeiro golpe, tremor em outros acertos) · depende: P22 — concluído 2026-12-06
-- [ ] P24 — Espetáculo e som (invasor voa para fora, gerenciador de áudio, volume e mudo) · depende: P23 · pré-condição: escopo de som
+- [x] P24 — Espetáculo e som (invasor voa para fora, gerenciador de áudio, volume e mudo) · depende: P23 · pré-condição: escopo de som — concluído 2026-12-06 · pendências: Marco ainda não ouviu uma cadeia nem aprovou os 12 sons (manifesto: gerado); rotação do voo sem teste nem captura
 - [ ] P25 — Dicas no perfil v3 + AdProvider falso, sem rede ("pular fase" só desenhado) · depende: P22 · pré-condição: escopo de monetização sem rede
 - [ ] P26 — Modo Infinito (300 fases por semente, perfil v4) · depende: P25
 - [ ] P27 — Telemetria local (exportar em texto, sem rede e sem dado pessoal) · depende: P25

@@ -3,6 +3,7 @@ extends Control
 ## debug (estes três em user://ajustes.cfg).
 
 const Kit = preload("res://scripts/ui/ui_kit.gd")
+const Settings = preload("res://scripts/ui/settings.gd")
 const Econ = preload("res://scripts/progress/economy.gd")
 
 var app: Control
@@ -12,6 +13,8 @@ var reach_btn: Button
 var debug_btn: Button
 var drag_btn: Button
 var shake_btn: Button
+var volume_label: Label
+var mute_btn: Button
 var msg_label: Label
 
 
@@ -57,6 +60,19 @@ func setup(main: Control) -> void:
 	shake_btn = Kit.button("", _on_shake, 26)
 	box.add_child(shake_btn)
 
+	box.add_child(_section("Som"))
+	var vrow := _choice_row(box)
+	var vminus := Kit.button("−", func(): change_volume(-Settings.VOLUME_STEP), 30)
+	var vplus := Kit.button("+", func(): change_volume(Settings.VOLUME_STEP), 30)
+	volume_label = Kit.label("", 26)
+	volume_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	volume_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	vrow.add_child(vminus)
+	vrow.add_child(volume_label)
+	vrow.add_child(vplus)
+	mute_btn = Kit.button("", _on_mute, 26)
+	box.add_child(mute_btn)
+
 	box.add_child(_section("Modo debug"))
 	debug_btn = Kit.button("", _on_debug, 26)
 	box.add_child(debug_btn)
@@ -98,6 +114,8 @@ func refresh() -> void:
 	debug_btn.text = "Debug: " + ("ligado" if app.settings.debug else "desligado")
 	drag_btn.text = "Arrastar para posicionar: " + ("ligado" if app.settings.arrastar else "desligado")
 	shake_btn.text = "Tremor da tela: " + ("ligado" if app.settings.tremor else "desligado")
+	volume_label.text = "Volume: %d%%" % app.settings.volume
+	mute_btn.text = "Som: " + ("mudo" if app.settings.mudo else "ligado")
 
 
 func _on_mode(m: String) -> void:
@@ -134,4 +152,22 @@ func _on_debug() -> void:
 	app.settings.debug = not app.settings.debug
 	app.save_settings()
 	msg_label.text = "Debug ligado: todas as fases e o Sandbox abertos." if app.settings.debug else "Debug desligado."
+	refresh()
+
+
+## P24: soma `delta` ao volume (0..100), aplica no Sfx e toca `botao` como amostra.
+func change_volume(delta: int) -> void:
+	app.settings.volume = clampi(app.settings.volume + delta, 0, 100)
+	app.apply_audio()
+	app.save_settings()
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx != null:
+		sfx.call("play", "botao")
+	refresh()
+
+
+func _on_mute() -> void:
+	app.settings.mudo = not app.settings.mudo
+	app.apply_audio()
+	app.save_settings()
 	refresh()

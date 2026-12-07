@@ -31,6 +31,26 @@ const FX := {
 # P23: intensidade do tremor da tela por kind (0..1); kind fora da tabela não treme.
 const SHAKE_BY_KIND := {"hit": 0.4, "tonto": 0.5, "burn": 0.5, "defeat": 0.6, "drown": 0.7, "bump": 1.0}
 
+# P24: som por kind ("" = sem som próprio). `act` usa SOUND_BY_ACT. Ids = assets/audio/sfx.
+const SOUND_BY_KIND := {
+	"hit": "impacto", "bump": "impacto", "tonto": "impacto",
+	"burn": "fogo", "fire_trail": "fogo", "blaze": "fogo",
+	"splash": "splash", "drown": "splash", "pull": "splash",
+	"abduct": "abducao", "defeat": "derrota_invasor",
+}
+
+# P24: som do `act` por guardião. Curupira (só pegadas passivas, sem golpe), Lobisomem e
+# Mãe-de-Ouro: "" explícito, pois o barulho já vem dos eventos que eles causam (hit, drown...);
+# um som extra no `act` duplicaria o impacto.
+const SOUND_BY_ACT := {
+	"caramelo": "latido", "saci": "redemoinho", "iara": "redemoinho", "galafuz": "redemoinho",
+	"cobra": "redemoinho", "boto": "redemoinho", "batatao": "fogo", "boitata": "fogo",
+	"mula": "fogo", "et_varginha": "abducao",
+	"curupira": "", "lobisomem": "", "mae_de_ouro": "",
+}
+
+const COMBO_KINDS := ["hit", "drown", "bump", "tonto", "burn"]
+
 const UNKNOWN := {"text": "?", "color": Color(1, 1, 1), "size": 24}
 
 
@@ -48,3 +68,28 @@ static func text_for(ev: Dictionary) -> String:
 	if t.contains("%d"):
 		return t % int(ev.get("dmg", 0))
 	return t
+
+
+## Ids de som na ordem em que o `_animate` os toca (função pura). Depois de cada golpe de
+## combo >= 2 vem "combo". Não inclui vitória, derrota nem estrelas (tocadas no resultado).
+static func sounds_for(events: Array) -> Array:
+	var out: Array = []
+	var combo := 0
+	for ev: Dictionary in events:
+		out.append_array(sound_of(ev))
+		if str(ev["kind"]) in COMBO_KINDS:
+			combo += 1
+			if combo >= 2:
+				out.append("combo")
+	return out
+
+
+## Sons do evento sozinho (sem o combo).
+static func sound_of(ev: Dictionary) -> Array:
+	var kind := str(ev["kind"])
+	var id: String = ""
+	if kind == "act":
+		id = str(SOUND_BY_ACT.get(str(ev.get("guardian", "")), ""))
+	else:
+		id = str(SOUND_BY_KIND.get(kind, ""))
+	return [] if id == "" else [id]

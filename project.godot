@@ -12,6 +12,10 @@ config/description="Protótipo v0.1: puzzle tático com o Caramelo, o Saci e a I
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
+[autoload]
+
+Sfx="*res://scripts/ui/audio.gd"
+
 [display]
 
 window/size/viewport_width=720
