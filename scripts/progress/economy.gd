@@ -1,7 +1,9 @@
 class_name Economy
 extends RefCounted
-## Economia do meta-jogo (docs/PROGRESSAO.md §1-5, §8, §10, §11.4). Funções puras e
+## Economia do meta-jogo (docs/PROGRESSAO.md §1-5, §8, §10, §11.4, §13). Funções puras e
 ## determinísticas: sem randi, sem Time, sem estado global e sem depender de Rules.
+
+const Calendar = preload("res://scripts/daily/calendar.gd")
 
 const MAX_LEVEL := 30
 const COST_PER_LEVEL := 25
@@ -10,7 +12,12 @@ const COINS_PER_GOLD := 5
 const FRAGMENTS_TO_UNLOCK := 10
 const GUARDIAN_STARS_MIN := 1
 const GUARDIAN_STARS_MAX := 5
-const FORMAT_VERSION := 2  # P18: v2 soma [desafio] (PROGRESSAO §9.2)
+const FORMAT_VERSION := 3  # P18: v2 soma [desafio]; P25: v3 soma [dicas] (PROGRESSAO §9.2)
+# PROGRESSAO §13: dicas
+const HINTS_START := 3
+const HINTS_MAX := 99
+const HINT_PRICE := 60
+const ADS_PER_DAY := 3
 const MODE_PROGRESSION := "progressao"
 const MODE_TEST := "teste"
 
@@ -86,6 +93,36 @@ static func rewards_for(level_result: Dictionary) -> Dictionary:
 		"best_stars": maxi(stars, best_stars),
 		"best_gold": maxi(gold, best_gold),
 	}
+
+
+## PROGRESSAO §13.1: soma que satura em 0-99.
+static func add_hints(current: int, amount: int) -> int:
+	return clampi(current + amount, 0, HINTS_MAX)
+
+
+## PROGRESSAO §13.3: "" se dá para comprar; senão o motivo (o teto vem antes das moedas).
+static func buy_hint_error(coins: int, hints: int) -> String:
+	if hints >= HINTS_MAX:
+		return "Limite de %d dicas." % HINTS_MAX
+	if coins < HINT_PRICE:
+		return "Faltam %d moedas." % (HINT_PRICE - coins)
+	return ""
+
+
+## PROGRESSAO §13.2: 1 na primeira vitória da última fase de um capítulo, na Progressão.
+static func chapter_hint(level_result: Dictionary, chapter_done: int) -> int:
+	var won: bool = str(level_result.get("mode", "")) == MODE_PROGRESSION \
+			and bool(level_result.get("win", false)) and int(level_result.get("stars", 0)) >= 1
+	return 1 if won and chapter_done >= 0 and int(level_result.get("best_stars", 0)) == 0 else 0
+
+
+## PROGRESSAO §13.4: data por parâmetro; data anterior à gravada não zera o limite.
+static func can_watch_ad(profile: Profile, date_str: String) -> bool:
+	if not Calendar.is_valid(date_str) or profile.hints >= HINTS_MAX:
+		return false
+	if date_str > profile.ad_date:
+		return true
+	return date_str == profile.ad_date and profile.ad_count < ADS_PER_DAY
 
 
 ## PROGRESSAO §5.2 (cópia).

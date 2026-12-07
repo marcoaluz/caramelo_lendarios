@@ -1,7 +1,7 @@
 class_name Profile
 extends RefCounted
 ## Perfil do jogador (docs/PROGRESSAO.md §5-9). Modelo + arquivo user://perfil.cfg
-## (ConfigFile, versão 2) + migração do progresso.cfg legado ("v0"). Sem Node e sem cena.
+## (ConfigFile, versão 3) + migração do progresso.cfg legado ("v0"). Sem Node e sem cena.
 
 const Econ = preload("res://scripts/progress/economy.gd")
 const GuardianData = preload("res://scripts/data/guardians.gd")
@@ -29,6 +29,11 @@ var daily: Dictionary = {}
 var streak: int = 0
 var best_streak: int = 0
 var daily_last: String = ""
+# PROGRESSAO §9.1 e §13 (P25): dicas.
+var hints: int = Econ.HINTS_START
+var hints_used: int = 0
+var ad_date: String = ""
+var ad_count: int = 0
 var read_only: bool = false
 
 
@@ -48,6 +53,7 @@ func to_dict() -> Dictionary:
 		"guardians": guardians.duplicate(true),
 		"daily": daily.duplicate(true), "streak": streak, "best_streak": best_streak,
 		"daily_last": daily_last,
+		"hints": hints, "hints_used": hints_used, "ad_date": ad_date, "ad_count": ad_count,
 	}
 
 
@@ -91,7 +97,41 @@ func record_result(level_result: Dictionary, next_id: String, chapter_done: int)
 	if win and next_id != "" and not liberadas.has(next_id):
 		liberadas.append(next_id)
 	var unlocked := Econ.apply_unlocks(guardians, chapter_done if win else -1)
-	return {"coins": int(r["coins"]), "fragments": frags, "unlocked": unlocked}
+	var before := hints
+	hints = Econ.add_hints(hints, Econ.chapter_hint(level_result, chapter_done))
+	return {"coins": int(r["coins"]), "fragments": frags, "unlocked": unlocked, "hints": hints - before}
+
+
+# --- Dicas (PROGRESSAO §13) -----------------------------------------------------
+
+## §13.5: false sem saldo (nada muda).
+func spend_hint() -> bool:
+	if hints < 1:
+		return false
+	hints -= 1
+	hints_used += 1
+	return true
+
+
+## §13.3: "" se comprou; senão o motivo.
+func buy_hint() -> String:
+	var error := Econ.buy_hint_error(coins, hints)
+	if error == "":
+		coins -= Econ.HINT_PRICE
+		hints = Econ.add_hints(hints, 1)
+	return error
+
+
+## §13.4: chamado só depois de o anúncio terminar.
+func reward_ad(date_str: String) -> String:
+	if not Econ.can_watch_ad(self, date_str):
+		return "Anúncios de hoje acabaram."
+	if date_str != ad_date:
+		ad_date = date_str
+		ad_count = 0
+	ad_count += 1
+	hints = Econ.add_hints(hints, 1)
+	return ""
 
 
 func _locked_text(gid: String) -> String:
@@ -122,6 +162,7 @@ func save_to(path: String) -> Error:
 			"fragmentos": int(gd["fragments"]), "estrelas": int(gd["stars"]),
 		})
 	_write_daily(cf)
+	_write_hints(cf)
 	return cf.save(path)
 
 
@@ -135,6 +176,13 @@ func _write_daily(cf: ConfigFile) -> void:
 	cf.set_value("desafio", "melhor_sequencia", best_streak)
 	cf.set_value("desafio", "ultimo_dia", daily_last)
 	cf.set_value("desafio", "dias", days)
+
+
+func _write_hints(cf: ConfigFile) -> void:
+	cf.set_value("dicas", "saldo", hints)
+	cf.set_value("dicas", "usadas", hints_used)
+	cf.set_value("dicas", "anuncio_data", ad_date)
+	cf.set_value("dicas", "anuncio_qtd", ad_count)
 
 
 ## PROGRESSAO §9.3: só lê. {"ok", "profile" (nunca nulo), "error", "migrated"}.
@@ -164,6 +212,10 @@ static func load_from(path: String, level_ids: Array, legacy_path := LEGACY_PATH
 		_migrate_v1_to_v2(p)
 	else:
 		_read_daily(cf, p)
+	if int(version) <= 2:
+		_migrate_v2_to_v3(p)
+	else:
+		_read_hints(cf, p)
 	return _result(true, p, "", false)
 
 
@@ -173,6 +225,25 @@ static func _migrate_v1_to_v2(p: Profile) -> void:
 	p.streak = 0
 	p.best_streak = 0
 	p.daily_last = ""
+
+
+## PROGRESSAO §9.3: a v2 não tem [dicas]; saldo inicial, sem dica retroativa.
+static func _migrate_v2_to_v3(p: Profile) -> void:
+	p.hints = Econ.HINTS_START
+	p.hints_used = 0
+	p.ad_date = ""
+	p.ad_count = 0
+
+
+## PROGRESSAO §9.2: lê [dicas] saturando valores ruins (seção ausente = padrões).
+static func _read_hints(cf: ConfigFile, p: Profile) -> void:
+	var balance := _int_or(cf.get_value("dicas", "saldo", Econ.HINTS_START), Econ.HINTS_START)
+	p.hints = Econ.add_hints(balance, 0)
+	p.hints_used = maxi(0, _int_or(cf.get_value("dicas", "usadas", 0), 0))
+	var date: Variant = cf.get_value("dicas", "anuncio_data", "")
+	p.ad_date = str(date) if date is String and Calendar.is_valid(str(date)) else ""
+	var count := clampi(_int_or(cf.get_value("dicas", "anuncio_qtd", 0), 0), 0, Econ.ADS_PER_DAY)
+	p.ad_count = count if p.ad_date != "" else 0
 
 
 ## PROGRESSAO §9.2: lê [desafio] saturando valores ruins.

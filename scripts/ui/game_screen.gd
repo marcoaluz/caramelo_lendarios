@@ -13,6 +13,7 @@ const Kit = preload("res://scripts/ui/ui_kit.gd")
 const EventFx = preload("res://scripts/ui/event_fx.gd")
 const Actions = preload("res://scripts/rules/actions.gd")
 const HintExamples = preload("res://scripts/ui/hint_examples.gd")
+const HintPanel = preload("res://scripts/ui/hint_panel.gd")
 
 const STEP := 0.32
 const ET_WAIT_TEXT := "Toque numa casa para o ET soltar."
@@ -68,6 +69,7 @@ var overlay_next: Button
 var list_btn: Button
 var campaign_box: VBoxContainer
 var daily_row: HBoxContainer
+var hint_panel: HintPanel
 
 
 func setup(main: Control) -> void:
@@ -91,6 +93,7 @@ func setup(main: Control) -> void:
 	_build_power_rows(col)
 	_build_actions(col)
 	_build_overlay()
+	_build_hint_panel()
 
 
 func _build_top(col: VBoxContainer) -> void:
@@ -241,6 +244,13 @@ func _build_overlay() -> void:
 	box.add_child(daily_row)
 
 
+func _build_hint_panel() -> void:
+	hint_panel = HintPanel.new()
+	add_child(hint_panel)
+	hint_panel.setup(app)
+	hint_panel.gained.connect(_on_hint_gained)
+
+
 # ------------------------------------------------------------------ abrir e sair
 
 func start_level(i: int) -> void:
@@ -298,6 +308,7 @@ func _daily_title(lv: Dictionary) -> void:
 func leave() -> void:
 	_cancel_hand_drag()
 	overlay.visible = false
+	hint_panel.close()
 	daily_mode = false
 	daily_saved = false
 
@@ -306,6 +317,7 @@ func leave() -> void:
 func _show_level(lv: Dictionary) -> void:
 	level = lv
 	overlay.visible = false
+	hint_panel.close()
 	_cancel_hand_drag()
 	board.set_level(level)
 	board.show_reach = app.settings.show_reach
@@ -423,7 +435,7 @@ func _refresh() -> void:
 	if app.testing():
 		hint_btn.text = "Dica (grátis)"
 	else:
-		hint_btn.text = "Dica (%d)" % app.hints_left
+		hint_btn.text = "Dica (%d)" % app.profile.hints
 	coins_label.text = "Moedas\n%d" % app.profile.coins
 	hand_power_label.text = _hand_power_text()
 	board.queue_redraw()
@@ -755,10 +767,10 @@ func _on_clear() -> void:
 
 # ------------------------------------------------------------------ dica
 
-## Mostra a casa de 1 guardião de uma solução (Rules.solve). Na Progressão gasta 1 dica
-## (contador só em memória: o perfil não muda de formato); no Teste é grátis.
+## Mostra a casa de 1 guardião de uma solução (Rules.solve). Na Progressão gasta 1 dica do
+## perfil; no Teste é grátis (PROGRESSAO §13.5).
 func use_hint() -> void:
-	if busy or overlay.visible or _daily_any():
+	if busy or overlay.visible or hint_panel.visible or _daily_any():
 		return
 	var id: String = level["id"]
 	var example := _hint_example(id)
@@ -774,17 +786,24 @@ func use_hint() -> void:
 	if target.is_empty():
 		_set_msg("Tudo no lugar: aperte RESOLVER.")
 		return
-	if not app.testing():
-		if app.hints_left <= 0:
-			_set_msg("Acabaram as dicas desta sessão.", true)
+	if not app.testing() and board.hint != target:  # a mesma marca de novo não gasta
+		var profile: Profile = app.profile
+		if not profile.spend_hint():
+			hint_panel.open()
+			_refresh()
 			return
-		app.hints_left -= 1
+		app.save()
 	board.hint = target.duplicate()
 	selected = target["type"]
 	var where := "na casa marcada"
 	if _is_directional(target["type"]):
 		where += ", virado para " + DIR_NAMES[int(target["dir"])]
 	_set_msg("Dica: %s %s." % [_gname(target["type"]), where])
+	_refresh()
+
+
+func _on_hint_gained() -> void:
+	_set_msg("Você ganhou 1 dica. Toque em Dica para usar.")
 	_refresh()
 
 
@@ -1226,6 +1245,9 @@ func _reward_text(r: Dictionary) -> String:
 			names.append(_gname(gid))
 			amount = int(frags[gid])
 		parts.append("+%d %s (%s)" % [amount, "fragmento" if amount == 1 else "fragmentos", ", ".join(names)])
+	var hints := int(r.get("hints", 0))
+	if hints > 0:
+		parts.append("+%d dica" % hints)  # PROGRESSAO §12: dica de capítulo no fim da linha
 	var lines: Array = [" · ".join(parts) if not parts.is_empty() else "Sem recompensa nova."]
 	var unlocked: Array = r.get("unlocked", [])
 	for gid in unlocked:

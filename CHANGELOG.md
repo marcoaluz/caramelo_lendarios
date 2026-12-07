@@ -1,5 +1,13 @@
 # Changelog
 
+## P25 — Dicas no perfil v3 + AdProvider falso, sem rede (2026-12-07)
+- Saldo de dicas no perfil (perfil v3 com migração): começa com 3, teto 99; +1 ao vencer pela primeira vez a última fase de cada capítulo; +1 por anúncio falso, até 3 por dia; compra por 60 moedas
+- `AdProvider` e `FakeAdProvider` em `scripts/ads/`, sem rede e sem anúncio real
+- Botão "Dica (N)" na fase e painel "Sem dicas" quando o saldo zera
+- "Pular fase" só desenhado, conforme PROGRESSAO §13.7
+- Gate com 660 testes e `GATE: OK`; revisor `APROVADO`
+- Pendências: sem conferência visual do painel (playtest com capturas não rodado); anúncio falso não aparece em APK release (exige debug)
+
 ## P24 — Espetáculo e som (2026-12-06)
 - Autoload `Sfx` com pool de 6 vozes, mudo e volume; id de som ausente vira silêncio
 - Tabela de som por evento e por guardião em `scripts/ui/event_fx.gd` (Curupira, Lobisomem e Mãe-de-Ouro sem som no ato: o barulho vem dos eventos)

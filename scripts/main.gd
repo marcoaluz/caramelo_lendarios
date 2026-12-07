@@ -15,7 +15,6 @@ const GameScreen = preload("res://scripts/ui/game_screen.gd")
 
 const SANDBOX_DIR := "res://data/levels/sandbox"
 const SANDBOX_INFO := {"name": "Sandbox", "win": "Sandbox vencido!"}
-const HINTS_PER_SESSION := 3  # dicas da Progressão: só em memória (o perfil não muda de formato)
 
 var levels: Array = []      # fases do jogo (cap0..cap3) e, no fim, o sandbox
 var game_count := 0         # fases do jogo em `levels`
@@ -27,7 +26,7 @@ var legacy_path := Profile.LEGACY_PATH
 var settings: Settings
 var settings_path := Settings.DEFAULT_PATH
 var today_override := ""    # DESAFIO §7: data fixa só para playtest e testes
-var hints_left := HINTS_PER_SESSION
+var ad_provider: AdProvider = FakeAdProvider.new()  # PROGRESSAO §13.4: injetado, sem rede
 
 var current := ""           # nome da tela visível
 var screens := {}           # nome -> Control
@@ -172,16 +171,16 @@ func play_level(i: int) -> void:
 
 ## DESAFIO §7: abre o desafio de hoje; se já foi jogado, só o painel com o resultado.
 func open_daily() -> void:
-	var today := _today()
-	var lv: Dictionary = Daily.level_for(today)
+	var date := today()
+	var lv: Dictionary = Daily.level_for(date)
 	if lv.has("error"):
 		home.set_msg(str(lv["error"]))
 		open_home()
 		return
-	if profile.daily.has(today):
-		game.show_daily_saved(today, lv)
+	if profile.daily.has(date):
+		game.show_daily_saved(date, lv)
 	else:
-		game.start_daily(today, lv)
+		game.start_daily(date, lv)
 	_show("game")
 
 
@@ -204,6 +203,9 @@ func go_back() -> void:
 			open_chapters()
 		"game":
 			if game.busy:
+				return
+			if game.hint_panel.visible:  # Voltar fecha o painel "Sem dicas" primeiro
+				game.hint_panel.close()
 				return
 			if game.daily_mode or game.daily_saved:
 				game.leave()
@@ -268,7 +270,7 @@ func set_mode(m: String) -> void:
 
 
 ## DESAFIO §7: o único lugar que lê o relógio; passa a data local como "AAAA-MM-DD".
-func _today() -> String:
+func today() -> String:
 	if today_override != "":
 		return today_override
 	return Time.get_date_string_from_system()
