@@ -27,16 +27,24 @@ const GUARDIAN_ORDER := [
 	"cobra", "boto", "galafuz", "mula", "lobisomem", "mae_de_ouro",
 ]
 
+## PROGRESSAO §15.1: só ficam do jogador por compra. Preço só de exibição, nunca cobrado.
+const PAID_GUARDIANS := ["curupira"]
+const PRICE_LABELS := {"curupira": "R$ 4,90"}
+
 ## PROGRESSAO §5.2: índice em LevelLoader.GAME_CHAPTERS -> desbloqueios.
 const CHAPTER_UNLOCKS := [
 	["saci", "iara"],
-	["curupira", "batatao", "boitata"],
+	["batatao", "boitata"],
 	["cobra", "boto", "galafuz"],
 	["mula", "lobisomem", "mae_de_ouro"],
 ]
 
 const TAG_NO_THREE_STARS := "SEM 3 ESTRELAS NO PODER 1"
 const TAG_POWER_ABOVE := "PODER ACIMA DE QUEM NAO GASTA (recomendado %d, sem gastar %d)"
+
+
+static func is_paid(gid: String) -> bool:
+	return gid in PAID_GUARDIANS
 
 
 ## PROGRESSAO §2 (satura fora de 1-30).
@@ -182,6 +190,8 @@ static func apply_unlocks(guardians: Dictionary, chapter_done: int) -> Array:
 	var out: Array = []
 	for gid in GUARDIAN_ORDER:
 		var gd: Dictionary = guardians.get(gid, {})
+		if is_paid(gid):  # PROGRESSAO §15.2: fragmentos nunca desbloqueiam o pago
+			continue
 		if not gd.is_empty() and not bool(gd["unlocked"]) and int(gd["fragments"]) >= FRAGMENTS_TO_UNLOCK:
 			gd["unlocked"] = true
 			out.append(gid)

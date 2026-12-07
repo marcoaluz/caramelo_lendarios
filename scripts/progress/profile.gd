@@ -82,6 +82,17 @@ func evolve(gid: String) -> String:
 	return ""
 
 
+## PROGRESSAO §15.4: só registra a compra (o provedor decide se "pagou"). "" se deu certo.
+func buy_guardian(gid: String) -> String:
+	if not Econ.is_paid(gid):
+		return "Este guardião não está à venda."
+	var gd: Dictionary = guardians[gid]
+	if bool(gd["unlocked"]):
+		return _guardian_text(gid, "%s %s já é seu.", "%s %s já é sua.")
+	gd["unlocked"] = true
+	return ""
+
+
 ## PROGRESSAO §7: aplica uma resolução do modo Progressão.
 func record_result(level_result: Dictionary, next_id: String, chapter_done: int) -> Dictionary:
 	var r := Econ.rewards_for(level_result)
@@ -135,10 +146,15 @@ func reward_ad(date_str: String) -> String:
 
 
 func _locked_text(gid: String) -> String:
+	return _guardian_text(gid, "%s %s ainda está bloqueado.", "%s %s ainda está bloqueada.")
+
+
+## Frase com artigo maiúsculo e nome, no gênero do guardião (PROGRESSAO §6).
+func _guardian_text(gid: String, male: String, female: String) -> String:
 	var data: Dictionary = GuardianData.GUARDIANS.get(gid, {})
 	var article := str(data.get("article", "o"))
-	var suffix := "bloqueada" if article == "a" else "bloqueado"
-	return "%s %s ainda está %s." % [article.to_upper(), str(data.get("name", gid)), suffix]
+	var template := female if article == "a" else male
+	return template % [article.to_upper(), str(data.get("name", gid))]
 
 
 # --- Arquivo (PROGRESSAO §9.2) --------------------------------------------------

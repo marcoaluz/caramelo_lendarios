@@ -1,0 +1,48 @@
+{
+  "lote": "lote_onda1_v3_20261207-1500",
+  "onda": 1,
+  "descricao": "O que falta da onda 1: 12 animacoes de acao/reacao e 3 efeitos animados.",
+  "criado_em": "2026-12-07",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 809.01,
+  "credito_estimado_total": 135,
+  "creditos_por_fase": { "A": 27, "B": 108 },
+  "teto_max_credits_total": 135,
+  "autorizacao": "Marco autorizou seguir, tendo visto a estimativa de 135 creditos (relatado pelo orquestrador). Rodar SOMENTE a fase A; a fase B (108, acima de 80) so depois que o Marco vir a fase A e mandar seguir.",
+  "fases": {
+    "A": ["caramelo_acao_v3", "iara_acao_v3", "saci_acao_v3"],
+    "B": ["caramelo_comemora_v3", "caramelo_assustado_v3", "iara_comemora_v3", "saci_comemora_v3", "turista_escorrega_v3", "turista_afogando_v3", "lenhador_afogando_v3", "grileiro_afogando_v3", "trator_firme_v3", "fx_latido_v3", "fx_splash_v3", "fx_redemoinho_v3"]
+  },
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e 'ludo sprite animate --help' / 'ludo toolbox sprite --help'. Usar os nomes de flag do --help. Dry-run no primeiro item.",
+    "motion_prompt: copiar do manifesto (revisado em 2026-12-07); este lote nao repete os textos.",
+    "Um item por vez, uma tentativa cada, max_credits 9. Sem nova tentativa por conta propria.",
+    "Saida bruta em art/raw/<id>/ com --name <id>; nunca sobrescrever.",
+    "A folha vem com 36 quadros: reduzir com ludo toolbox (sem credito) para 'quadros' a 'fps'. Escolher a janela que contem o movimento inteiro (antecipacao, acao, conclusao). Nao e laco: primeiro e ultimo quadro na pose parada.",
+    "Descartar quadros em que aparece acessorio, membro ou elemento novo, a forma muda, ou ha linha/sombra sob os pes. Se a linha vier da base, limpar com tools/clean_ground_line.gd.",
+    "Alinhamento: usar o mesmo deslocamento para todos os quadros, com a referencia do chao do primeiro quadro. NAO alinhar quadro a quadro pelos pes nas animacoes com pulo, queda ou mergulho (anula o movimento).",
+    "Mesma escala e linha do chao do 'parado' aprovado do personagem (sprite pack).",
+    "A versao reduzida fica em art/raw/<id>/ ate o Marco aprovar; so entao vai para 'destino'.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv."
+  ],
+  "itens": [
+    { "fase": "A", "id": "caramelo_acao_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/caramelo/caramelo_base_v3.png", "destino": "assets/sprites/caramelo/caramelo_acao_v3.png", "quadros": 10, "fps": 12, "credito_estimado": 9, "max_credits": 9, "atencao": "Orelhas sobem pouco, sem virar ponta com interior rosa. Sem lingua." },
+    { "fase": "A", "id": "iara_acao_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/iara/iara_base_v3.png", "destino": "assets/sprites/iara/iara_acao_v3.png", "quadros": 10, "fps": 12, "credito_estimado": 9, "max_credits": 9, "atencao": "Apoio e a curva de baixo da cauda. Sem agua nem notas." },
+    { "fase": "A", "id": "saci_acao_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/saci/saci_base_v3.png", "destino": "assets/sprites/saci/saci_acao_v3.png", "quadros": 10, "fps": 12, "credito_estimado": 9, "max_credits": 9, "atencao": "Reprovar se aparecer segunda perna. A base tem linha sob o pe." },
+
+    { "fase": "B", "id": "caramelo_comemora_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/caramelo/caramelo_base_v3.png", "destino": "assets/sprites/caramelo/caramelo_comemora_v3.png", "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "caramelo_assustado_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/caramelo/caramelo_base_v3.png", "destino": "assets/sprites/caramelo/caramelo_assustado_v3.png", "quadros": 8, "fps": 10, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "iara_comemora_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/iara/iara_base_v3.png", "destino": "assets/sprites/iara/iara_comemora_v3.png", "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "saci_comemora_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/saci/saci_base_v3.png", "destino": "assets/sprites/saci/saci_comemora_v3.png", "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "turista_escorrega_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/turista/turista_base_v3_v3.png", "destino": "assets/sprites/turista/turista_escorrega_v3.png", "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "turista_afogando_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/turista/turista_base_v3_v3.png", "destino": "assets/sprites/turista/turista_afogando_v3.png", "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "lenhador_afogando_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/lenhador/lenhador_base_v3_v3.png", "destino": "assets/sprites/lenhador/lenhador_afogando_v3.png", "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "grileiro_afogando_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/grileiro/grileiro_base_v3_v1.png", "destino": "assets/sprites/grileiro/grileiro_afogando_v3.png", "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "trator_firme_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/trator/trator_base_v3_v4.png", "destino": "assets/sprites/trator/trator_firme_v3.png", "quadros": 8, "fps": 10, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "fx_latido_v3", "comando": "sprite animate", "imagem_entrada": "assets/fx/latido/latido_base_v3_v2.png", "destino": "assets/fx/latido/latido_v3.png", "quadros": 8, "fps": 12, "credito_estimado": 9, "max_credits": 9, "atencao": "Efeito: nao precisa voltar ao primeiro quadro. Nada encostando na borda." },
+    { "fase": "B", "id": "fx_splash_v3", "comando": "sprite animate", "imagem_entrada": "assets/fx/splash/splash_base_v3_v1.png", "destino": "assets/fx/splash/splash_v3.png", "quadros": 8, "fps": 12, "credito_estimado": 9, "max_credits": 9, "atencao": "Efeito: nao precisa voltar ao primeiro quadro." },
+    { "fase": "B", "id": "fx_redemoinho_v3", "comando": "sprite animate", "imagem_entrada": "assets/fx/redemoinho/redemoinho_base_v3_v2.png", "destino": "assets/fx/redemoinho/redemoinho_v3.png", "quadros": 10, "fps": 12, "credito_estimado": 9, "max_credits": 9, "atencao": "Conferir o canal alfa da base antes. Nao sobrepor ao Saci (ele ja tem redemoinho pintado)." }
+  ]
+}

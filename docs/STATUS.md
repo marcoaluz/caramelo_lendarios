@@ -86,6 +86,7 @@ Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-art
 - [x] P24 — Espetáculo e som (invasor voa para fora, gerenciador de áudio, volume e mudo) · depende: P23 · pré-condição: escopo de som — concluído 2026-12-06 · pendências: Marco ainda não ouviu uma cadeia nem aprovou os 12 sons (manifesto: gerado); rotação do voo sem teste nem captura
 - [x] P25 — Dicas no perfil v3 + AdProvider falso, sem rede ("pular fase" só desenhado) · depende: P22 · pré-condição: escopo de monetização sem rede — concluído 2026-12-07 · pendências: (1) o Voltar do painel "Sem dicas" não tem teste; (2) sem teste da linha "+1 dica" na tela de resultado; (3) a varredura sem rede do teste não olha tools/ nem addons/; (4) painel sem conferência visual (playtest com capturas não rodado); (5) o anúncio falso exige settings.debug e OS.is_debug_build(), então não aparece em APK release
 - [x] P-ARTE — Integração da arte no tabuleiro do Capítulo 0 (personagens parados, pisos Mata/Rio/Pedra, fundo, moldura, sombra, efeitos parados, tweens de golpe/derrota/vitória; `data/arte.json` + `art_catalog.gd` + `board_art.gd`; fallback por fase; ajuste `Arte: ligada/desligada`) — concluído 2026-12-07 · pendências: (1) animações de ação e comemoração e efeitos animados (15 itens, 135 créditos); (2) memória das texturas (~100 MB: usar VRAM comprimida ou reduzir folhas antes de publicar); (3) uma só variação por piso; (4) estilo de Lenhador/Grileiro/Trator mais liso que o de Caramelo/Iara; (5) Iara com pouco contraste; (6) não conferidos: efeitos afogar e tonto, pulo de vitória, noite, FPS e aparelho real; (7) possível vazamento entre quadros nos mipmaps · botões e painéis ficam para o P29
+- [x] Curupira pago (compra falsa) · depende: P25 · pré-condição: escopo de monetização sem rede — concluído 2026-12-07 · pendências: (1) tela Guardiões sem conferência visual; (2) caso do build de lançamento sem teste automático; (3) no jogo publicado ninguém compra o Curupira até existir loja real; (4) Cuca precisa de regra, fases e arte original (hoje só registrada como paga)
 - [ ] P26 — Modo Infinito (300 fases por semente, perfil v4) · depende: P25
 - [ ] P27 — Telemetria local (exportar em texto, sem rede e sem dado pessoal) · depende: P25
 - [ ] P28 — Clareza (cartão de uma frase, estrelas como chave com padrão 0, opção `launch_chapters`) · depende: P23, P26
@@ -242,6 +243,16 @@ Gate: 249 s.
 
 | Agente | Modelo | Motivo |
 | --- | --- | --- |
+| test-writer | Sonnet | padrão |
+| dev-gdscript | Sonnet | padrão |
+| revisor | Opus | padrão |
+| doc-keeper | Haiku | padrão |
+
+### Curupira pago (compra falsa) — uso de modelos
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| designer-regras | Opus | padrão |
 | test-writer | Sonnet | padrão |
 | dev-gdscript | Sonnet | padrão |
 | revisor | Opus | padrão |

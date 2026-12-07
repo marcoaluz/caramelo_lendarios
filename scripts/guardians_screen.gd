@@ -1,6 +1,7 @@
 extends Control
 ## Tela "Guardiões" (docs/PROGRESSAO.md §12): moedas, uma linha por guardião na ordem fixa,
-## botão Evoluir. Só lê e altera o Profile recebido; quem salva é o callback `save`.
+## botão Evoluir (ou Comprar, no guardião pago, §15.6). Só lê e altera o Profile recebido;
+## quem salva é o callback `save`.
 
 signal closed
 
@@ -10,6 +11,7 @@ const Guardians = preload("res://scripts/data/guardians.gd")
 var profile: Profile
 var save: Callable
 var view_only := false  # PROGRESSAO §12: no modo Teste a tela é só de consulta
+var provider: PurchaseProvider  # PROGRESSAO §15.5: recebido a cada abertura
 
 var coins_label: Label
 var test_label: Label
@@ -17,8 +19,9 @@ var msg_label: Label
 var list_box: VBoxContainer
 
 
-func setup(p: Profile, save_cb: Callable, only_view := false) -> void:
+func setup(p: Profile, save_cb: Callable, shop: PurchaseProvider, only_view := false) -> void:
 	profile = p
+	provider = shop
 	save = save_cb
 	view_only = only_view
 	if list_box == null:
@@ -124,31 +127,94 @@ func _row(gid: String) -> Control:
 	name_label.text = data["name"]
 	name_label.add_theme_font_size_override("font_size", 26)
 	info.add_child(name_label)
-	var stats := Label.new()
-	var frags := "Fragmentos %d" % int(gd["fragments"])
-	if not unlocked:
-		frags = "Fragmentos %d/%d" % [int(gd["fragments"]), Econ.FRAGMENTS_TO_UNLOCK]
-	stats.text = "Nv %d · Poder %d · %s" % [level, Econ.power_for_level(level), frags]
-	stats.add_theme_font_size_override("font_size", 20)
-	stats.add_theme_color_override("font_color", Color(0.8, 0.85, 0.75))
-	info.add_child(stats)
+	var lent := Econ.is_paid(gid) and not unlocked  # PROGRESSAO §15.3
+	info.add_child(_info_label(_stats_text(gid)))
+	if lent:
+		info.add_child(_info_label(_lent_text(gid)))
 	row.add_child(info)
+	row.add_child(_buy_button(gid) if lent else _evolve_button(gid, unlocked, level))
+	return row
 
+
+func _info_label(t: String) -> Label:
+	var label := Label.new()
+	label.text = t
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_color_override("font_color", Color(0.8, 0.85, 0.75))
+	return label
+
+
+## PROGRESSAO §12 e §15.6: o pago emprestado joga em Poder 1 e não mostra a meta de fragmentos.
+func _stats_text(gid: String) -> String:
+	var gd: Dictionary = profile.guardians[gid]
+	var level: int = gd["level"]
+	var power := Econ.power_for_level(level)
+	var frags := "Fragmentos %d" % int(gd["fragments"])
+	if not bool(gd["unlocked"]):
+		if Econ.is_paid(gid):
+			power = 1
+		else:
+			frags += "/%d" % Econ.FRAGMENTS_TO_UNLOCK
+	return "Nv %d · Poder %d · %s" % [level, power, frags]
+
+
+func _lent_text(gid: String) -> String:
+	if not provider.is_available():
+		return "Emprestado nas fases"
+	return "Emprestado nas fases · %s (compra de teste)" % Econ.PRICE_LABELS[gid]
+
+
+func _row_action(text: String, disabled: bool) -> Button:
 	var btn := Button.new()
 	btn.custom_minimum_size = Vector2(190, 72)  # alvo de toque ≥ 72 px (P19)
 	btn.add_theme_font_size_override("font_size", 22)
+	btn.text = text
+	btn.disabled = disabled
+	return btn
+
+
+func _evolve_button(gid: String, unlocked: bool, level: int) -> Button:
+	var btn: Button
 	if not unlocked:
-		btn.text = "Bloqueado"
-		btn.disabled = true
+		btn = _row_action("Bloqueado", true)
 	elif level >= Econ.MAX_LEVEL:
-		btn.text = "Máximo"
-		btn.disabled = true
+		btn = _row_action("Máximo", true)
 	else:
-		btn.text = "Evoluir (%d)" % Econ.level_cost(level)
-		btn.disabled = view_only
+		btn = _row_action("Evoluir (%d)" % Econ.level_cost(level), view_only)
 	btn.pressed.connect(func(): evolve(gid))
-	row.add_child(btn)
-	return row
+	return btn
+
+
+func _buy_button(gid: String) -> Button:
+	if not provider.is_available():
+		return _row_action("Emprestado", true)
+	var btn := _row_action("Comprar", view_only)
+	btn.pressed.connect(func(): buy(gid))
+	return btn
+
+
+## PROGRESSAO §15.6: pede a compra ao provedor (nunca no modo Teste).
+func buy(gid: String) -> void:
+	if view_only or not provider.is_available():
+		return
+	provider.purchase(gid, _on_purchase.bind(gid))
+
+
+func _on_purchase(done: bool, gid: String) -> void:
+	if not done:
+		_set_msg("Compra não concluída: nada mudou.", true)
+		return
+	var err := profile.buy_guardian(gid)
+	if err != "":
+		_set_msg(err, true)
+		return
+	var data: Dictionary = Guardians.GUARDIANS[gid]
+	var article := str(data.get("article", "o"))
+	var owned := "sua" if article == "a" else "seu"
+	_set_msg("%s %s agora é %s! Já pode evoluir." % [article.to_upper(), data["name"], owned])
+	save.call()
+	refresh()
 
 
 ## PROGRESSAO §6: evolui e mostra a mensagem; salva se deu certo.
