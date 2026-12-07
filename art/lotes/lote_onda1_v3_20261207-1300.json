@@ -1,0 +1,39 @@
+{
+  "lote": "lote_onda1_v3_20261207-1300",
+  "onda": 1,
+  "descricao": "Seis animacoes 'parado' da onda 1 (autorizadas pelo Marco apos aprovar o piloto caramelo_parado_v3) e quatro copias sem credito. Nenhuma outra animacao (acao, comemora, reacoes, efeitos) entra.",
+  "criado_em": "2026-12-07",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 863.01,
+  "credito_estimado_total": 54,
+  "teto_max_credits_total": 64.8,
+  "precisa_aprovacao_do_marco": false,
+  "autorizacao": "Marco autorizou estes seis itens (54 creditos, teto +20%).",
+  "confirmar_antes_de_rodar": "Turista, Lenhador, Grileiro e Trator tem varias variacoes aprovadas e nenhuma registrada como entrada da animacao. 'imagem_entrada' abaixo e a proposta do diretor-arte (recomendada ou fallback ja anotado no manifesto, entre as aprovadas): confirmar com o Marco.",
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e 'ludo sprite animate --help' / 'ludo toolbox sprite --help'. Usar os nomes de flag do --help. Dry-run no primeiro item.",
+    "motion_prompt: copiar do manifesto (revisado em 2026-12-07); este lote nao repete os textos.",
+    "Um item por vez, uma tentativa cada, max_credits 9. Parar se o gasto total passar de 64,8. Sem nova tentativa por conta propria.",
+    "Saida bruta em art/raw/<id>/ com --name <id>; nunca sobrescrever.",
+    "Licoes do piloto (caramelo_parado_v3, campos nota_revisao e quadros_reduzidos): a folha vem com 36 quadros; reduzir a 12 quadros a 8 fps com ferramenta gratuita (ludo toolbox sprite frames --drop / sprite pack), alinhando PELOS PES (pivo feet), nao pelo contorno total.",
+    "Escolher so quadros em que nenhuma parte muda de forma (orelhas, gorro, cabelo, bone, acessorios) e o movimento e contido; descartar o resto (no piloto: trecho calmo em vaivem). Conferir o laco (loop_score >= 0,8; piloto 0,88) e os pes na mesma linha (variacao <= 2 px no quadro final).",
+    "Alinhamento: na Iara o apoio e a curva de baixo da cauda; no Trator, as esteiras (a fumaca nao conta). Saci, Turista, Grileiro e Trator tem linha ou sombra desenhada sob os pes na base: conferir se ela se mantem parada e avisar.",
+    "A versao de 12 quadros fica em art/raw/<id>/ ate o Marco aprovar; so entao vai para 'destino' (.png, .tres, .tscn).",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv.",
+    "Copias: sem Ludo, copiar o arquivo de 'origem' (variacoes registradas em docs/DECISOES.md 2026-12-06) sem sobrescrever nada; status 'gerado'."
+  ],
+  "itens": [
+    { "id": "iara_parado_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/iara/iara_base_v3.png", "destino": "assets/sprites/iara/iara_parado_v3.png", "credito_estimado": 9, "max_credits": 9 },
+    { "id": "saci_parado_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/saci/saci_base_v3.png", "destino": "assets/sprites/saci/saci_parado_v3.png", "credito_estimado": 9, "max_credits": 9, "atencao": "Reprovar se aparecer segunda perna." },
+    { "id": "turista_parado_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/turista/turista_base_v3_v3.png", "destino": "assets/sprites/turista/turista_parado_v3.png", "credito_estimado": 9, "max_credits": 9, "confirmar_entrada": true },
+    { "id": "lenhador_parado_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/lenhador/lenhador_base_v3_v3.png", "destino": "assets/sprites/lenhador/lenhador_parado_v3.png", "credito_estimado": 9, "max_credits": 9, "confirmar_entrada": true },
+    { "id": "grileiro_parado_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/grileiro/grileiro_base_v3_v1.png", "destino": "assets/sprites/grileiro/grileiro_parado_v3.png", "credito_estimado": 9, "max_credits": 9, "confirmar_entrada": true },
+    { "id": "trator_parado_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/trator/trator_base_v3_v4.png", "destino": "assets/sprites/trator/trator_parado_v3.png", "credito_estimado": 9, "max_credits": 9, "confirmar_entrada": true },
+    { "id": "tile_mata_v3", "comando": "copia", "origem": "art/referencias/estilo_v3_tiles/mata.png", "variacao": "estilo_v3_tiles_mata v1", "destino": "assets/tiles/mata/mata_1_v3.png", "credito_estimado": 0 },
+    { "id": "tile_rio_v3", "comando": "copia", "origem": "art/referencias/estilo_v3_tiles/rio.png", "variacao": "estilo_v3_tiles_rio v2", "destino": "assets/tiles/rio/rio_1_v3.png", "credito_estimado": 0 },
+    { "id": "tile_pedra_v3", "comando": "copia", "origem": "art/referencias/estilo_v3_tiles/pedra.png", "variacao": "estilo_v3_tiles_pedra v2", "destino": "assets/tiles/pedra/pedra_1_v3.png", "credito_estimado": 0 },
+    { "id": "fundo_cap1_v3", "comando": "copia", "origem": "art/referencias/estilo_v3_cenario.png", "variacao": "estilo_v3_cenario_mata v3", "destino": "assets/backgrounds/mata/mata_manha_v3.png", "credito_estimado": 0, "atencao": "Tem faixas transparentes nas laterais (nota_execucao de estilo_v3_cenario_mata)." }
+  ]
+}
