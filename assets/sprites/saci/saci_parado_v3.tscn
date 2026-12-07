@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/sprites/saci/saci_parado_v3.tres" id="1_frames"]
+
+[node name="saci_parado_v3" type="AnimatedSprite2D"]
+sprite_frames = ExtResource("1_frames")
+animation = &"default"
+autoplay = "default"
+offset = Vector2(14, -308)
