@@ -82,7 +82,7 @@ Origem: `docs/Caramelo e os Lendários — Plano de Melhorias e Estratégia.md`.
 **Pré-condição de escopo:** P24, P25 e P29 só rodam depois que o Marco liberar som, monetização sem rede e arte na interface (linha em `docs/DECISOES.md` + escopo do `CLAUDE.md`). Sem isso, marcar `[!]` e seguir.
 Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-arte`) só contam como cumpridas quando o Marco anotar aqui.
 
-- [ ] P23 — Ritmo casual (arrastar para posicionar, prévia do primeiro golpe, tremor em outros acertos) · depende: P22
+- [x] P23 — Ritmo casual (arrastar para posicionar, prévia do primeiro golpe, tremor em outros acertos) · depende: P22 — concluído 2026-12-06
 - [ ] P24 — Espetáculo e som (invasor voa para fora, gerenciador de áudio, volume e mudo) · depende: P23 · pré-condição: escopo de som
 - [ ] P25 — Dicas no perfil v3 + AdProvider falso, sem rede ("pular fase" só desenhado) · depende: P22 · pré-condição: escopo de monetização sem rede
 - [ ] P26 — Modo Infinito (300 fases por semente, perfil v4) · depende: P25

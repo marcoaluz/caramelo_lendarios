@@ -10,6 +10,8 @@ var mode_buttons := {}   # modo -> Button
 var speed_buttons := {}  # 1/2 -> Button
 var reach_btn: Button
 var debug_btn: Button
+var drag_btn: Button
+var shake_btn: Button
 var msg_label: Label
 
 
@@ -47,6 +49,13 @@ func setup(main: Control) -> void:
 	box.add_child(_section("Pré-visualização"))
 	reach_btn = Kit.button("", _on_reach, 26)
 	box.add_child(reach_btn)
+
+	box.add_child(_section("Ritmo"))
+	drag_btn = Kit.button("", _on_drag, 26)
+	box.add_child(drag_btn)
+	box.add_child(Kit.label("Ligado: arraste o guardião até a casa. O toque continua valendo.", 22, Kit.SOFT))
+	shake_btn = Kit.button("", _on_shake, 26)
+	box.add_child(shake_btn)
 
 	box.add_child(_section("Modo debug"))
 	debug_btn = Kit.button("", _on_debug, 26)
@@ -87,6 +96,8 @@ func refresh() -> void:
 		sb.set_pressed_no_signal(sp == app.settings.speed)
 	reach_btn.text = "Mostrar alcance: " + ("ligado" if app.settings.show_reach else "desligado")
 	debug_btn.text = "Debug: " + ("ligado" if app.settings.debug else "desligado")
+	drag_btn.text = "Arrastar para posicionar: " + ("ligado" if app.settings.arrastar else "desligado")
+	shake_btn.text = "Tremor da tela: " + ("ligado" if app.settings.tremor else "desligado")
 
 
 func _on_mode(m: String) -> void:
@@ -103,6 +114,18 @@ func _on_speed(v: int) -> void:
 
 func _on_reach() -> void:
 	app.settings.show_reach = not app.settings.show_reach
+	app.save_settings()
+	refresh()
+
+
+func _on_drag() -> void:
+	app.settings.arrastar = not app.settings.arrastar
+	app.save_settings()
+	refresh()
+
+
+func _on_shake() -> void:
+	app.settings.tremor = not app.settings.tremor
 	app.save_settings()
 	refresh()
 

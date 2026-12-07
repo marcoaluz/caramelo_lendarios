@@ -28,6 +28,9 @@ const FX := {
 	"drop": {"text": "Soltou!", "color": Color(0.40, 0.85, 0.55), "size": 28},
 }
 
+# P23: intensidade do tremor da tela por kind (0..1); kind fora da tabela não treme.
+const SHAKE_BY_KIND := {"hit": 0.4, "tonto": 0.5, "burn": 0.5, "defeat": 0.6, "drown": 0.7, "bump": 1.0}
+
 const UNKNOWN := {"text": "?", "color": Color(1, 1, 1), "size": 24}
 
 

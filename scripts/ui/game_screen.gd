@@ -24,6 +24,8 @@ var level_index := 0
 var selected := ""
 var aiming := ""             # ET esperando o 2º toque (a casa-alvo); "" = nenhum (RULES 4.13.12)
 var busy := false
+var _hand_drag := ""         # P23: guardião da mão sob o dedo (possível arrasto)
+var _hand_drag_start := Vector2.ZERO
 var instant := false         # testes: resolve sem animação nenhuma (sem esperar timers)
 var skipping := false        # "Pular animação" apertado nesta resolução
 var speed := 1               # velocidade da resolução atual (1× ou 2×)
@@ -80,6 +82,7 @@ func setup(main: Control) -> void:
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	board.custom_minimum_size = Vector2(440, 440)
 	board.cell_tapped.connect(tap_cell)
+	board.cell_dragged.connect(drag_placed)
 	col.add_child(board)
 	msg_label = Kit.label("", 24)
 	msg_label.custom_minimum_size = Vector2(0, 36)
@@ -293,6 +296,7 @@ func _daily_title(lv: Dictionary) -> void:
 
 
 func leave() -> void:
+	_cancel_hand_drag()
 	overlay.visible = false
 	daily_mode = false
 	daily_saved = false
@@ -302,6 +306,7 @@ func leave() -> void:
 func _show_level(lv: Dictionary) -> void:
 	level = lv
 	overlay.visible = false
+	_cancel_hand_drag()
 	board.set_level(level)
 	board.show_reach = app.settings.show_reach
 	board.hint = {}
@@ -374,6 +379,7 @@ func _rebuild_hand() -> void:
 		var gid: String = gtype
 		var b := Kit.button("", func(): select(gid), 22, 130)
 		b.toggle_mode = true
+		b.button_down.connect(func(): _hand_down(gid))
 		b.custom_minimum_size = Vector2(130, 84)
 		b.add_theme_color_override("font_color", _gcolor(gid).lightened(0.35))
 		b.add_theme_color_override("font_pressed_color", Color.WHITE)
@@ -401,6 +407,7 @@ func _refresh() -> void:
 %s" % [Rules.relative_order(level["hand"], gtype), " ✓" if placed else "", _short_name(gtype)]
 		b.set_pressed_no_signal(gtype == selected)
 		b.disabled = busy
+	board.drag_enabled = app.settings.arrastar
 	action_row.visible = not busy
 	anim_row.visible = busy
 	var et_wait := _et_pending()
@@ -428,6 +435,7 @@ func _set_msg(t: String, warn := false) -> void:
 
 
 func _set_power(lvl: int) -> void:
+	board.preview = {}  # a prévia usa o Poder em uso
 	app.profile.test_power = lvl
 	app.save()
 	if lvl > 1:
@@ -440,6 +448,7 @@ func _toggle_evolution() -> void:
 	if busy:
 		return
 	app.profile.evolution = not app.profile.evolution
+	board.preview = {}
 	app.save()
 	_apply_mode_ui()
 	if app.profile.evolution:
@@ -509,15 +518,22 @@ func tap_cell(c: Vector2i) -> void:
 			p["dir"] = (p["dir"] + 1) % 4
 			_set_msg(_gname(p["type"]) + " virou para " + DIR_NAMES[p["dir"]] + ".")
 			_clear_hint_if_followed(p)
+			_show_preview(p)
 		else:
 			board.placements.remove_at(here)
 			_set_msg("%s voltou para a mão." % _gname(p["type"]))
 			selected = p["type"]
+			_show_preview({})
 		_refresh()
 		return
 	if selected == "":
 		_set_msg("Escolha um guardião embaixo.", true)
 		return
+	_place_selected(c)
+
+
+## Posiciona o guardião selecionado em `c`; toque-toque e arrastar usam este mesmo caminho.
+func _place_selected(c: Vector2i) -> void:
 	var existing := placement_index(selected)
 	var err := Rules.placement_error(level, board.placements, selected, c, existing)
 	if err != "":
@@ -533,6 +549,7 @@ func tap_cell(c: Vector2i) -> void:
 		board.placements.append(p)
 	_set_msg(_placed_text(p))
 	_clear_hint_if_followed(p)
+	_show_preview(p)
 	if Rules.is_targeted(selected):
 		_set_aiming(selected)
 	# seleciona o próximo guardião ainda fora do grid
@@ -556,6 +573,7 @@ func _tap_target(c: Vector2i) -> void:
 		selected = p["type"]
 		_set_aiming("")
 		_set_msg("%s voltou para a mão." % _gname(p["type"]))
+		_show_preview({})
 		_refresh()
 		return
 	var err := Rules.placement_error(level, board.placements, p["type"], p["cell"], i, c)
@@ -567,7 +585,96 @@ func _tap_target(c: Vector2i) -> void:
 	_set_aiming("")
 	_set_msg("O ET vai soltar aqui.")
 	_clear_hint_if_followed(p)
+	_show_preview(p)
 	_refresh()
+
+
+## P23: prévia do que `p` faria sozinho; {} apaga. "Mostrar alcance" desligado = sem prévia.
+func _show_preview(p: Dictionary) -> void:
+	if p.is_empty() or not app.settings.show_reach:
+		board.preview = {}
+	else:
+		board.preview = board.preview_alone(p, _resolve_power())
+	board.queue_redraw()
+
+
+# ------------------------------------------------------------------ arrastar (P23)
+
+## Pressionar o guardião da mão e soltar em `to` (fora do grid cancela). Mesmo caminho do
+## toque-toque: mesmo placement_error e mesmas mensagens. Sem efeito com o ajuste desligado.
+func drag_from_hand(gtype: String, to: Vector2i) -> void:
+	if not app.settings.arrastar or busy or overlay.visible or not hand_buttons.has(gtype):
+		return
+	if not Rules.inside(to):
+		return
+	selected = gtype
+	_set_aiming("")
+	var there := _placement_at(to)
+	if there >= 0:
+		# Soltar em cima de outro guardião nunca devolve ele para a mão: só avisa.
+		if board.placements[there]["type"] != gtype:
+			var err := Rules.placement_error(level, board.placements, gtype, to, placement_index(gtype))
+			_set_msg(err, true)
+			board.flash_error(to)
+		_refresh()
+		return
+	_place_selected(to)
+
+
+## Arrastar um guardião já posicionado. Casa inválida ou fora do grid: continua onde estava.
+func drag_placed(from: Vector2i, to: Vector2i) -> void:
+	if not app.settings.arrastar or busy or overlay.visible:
+		return
+	var i := _placement_at(from)
+	if i < 0 or to == from or not Rules.inside(to):
+		return
+	var p: Dictionary = board.placements[i]
+	var err := Rules.placement_error(level, board.placements, p["type"], to, i)
+	if err != "":
+		_set_msg(err, true)
+		board.flash_error(to)
+		return
+	p["cell"] = to
+	if _is_directional(p["type"]):
+		p["dir"] = _best_dir(to, p["type"])
+	if p.has("target"):
+		p.erase("target")  # como _place_selected: o ET pede um novo alvo
+	_set_msg(_placed_text(p))
+	_clear_hint_if_followed(p)
+	if Rules.is_targeted(p["type"]) and not p.has("target"):
+		_set_aiming(p["type"])
+	_show_preview(p)
+	_refresh()
+
+
+## Fichas da mão: apertar começa um possível arrasto (só vale se o ajuste estiver ligado).
+func _hand_down(gid: String) -> void:
+	if app.settings.arrastar and not busy:
+		_hand_drag = gid
+		_hand_drag_start = get_global_mouse_position()
+
+
+func _cancel_hand_drag() -> void:
+	_hand_drag = ""
+	board.drag_ghost = ""
+
+
+func _input(event: InputEvent) -> void:
+	if _hand_drag == "" or not is_visible_in_tree():
+		return
+	if event is InputEventMouseMotion:
+		if (get_global_mouse_position() - _hand_drag_start).length() >= BoardScript.DRAG_MIN_PX:
+			board.drag_ghost = _hand_drag
+			board.drag_pos = board.get_local_mouse_position()
+			board.queue_redraw()
+	elif event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var gid := _hand_drag
+		_hand_drag = ""
+		board.drag_ghost = ""
+		board.queue_redraw()
+		if (get_global_mouse_position() - _hand_drag_start).length() >= BoardScript.DRAG_MIN_PX:
+			var c: Vector2i = board.cell_at(board.get_local_mouse_position())
+			drag_from_hand(gid, c if Rules.inside(c) else Vector2i(-9, -9))
 
 
 func _set_aiming(gtype: String) -> void:
@@ -636,6 +743,7 @@ func _on_clear() -> void:
 	if busy:
 		return
 	board.placements = []
+	board.preview = {}
 	board.hint = {}
 	_set_aiming("")
 	selected = ""
@@ -758,7 +866,9 @@ func _records() -> bool:
 func _begin_anim() -> void:
 	busy = true
 	skipping = instant
+	_cancel_hand_drag()
 	board.hint = {}
+	board.preview = {}
 	board.resolving = true
 	Engine.time_scale = float(speed)
 	_refresh()
@@ -783,6 +893,15 @@ func toggle_speed() -> void:
 func skip_animation() -> void:
 	if busy:
 		skipping = true
+		board.shake = 0.0
+
+
+## P23: intensidade do tremor para o `kind`; 0 com o ajuste desligado, pulando a animação
+## ou para kind fora da tabela.
+func shake_for(kind: String) -> float:
+	if not app.settings.tremor or skipping or instant:
+		return 0.0
+	return float(EventFx.SHAKE_BY_KIND.get(kind, 0.0))
 
 
 func _animate(events: Array) -> void:
@@ -798,8 +917,7 @@ func _animate(events: Array) -> void:
 				var e: Dictionary = board.enemy(ev["id"])
 				e["hp"] = ev["hp"]
 				_floater(EventFx.text_for(ev), e["vis"], kind)
-				if kind == "bump" and not skipping:
-					board.shake = 1.0
+				board.shake = maxf(board.shake, shake_for(kind))
 				if combo >= 2 and not skipping:
 					board.show_combo(combo)
 				await _step(STEP)
@@ -837,6 +955,7 @@ func _animate(events: Array) -> void:
 			"defeat":
 				var e: Dictionary = board.enemy(ev["id"])
 				e["alive"] = false
+				board.shake = maxf(board.shake, shake_for(kind))
 				_floater(EventFx.text_for(ev), e["vis"] + Vector2(0, 0.35), kind)
 				await _fade(e)
 			_:  # charm, shield, shield_block, shield_lost, splash, firm, gold e qualquer novo

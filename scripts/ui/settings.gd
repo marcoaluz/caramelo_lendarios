@@ -8,6 +8,8 @@ const SPEEDS := [1, 2]
 var speed: int = 1          # velocidade padrão da resolução (1× ou 2×)
 var show_reach: bool = true # pré-visualização de alcance no tabuleiro
 var debug: bool = false     # libera todas as fases e o sandbox
+var arrastar: bool = false  # P23: arrastar o guardião para posicionar (o toque-toque sempre vale)
+var tremor: bool = true     # P23: tremor da tela nos acertos
 
 
 static func load_from(path: String) -> RefCounted:
@@ -24,6 +26,12 @@ static func load_from(path: String) -> RefCounted:
 	var dbg: Variant = cf.get_value("ajustes", "debug", false)
 	if dbg is bool:
 		s.debug = dbg
+	var drag: Variant = cf.get_value("ajustes", "arrastar", false)
+	if drag is bool:
+		s.arrastar = drag
+	var shk: Variant = cf.get_value("ajustes", "tremor", true)
+	if shk is bool:
+		s.tremor = shk
 	return s
 
 
@@ -32,4 +40,6 @@ func save_to(path: String) -> Error:
 	cf.set_value("ajustes", "velocidade", speed)
 	cf.set_value("ajustes", "alcance", show_reach)
 	cf.set_value("ajustes", "debug", debug)
+	cf.set_value("ajustes", "arrastar", arrastar)
+	cf.set_value("ajustes", "tremor", tremor)
 	return cf.save(path)

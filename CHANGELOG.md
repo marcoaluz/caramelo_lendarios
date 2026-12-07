@@ -1,5 +1,12 @@
 # Changelog
 
+## P23 — Ritmo casual (2026-12-06)
+- Ajustes novos: `Arrastar para posicionar` (padrão desligado) e `Tremor da tela` (padrão ligado); arrastar guardião da mão e posicionamento já feito seguem o mesmo caminho do toque-toque
+- Prévia "Sozinho, faria isto." do primeiro golpe, calculada com `Rules.resolve` numa cópia do estado e com cache
+- Tremor por tipo de evento (acerto 0,4 · tonto/queimadura 0,5 · derrota 0,6 · afogamento 0,7 · batida 1,0), zerado quando "Pular animação" está ligado
+- Gate com 611 testes; playtest das 92 fases em 1080x2400 sem falhas; revisor `APROVADO` com ressalvas aplicadas
+- Pendências visuais (não bloqueantes): playtest em 720x1280 e captura da prévia e do arrasto em ação ainda não conferidos; sem teste de mouse sintético no tabuleiro
+
 ## P22 — ET de Varginha (mecânica de temporada) (2026-12-06)
 - Guardião de temporada `et_varginha` (Mítico, ordem 4) com alvo obrigatório: campo `target` no posicionamento (`"tx"`/`"ty"` nos arquivos); a ordem global foi renumerada (Boto 5 … Mãe-de-Ouro 12)
 - Eventos novos `abduct` e `drop` (EventFx com texto e cor); solucionador com até 24 alvos por casa; interface do alvo (RESOLVER só libera com alvo válido de todo ET)
