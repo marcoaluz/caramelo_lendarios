@@ -1,0 +1,194 @@
+extends RefCounted
+## P-ARTE: desenha a arte dentro do `_draw` do tabuleiro (piso, moldura, sombra, sprites e
+## efeitos) e guarda o estado das animações. Só visual: não lê nem altera nenhuma regra.
+## Tempos em segundos de jogo: Engine.time_scale (velocidade 2×) já vale para o `delta`.
+
+const GROUND := 0.88       # linha dos pés dentro da casa
+const FPS_REDRAW := 8.0
+const HIT_TIME := 0.3
+const ACT_TIME := 0.35
+const CHEER_TIME := 1.6
+const EFFECT_TIME := 0.45
+const RIM_PX := 2.5
+## Acima de 1 de propósito: clareia o próprio traço escuro e vira um halo creme.
+const RIM_COLOR := Color(6.0, 5.8, 4.8, 0.2)
+## Largura do efeito (em casas) e deslocamento a partir do centro da casa.
+const EFFECT_LOOK := {
+	"latido": {"width": 0.95, "offset": Vector2.ZERO},
+	"splash": {"width": 1.0, "offset": Vector2(0, 0.2)},
+	"afogar": {"width": 0.5, "offset": Vector2(0, -0.1)},
+	"impacto": {"width": 0.8, "offset": Vector2(0, 0.05)},
+	"tonto": {"width": 0.75, "offset": Vector2(0, -0.45)},
+}
+
+var catalog: RefCounted:
+	set(value):
+		catalog = value
+		_border_box = null
+var clock := 0.0
+var effects: Array = []  # {id, cell: Vector2, t, rot, scale, flip}
+var punches := {}        # chave do personagem -> {kind, t, dir: Vector2}
+var cheer_t := -1.0      # >= 0: guardiões comemorando
+var _textures := {}
+var _border_box: StyleBoxTexture  # reaproveitado entre quadros; refeito se o catálogo mudar
+var _border_metrics: Dictionary = {}
+
+
+func reset() -> void:
+	effects = []
+	punches = {}
+	cheer_t = -1.0
+
+
+## Avança as animações; true quando o tabuleiro precisa ser redesenhado.
+func advance(delta: float) -> bool:
+	var tick := int(clock * FPS_REDRAW)
+	clock += delta
+	var busy := not effects.is_empty() or not punches.is_empty() or cheer_t >= 0.0
+	for f in effects:
+		f["t"] += delta
+	effects = effects.filter(func(f): return f["t"] < EFFECT_TIME)
+	for key in punches.keys():
+		punches[key]["t"] += delta
+		if punches[key]["t"] >= (HIT_TIME if punches[key]["kind"] == "hit" else ACT_TIME):
+			punches.erase(key)
+	if cheer_t >= 0.0:
+		cheer_t += delta
+		if cheer_t >= CHEER_TIME:
+			cheer_t = -1.0
+	return busy or int(clock * FPS_REDRAW) != tick
+
+
+static func enemy_key(id: int) -> String:
+	return "e%d" % id
+
+
+static func guardian_key(cell: Vector2i) -> String:
+	return "g%d,%d" % [cell.x, cell.y]
+
+
+func punch(key: String, kind: String, dir := Vector2.ZERO) -> void:
+	punches[key] = {"kind": kind, "t": 0.0, "dir": dir}
+
+
+func add_effect(id: String, cell: Vector2, rot := 0.0, scale := 1.0, flip := false) -> void:
+	if id != "" and EFFECT_LOOK.has(id):
+		effects.append({"id": id, "cell": cell, "t": 0.0, "rot": rot, "scale": scale, "flip": flip})
+
+
+func texture(path: String) -> Texture2D:
+	if path == "":
+		return null
+	if not _textures.has(path):
+		_textures[path] = load(path)
+	return _textures[path]
+
+
+# ------------------------------------------------------------------ piso e moldura
+
+func draw_tile(ci: CanvasItem, sym: String, cell: Vector2i, r: Rect2, tint: Color) -> void:
+	var tex := texture(catalog.tile_path(sym, cell.x, cell.y))
+	if tex == null:
+		return
+	var span: int = catalog.tile_span(sym)
+	var part := tex.get_size() / span
+	ci.draw_texture_rect_region(tex, r, Rect2(Vector2(cell.x % span, cell.y % span) * part, part), tint)
+
+
+## Moldura em 9 fatias em volta de `grid`, com a madeira de `wood_px` de espessura.
+func draw_border(ci: CanvasItem, grid: Rect2, wood_px: float, tint: Color) -> void:
+	var tex := texture(catalog.border_path())
+	if tex == null:
+		return
+	if _border_box == null:
+		_border_metrics = catalog.border_metrics()
+		_border_box = StyleBoxTexture.new()
+		_border_box.texture = tex
+		_border_box.set_texture_margin_all(float(_border_metrics["corner"]))
+		_border_box.draw_center = false
+	var m := _border_metrics
+	var k: float = wood_px / float(m["wood"])
+	_border_box.modulate_color = tint
+	var outer := Rect2(
+		grid.position / k - Vector2(float(m["left"]), float(m["top"])),
+		grid.size / k + Vector2(float(m["left"]) + float(m["right"]), float(m["top"]) + float(m["bottom"])))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
+	ci.draw_style_box(_border_box, outer)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
+# ------------------------------------------------------------------ personagens
+
+func draw_shadow(ci: CanvasItem, feet: Vector2, cs: float, alpha: float) -> void:
+	ci.draw_set_transform(feet, 0.0, Vector2(1.0, 0.3))
+	ci.draw_circle(Vector2.ZERO, cs * 0.36, Color(0, 0, 0, 0.22 * alpha))
+	ci.draw_circle(Vector2.ZERO, cs * 0.27, Color(0, 0, 0, 0.2 * alpha))
+	ci.draw_set_transform(Vector2.ZERO)
+
+
+## Quadro atual de `id` com os pés em `feet`. `look`: {flip, alpha, rot, key, cheer, phase}.
+func draw_actor(ci: CanvasItem, id: String, feet: Vector2, cs: float, look: Dictionary) -> void:
+	var tex := texture(catalog.texture_path(id))
+	if tex == null:
+		return
+	var size: Vector2 = catalog.frame_size(id)
+	var s: float = catalog.height_cells(id) * cs / size.y
+	var offset := Vector2.ZERO
+	var stretch := Vector2.ONE
+	var color := Color(1, 1, 1, float(look.get("alpha", 1.0)))
+	var key: String = look.get("key", "")
+	if punches.has(key):
+		var p: Dictionary = punches[key]
+		if p["kind"] == "hit":  # golpe: treme, amassa e avermelha
+			var left: float = 1.0 - p["t"] / HIT_TIME
+			offset.x += sin(p["t"] * 55.0) * cs * 0.08 * left
+			stretch = Vector2(1.0 + 0.16 * left, 1.0 - 0.14 * left)
+			color = Color(1.0, 1.0 - 0.45 * left, 1.0 - 0.5 * left, color.a)
+		else:  # ação: avança na direção e dá um salto curto
+			var wave: float = sin(PI * p["t"] / ACT_TIME)
+			var dir: Vector2 = p["dir"]
+			offset += dir * cs * 0.14 * wave + Vector2(0, -cs * 0.1 * wave)
+			stretch = Vector2(1.0 - 0.06 * wave, 1.0 + 0.1 * wave)
+	if cheer_t >= 0.0 and bool(look.get("cheer", false)):
+		var hop := absf(sin(cheer_t * 8.0 + float(look.get("phase", 0.0))))
+		offset.y -= cs * 0.2 * hop
+		stretch = Vector2(1.0 - 0.05 * hop, 1.0 + 0.08 * hop)
+	stretch.x *= float(catalog.width_scale(id))
+	var scale := Vector2(-stretch.x if bool(look.get("flip", false)) else stretch.x, stretch.y)
+	var half := Vector2(0, catalog.height_cells(id) * cs * 0.5)
+	var xf := Transform2D(0.0, feet + offset - half) \
+		* Transform2D(float(look.get("rot", 0.0)), Vector2.ZERO) * Transform2D(0.0, half) \
+		* Transform2D(0.0, scale, 0.0, Vector2.ZERO)
+	var anchor: Vector2 = catalog.anchor(id)
+	var region: Rect2 = catalog.frame_region(id, clock + float(look.get("phase", 0.0)))
+	ci.draw_set_transform_matrix(xf)
+	var rect := Rect2(-anchor * s, size * s)
+	if catalog.has_rim(id):  # cópias deslocadas por baixo formam o contorno
+		var rim := Color(RIM_COLOR, RIM_COLOR.a * color.a)
+		for k in 8:
+			var shift := Vector2.from_angle(TAU * k / 8.0) * RIM_PX
+			ci.draw_texture_rect_region(tex, Rect2(rect.position + shift, rect.size), region, rim)
+	ci.draw_texture_rect_region(tex, rect, region, color)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+# ------------------------------------------------------------------ efeitos
+
+## Imagem parada do efeito: cresce rápido e some. `o` = canto do grid, `cs` = casa.
+func draw_effects(ci: CanvasItem, o: Vector2, cs: float) -> void:
+	for f in effects:
+		var tex := texture(catalog.effect_path(f["id"]))
+		if tex == null:
+			continue
+		var row: Dictionary = EFFECT_LOOK[f["id"]]
+		var p: float = f["t"] / EFFECT_TIME
+		var grow := lerpf(0.6, 1.05, minf(1.0, p * 3.0))
+		var w: float = float(row["width"]) * cs * grow * float(f["scale"])
+		var size := Vector2(w, w * tex.get_height() / tex.get_width())
+		var offset: Vector2 = row["offset"]
+		var cell: Vector2 = f["cell"]
+		var center := o + (cell + Vector2(0.5, 0.5) + offset) * cs
+		var alpha := clampf((1.0 - p) * 2.5, 0.0, 1.0)
+		ci.draw_set_transform(center, float(f["rot"]), Vector2(-1.0 if f["flip"] else 1.0, 1.0))
+		ci.draw_texture_rect(tex, Rect2(-size / 2.0, size), false, Color(1, 1, 1, alpha))
+		ci.draw_set_transform(Vector2.ZERO)

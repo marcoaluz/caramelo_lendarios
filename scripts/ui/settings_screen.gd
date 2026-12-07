@@ -15,6 +15,7 @@ var drag_btn: Button
 var shake_btn: Button
 var volume_label: Label
 var mute_btn: Button
+var art_btn: Button
 var msg_label: Label
 
 
@@ -52,6 +53,11 @@ func setup(main: Control) -> void:
 	box.add_child(_section("Pré-visualização"))
 	reach_btn = Kit.button("", _on_reach, 26)
 	box.add_child(reach_btn)
+
+	box.add_child(_section("Visual"))
+	art_btn = Kit.button("", _on_art, 26)
+	box.add_child(art_btn)
+	box.add_child(Kit.label("Desligada: tabuleiro em formas e letras.", 22, Kit.SOFT))
 
 	box.add_child(_section("Ritmo"))
 	drag_btn = Kit.button("", _on_drag, 26)
@@ -116,6 +122,7 @@ func refresh() -> void:
 	shake_btn.text = "Tremor da tela: " + ("ligado" if app.settings.tremor else "desligado")
 	volume_label.text = "Volume: %d%%" % app.settings.volume
 	mute_btn.text = "Som: " + ("mudo" if app.settings.mudo else "ligado")
+	art_btn.text = "Arte: " + ("ligada" if app.settings.arte else "desligada")
 
 
 func _on_mode(m: String) -> void:
@@ -132,6 +139,12 @@ func _on_speed(v: int) -> void:
 
 func _on_reach() -> void:
 	app.settings.show_reach = not app.settings.show_reach
+	app.save_settings()
+	refresh()
+
+
+func _on_art() -> void:
+	app.settings.arte = not app.settings.arte
 	app.save_settings()
 	refresh()
 

@@ -2181,8 +2181,8 @@
       "origem": "estilo_v3_tiles_mata (3 variações aprovadas na onda 0)",
       "tamanho": "256x256",
       "destino": "assets/tiles/mata/",
-      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1. [arte-runner 2026-12-07] Copia de origem (sem credito) para art/raw; aguarda aprovacao do Marco para ir ao destino.",
-      "status": "gerado",
+      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1. [arte-runner 2026-12-07] Copia de origem (sem credito) para art/raw; aguarda aprovacao do Marco para ir ao destino. [dev 2026-12-07] Aprovado: variacao mata v1 aprovada pelo Marco em 2026-12-06 (docs/DECISOES.md) e pedida no P-ARTE; copiado para assets/tiles/mata/mata_1_v3.png (reduzido a 512 px) por tools/prepare_art.gd.",
+      "status": "aprovado",
       "credito_estimado": 0,
       "arquivos": [
         "art/raw/tile_mata_v3/mata.png"
@@ -2219,8 +2219,8 @@
       "origem": "estilo_v3_tiles_rio (3 variações aprovadas na onda 0)",
       "tamanho": "256x256",
       "destino": "assets/tiles/rio/",
-      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1. [arte-runner 2026-12-07] Copia de origem (sem credito) para art/raw; aguarda aprovacao do Marco para ir ao destino.",
-      "status": "gerado",
+      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1. [arte-runner 2026-12-07] Copia de origem (sem credito) para art/raw; aguarda aprovacao do Marco para ir ao destino. [dev 2026-12-07] Aprovado: variacao rio v2 aprovada pelo Marco em 2026-12-06 (docs/DECISOES.md) e pedida no P-ARTE; copiado para assets/tiles/rio/rio_1_v3.png (reduzido a 512 px) por tools/prepare_art.gd.",
+      "status": "aprovado",
       "credito_estimado": 0,
       "arquivos": [
         "art/raw/tile_rio_v3/rio.png"
@@ -2257,8 +2257,8 @@
       "origem": "estilo_v3_tiles_pedra (3 variações aprovadas na onda 0)",
       "tamanho": "256x256",
       "destino": "assets/tiles/pedra/",
-      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1. [arte-runner 2026-12-07] Copia de origem (sem credito) para art/raw; aguarda aprovacao do Marco para ir ao destino.",
-      "status": "gerado",
+      "nota": "[diretor-arte 2026-12-05] Se a onda 0 aprovar menos de 3 variações, completar com image create (1,5 créditos) na preparação da onda 1. [arte-runner 2026-12-07] Copia de origem (sem credito) para art/raw; aguarda aprovacao do Marco para ir ao destino. [dev 2026-12-07] Aprovado: variacao pedra v2 aprovada pelo Marco em 2026-12-06 (docs/DECISOES.md) e pedida no P-ARTE; copiado para assets/tiles/pedra/pedra_1_v3.png (reduzido a 256 px) por tools/prepare_art.gd.",
+      "status": "aprovado",
       "credito_estimado": 0,
       "arquivos": [
         "art/raw/tile_pedra_v3/pedra.png"
@@ -2405,13 +2405,13 @@
       "origem": "estilo_v3_cenario_mata (variação aprovada na onda 0)",
       "tamanho": "1080x1920",
       "destino": "assets/backgrounds/mata/mata_manha_v3.png",
-      "status": "gerado",
+      "status": "aprovado",
       "credito_estimado": 0,
       "arquivos": [
         "art/raw/fundo_cap1_v3/estilo_v3_cenario.png"
       ],
       "credito_gasto": 0,
-      "nota": " [arte-runner 2026-12-07] Copia de origem (sem credito) para art/raw; aguarda aprovacao do Marco para ir ao destino."
+      "nota": " [arte-runner 2026-12-07] Copia de origem (sem credito) para art/raw; aguarda aprovacao do Marco para ir ao destino. [dev 2026-12-07] Aprovado: variacao cenario v3 aprovada pelo Marco em 2026-12-06 (docs/DECISOES.md) e pedida no P-ARTE; copiado para assets/backgrounds/mata/mata_manha_v3.png (sem recorte: nenhuma coluna lateral transparente) por tools/prepare_art.gd."
     },
     {
       "id": "fundo_cap2",
