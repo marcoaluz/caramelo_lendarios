@@ -1,5 +1,13 @@
 # Changelog
 
+## Curupira pago — compra falsa (2026-12-07)
+- Curupira sai do desbloqueio do Capítulo 1; nas fases que o têm, entra emprestado em Poder 1, e nenhuma fase exige pagamento
+- Comprar o Curupira o torna seu (coleção e evolução); a compra é falsa (`PurchaseProvider` e `FakePurchaseProvider` em `scripts/purchases/`), só em debug, sem dinheiro e sem rede
+- Preço de exibição R$ 4,90, a confirmar
+- Cuca só registrada como paga; ainda não existe no jogo
+- Gate com `GATE: OK`; revisor `APROVADO`
+- Pendências em docs/STATUS.md: tela Guardiões sem conferência visual, build de lançamento sem teste automático, e loja real para o Curupira ser comprado no jogo publicado
+
 ## P-ARTE — Integração da arte no Capítulo 0 (2026-12-07)
 - Arte no tabuleiro do Capítulo 0: personagens parados, pisos Mata/Rio/Pedra, fundo, moldura, sombra e efeitos parados
 - Tweens de golpe, derrota e vitória (só visual)

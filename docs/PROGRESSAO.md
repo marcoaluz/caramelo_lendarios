@@ -5,7 +5,8 @@ Especificação do meta-jogo. Fonte única da verdade para `scripts/progress/eco
 "jogador sem gastar" do validador. As regras do tabuleiro continuam na `docs/RULES.md`
 (§3.3 Poder, §7 Estrelas, §10 qualidade). Só o `designer-regras` edita este arquivo.
 **Fora do escopo:** loja, dinheiro real, rede/SDK de anúncios (o P25 só tem um ponto de
-entrada falso, §13), efeitos das estrelas de guardião.
+entrada falso, §13), compra real (o Curupira pago só tem um ponto de compra falso, §15),
+efeitos das estrelas de guardião.
 O Desafio do Dia (P18) está em `docs/DESAFIO.md`; aqui ficam só os campos dele no perfil (§9).
 
 Tudo aqui é **determinístico**: nenhuma função usa `randi`, `Time` ou estado global. Mesmo
@@ -28,6 +29,8 @@ perfil + mesmo resultado = mesmo perfil novo.
 | `HINTS_MAX` | 99 | teto do saldo de dicas; somar acima **satura** (§13) |
 | `HINT_PRICE` | 60 | moedas por 1 dica comprada (§13.3) |
 | `ADS_PER_DAY` | 3 | dicas por anúncio por data (§13.4) |
+| `PAID_GUARDIANS` | `["curupira"]` | guardiões pagos: só desbloqueiam por compra (§15) |
+| `PRICE_LABELS` | `{"curupira": "R$ 4,90"}` | preço **só de exibição**, nunca cobrado (§15.5; valor a confirmar pelo Marco) |
 
 ## 2. Nível → Poder (`power_for_level`)
 
@@ -92,21 +95,23 @@ fase é jogável com a mão inteira, desbloqueada ou não.
    | `chapter` | Capítulo | Desbloqueia |
    | --- | --- | --- |
    | 0 | Protótipo | `saci`, `iara` |
-   | 1 | A Mata | `curupira`, `batatao`, `boitata` |
+   | 1 | A Mata | `batatao`, `boitata` (o `curupira` saiu: é pago, §15) |
    | 2 | O Rio | `cobra`, `boto`, `galafuz` |
    | 3 | O Interior | `mula`, `lobisomem`, `mae_de_ouro` |
    | outro | — | `[]` |
 
    Vale ao **vencer (≥ 1★) a última fase** daquele capítulo no modo Progressão (como as fases
-   liberam em sequência, isso implica ter vencido todas). Caramelo + as 4 linhas = os 12.
-3. **Por fragmentos**: guardião bloqueado com `fragmentos ≥ 10` é desbloqueado na hora.
-   Fragmentos **não são gastos** (ficam para as estrelas de guardião no futuro) e continuam
-   acumulando depois do desbloqueio.
+   liberam em sequência, isso implica ter vencido todas). Caramelo + as 4 linhas +
+   `PAID_GUARDIANS` = os 12.
+3. **Por fragmentos**: guardião bloqueado **e não pago** com `fragmentos ≥ 10` é desbloqueado
+   na hora. Fragmentos **não são gastos** (ficam para as estrelas de guardião no futuro) e
+   continuam acumulando depois do desbloqueio. Guardião pago acumula fragmentos, mas eles
+   **nunca** o desbloqueiam (§15.2).
 4. Ordem ao aplicar uma vitória (seção 7): a lista `unlocked` traz **primeiro** os
    desbloqueados por fragmentos, **depois** os desbloqueados pelo capítulo. Dentro de cada
    grupo, a ordem é a da "ordem fixa" abaixo. Um guardião aparece uma vez só: se ele cumpre
    os dois na mesma vitória, entra no grupo dos fragmentos. Ex.: vencer c1-20 com a Cobra
-   chegando a 10 fragmentos → `["cobra", "curupira", "batatao", "boitata"]`.
+   chegando a 10 fragmentos → `["cobra", "batatao", "boitata"]`.
    **Ordem fixa dos guardiões** (`Economy.GUARDIAN_ORDER`, usada aqui, na tela "Guardiões" e
    no arquivo): `caramelo, saci, iara, curupira, batatao, boitata, cobra, boto, galafuz, mula,
    lobisomem, mae_de_ouro` (Caramelo e depois as linhas da tabela acima, em ordem).
@@ -137,7 +142,8 @@ modo Progressão; no Teste não é chamado). `next_id` = id da próxima fase do 
 2. `moedas += r.coins`; soma `r.fragments`; grava `estrelas[id] = r.best_stars` (só se ≥ 1)
    e `ouro[id] = r.best_gold` (só se ≥ 1).
 3. Se `win`: libera `next_id` (se não vazio e ainda não liberada).
-4. Desbloqueio por fragmentos, depois por capítulo (`win` e `chapter_done ≥ 0`).
+4. Desbloqueio por fragmentos (nunca de guardião pago, §15.2), depois por capítulo (`win` e
+   `chapter_done ≥ 0`).
 5. Dica de capítulo (P25, §13.2): se `win`, `chapter_done ≥ 0` e `level_result.best_stars == 0`
    (primeira vitória), `hints = min(hints + 1, 99)`; `got = ` quanto subiu (0 ou 1).
 6. Devolve `{"coins", "fragments", "unlocked": Array, "hints": got}` para a tela de resultado.
@@ -343,6 +349,8 @@ Fim do cap. 3: Caramelo Nv13 (Poder 2), 2.100 moedas ganhas + ouro. O ouro (5 po
 pode adiantar o Nv13 de c3-16 para c3-15; nunca muda o Poder (Nv20 custa 4.750). Todos os
 outros guardiões ficam em Poder 1 em todas as fases; logo `min_power = 1` em toda fase que
 tem outro guardião na mão. Se o número de fases mudar, a tabela é recalculada pela ferramenta.
+O jogador sem gastar **nunca compra** (§15.7): o Curupira fica emprestado em Poder 1 em todas as
+fases e não aparece em `unlocked`; a tabela acima e o `min_power` de cada fase não mudam.
 
 ## 11. Validador (`tools/validate_levels.gd`)
 
@@ -414,7 +422,9 @@ tem outro guardião na mão. Se o número de fases mudar, a tabela é recalculad
   - **No modo Teste** a tela abre só para consulta, com os mesmos dados do perfil. Abaixo de
     `Moedas: N` aparece a linha `Modo Teste: evoluir só na Progressão.` O botão de cada
     guardião fica **desativado**, com o mesmo texto que teria na Progressão (`Evoluir (C)`,
-    `Bloqueado` ou `Máximo`). Tocar não chama `evolve`, não gasta moedas e não salva nada.
+    `Bloqueado`, `Máximo`, `Comprar` ou `Emprestado`). Tocar não chama `evolve` nem a compra,
+    não gasta moedas e não salva nada.
+  - **Guardião pago não comprado** (Curupira): linha própria, §15.6.
 
 ## 13. Dicas (P25)
 
@@ -531,8 +541,114 @@ Só desenho, para o P25 não fechar portas. Nada disto entra em código, teste o
 
 ## 14. Fora do P17 (fica registrado)
 
-Loja, compra de moedas, efeitos das estrelas de guardião (1–5★), custo em fragmentos para
+Loja, compra de moedas, compra real de guardião (§15 só tem o ponto falso), efeitos das
+estrelas de guardião (1–5★), custo em fragmentos para
 subir estrela, recompensa de capítulo em moedas. (A recompensa diária saiu desta lista no
 P18: o Desafio do Dia dá 10 moedas por estrela, uma vez por data — `docs/DESAFIO.md` §5. As
 dicas saíram no P25: §13.) O formato do perfil já guarda `fragmentos` e `estrelas` por
 guardião para isso.
+
+## 15. Guardiões pagos (Curupira; Cuca só registrada) — Marco, 2026-12-07
+
+"Emprestado nas fases": quem não paga joga **toda** fase que tem o Curupira na mão; pagar deixa
+o guardião **seu** (evoluir e coleção). Nenhuma fase exige pagamento. A compra é **falsa**
+(§15.5): sem dinheiro, sem rede, só no debug. Nada aqui muda `scripts/rules*.gd` nem a RULES.
+
+### 15.1 Quais guardiões
+
+- `Economy.PAID_GUARDIANS = ["curupira"]`; `Economy.is_paid(gid) -> bool` (`gid in PAID_GUARDIANS`).
+- O Curupira continua na ordem fixa (§5.4), no mesmo lugar, e no perfil como os outros.
+- **Cuca**: também é paga, mas **não existe no jogo** (RULES: guardiã de temporada fora da v1).
+  Não entra em `PAID_GUARDIANS`, `GUARDIAN_ORDER`, `guardians.gd` nem no perfil até ter
+  habilidade (RULES), fases e arte. A arte, quando vier, é desenho **original do folclore**,
+  nunca o do Sítio do Picapau Amarelo. Preço: a definir quando ela existir.
+
+### 15.2 Como fica dono
+
+- **Só por compra** (§15.4). Não desbloqueia por capítulo (saiu da tabela §5.2) nem por
+  fragmentos (§5.3), mesmo com `fragmentos ≥ 10`.
+- Dono = `unlocked == true`, o mesmo campo dos outros guardiões. Não há campo novo.
+- Vencer c1-20 anuncia só `Batatão desbloqueado!` e `Boitatá desbloqueado!`. Nenhuma linha
+  sobre o Curupira no resultado.
+
+### 15.3 Emprestado (não comprado)
+
+- Na mão de qualquer fase: igual a todo bloqueado (§5): **Poder 1 sempre** (`power_dict` → 1),
+  com evolução ligada ou não.
+- **Rende fragmentos** como qualquer guardião (`rewards_for` não muda); eles acumulam e ficam
+  com ele depois da compra. Nunca desbloqueiam.
+- **Não evolui**: `evolve("curupira")` devolve `O Curupira ainda está bloqueado.` (§6 item 1,
+  sem texto novo); nível fica 1.
+- Modo Teste: igual hoje (Poder fixo 1–3 para todos, inclusive o Curupira não comprado).
+  Desafio do Dia: igual hoje (ignora desbloqueio, sempre Poder 1, DESAFIO). Futuro Modo
+  Infinito: mesmo empréstimo.
+
+### 15.4 Comprar (`Profile.buy_guardian(gid) -> String`)
+
+Pura, sem dinheiro: o provedor (§15.5) decide se "pagou"; esta função só registra. Texto vazio
+= deu certo. Checagens, nesta ordem, com estes textos exatos:
+
+1. `not Economy.is_paid(gid)` (inclui id desconhecido): `Este guardião não está à venda.`
+2. já `unlocked`: artigo maiúsculo + nome + ` já é seu.` (ou ` já é sua.` se `article == "a"`,
+   critério do §6). Ex.: `O Curupira já é seu.`
+3. senão: `unlocked = true`, devolve `""`. Nível, fragmentos, estrelas, moedas e todo o resto
+   **não mudam**.
+
+### 15.5 Provedor de compra (ponto de entrada falso, sem rede)
+
+Mesmo padrão do `AdProvider` (§13.4):
+
+- `PurchaseProvider` (`scripts/purchases/purchase_provider.gd`, `extends RefCounted`):
+  `is_available() -> bool` (base: `false`); `purchase(gid: String, on_done: Callable)` (base:
+  não faz nada). `on_done(bool)`: `true` = compra concluída.
+- `FakePurchaseProvider extends PurchaseProvider` (`fake_purchase_provider.gd`, mesma pasta):
+  `var debug := false`; `is_available()` = `debug`; `purchase` chama `on_done(true)` na hora
+  **só se** `debug`.
+- `main.purchase_provider: PurchaseProvider = FakePurchaseProvider.new()` (injetado, como
+  `ad_provider`). Ao abrir a tela Guardiões: `fake.debug = app.settings.debug and
+  OS.is_debug_build()`. Resultado: só funciona com **Debug ligado num build de debug**.
+- Sem rede, sem SDK, sem plugin, sem permissão Android nova, sem dinheiro; nenhum dado sai do
+  aparelho.
+- Preço de exibição: `Economy.PRICE_LABELS[gid]` (texto; proposta **`R$ 4,90`**, a confirmar).
+  Nunca é cobrado nem enviado a lugar nenhum.
+
+### 15.6 Tela "Guardiões"
+
+Linha do Curupira (as outras linhas não mudam, §12):
+
+| Situação | Linha de dados | Linha extra | Botão |
+| --- | --- | --- | --- |
+| comprado (`unlocked`) | `Nv N · Poder P · Fragmentos F` (§12) | — | `Evoluir (C)` ou `Máximo` (§12) |
+| não comprado, `is_available()` | `Nv N · Poder 1 · Fragmentos F` (**sem** `/10`) | `Emprestado nas fases · R$ 4,90 (compra de teste)` | `Comprar` (ativo só na Progressão) |
+| não comprado, sem provedor | `Nv N · Poder 1 · Fragmentos F` | `Emprestado nas fases` | `Emprestado` (desativado) |
+
+- Modo Teste: mesmos textos, botão sempre desativado; nada é chamado (§12).
+- Tocar `Comprar`: `purchase_provider.purchase(gid, on_done)`.
+  - `on_done(true)` → `buy_guardian(gid)`. Deu certo: salva o perfil (no `read_only`, só em
+    memória), mostra `O Curupira agora é seu! Já pode evoluir.` (feminino: `... agora é sua!
+    ...`) e redesenha (a linha vira a de comprado). Erro: mostra o texto do §15.4 como erro.
+  - `on_done(false)` → `Compra não concluída: nada mudou.`; nada muda.
+  - Sem tela de confirmação (compra falsa; a loja real terá a dela).
+- **Build de lançamento** (ou Debug desligado): sem preço, sem botão de compra, nenhuma menção
+  a dinheiro; o Curupira aparece `Emprestado` e continua jogável em todas as fases dele.
+
+### 15.7 Jogador sem gastar e validador
+
+- Fases com o Curupira na mão: c1-07, c1-08, c1-09, c1-16, c1-19, c2-19, c3-15 (e sandbox
+  `curupira_1`, `curupira_2`). Todas jogáveis com ele emprestado em Poder 1; toda fase tem
+  solução em Poder 1 com 3★ (RULES 7, 10.1, 10.2). **Nenhuma fase exige pagamento.**
+- `simulate_free_player` **nunca compra**. Única diferença: o Curupira não entra em `unlocked`
+  das linhas (antes entrava a partir de c2-01). `power["curupira"]` = 1 antes e depois (a
+  simulação nunca o evoluía), então `min_power`, `three_stars`, a tabela do §10, a checagem
+  10.6 e a saída de `godot.sh validate` ficam **iguais**.
+
+### 15.8 Perfil
+
+- **Sem mudança de formato**: `FORMAT_VERSION` continua 3 (a v4 continua reservada ao P26).
+  Comprado = `desbloqueado=true` em `[guardioes] curupira`.
+- Quem já tinha o Curupira desbloqueado (por c1-20 ou por fragmentos), evoluído ou não:
+  **continua dono**, com nível, fragmentos e estrelas, sem migração e sem aviso. O carregador
+  não força nada no Curupira (só o Caramelo é forçado).
+- Migração v0 → v1 (§9.3): o desbloqueio por capítulo usa a tabela nova; legado com o cap. 1
+  vencido **não** recebe o Curupira (o v0 não guardava guardiões; nada se perde).
+- Perfil novo: Curupira bloqueado (emprestado), como hoje.

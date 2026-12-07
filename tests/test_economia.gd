@@ -182,7 +182,7 @@ func test_desbloqueios_por_capitulo() -> void:
 	if E == null:
 		return
 	eq(E.unlocks_after(0), ["saci", "iara"], "Protótipo")
-	eq(E.unlocks_after(1), ["curupira", "batatao", "boitata"], "A Mata")
+	eq(E.unlocks_after(1), ["batatao", "boitata"], "A Mata (o Curupira é pago, PROGRESSAO §15)")
 	eq(E.unlocks_after(2), ["cobra", "boto", "galafuz"], "O Rio")
 	eq(E.unlocks_after(3), ["mula", "lobisomem", "mae_de_ouro"], "O Interior")
 	eq(E.unlocks_after(4), [], "capítulo inexistente")
@@ -197,11 +197,16 @@ func test_caramelo_mais_desbloqueios_sao_os_12_guardioes() -> void:
 	for c in 4:
 		var lista: Array = E.unlocks_after(c)
 		todos.append_array(lista)
+	var pagos: Variant = E.get("PAID_GUARDIANS")
+	if pagos is Array:
+		todos.append_array(pagos)
+	else:
+		ok(false, "falta Economy.PAID_GUARDIANS")
 	todos.sort()
 	var esperado: Array = Guardians.GUARDIANS.keys()
 	esperado.erase("et_varginha")  # guardião de temporada: fora dos desbloqueios (RULES 4.13.11)
 	esperado.sort()
-	eq(todos, esperado, "Caramelo + capítulos 0..3 = as 12 chaves de lançamento de GUARDIANS")
+	eq(todos, esperado, "Caramelo + capítulos 0..3 + pagos = as 12 chaves de lançamento de GUARDIANS")
 
 
 func test_desbloqueios_devolve_copia() -> void:

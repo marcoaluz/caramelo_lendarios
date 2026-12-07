@@ -27,6 +27,7 @@ var settings: Settings
 var settings_path := Settings.DEFAULT_PATH
 var today_override := ""    # DESAFIO §7: data fixa só para playtest e testes
 var ad_provider: AdProvider = FakeAdProvider.new()  # PROGRESSAO §13.4: injetado, sem rede
+var purchase_provider: PurchaseProvider = FakePurchaseProvider.new()  # PROGRESSAO §15.5: idem
 
 var current := ""           # nome da tela visível
 var screens := {}           # nome -> Control
@@ -185,7 +186,10 @@ func open_daily() -> void:
 
 
 func open_guardians() -> void:
-	guardians_screen.setup(profile, save, testing())
+	var fake := purchase_provider as FakePurchaseProvider
+	if fake != null:  # PROGRESSAO §15.5: compra falsa só com Debug num build de debug
+		fake.debug = settings.debug and OS.is_debug_build()
+	guardians_screen.setup(profile, save, purchase_provider, testing())
 	_show("guardians")
 
 
