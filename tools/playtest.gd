@@ -7,6 +7,8 @@ extends SceneTree
 ##   fases do jogo, em ordem, liberando pela Progressão) ou "all" (as 70 + o sandbox).
 ## "falha" posiciona errado de propósito para testar a tela de derrota.
 ## "sem_arte" (em qualquer posição) joga com o ajuste "Arte" desligado.
+## "lancamento" (em qualquer posição) joga a versão de lançamento (PROGRESSAO §18): "all" vira
+##   só as 50 fases dos caps. 0–2, sem sandbox.
 ## "tamanho LxA" (padrão 720x1280): a tela é desenhada num SubViewport desse tamanho em pixels,
 ##   com o mesmo esticamento do projeto (canvas_items + expand, base 720×1280). Ex.: 1080x2400.
 ## `daily <AAAA-MM-DD> <pasta> [tamanho LxA]`: abre o Desafio do Dia dessa data, joga a solução
@@ -16,7 +18,8 @@ extends SceneTree
 ## Joga no modo Progressão com perfil e ajustes isolados (apagados no começo e no fim): nunca
 ## toca em user://perfil.cfg nem user://ajustes.cfg. Fase avulsa, capítulo avulso e o sandbox
 ## ligam o debug (libera as fases); all-chapters/cap0 jogam só o que a Progressão libera.
-## No fim captura Início, Capítulos, Fases, Ajustes e Guardiões (tela_*.png, guardioes_*.png).
+## No fim captura Início, Capítulos, Fases, Ajustes, o cartão no jogo e Guardiões (tela_*.png,
+## guardioes_*.png).
 
 const Rules = preload("res://scripts/rules.gd")
 const UiDriver = preload("res://tools/ui_driver.gd")
@@ -51,6 +54,9 @@ func _run() -> void:
 		args.remove_at(k)
 	var sem_arte := args.has("sem_arte")
 	args.erase("sem_arte")
+	if args.has("lancamento"):  # antes de montar o main, que lê os capítulos no _ready
+		args.erase("lancamento")
+		LevelLoader.launch_override = 1
 	var alvo: String = args[0] if args.size() > 0 else "p01"
 	_clean()
 	_mount(px)
@@ -69,7 +75,7 @@ func _run() -> void:
 	if alvo == "infinito":
 		DirAccess.make_dir_recursive_absolute(out)
 		var erros := await _play_infinite(out)
-		print("PLAYTEST INFINITO: %d fases, %d falhas (%dx%d)" % [INFINITE_PHASES.size(), erros, px.x, px.y])
+		print("PLAYTEST INFINITO: %d fases, %d falhas (%dx%d)" % [_infinite_phases().size(), erros, px.x, px.y])
 		_finish(0 if erros == 0 else 1)
 		return
 	var tag: String = args[2] if args.size() > 2 else ""
@@ -130,7 +136,7 @@ func _mount(px: Vector2i) -> void:
 func _targets(alvo: String) -> Array:
 	var n_game: int = main.game_count
 	if alvo == "all":
-		return range(main.levels.size())
+		return range(n_game if LevelLoader.is_launch() else main.levels.size())
 	if alvo == "all-chapters":
 		return range(n_game)
 	if alvo.begins_with("cap") and alvo.substr(3).is_valid_int():
@@ -225,11 +231,16 @@ func _play_infinite(out: String) -> int:
 	await _frames(10)
 	await _shot(out + "/infinito_inicio.png")
 	var falhas := 0
-	for n in INFINITE_PHASES:
+	for n in _infinite_phases():
 		if not await _play_infinite_level(n, out):
 			falhas += 1
 			print("FALHOU playtest do Infinito, fase %d" % n)
 	return falhas
+
+
+## As fases de INFINITE_PHASES que existem neste build (INFINITO §9).
+func _infinite_phases() -> Array:
+	return INFINITE_PHASES.filter(func(n): return n <= Infinite.total())
 
 
 ## Entra pelo botão da Início, joga o meta.example e volta. O perfil é levado até a fase n
@@ -288,13 +299,19 @@ func _screen_shots(out: String) -> void:
 		await _shot(out + "/tela_dica.png")
 		print("Dica: ", game.msg_label.text)
 		main.go_back()
+	await _card_shot(out)
 	main.open_guardians()
 	await _frames(10)
 	await _shot(out + "/guardioes_1.png")
+	var scroll: ScrollContainer = main.guardians_screen.list_box.get_parent()
+	scroll.scroll_vertical = int(main.guardians_screen.list_box.size.y)
+	await _frames(10)
+	await _shot(out + "/guardioes_1_fim.png")
+	scroll.scroll_vertical = 0
 	for i in 3:
 		main.guardians_screen.evolve("caramelo")
 	var blocked := ""
-	for gid in main.Econ.GUARDIAN_ORDER:
+	for gid in main.Econ.visible_guardians():
 		if not bool(main.profile.guardians[gid]["unlocked"]):
 			blocked = gid
 			break
@@ -310,6 +327,31 @@ func _screen_shots(out: String) -> void:
 	await _shot(out + "/guardioes_3_teste.png")
 	main.go_back()
 	main.set_mode("progressao")
+
+
+## CARTOES §4: fase com a maior mão do último capítulo, com o cartão mais longo selecionado.
+func _card_shot(out: String) -> void:
+	var r: Array = main.chapter_range(main.game_chapter_count() - 1)
+	var best: int = r[0]
+	for i in range(r[0], r[1]):
+		if main.levels[i]["hand"].size() > main.levels[best]["hand"].size():
+			best = i
+	var debug: bool = main.settings.debug
+	main.settings.debug = true
+	main.play_level(best)
+	var longest := ""
+	var text := ""
+	for gid in game.level["hand"]:
+		game.select(gid)
+		if game.card_label.text.length() > text.length():
+			longest = gid
+			text = game.card_label.text
+	game.select(longest)
+	await _frames(10)
+	await _shot(out + "/tela_cartao.png")
+	print("Cartão: ", game.card_label.text)
+	main.go_back()
+	main.settings.debug = debug
 
 
 func _clean() -> void:

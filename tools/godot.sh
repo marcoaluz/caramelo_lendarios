@@ -38,8 +38,10 @@ case "$cmd" in
   import)   headless --import ;;
   test)     headless --script res://tools/run_tests.gd -- "$@" ;;
   validate) # fases dos capítulos e, depois, o bloco do Modo Infinito (P26, INFINITO §5.3)
+            # e o Desafio do Dia do lançamento (P28, DESAFIO §8)
             headless --script res://tools/validate_levels.gd -- "$@"; vc=$?
             headless --script res://tools/generate_infinite.gd -- --check || vc=1
+            headless --script res://tools/generate_daily.gd -- --check --lancamento || vc=1
             exit $vc ;;
   margin)   headless --script res://tools/margin_report.gd -- "$@" ;;
   check)    headless --script res://tools/check_level.gd -- "$@" ;;

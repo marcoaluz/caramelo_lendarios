@@ -17,6 +17,8 @@ const SIZE := 6
 const REQUIRED := ["id", "chapter", "name", "hint", "map", "enemies", "hand", "par"]
 const PERIODS := ["dia", "noite"]
 const DEFAULT_MARGIN_CAP := 25
+const MIN_STARS_PATH := "res://data/capitulos.json"  # PROGRESSAO §17.1
+const LAUNCH_CHAPTERS := 3  # PROGRESSAO §18.2: o lançamento não tem O Interior (índice 3)
 ## Capítulos do jogo normal, em ordem (sandbox fica de fora). Lista única: jogo, teste e playtest usam esta.
 ## O cap0 vem primeiro: o progresso salvo é um índice (fases 0-9).
 const GAME_CHAPTERS := [
@@ -26,8 +28,45 @@ const GAME_CHAPTERS := [
 	{"dir": "res://data/levels/cap3_interior", "name": "O Interior", "win": "O interior está a salvo!"},
 ]
 
+static var launch_override := -1  # só testes e playtest: -1 = ler o projeto, 0/1 = forçar
 static var _block_file := ""
 static var _block_levels: Array = []
+
+
+## PROGRESSAO §18.1: único lugar que lê a opção do projeto e a feature tag do lançamento.
+static func is_launch() -> bool:
+	if launch_override >= 0:
+		return launch_override == 1
+	return bool(ProjectSettings.get_setting("caramelo/launch_chapters", false)) or OS.has_feature("lancamento")
+
+
+## Capítulos deste build, na ordem de GAME_CHAPTERS (PROGRESSAO §18.2).
+static func game_chapters() -> Array:
+	return GAME_CHAPTERS.slice(0, LAUNCH_CHAPTERS) if is_launch() else GAME_CHAPTERS
+
+
+## PROGRESSAO §17.1: estrelas mínimas por capítulo (índice = book; o primeiro é sempre 0).
+## Leniente: qualquer problema no arquivo vale 0 (o jogo nunca trava por ele).
+static func load_min_stars(chapter_list: Array, path := MIN_STARS_PATH) -> Array:
+	var out: Array = []
+	out.resize(chapter_list.size())
+	out.fill(0)
+	var json := JSON.new()  # parse sem imprimir erro, ao contrário de parse_string
+	if not FileAccess.file_exists(path) or json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return out
+	if not json.data is Dictionary:
+		return out
+	var data: Dictionary = json.data
+	var format: Variant = data.get("format")
+	if not _is_number(format) or float(format) != 1.0 or not data.get("min_stars") is Dictionary:
+		return out
+	var mins: Dictionary = data["min_stars"]
+	for b in range(1, chapter_list.size()):
+		var chapter: Dictionary = chapter_list[b]
+		var v: Variant = mins.get(str(chapter["dir"]).get_file(), 0)
+		if _is_int(v) and v >= 0:
+			out[b] = int(v)
+	return out
 
 
 ## Lê e valida uma fase. `path` pode ser caminho (res://..., user://... ou relativo) ou id (`p05`).
@@ -48,6 +87,7 @@ static func load_file(path: String) -> Dictionary:
 
 
 ## Desafio do Dia (P18): a fase da data "AAAA-MM-DD", lida de `<root>/<AAAA>.json`
+## (no lançamento, `<AAAA>_lancamento.json`, DESAFIO §8)
 ## (formato no cabeçalho de tools/generate_daily.gd: {"format": 1, "year", "epoch",
 ## "levels": [...]} com uma fase por dia, ordenadas por "date"). Procura a entrada com
 ## "date" == date_str, valida o esquema (RULES 9) e normaliza como load_file; "path" fica
@@ -57,7 +97,8 @@ static func load_file(path: String) -> Dictionary:
 static func load_daily(date_str: String, root := DAILY_ROOT) -> Dictionary:
 	if not DailyCalendar.is_valid(date_str):
 		return {"error": "Data inválida '%s' (use AAAA-MM-DD)." % date_str, "path": root}
-	var file: String = root.path_join(date_str.substr(0, 4) + ".json")
+	var suffix := "_lancamento" if is_launch() else ""
+	var file: String = root.path_join(date_str.substr(0, 4) + suffix + ".json")
 	if not FileAccess.file_exists(file):
 		return {"error": "%s: arquivo do Desafio do Dia não existe." % file, "path": file}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
@@ -158,12 +199,13 @@ static func valid_only(levels: Array) -> Array:
 	return out
 
 
-## Fases válidas do jogo, na ordem de GAME_CHAPTERS. Cada fase ganha "book" (índice em
+## Fases válidas do jogo, na ordem de game_chapters(). Cada fase ganha "book" (índice em
 ## GAME_CHAPTERS) e "number" (posição 1-based dentro do capítulo).
 static func load_game() -> Array:
 	var out: Array = []
-	for b in GAME_CHAPTERS.size():
-		var ch: Dictionary = GAME_CHAPTERS[b]
+	var list := game_chapters()
+	for b in list.size():
+		var ch: Dictionary = list[b]
 		var n := 0
 		for lv in valid_only(load_chapter(ch["dir"])):
 			n += 1

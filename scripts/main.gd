@@ -20,6 +20,7 @@ const INFINITE_UNAVAILABLE := "Modo Infinito indisponível. Atualize o jogo."
 var levels: Array = []      # fases do jogo (cap0..cap3) e, no fim, o sandbox
 var game_count := 0         # fases do jogo em `levels`
 var ranges: Array = []      # [início, fim) de cada capítulo em `levels`; o último é o sandbox
+var min_stars: Array = []   # PROGRESSAO §17: estrelas mínimas por capítulo (índice = book)
 ## Perfil (PROGRESSAO §9) e ajustes. O playtest e os testes trocam os caminhos antes de entrar na árvore.
 var profile: Profile
 var profile_path := Profile.DEFAULT_PATH
@@ -42,10 +43,13 @@ var settings_screen: Control
 
 func _ready() -> void:
 	_load_levels()
+	min_stars = LevelLoader.load_min_stars(LevelLoader.game_chapters())
 	_build_theme()
 	settings = Settings.load_from(settings_path)
 	apply_audio()
 	var startup_msg := _load_profile()
+	if not open_due_chapters().is_empty():  # PROGRESSAO §17.3: também ao carregar
+		save()
 	_build_screens()
 	open_home()
 	home.set_msg(startup_msg)
@@ -68,7 +72,7 @@ func _load_levels() -> void:
 	game_count = levels.size()
 	ranges = []
 	var start := 0
-	for b in LevelLoader.GAME_CHAPTERS.size():
+	for b in game_chapter_count():
 		var end := start
 		while end < game_count and int(levels[end]["book"]) == b:
 			end += 1
@@ -77,14 +81,14 @@ func _load_levels() -> void:
 	var n := 0
 	for lv in LevelLoader.valid_only(LevelLoader.load_chapter(SANDBOX_DIR)):
 		n += 1
-		lv["book"] = LevelLoader.GAME_CHAPTERS.size()
+		lv["book"] = game_chapter_count()
 		lv["number"] = n
 		levels.append(lv)
 	ranges.append([game_count, levels.size()])
 
 
 func game_chapter_count() -> int:
-	return LevelLoader.GAME_CHAPTERS.size()
+	return LevelLoader.game_chapters().size()
 
 
 ## Capítulos visíveis: os do jogo e, no debug, o sandbox.
@@ -94,7 +98,7 @@ func chapter_count() -> int:
 
 func chapter_info(book: int) -> Dictionary:
 	if book < game_chapter_count():
-		var info: Dictionary = LevelLoader.GAME_CHAPTERS[book]
+		var info: Dictionary = LevelLoader.game_chapters()[book]
 		return info
 	return SANDBOX_INFO
 
@@ -111,6 +115,29 @@ func chapter_last_ids() -> Array:
 		var r: Array = ranges[b]
 		out.append(str(levels[int(r[1]) - 1]["id"]) if int(r[1]) > int(r[0]) else "")
 	return out
+
+
+## Ids das fases do capítulo do jogo `book`, em ordem.
+func chapter_ids(book: int) -> Array:
+	var r: Array = ranges[book]
+	return levels.slice(int(r[0]), int(r[1])).map(func(lv): return str(lv["id"]))
+
+
+## PROGRESSAO §17: estrelas somadas no capítulo anterior a `book` e quantas ele pede.
+func chapter_key(book: int) -> Dictionary:
+	var prev := chapter_ids(book - 1)
+	return {
+		"have": Econ.chapter_stars(profile.stars, prev),
+		"need": clampi(int(min_stars[book]), 0, 3 * prev.size()),
+	}
+
+
+## PROGRESSAO §17.3: libera os capítulos devidos no perfil (quem salva é o chamador).
+func open_due_chapters() -> Array:
+	var ids: Array = []
+	for b in game_chapter_count():
+		ids.append(chapter_ids(b))
+	return profile.open_chapters(ids, min_stars)
 
 
 func is_sandbox(i: int) -> bool:

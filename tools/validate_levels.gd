@@ -15,6 +15,7 @@ var _solved := {}                 # path -> {"r1", "recommended", "boost"} da va
 
 
 func _init() -> void:
+	LevelLoader.launch_override = 0  # o validador confere tudo em qualquer build (PROGRESSAO §18.3)
 	var write_meta := OS.get_cmdline_user_args().has("--write-meta")
 	var ok := true
 	var n := 0
@@ -28,9 +29,40 @@ func _init() -> void:
 			ok = false
 	if not _check_free_player():
 		ok = false
+	var key_error := _min_stars_error()
+	if key_error != "":
+		print("%s: %s" % [LevelLoader.MIN_STARS_PATH.trim_prefix("res://"), key_error])
+		ok = false
 	print("%d fases." % n)
 	print("RESULTADO: ", "TODAS OK" if ok else "HA PROBLEMAS")
 	quit(0 if ok else 1)
+
+
+## PROGRESSAO §17.1: "" se data/capitulos.json está certo; o jogo é leniente, o validador não.
+func _min_stars_error() -> String:
+	if not FileAccess.file_exists(LevelLoader.MIN_STARS_PATH):
+		return "arquivo não existe"
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LevelLoader.MIN_STARS_PATH))
+	if not parsed is Dictionary:
+		return "JSON inválido (esperava um objeto)"
+	var data: Dictionary = _ints(parsed)
+	if not data.get("format") is int or int(data["format"]) != 1:
+		return "'format' precisa ser 1"
+	if not data.get("min_stars") is Dictionary:
+		return "'min_stars' precisa ser um objeto"
+	var tops := {}  # pasta do capítulo que abre -> 3 x nº de fases do anterior
+	var list := LevelLoader.GAME_CHAPTERS
+	for b in range(1, list.size()):
+		var prev := LevelLoader.valid_only(LevelLoader.load_chapter(list[b - 1]["dir"]))
+		tops[str(list[b]["dir"]).get_file()] = 3 * prev.size()
+	var mins: Dictionary = data["min_stars"]
+	for key in mins:
+		if not tops.has(key):
+			return "chave desconhecida '%s'" % key
+		var v: Variant = mins[key]
+		if not v is int or int(v) < 0 or int(v) > int(tops[key]):
+			return "'%s' precisa ser inteiro de 0 a %d (veio %s)" % [key, tops[key], str(v)]
+	return ""
 
 
 func _total(r: Dictionary) -> int:

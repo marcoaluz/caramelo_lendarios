@@ -27,6 +27,9 @@ const GUARDIAN_ORDER := [
 	"cobra", "boto", "galafuz", "mula", "lobisomem", "mae_de_ouro",
 ]
 
+## PROGRESSAO §18.2: não existem na versão de lançamento.
+const LAUNCH_HIDDEN := ["mula", "lobisomem", "mae_de_ouro"]
+
 ## PROGRESSAO §15.1: só ficam do jogador por compra. Preço só de exibição, nunca cobrado.
 const PAID_GUARDIANS := ["curupira"]
 const PRICE_LABELS := {"curupira": "R$ 4,90"}
@@ -41,6 +44,28 @@ const CHAPTER_UNLOCKS := [
 
 const TAG_NO_THREE_STARS := "SEM 3 ESTRELAS NO PODER 1"
 const TAG_POWER_ABOVE := "PODER ACIMA DE QUEM NAO GASTA (recomendado %d, sem gastar %d)"
+
+
+## Guardiões deste build, na ordem fixa (PROGRESSAO §18.2).
+static func visible_guardians() -> Array:
+	if not LevelLoader.is_launch():
+		return GUARDIAN_ORDER
+	return GUARDIAN_ORDER.filter(func(gid): return not LAUNCH_HIDDEN.has(gid))
+
+
+## PROGRESSAO §17.3: estrelas somadas nas fases `ids` (cada uma de 0 a 3).
+static func chapter_stars(stars: Dictionary, ids: Array) -> int:
+	var total := 0
+	for id in ids:
+		total += clampi(int(stars.get(id, 0)), 0, 3)
+	return total
+
+
+## PROGRESSAO §17.2: última fase do capítulo anterior vencida e soma de estrelas suficiente.
+static func chapter_key_ok(stars: Dictionary, prev_ids: Array, min_stars: int) -> bool:
+	if prev_ids.is_empty() or int(stars.get(prev_ids.back(), 0)) < 1:
+		return false
+	return chapter_stars(stars, prev_ids) >= clampi(min_stars, 0, 3 * prev_ids.size())
 
 
 static func is_paid(gid: String) -> bool:
@@ -188,7 +213,8 @@ static func hand_power(guardians: Dictionary, hand: Array) -> Dictionary:
 ## e devolve os novos na ordem do anúncio. chapter_done < 0 = sem capítulo.
 static func apply_unlocks(guardians: Dictionary, chapter_done: int) -> Array:
 	var out: Array = []
-	for gid in GUARDIAN_ORDER:
+	var visible := visible_guardians()  # §18.2: escondido nunca desbloqueia
+	for gid in visible:
 		var gd: Dictionary = guardians.get(gid, {})
 		if is_paid(gid):  # PROGRESSAO §15.2: fragmentos nunca desbloqueiam o pago
 			continue
@@ -196,7 +222,7 @@ static func apply_unlocks(guardians: Dictionary, chapter_done: int) -> Array:
 			gd["unlocked"] = true
 			out.append(gid)
 	var by_chapter: Array = unlocks_after(chapter_done)
-	for gid in GUARDIAN_ORDER:
+	for gid in visible:
 		if not by_chapter.has(gid):
 			continue
 		var gd: Dictionary = guardians.get(gid, {})

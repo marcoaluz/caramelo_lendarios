@@ -81,6 +81,7 @@ Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 Origem: `docs/Caramelo e os Lendários — Plano de Melhorias e Estratégia.md`. Detalhes e convenções da fase em `docs/PROMPTS.md` (Fase G).
 **Pré-condição de escopo:** P24, P25 e P29 só rodam depois que o Marco liberar som, monetização sem rede e arte na interface (linha em `docs/DECISOES.md` + escopo do `CLAUDE.md`). Sem isso, marcar `[!]` e seguir.
 Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-arte`) só contam como cumpridas quando o Marco anotar aqui.
+- Kit de interface (ui_*, icone_*, logo_titulo_v3, fundo_menu) aprovado pelo Marco em 2026-12-07 via /gerar-arte aprovar
 
 - [x] P23 — Ritmo casual (arrastar para posicionar, prévia do primeiro golpe, tremor em outros acertos) · depende: P22 — concluído 2026-12-06
 - [x] P24 — Espetáculo e som (invasor voa para fora, gerenciador de áudio, volume e mudo) · depende: P23 · pré-condição: escopo de som — concluído 2026-12-06 · pendências: Marco ainda não ouviu uma cadeia nem aprovou os 12 sons (manifesto: gerado); rotação do voo sem teste nem captura
@@ -93,7 +94,9 @@ Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-art
     - Pendências (observações do revisor, não bloqueiam): (1) o teste da âncora confere só a leitura fraca (o `--check` cobre a estrita); (2) `validate` com filtro também roda o `--check` do Infinito; (3) custo do contador `_tick` no solve não medido (falta bench).
     - Uso de modelos: designer-regras Opus; solver-engineer Opus (geração) e Sonnet (correção da âncora, desceu); test-writer Sonnet; dev-gdscript Sonnet; revisor Opus; doc-keeper Haiku.
 - [ ] P27 — Telemetria local (exportar em texto, sem rede e sem dado pessoal) · depende: P25
-- [ ] P28 — Clareza (cartão de uma frase, estrelas como chave com padrão 0, opção `launch_chapters`) · depende: P23, P26
+- [x] P28 — Clareza (cartão de uma frase, estrelas como chave com padrão 0, opção `launch_chapters`) · depende: P23, P26 — concluído 2026-12-07 · pendências: (1) `tools/make_hints.gd` não força `launch_override = 0`; (2) caminhos de erro de `data/capitulos.json` no `validate` sem teste; (3) sem teste de perfil com `inf_best > 200` no lançamento; (4) `tests/test_infinito.gd` ainda inclui `*_lancamento.json` no sem-repetição
+  - **P28 — fechamento (2026-12-07):** cartão de uma frase para os 13 guardiões; chave de estrelas por capítulo em `data/capitulos.json` (padrão 0 = como antes); opção de lançamento `caramelo/launch_chapters` (sem capítulo 3, 9 guardiões, Desafio próprio em `data/daily/2027_lancamento.json`, Infinito com 200 fases); comando `daily --check --lancamento`. Gate: 772 testes, `GATE: OK`. Playtest `all` com a opção desligada: 92 fases, 0 falhas; ligada: 50 fases, 0 falhas. Revisor `APROVADO`.
+    - Uso de modelos: designer-regras Opus; solver-engineer Sonnet (desceu); test-writer Sonnet; dev-gdscript Sonnet; revisor Opus; doc-keeper Haiku.
 - [ ] P29 — Integração da arte e do som na interface (tela inicial v3, kit `ui_*`/`icone_*`, fallback) · depende: P24, P28, kit de interface aprovado (fora da fila) · pré-condição: escopo de arte
 - [ ] P30 — Conta de verdade (só design, sem código) · depende: P25, P27
 - [ ] P31 — Rebalancear o Capítulo 1 (c1-01 a c1-15 com mão de 1 ou 2) · depende: P27, teste com pessoas (fora da fila)

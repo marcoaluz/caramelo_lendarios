@@ -7,6 +7,7 @@ signal closed
 
 const Econ = preload("res://scripts/progress/economy.gd")
 const Guardians = preload("res://scripts/data/guardians.gd")
+const Cards = preload("res://scripts/ui/cards.gd")
 
 var profile: Profile
 var save: Callable
@@ -94,7 +95,7 @@ func refresh() -> void:
 	coins_label.text = "Moedas: %d" % profile.coins
 	for c in list_box.get_children():
 		c.queue_free()
-	for gid in Econ.GUARDIAN_ORDER:
+	for gid in Econ.visible_guardians():
 		list_box.add_child(_row(gid))
 
 
@@ -127,6 +128,9 @@ func _row(gid: String) -> Control:
 	name_label.text = data["name"]
 	name_label.add_theme_font_size_override("font_size", 26)
 	info.add_child(name_label)
+	var card := Cards.text_of(gid)
+	if card != "":
+		info.add_child(_info_label(card))
 	var lent := Econ.is_paid(gid) and not unlocked  # PROGRESSAO §15.3
 	info.add_child(_info_label(_stats_text(gid)))
 	if lent:

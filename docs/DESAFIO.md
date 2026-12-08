@@ -199,3 +199,23 @@ de 2027-01-01 (`n` 1, sexta) a 2027-03-31 (`n` 90).
   mensagem `Resultado copiado!`.
 - Perfil `read_only`: joga e mostra normalmente; a tentativa fica só na memória (bloqueia
   nova tentativa na mesma sessão); `save_to` já recusa.
+
+## 8. Versão de lançamento (P28, PROGRESSAO §18)
+
+- `LevelLoader.load_daily(date_str)` com `LevelLoader.is_launch()` lê
+  `data/daily/<AAAA>_lancamento.json` no lugar de `<AAAA>.json`. Erros e textos iguais (§2).
+  Fora do lançamento nada muda e nada lê `*_lancamento.json`.
+- **Arquivo** `2027_lancamento.json`: mesmo formato e mesmos dias do `2027.json` (2027-01-01 a
+  2027-03-31, `n` 1–90, `id` `d<data>`), mesmas `TIERS` (par, nº de invasores, dificuldade),
+  mesmos filtros (1 a 3 soluções em Poder 1, RULES 10.1–10.4, 30 dias sem repetir **dentro do
+  próprio arquivo**). Só muda o sorteio:
+  1. mão de 3 entre **os 9**: `batatao, boitata, boto, caramelo, cobra, curupira, galafuz,
+     iara, saci` (ordem alfabética fixa; Curupira entra, emprestado como todos, §2);
+  2. tipos de invasor das tiers de sex–dom = `ALL_ENEMIES` **sem `influencer`**;
+  3. período sempre `"dia"` (sem Lobisomem o sorteio do período não acontece, como hoje);
+  4. semente da tentativa `_fnv("daily_lancamento:%d:%d" % [day_seed, t])` (fluxo próprio).
+- Gerador: `generate_daily.gd` com uma opção `--lancamento` (nome sugerido) e o `--check`
+  correspondente, que confere também: mão ⊂ os 9, nenhum `influencer`, `period == "dia"`.
+  O `validate` cobre o arquivo do lançamento com essas checagens.
+- Compartilhamento, emoji, sequência, uma tentativa por dia e moedas: iguais. O `daily` do
+  perfil usa as mesmas chaves de data nos dois builds (trocar de build não apaga histórico).

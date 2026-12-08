@@ -121,7 +121,12 @@ bash tools/godot.sh hints
 
 # Gerar as 300 fases do Modo Infinito (data/infinite/bloco_1.json; ~17 min); `infinite --check` confere
 bash tools/godot.sh infinite
+
+# Conferir o Desafio do Dia da opção de lançamento (data/daily/2027_lancamento.json)
+bash tools/godot.sh daily --check --lancamento
 ```
+
+Opção de lançamento: a chave `caramelo/launch_chapters` (em `project.godot`) tira o capítulo 3, deixa 9 guardiões, usa o Desafio próprio e o Infinito com 200 fases.
 
 As ferramentas aceitam o id da fase (ex.: `9`) ou o caminho do arquivo JSON (ex.: `res://data/levels/cap0_prototipo/p09.json`).
 
