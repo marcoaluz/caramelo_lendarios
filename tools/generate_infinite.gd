@@ -28,8 +28,8 @@ extends "res://tools/generate_daily.gd"
 ##   4. invasores, um a um: índice na lista do conteúdo (alfabética) filtrada (§3 regras 5-6);
 ##   5. período: randi_range(0, 1) só se o Lobisomem está na mão;
 ##   6. mapa e posições: _random_level(rng, spec, true).
-## Entrada = semente + n + fases da campanha (LevelLoader.load_game) + data/daily/*.json (só para
-## "sem repetição"). Listas de sorteio são constantes; nada itera Dictionary para sortear; nenhuma
+## Entrada = semente + n + fases da campanha (LevelLoader.load_game) + data/daily/*.json, menos os
+## *_lancamento.json de outro build (§9; só para "sem repetição"). Listas de sorteio são constantes; nada itera Dictionary para sortear; nenhuma
 ## decisão lê o relógio (o tempo só é medido e impresso). A fase k só depende das fases 1..k-1,
 ## então rodar com n = 10 dá as mesmas 10 primeiras de n = 300. O arquivo não tem tempo nenhum.
 ##
@@ -48,6 +48,8 @@ extends "res://tools/generate_daily.gd"
 ## E, fora de _evaluate: esquema (LevelLoader.validate), mão com casa para todos
 ## (_all_placeable), sem repetição (_key_hash antes e depois do aperto) contra o bloco, a campanha
 ## e o Desafio do Dia.
+## No --check, as fases 1..LAUNCH_TOTAL também precisam servir ao build de lançamento (§9): só os
+## 9 guardiões, sem influencer, período dia.
 ##
 ## ---------------------------------------------------------------- WORK_CAP (§4.5)
 ## Calibrado com `infinite --calibrate` (registro em docs/DECISOES.md): pior razão ms/trabalho
@@ -59,6 +61,7 @@ const LevelLoaderScript = preload("res://scripts/level_loader.gd")
 ## INFINITO §1 (espelho das constantes de `Infinite`; o gerador não depende do script do jogo).
 const INF_SEED := 1
 const TOTAL := 300
+const LAUNCH_TOTAL := 200  # §9: o lançamento joga as fases 1..200 deste mesmo bloco
 const BAND_SIZE := 25
 const MAX_SOLS := 3
 const MARGIN_CAP := 25
@@ -106,6 +109,7 @@ var _quick := false
 
 
 func _initialize() -> void:
+	LevelLoader.launch_override = 0  # o bloco é o mesmo nos dois builds: campanha inteira (§9)
 	var args: Array = Array(OS.get_cmdline_user_args())
 	if args.has("--verbose"):
 		_verbose = true
@@ -365,13 +369,14 @@ func _example_of(lv: Dictionary) -> Array:
 	return out
 
 
-## Hashes de mapa+mão da campanha (LevelLoader.load_game) e de todo data/daily/*.json.
+## Hashes de mapa+mão da campanha (LevelLoader.load_game) e dos data/daily/*.json, sem os
+## *_lancamento.json (§4.4.6: arquivos de outro build; o bloco normal não muda por causa deles).
 func _known_hashes() -> Dictionary:
 	var seen := {}
 	for lv in LevelLoader.load_game():
 		seen[_key_hash(lv)] = String(lv["id"])
 	for f in DirAccess.get_files_at(DAILY_DIR):
-		if not f.ends_with(".json"):
+		if not f.ends_with(".json") or f.get_basename().ends_with(LAUNCH_SUFFIX):
 			continue
 		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(DAILY_DIR.path_join(f)))
 		if not v is Dictionary or not (v as Dictionary).get("levels") is Array:
@@ -615,6 +620,8 @@ func _check_one(raw: Dictionary, n: int, s: int, seen: Dictionary, worst: Dictio
 		tags.append("NOITE SEM LOBISOMEM")
 	if hand.has("et_varginha"):
 		tags.append("ET")
+	if n <= LAUNCH_TOTAL:
+		tags.append_array(_launch_problems(lv))
 	var h := _key_hash(lv)
 	var meta: Dictionary = lv["meta"]
 	if String(meta.get("hash", "")) != "%08x" % h:

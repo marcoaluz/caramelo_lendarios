@@ -1,5 +1,12 @@
 # Changelog
 
+## P28 — Clareza (2026-12-07)
+- Cartão de uma frase para os 13 guardiões (`scripts/ui/cards.gd`, `docs/CARTOES.md`)
+- Chave de estrelas por capítulo em `data/capitulos.json`; padrão 0 mantém o comportamento anterior
+- Opção de lançamento `caramelo/launch_chapters`: sem capítulo 3, 9 guardiões, Desafio próprio em `data/daily/2027_lancamento.json` e Infinito com 200 fases; comando `daily --check --lancamento`
+- Gate com 772 testes e `GATE: OK`; playtest `all` com a opção desligada (92 fases) e ligada (50 fases), 0 falhas
+- Revisor `APROVADO`; pendências em docs/STATUS.md
+
 ## P26 — Modo Infinito (2026-12-07)
 - 300 fases por semente em `data/infinite/bloco_1.json`, geradas por `tools/generate_infinite.gd` (`bash tools/godot.sh infinite`), com solução conferida e âncora da regra 4 do INFINITO §3
 - Perfil v4 com migração; botão "Modo Infinito" abre ao vencer o Capítulo 1 (101+ pede o 2, 201+ pede o 3)

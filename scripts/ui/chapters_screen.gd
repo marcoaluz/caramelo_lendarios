@@ -47,7 +47,16 @@ func refresh() -> void:
 		if open:
 			b.text = "%s\n%d/%d fases · %d/%d ★" % [head, done, total, stars, total * 3]
 		else:
-			b.text = "%s\nbloqueado" % head
+			b.text = "%s\n%s" % [head, _locked_line(book)]
 			b.disabled = true
 		list_box.add_child(b)
 		buttons.append(b)
+
+
+## PROGRESSAO §17.4: diz quantas estrelas faltam; sem mínimo (ou já atingido), "bloqueado".
+func _locked_line(book: int) -> String:
+	if book > 0 and book < app.game_chapter_count():
+		var key: Dictionary = app.chapter_key(book)
+		if int(key["need"]) > 0 and int(key["have"]) < int(key["need"]):
+			return "★ %d/%d para abrir" % [int(key["have"]), int(key["need"])]
+	return "bloqueado"

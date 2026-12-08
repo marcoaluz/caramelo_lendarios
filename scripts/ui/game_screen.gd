@@ -14,6 +14,7 @@ const EventFx = preload("res://scripts/ui/event_fx.gd")
 const Actions = preload("res://scripts/rules/actions.gd")
 const HintExamples = preload("res://scripts/ui/hint_examples.gd")
 const HintPanel = preload("res://scripts/ui/hint_panel.gd")
+const Cards = preload("res://scripts/ui/cards.gd")
 
 const STEP := 0.32
 const EVOLVED_TEXT := "Venceu com guardião evoluído. Desligue a evolução para mais estrelas."
@@ -48,6 +49,7 @@ var band: PanelContainer
 var band_label: Label
 var hint_label: Label
 var msg_label: Label
+var card_label: Label        # P28: cartão do último guardião selecionado ou tocado (CARTOES §4)
 var hand_scroll: ScrollContainer
 var hand_box: HBoxContainer
 var hand_buttons := {}
@@ -93,6 +95,9 @@ func setup(main: Control) -> void:
 	msg_label = Kit.label("", 24)
 	msg_label.custom_minimum_size = Vector2(0, 36)
 	col.add_child(msg_label)
+	card_label = Kit.label("", 20, Kit.SOFT)
+	card_label.custom_minimum_size = Vector2(0, 56)  # 2 linhas: o tabuleiro não pula
+	col.add_child(card_label)
 	_build_hand(col)
 	_build_power_rows(col)
 	_build_actions(col)
@@ -356,6 +361,7 @@ func _show_level(lv: Dictionary) -> void:
 	selected = ""
 	_set_aiming("")
 	hint_label.text = level["hint"]
+	card_label.text = ""
 	speed = app.settings.speed
 	_set_msg(_enemy_summary())
 	_rebuild_hand()
@@ -489,6 +495,10 @@ func _set_msg(t: String, warn := false) -> void:
 	msg_label.add_theme_color_override("font_color", Kit.WARN if warn else Color(0.85, 0.9, 0.8))
 
 
+func _show_card(gid: String) -> void:
+	card_label.text = Cards.text_of(gid)
+
+
 func _set_power(lvl: int) -> void:
 	board.preview = {}  # a prévia usa o Poder em uso
 	app.profile.test_power = lvl
@@ -553,6 +563,7 @@ func select(gtype: String) -> void:
 	if busy:
 		return
 	selected = gtype
+	_show_card(gtype)
 	_set_aiming("")  # escolher outro guardião da mão cancela a escolha do alvo (o ET fica sem alvo)
 	_refresh()
 
@@ -560,10 +571,12 @@ func select(gtype: String) -> void:
 func tap_cell(c: Vector2i) -> void:
 	if busy or overlay.visible:
 		return
+	var here := _placement_at(c)
+	if here >= 0:
+		_show_card(board.placements[here]["type"])
 	if aiming != "":
 		_tap_target(c)
 		return
-	var here := _placement_at(c)
 	if here >= 0:
 		var p: Dictionary = board.placements[here]
 		if Rules.is_targeted(p["type"]):
@@ -663,6 +676,7 @@ func drag_from_hand(gtype: String, to: Vector2i) -> void:
 	if not Rules.inside(to):
 		return
 	selected = gtype
+	_show_card(gtype)
 	_set_aiming("")
 	var there := _placement_at(to)
 	if there >= 0:
@@ -684,6 +698,7 @@ func drag_placed(from: Vector2i, to: Vector2i) -> void:
 	if i < 0 or to == from or not Rules.inside(to):
 		return
 	var p: Dictionary = board.placements[i]
+	_show_card(p["type"])
 	var err := Rules.placement_error(level, board.placements, p["type"], to, i)
 	if err != "":
 		_set_msg(err, true)
@@ -1234,6 +1249,9 @@ func _show_result(result: Dictionary, s: int) -> void:
 		overlay_next.visible = _has_next()
 		if level_index == app.game_count - 1:
 			overlay_text.text += "\n\nFim dos capítulos disponíveis. Obrigado por testar!"
+		if _records():
+			for line in _chapter_lines(last_reward.get("opened", [])):
+				overlay_text.text += "\n" + line
 	else:
 		overlay_title.add_theme_color_override("font_color", Kit.WARN)
 		overlay_title.text = "Invadiram a vila!"
@@ -1287,6 +1305,23 @@ func _set_overlay_daily(on: bool) -> void:
 	overlay_title.add_theme_font_size_override("font_size", 40 if on else 52)
 
 
+## PROGRESSAO §17.4: capítulo aberto nesta vitória e estrelas que faltam para o próximo.
+func _chapter_lines(opened: Array) -> Array:
+	var lines: Array = []
+	for b in opened:
+		if int(app.chapter_key(b)["need"]) > 0:
+			lines.append("Capítulo aberto: %s!" % app.chapter_info(b)["name"])
+	var next := int(level["book"]) + 1
+	if next >= app.game_chapter_count() or app.is_open(app.chapter_range(next)[0]):
+		return lines
+	var key: Dictionary = app.chapter_key(next)
+	var missing := int(key["need"]) - int(key["have"])
+	if missing > 0 and app.profile.stars.has(app.chapter_ids(next - 1).back()):
+		lines.append("Faltam %d ★ em %s para abrir %s." % [
+			missing, app.chapter_info(next - 1)["name"], app.chapter_info(next)["name"]])
+	return lines
+
+
 ## PROGRESSAO §7: grava o resultado no perfil (só na Progressão) e salva.
 func _record(result: Dictionary, s: int) -> Dictionary:
 	var id: String = level["id"]
@@ -1303,11 +1338,12 @@ func _record(result: Dictionary, s: int) -> Dictionary:
 	var chapter_done := -1
 	var n: int = app.game_count
 	var last_of_book: bool = level_index == n - 1 or int(app.levels[level_index + 1]["book"]) != int(level["book"])
-	if level_index + 1 < n:
-		next_id = app.levels[level_index + 1]["id"]
-	if last_of_book:
+	if last_of_book:  # PROGRESSAO §17.3: o próximo capítulo abre por open_chapters
 		chapter_done = int(level["book"])
+	else:
+		next_id = app.levels[level_index + 1]["id"]
 	var ret := prof.record_result(level_result, next_id, chapter_done)
+	ret["opened"] = app.open_due_chapters()
 	app.save()
 	return ret
 
@@ -1408,7 +1444,7 @@ func _resolve_infinite() -> void:
 
 ## A fase n existe no bloco e está liberada (INFINITO §6).
 func _infinite_open(n: int) -> bool:
-	return n <= Infinite.TOTAL and Infinite.lock_message(app.profile, n, app.chapter_last_ids()) == ""
+	return n <= Infinite.total() and Infinite.lock_message(app.profile, n, app.chapter_last_ids()) == ""
 
 
 func _show_infinite_result(result: Dictionary, s: int) -> void:
@@ -1435,9 +1471,9 @@ func _infinite_win_lines(s: int) -> Array:
 		lines.append("+%d moedas" % int(last_reward["coins"]))
 	if s == 1:
 		lines.append(EVOLVED_TEXT)
-	if n == Infinite.TOTAL:
+	if n == Infinite.total():
 		if first:
-			lines.append("Você venceu as %d fases do Infinito!" % Infinite.TOTAL)
+			lines.append("Você venceu as %d fases do Infinito!" % Infinite.total())
 	elif not _infinite_open(n + 1):
 		lines.append(Infinite.lock_message(app.profile, n + 1, app.chapter_last_ids()))
 	return lines

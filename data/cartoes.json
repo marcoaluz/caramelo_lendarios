@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "cards": {
+    "caramelo": "Caramelo: late em linha reta; fere e empurra cada invasor 1 casa.",
+    "saci": "Saci: acerta até 2 casas em cada diagonal, inclusive o drone.",
+    "iara": "Iara: afoga quem está no rio limpo e fere quem está colado nela.",
+    "curupira": "Curupira: até 3 pegadas à frente; quem tenta pisar leva 1 e para.",
+    "batatao": "Batatão: bola de fogo fere a linha; na 1ª pedra vira à direita.",
+    "boitata": "Boitatá: queima inteira a trilha colada nele, com dano dobrado.",
+    "cobra": "Cobra Grande: puxa invasores da margem e aperta todos no rio dela.",
+    "boto": "Boto: encanta o invasor mais perto; ele bate em quem está colado.",
+    "galafuz": "Galafuz: fere todo invasor em qualquer rio do mapa, até no sujo.",
+    "mula": "Mula sem Cabeça: investe em linha reta, fere e deixa fogo no chão.",
+    "lobisomem": "Lobisomem: ataca as 8 casas em volta; à noite, dano triplo.",
+    "mae_de_ouro": "Mãe-de-Ouro: até 2 casas em volta, acerta quem tem vida até o Poder.",
+    "et_varginha": "ET de Varginha: pega o invasor mais perto e solta onde você marcar."
+  }
+}

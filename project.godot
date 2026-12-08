@@ -1,16 +1,24 @@
 ; Engine configuration file.
-; Caramelo e os Lendários — protótipo v0.1
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
 [application]
 
-config/icon="res://assets/ui/icone_app_v3.png"
-
 config/name="Caramelo e os Lendários"
 config/description="Protótipo v0.1: puzzle tático com o Caramelo, o Saci e a Iara."
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://assets/ui/icone_app_v3.png"
+
+[caramelo]
+
+launch_chapters=false
 
 [autoload]
 
@@ -25,7 +33,6 @@ window/size/window_height_override=800
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
-
 
 [rendering]
 

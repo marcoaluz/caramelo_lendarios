@@ -121,6 +121,20 @@ func record_result(level_result: Dictionary, next_id: String, chapter_done: int)
 	return {"coins": int(r["coins"]), "fragments": frags, "unlocked": unlocked, "hints": hints - before}
 
 
+## PROGRESSAO §17.3: abre, em ordem, os capítulos cuja chave já vale. `chapters[b]` = ids do
+## capítulo b. Só acrescenta a primeira fase a `liberadas` (nunca tranca). Devolve os b abertos.
+func open_chapters(chapters: Array, min_stars: Array) -> Array:
+	var opened: Array = []
+	for b in range(1, chapters.size()):
+		var ids: Array = chapters[b]
+		if ids.is_empty() or liberadas.has(ids[0]):
+			continue
+		if Econ.chapter_key_ok(stars, chapters[b - 1], int(min_stars[b])):
+			liberadas.append(ids[0])
+			opened.append(b)
+	return opened
+
+
 # --- Dicas (PROGRESSAO §13) -----------------------------------------------------
 
 ## §13.5: false sem saldo (nada muda).
@@ -291,7 +305,7 @@ static func _read_infinite(cf: ConfigFile, p: Profile) -> void:
 			if n >= 1 and n <= InfiniteData.TOTAL and id == InfiniteData.level_id(n):
 				p.inf_stars[id] = stars_read[id]
 	p.inf_seed = InfiniteData.SEED
-	p.inf_current = mini(p.inf_best + 1, InfiniteData.TOTAL)
+	p.inf_current = mini(p.inf_best + 1, InfiniteData.total())
 
 
 ## PROGRESSAO §9.2: lê [dicas] saturando valores ruins (seção ausente = padrões).

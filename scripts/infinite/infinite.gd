@@ -4,7 +4,8 @@ extends RefCounted
 ## Puro e determinístico. O aparelho só lê o bloco pronto: nunca gera nem resolve.
 
 const SEED := 1
-const TOTAL := 300
+const TOTAL := 300           # tamanho do bloco
+const LAUNCH_TOTAL := 200    # INFINITO §9: o lançamento joga só as fases 1..200
 const BAND_SIZE := 25
 const COINS_PER_WIN := 5
 const MAX_SOLS := 3
@@ -15,6 +16,11 @@ const ROOT := "res://data/infinite"
 
 const LOCK_FIRST := "Vença A Mata na campanha para abrir o Modo Infinito."
 const LOCK_NEXT := "Fase %d do Infinito: vença %s na campanha para seguir."
+
+
+## INFINITO §9: quantas fases o jogador tem neste build.
+static func total() -> int:
+	return LAUNCH_TOTAL if LevelLoader.is_launch() else TOTAL
 
 
 ## INFINITO §6: índice em LevelLoader.GAME_CHAPTERS do capítulo que libera a fase n.
@@ -41,7 +47,7 @@ static func level_id(n: int) -> String:
 
 ## INFINITO §7: aplica uma vitória no perfil. Devolve {"coins", "first"}.
 static func record_win(profile: Profile, n: int, stars: int) -> Dictionary:
-	if n < 1 or n > TOTAL or stars < 1 or n > profile.inf_best + 1:
+	if n < 1 or n > total() or stars < 1 or n > profile.inf_best + 1:
 		return {"coins": 0, "first": false}
 	var id := level_id(n)
 	profile.inf_stars[id] = maxi(int(profile.inf_stars.get(id, 0)), mini(stars, 3))
@@ -49,5 +55,5 @@ static func record_win(profile: Profile, n: int, stars: int) -> Dictionary:
 		return {"coins": 0, "first": false}
 	profile.coins += COINS_PER_WIN
 	profile.inf_best = n
-	profile.inf_current = mini(n + 1, TOTAL)
+	profile.inf_current = mini(n + 1, total())
 	return {"coins": COINS_PER_WIN, "first": true}

@@ -6,6 +6,16 @@ extends "res://tools/generate_levels.gd"
 ##   (--verbose em qualquer posição: recusas e tempo por etapa de cada dia)
 ##   bash tools/godot.sh daily --check [AAAA ...]    confere os arquivos de data/daily
 ##                                                   (todos, sem ano) e sai com 1 se algo falhar
+##   --lancamento em qualquer posição (P28, DESAFIO §8): gera ou confere os arquivos do
+##   build de lançamento, data/daily/<AAAA>_lancamento.json (sem a opção, nada os lê).
+##
+## ---------------------------------------------------------------- versão de lançamento (§8)
+## Mesmo formato, dias, TIERS e filtros. Muda só o sorteio: mão entre os 9 de LAUNCH_POOL,
+## nenhum influencer, semente da tentativa FNV-1a("daily_lancamento:<AAAAMMDD>:<t>"). Período
+## sempre "dia" (sem Lobisomem o sorteio do período não acontece). Os 30 dias sem repetir
+## olham só o próprio arquivo. O --check confere também mão, invasores, período e se os dias
+## são os mesmos do arquivo normal. O --check força LevelLoader.launch_override (0 ou 1), então
+## carrega pelo carregador do jogo o arquivo certo, qualquer que seja o build configurado.
 ##
 ## Reaproveita tools/generate_levels.gd por herança (sorteio de mapa/invasores no modo
 ## construtivo, _features, _tighten, _fnv) sem mudar nada lá: as fases de capítulo continuam
@@ -76,6 +86,11 @@ const NO_REPEAT_DAYS := 30
 ## Os 12 guardiões, em ordem alfabética fixa (o sorteio não lê a ordem do Dictionary).
 const DAILY_POOL := ["batatao", "boitata", "boto", "caramelo", "cobra", "curupira", "galafuz",
 	"iara", "lobisomem", "mae_de_ouro", "mula", "saci"]
+## Lançamento (DESAFIO §8): os 9 guardiões, na mesma ordem alfabética fixa, e o invasor de fora.
+const LAUNCH_POOL := ["batatao", "boitata", "boto", "caramelo", "cobra", "curupira", "galafuz",
+	"iara", "saci"]
+const LAUNCH_NO_ENEMY := "influencer"
+const LAUNCH_SUFFIX := "_lancamento"
 const LIGHT := ["lenhador", "grileiro", "turista"]
 const MID := ["lenhador", "grileiro", "turista", "trator"]
 const ALL_ENEMIES := ["lenhador", "grileiro", "turista", "trator", "garimpeiro", "drone", "influencer"]
@@ -94,6 +109,7 @@ const TIERS := [
 
 
 var _verbose := false
+var _launch := false  # --lancamento
 
 
 func _initialize() -> void:
@@ -101,11 +117,14 @@ func _initialize() -> void:
 	if args.has("--verbose"):
 		_verbose = true
 		args.remove_at(args.find("--verbose"))
+	if args.has("--lancamento"):
+		_launch = true
+		args.remove_at(args.find("--lancamento"))
 	if not args.is_empty() and String(args[0]) == "--check":
 		quit(_check_files(args.slice(1)))
 		return
 	if args.size() < 2 or not Cal.is_valid(String(args[0])) or not String(args[1]).is_valid_int():
-		print("Uso: bash tools/godot.sh daily <AAAA-MM-DD> <dias>  |  daily --check [AAAA ...]")
+		print("Uso: bash tools/godot.sh daily <AAAA-MM-DD> <dias>  |  daily --check [AAAA ...]  (--lancamento: arquivos do lançamento)")
 		quit(2)
 		return
 	var start: String = args[0]
@@ -207,7 +226,7 @@ func _make_day(date: String, known: Dictionary, st: Dictionary) -> Dictionary:
 	for t in range(1, DAILY_MAX_TRIES + 1):
 		st["tries"] = t
 		var rng := RandomNumberGenerator.new()
-		rng.seed = _fnv("daily:%d:%d" % [day_seed, t])
+		rng.seed = _fnv("%s:%d:%d" % ["daily" + (LAUNCH_SUFFIX if _launch else ""), day_seed, t])
 		var spec := _day_spec(rng, date, tier)
 		var ts := Time.get_ticks_msec()
 		var lv := _random_level(rng, spec, true)
@@ -242,7 +261,7 @@ func _make_day(date: String, known: Dictionary, st: Dictionary) -> Dictionary:
 ## Spec de uma tentativa, no formato de generate_levels (só as chaves que _random_level lê).
 ## A ordem dos sorteios é fixa: mão, dupla (par 2), invasores, período.
 func _day_spec(rng: RandomNumberGenerator, date: String, tier: Dictionary) -> Dictionary:
-	var pool: Array = DAILY_POOL.duplicate()
+	var pool: Array = (LAUNCH_POOL if _launch else DAILY_POOL).duplicate()
 	var hand: Array = []
 	for _k in DAILY_HAND:
 		hand.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
@@ -262,6 +281,8 @@ func _day_spec(rng: RandomNumberGenerator, date: String, tier: Dictionary) -> Di
 	for _k in int(tier["enemies"]):
 		var opts: Array = []
 		for e in tier["types"]:
+			if _launch and e == LAUNCH_NO_ENEMY:
+				continue
 			if e == "drone" and not can_drone:
 				continue
 			if e == "garimpeiro" and not water:
@@ -412,7 +433,7 @@ func _key_hash(lv: Dictionary) -> int:
 # ---------------------------------------------------------------- arquivos
 
 func _year_path(y: int) -> String:
-	return DAILY_DIR.path_join("%d.json" % y)
+	return DAILY_DIR.path_join("%d%s.json" % [y, LAUNCH_SUFFIX if _launch else ""])
 
 
 ## Lê as fases de um ano para `known` (uma vez por ano). Arquivo ausente = nenhuma.
@@ -476,11 +497,17 @@ func _ints(v: Variant) -> Variant:
 # ---------------------------------------------------------------- conferência (--check)
 
 func _check_files(years_arg: Array) -> int:
+	LevelLoader.launch_override = 1 if _launch else 0  # qual arquivo load_daily lê
 	var years: Array = []
 	if years_arg.is_empty():
 		for f in DirAccess.get_files_at(DAILY_DIR):
-			if f.ends_with(".json") and f.get_basename().is_valid_int():
-				years.append(int(f.get_basename()))
+			var base: String = f.get_basename()
+			if _launch:
+				if not base.ends_with(LAUNCH_SUFFIX):
+					continue
+				base = base.trim_suffix(LAUNCH_SUFFIX)
+			if f.ends_with(".json") and base.is_valid_int():
+				years.append(int(base))
 	else:
 		for a in years_arg:
 			years.append(int(a))
@@ -515,6 +542,9 @@ func _check_files(years_arg: Array) -> int:
 				bad += 1
 			all.append(raw)
 			by_date[date] = raw
+		if _launch and not _same_days_as_normal(int(y), data.get("levels", [])):
+			print("%s: dias diferentes do arquivo normal de %d [ERRO]" % [path, int(y)])
+			bad += 1
 	# Regra dos 30 dias (inclusive entre anos).
 	for raw in all:
 		var h := _key_hash(raw)
@@ -524,7 +554,7 @@ func _check_files(years_arg: Array) -> int:
 				print("%s repete mapa+mão de %s [ERRO]" % [raw["date"], p])
 				bad += 1
 	_print_weekday_table(all)
-	print("DESAFIO: %d dias, %s" % [all.size(), "TODOS OK" if bad == 0 else "%d PROBLEMAS" % bad])
+	print("DESAFIO: %s%d dias, %s" % ["(lançamento) " if _launch else "", all.size(), "TODOS OK" if bad == 0 else "%d PROBLEMAS" % bad])
 	return 0 if bad == 0 else 1
 
 
@@ -552,6 +582,8 @@ func _check_day(raw: Dictionary) -> bool:
 		distinct[g] = true
 	if hand.size() != DAILY_HAND or distinct.size() != DAILY_HAND:
 		tags.append("MAO (%s)" % ",".join(hand))
+	if _launch:
+		tags.append_array(_launch_problems(lv))
 	if int(lv["par"]) != int(tier["par"]) or lv["enemies"].size() != int(tier["enemies"]):
 		tags.append("TIER (par %d, %d invasores)" % [lv["par"], lv["enemies"].size()])
 	var r1 := Rules.solve(lv, 1)
@@ -575,6 +607,34 @@ func _check_day(raw: Dictionary) -> bool:
 		r1["count"], wins1, wins2, lv["enemies"].size(), ",".join(hand),
 		"[OK]" if tags.is_empty() else " ".join(tags.map(func(t): return "[" + t + "]")), Time.get_ticks_msec() - t0])
 	return tags.is_empty()
+
+
+## O que o build de lançamento não tem (DESAFIO §8 e INFINITO §9): guardião fora dos 9,
+## influencer e noite. [] = a fase serve.
+func _launch_problems(lv: Dictionary) -> Array:
+	var out: Array = []
+	for g in lv["hand"]:
+		if not LAUNCH_POOL.has(g):
+			out.append("FORA DOS 9 DO LANCAMENTO (%s)" % g)
+	for e in lv["enemies"]:
+		if String(e["type"]) == LAUNCH_NO_ENEMY:
+			out.append("INFLUENCER NO LANCAMENTO")
+			break
+	if String(lv.get("period", "dia")) != "dia":
+		out.append("NOITE NO LANCAMENTO")
+	return out
+
+
+## DESAFIO §8: o arquivo do lançamento de `y` tem os mesmos dias do arquivo normal.
+func _same_days_as_normal(y: int, launch_levels: Array) -> bool:
+	var path := DAILY_DIR.path_join("%d.json" % y)
+	if not FileAccess.file_exists(path):
+		return false
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not v is Dictionary or not (v as Dictionary).get("levels") is Array:
+		return false
+	var get_date := func(e): return String((e as Dictionary).get("date", ""))
+	return launch_levels.map(get_date) == ((v as Dictionary)["levels"] as Array).map(get_date)
 
 
 ## Média de par e de invasores por dia da semana (segunda -> domingo).

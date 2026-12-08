@@ -134,7 +134,8 @@ precisa ter casa válida sozinho (`_all_placeable`).
 5. **Teto de tempo** (§4.5).
 6. **Sem repetição** (hash `_key_hash` = FNV-1a de `[mapa, mão ordenada]`, conferido antes e
    depois do aperto) contra: as fases 1..n−1 do bloco; todas as fases de
-   `LevelLoader.load_game()`; todas as fases de todos os `data/daily/*.json`.
+   `LevelLoader.load_game()`; todas as fases de todos os `data/daily/*.json`, **exceto**
+   `*_lancamento.json` (P28, §9: arquivos de outro build; o bloco normal não muda).
 7. **Âncora nunca sobra** (§3.4): recusa (`ancora_sobra`) se alguma solução de tamanho `par`
    em Poder 1 vence sem o `g1`. O `--check` refaz o sorteio por `meta.generator` e acusa
    `ANCORA SOBRA`.
@@ -273,3 +274,24 @@ Chamada só em vitória (`stars ≥ 1`). Derrota não chama nada e não muda o p
   0 abre `Sem dicas`; a linha 5, "Teste grátis", não vale aqui), com o exemplo de
   `meta.example`. Sem "pular fase" (§13.7).
 - Telemetria (P27): id `inf-NNNN`.
+
+## 9. Versão de lançamento (P28, PROGRESSAO §18)
+
+- **200 fases**: `Infinite.LAUNCH_TOTAL = 200`; `Infinite.total() -> int` = `LAUNCH_TOTAL` se
+  `LevelLoader.is_launch()`, senão `TOTAL`. O bloco é o **mesmo** `bloco_1.json`: no lançamento
+  só as fases 1–200 (faixas 1–8, Mata e Rio) são jogáveis; as faixas 9–12 (Interior, fases
+  201–300) **não existem** para o jogador. Nenhum arquivo novo, nada a gerar.
+- Por que basta: pelo §3, as faixas 1–8 só sorteiam os 9 guardiões do lançamento (Mata + Rio,
+  com o Curupira emprestado), nunca `influencer`, e o período é sempre `"dia"` (sem Lobisomem).
+  Um teste confere isso nas fases 1–200 do arquivo.
+- `TOTAL` continua 300 (tamanho do bloco, gerador, `--check`, saturação de `melhor` e das
+  chaves de `estrelas` no perfil). Passam a usar `total()`: §7 item 1 (`n > total()` → nada
+  muda) e item 3 (`inf_current = min(n + 1, total())`); a invariante e o item 5 do
+  carregamento do perfil (`atual = min(melhor + 1, total())`, PROGRESSAO §9); a tela
+  (PROGRESSAO §16.3 linhas 4–5 e botão `Próxima`; §16.4). Linha 4:
+  `Você venceu as <total()> fases do Infinito!` (normal: 300, texto de hoje; lançamento: 200).
+  Depois da 200 o botão abre a 200 (só rejogar).
+- `required_book` e `lock_message` não mudam (n ≤ 200 só pede A Mata e O Rio).
+- Atualização para o build completo: `inf_best` e `inf_stars` continuam valendo (`inf-0001` a
+  `inf-0200` são as mesmas fases nos dois builds); a 201 pede O Interior pelo §6.
+- O sem-repetição (§4.4.6) e o `--check` **ignoram** `data/daily/*_lancamento.json`.

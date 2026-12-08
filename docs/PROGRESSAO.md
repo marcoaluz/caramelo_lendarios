@@ -9,7 +9,7 @@ entrada falso, §13), compra real (o Curupira pago só tem um ponto de compra fa
 efeitos das estrelas de guardião.
 O Desafio do Dia (P18) está em `docs/DESAFIO.md`; aqui ficam só os campos dele no perfil (§9).
 O Modo Infinito (P26) está em `docs/INFINITO.md`; aqui ficam os campos dele no perfil (§9) e a
-tela (§16).
+tela (§16). Estrelas como chave de capítulo (P28): §17. Versão de lançamento (P28): §18.
 
 Tudo aqui é **determinístico**: nenhuma função usa `randi`, `Time` ou estado global. Mesmo
 perfil + mesmo resultado = mesmo perfil novo.
@@ -742,3 +742,133 @@ ativo. Ao tocar, nesta ordem:
 O botão `Modo Infinito` sempre abre `inf_current` (§16.1). Depois de vencer a fase N pela
 primeira vez, `inf_current = N + 1` já está salvo: fechar e abrir volta na próxima fase não
 vencida. Depois da fase 300, abre a 300 (só para rejogar).
+
+Versão de lançamento (§18): onde esta seção e a INFINITO dizem `TOTAL` para o jogo (300 nas
+linhas 4–5 do §16.3, no botão `Próxima` e acima), vale `Infinite.total()` (INFINITO §9): 300 no
+build normal (texto igual ao de hoje), 200 no lançamento.
+
+## 17. Estrelas como chave de capítulo (P28)
+
+**Padrão: todos os mínimos 0 = a progressão de hoje.** Os valores reais ficam para o Marco
+decidir depois do teste com pessoas (só muda o arquivo de dados, sem código).
+
+### 17.1 Dados — `data/capitulos.json`
+
+```json
+{"format": 1, "min_stars": {"cap1_mata": 0, "cap2_rio": 0, "cap3_interior": 0}}
+```
+
+- Chave = pasta do capítulo que **abre** (último trecho de `GAME_CHAPTERS[b].dir`); valor =
+  estrelas mínimas **somadas no capítulo anterior** (`b − 1`). O primeiro capítulo
+  (`cap0_prototipo`) está sempre aberto: chave dele, se houver, é ignorada.
+- `LevelLoader.load_min_stars(chapters: Array, path := "res://data/capitulos.json") -> Array`:
+  um int por capítulo de `chapters` (a lista de `LevelLoader.game_chapters()`, §18), índice =
+  `book`; índice 0 sempre 0. Leniente (o jogo nunca trava por este arquivo): arquivo ausente,
+  JSON inválido, `format != 1` ou `min_stars` que não é Dictionary → todos 0; chave ausente →
+  0; valor que não é número inteiro (o `2.0` do JSON vale 2) ou negativo → 0. Chave de
+  capítulo que não está em `chapters` (ex.: `cap3_interior` no lançamento) é ignorada.
+- **Validador** (`godot.sh validate`): confere o arquivo — existe, `format` 1, chaves só de
+  pastas de `GAME_CHAPTERS` com `b ≥ 1`, valores inteiros de 0 a `3 × nº de fases do capítulo
+  b − 1`. Erro = linha `data/capitulos.json: <motivo>` e `RESULTADO: HA PROBLEMAS`.
+
+### 17.2 Regra
+
+Capítulo `b ≥ 1` **aberto** = a primeira fase dele está em `liberadas`. Ele abre quando valem
+as duas condições:
+
+1. a **última fase** do capítulo `b − 1` foi vencida (`stars` tem o id, ≥ 1★, como §5.2);
+2. `X ≥ Y`, com `X` = soma das estrelas (`stars[id]`, 1–3) das fases do capítulo `b − 1` e
+   `Y = clamp(min_stars[b], 0, 3 × nº de fases de b − 1)` (mínimo impossível satura no máximo).
+
+Abrir = acrescentar a primeira fase de `b` ao fim de `liberadas`. As fases seguintes de `b`
+continuam liberando em sequência (§7 item 3).
+
+- **Nunca tranca**: nada remove de `liberadas`. Subir um mínimo numa atualização não fecha
+  capítulo já aberto; baixar abre na próxima checagem (ao carregar o perfil).
+- **Pode abrir depois**: rejogar fases de `b − 1` e subir estrelas abre `b` assim que `X ≥ Y`
+  (com a última já vencida), na mesma vitória.
+- Ordem: `b = 1, 2, …` numa passada só.
+- Só a **Progressão** grava. Modo Teste e Debug: tudo navegável como hoje (§12); a chave não
+  aparece.
+- **Não olham a chave** (continuam valendo ao vencer a última fase): desbloqueio por capítulo
+  (§5.2), dica de capítulo (§13.2), liberação do Infinito (INFINITO §6), simulação do jogador
+  sem gastar (§10).
+
+### 17.3 Funções
+
+- `Economy.chapter_stars(stars: Dictionary, ids: Array) -> int` (pura): soma de
+  `stars.get(id, 0)` de cada id, cada termo saturado em 0–3.
+- `Economy.chapter_key_ok(stars: Dictionary, prev_ids: Array, min_stars: int) -> bool` (pura):
+  `prev_ids` não vazio **e** `stars.get(prev_ids.back(), 0) ≥ 1` **e**
+  `chapter_stars(stars, prev_ids) ≥ clamp(min_stars, 0, 3 × prev_ids.size())`.
+- `Profile.open_chapters(chapters: Array, min_stars: Array) -> Array`: `chapters[b]` = ids do
+  capítulo `b`, na ordem de `load_game()`. Para `b = 1 … chapters.size() − 1`, em ordem: se
+  `chapters[b]` não é vazio, a primeira fase dele não está em `liberadas` e
+  `chapter_key_ok(stars, chapters[b − 1], min_stars[b])` → acrescenta a primeira fase a
+  `liberadas`. Devolve os `b` abertos, em ordem. Não mexe em mais nada.
+- `record_result` **não muda** (assinatura e passos do §7). Muda só o chamador (interface,
+  modo Progressão):
+  1. na **última fase de um capítulo** passa `next_id = ""` (quem libera a primeira fase do
+     capítulo seguinte passa a ser `open_chapters`);
+  2. logo depois de todo `record_result`, chama `open_chapters`;
+  3. também ao carregar o perfil (depois de `load_from`, antes da primeira tela; no
+     `read_only` fica só em memória).
+
+  Com todos os mínimos 0, `liberadas` fica **idêntica à de hoje**, na mesma ordem: a primeira
+  fase do capítulo seguinte entra logo depois da vitória na última, como antes.
+
+### 17.4 Interface (sem arte)
+
+- **Capítulos** (Progressão, sem Debug), capítulo fechado: a 2ª linha do botão é
+  `★ X/Y para abrir` quando `Y > 0` e `X < Y`; senão `bloqueado` (como hoje). Ex.:
+  `Cap. 2 · O Rio` / `★ 12/40 para abrir`.
+- **Resultado** (Progressão, vitória): linhas novas no fim, cada uma só se valer:
+  1. `Capítulo aberto: <nome>!` para cada `b` que `open_chapters` abriu nesta vitória **com
+     `Y > 0`** (com `Y = 0` nada novo aparece: igual a hoje).
+  2. `Faltam N ★ em <nome de b − 1> para abrir <nome de b>.` quando, depois da vitória, a fase
+     é do capítulo `b − 1`, a última de `b − 1` está vencida e `b` existe e continua fechado
+     (`N = Y − X`). Ex.: `Faltam 8 ★ em A Mata para abrir O Rio.`
+- Lista de fases e tela de jogo: sem mudança.
+
+## 18. Versão de lançamento — `launch_chapters` (P28)
+
+Build com **2 capítulos e 9 guardiões** (Protótipo, A Mata, O Rio). O Interior vira
+atualização. Desligado = tudo igual a hoje.
+
+### 18.1 Onde liga (um lugar só)
+
+- `project.godot`: `caramelo/launch_chapters` (bool, padrão `false`); ou a feature tag
+  `lancamento` da exportação.
+- `LevelLoader.is_launch() -> bool`: se `LevelLoader.launch_override >= 0` (static var, padrão
+  `-1`; só testes mudam, e voltam para `-1` no fim), devolve `launch_override == 1`; senão
+  `ProjectSettings.get_setting("caramelo/launch_chapters", false) or OS.has_feature("lancamento")`.
+  Nenhum outro arquivo lê a configuração nem a tag.
+
+### 18.2 O que some (ligado)
+
+| O quê | Como |
+| --- | --- |
+| Capítulo **O Interior** | `LevelLoader.game_chapters() -> Array` = `GAME_CHAPTERS` sem o índice 3. `load_game()`, tela Capítulos, lista de fases, ◀ ▶, `chapter_last_ids()`, `load_min_stars` e o playtest `all` usam `game_chapters()`. Os índices 0–2 (`book`) não mudam. |
+| **ET** e sandbox | o sandbox continua só no Debug (como hoje); o playtest `all` no lançamento é só caps. 0–2 (50 fases), sem sandbox. |
+| **Mula, Lobisomem, Mãe-de-Ouro** | `Economy.LAUNCH_HIDDEN = ["mula", "lobisomem", "mae_de_ouro"]`; `Economy.visible_guardians() -> Array` = `GUARDIAN_ORDER` sem eles no lançamento (9, na ordem fixa), igual a `GUARDIAN_ORDER` fora dele. A tela Guardiões mostra só `visible_guardians()`. |
+| Desbloqueios e mensagens | `unlocks_after(3)` nunca é chamado (não há cap. 3). No lançamento, `apply_unlocks` **não desbloqueia** os 3 escondidos (nem por fragmentos) e a tela de resultado só anuncia guardiões de `visible_guardians()`. Vencer c2-20 anuncia só o que o §5 já dá (`Cobra Grande`, `Boto`, `Galafuz`) e nenhum texto sobre outro capítulo. |
+
+### 18.3 O que muda (ligado)
+
+- **Última fase do jogo** = c2-20: vale o comportamento de hoje para a última fase do jogo
+  (`next_id = ""`), sem texto sobre O Interior.
+- **Desafio do Dia**: arquivo `data/daily/<AAAA>_lancamento.json` (DESAFIO §8).
+- **Modo Infinito**: 200 fases, as fases 1–200 do mesmo `bloco_1.json` (INFINITO §9).
+- **Perfil**: formato v4 igual, sem migração; continua guardando os 12 guardiões. Ao atualizar
+  para o build completo, o perfil segue: `open_chapters` (§17.3) abre O Interior ao carregar
+  se c2-20 está vencida e a chave vale; o Infinito continua da fase em que estava.
+- **Validador e jogador sem gastar**: sem mudança; o validador sempre confere tudo (inclusive
+  cap. 3, sandbox e os arquivos do lançamento).
+
+### 18.4 Arquivos do lançamento
+
+| Arquivo | Quem gera |
+| --- | --- |
+| `data/daily/2027_lancamento.json` | `solver-engineer` (DESAFIO §8) |
+| — (Infinito usa `bloco_1.json`, fases 1–200) | nada a gerar; só a conferência da INFINITO §9 |
+| `data/capitulos.json`, `data/cartoes.json` | os mesmos nos dois builds |
