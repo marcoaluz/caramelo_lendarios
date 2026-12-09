@@ -541,4 +541,4 @@ coleção de soluções (+moedas por solução nova); personagens novos (§1.8);
 | D10 | Ordem de ação | manter fixa |
 | D11 | Usar o Caramelo sem precisar | vale ★★ (como hoje para qualquer guardião a mais) |
 
-Até a aprovação, nenhum arquivo além deste documento muda.
+**APROVADO em 2026-12-09** (Marco: "aprovo o plano"; D1–D11 como recomendadas). ~~Até a aprovação, nenhum arquivo além deste documento muda.~~

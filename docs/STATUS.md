@@ -1,6 +1,6 @@
 # Status da fila de prompts
 
-Legenda: `[ ]` pendente · `[x]` concluído · `[!]` bloqueado (ver docs/BLOQUEIOS.md).
+Legenda: `[ ]` pendente · `[x]` concluído · `[!]` bloqueado (ver docs/BLOQUEIOS.md) · `[-]` substituído (não executar).
 O orquestrador (`/executar-fila`) pega o primeiro `[ ]` cujas dependências estão `[x]`.
 Para pausar a fila automática, crie um arquivo `STOP` na raiz do projeto.
 
@@ -94,14 +94,39 @@ Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-art
   - **P26 — fechamento (2026-12-07):** 300 fases por semente em `data/infinite/bloco_1.json`; perfil v4; botão "Modo Infinito", que abre ao vencer o Capítulo 1 (101+ pede o 2, 201+ pede o 3); 5 moedas por fase nova; alvo de playtest `infinito` (10 fases, 0 falhas). Gate: 754 testes, `GATE: OK` (~5 min; conferência do Infinito ~52 s, teto de 60 s). Revisor `APROVADO`. Comando novo: `bash tools/godot.sh infinite`.
     - Pendências (observações do revisor, não bloqueiam): (1) o teste da âncora confere só a leitura fraca (o `--check` cobre a estrita); (2) `validate` com filtro também roda o `--check` do Infinito; (3) custo do contador `_tick` no solve não medido (falta bench).
     - Uso de modelos: designer-regras Opus; solver-engineer Opus (geração) e Sonnet (correção da âncora, desceu); test-writer Sonnet; dev-gdscript Sonnet; revisor Opus; doc-keeper Haiku.
-- [ ] P27 — Telemetria local (exportar em texto, sem rede e sem dado pessoal) · depende: P25
+- [ ] P27 — Telemetria local (exportar em texto, sem rede e sem dado pessoal; + 2 campos do acréscimo de 2026-12-09: invasores que sobraram em cada derrota e uso de "Pular animação") · depende: P25
 - [x] P28 — Clareza (cartão de uma frase, estrelas como chave com padrão 0, opção `launch_chapters`) · depende: P23, P26 — concluído 2026-12-07 · pendências: (1) `tools/make_hints.gd` não força `launch_override = 0`; (2) caminhos de erro de `data/capitulos.json` no `validate` sem teste; (3) sem teste de perfil com `inf_best > 200` no lançamento; (4) `tests/test_infinito.gd` ainda inclui `*_lancamento.json` no sem-repetição
   - **P28 — fechamento (2026-12-07):** cartão de uma frase para os 13 guardiões; chave de estrelas por capítulo em `data/capitulos.json` (padrão 0 = como antes); opção de lançamento `caramelo/launch_chapters` (sem capítulo 3, 9 guardiões, Desafio próprio em `data/daily/2027_lancamento.json`, Infinito com 200 fases); comando `daily --check --lancamento`. Gate: 772 testes, `GATE: OK`. Playtest `all` com a opção desligada: 92 fases, 0 falhas; ligada: 50 fases, 0 falhas. Revisor `APROVADO`.
     - Uso de modelos: designer-regras Opus; solver-engineer Sonnet (desceu); test-writer Sonnet; dev-gdscript Sonnet; revisor Opus; doc-keeper Haiku.
 - [x] P29 — Integração da arte e do som na interface (tela inicial v3, kit `ui_*`/`icone_*`, fallback) · depende: P24, P28, kit de interface aprovado (fora da fila) · pré-condição: escopo de arte — concluído 2026-12-09 · pendências: (1) contraste ≥ 4,5:1 não conferido pelo diretor-arte (só estimado); (2) alocação de StyleBoxFlat por quadro em board.gd e token.gd; (3) falta teste do redemoinho nas casas do evento; (4) art_catalog e board_art assumem AtlasTexture; (5) `_draw_sprite` sem guarda de textura nula
 - [ ] P30 — Conta de verdade (só design, sem código) · depende: P25, P27
-- [ ] P31 — Rebalancear o Capítulo 1 (c1-01 a c1-15 com mão de 1 ou 2) · depende: P27, teste com pessoas (fora da fila)
+- [-] P31 — Rebalancear o Capítulo 1 (c1-01 a c1-15 com mão de 1 ou 2) · substituído em 2026-12-09: absorvido pelo P35 (PLANO_EVOLUCAO D5); texto original guardado em `docs/PROMPTS.md`
 - **Fora da fila (sem agente):** anúncios reais, compras, passe de temporada, loja, consulta a advogado, teste com pessoas, vídeos curtos, APK e Google Play.
+
+## Fase H — Evolução do gameplay (PLANO_EVOLUCAO aprovado em 2026-12-09)
+
+Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e convenções em `docs/PROMPTS.md` (Fase H).
+**Ordem recomendada (D3):** P27 → P32 → P32b → { R1 ∥ P34 ∥ P33 } → OK-P33 → { P33b ∥ P35 } → P36 → P37 → A1 → P38 → R2 → P39 → OK-P39 → P39b. Etapa 1 em paralelo com o lote A do Cap. 2.
+**Paradas do Marco** (R1, OK-P33, A1, R2, OK-P39, OK-E6, OK-E7): fora da fila; o orquestrador nunca as executa nem marca; só o Marco troca `[ ]` por `[x]`. Prompt que depende delas fica parado.
+- [ ] P32 — Etapa 1: comando `audit` (fora do gate), roteiro do teste com 8 pessoas, fechamento da Etapa 0 · depende: P27
+- [ ] P32b — Protótipo vira "Treino" opcional; jogador novo começa em c1-01 (D4) · depende: P32
+- [ ] R1 — Rodada 1 do teste humano, 4 pessoas (parada do Marco, fora da fila) · depende: P32, P32b
+- [ ] P34 — Lote A do Cap. 2: c2-05, c2-10, c2-03, c2-09, c2-18, c2-20 com o Caramelo (D1, D5) · depende: P32
+- [ ] P33 — Caramelo na mão: especificação, só design (D1, D2, D11; MUDANÇA DE REGRA proposta) · depende: P32
+- [ ] OK-P33 — Marco aprova o texto exato da RULES do P33 (parada do Marco, fora da fila) · depende: P33
+- [ ] P33b — Caramelo na mão: RULES, testes, validador, fases e revalidação das 70 · depende: P33, OK-P33, P34
+- [ ] P35 — Lote A do Cap. 1: c1-12, c1-15, c1-17, c1-20 com os dados da R1 (absorve o P31) · depende: P32, R1
+- [ ] P36 — Etapa 3: clareza da derrota (só interface) · depende: P34
+- [ ] P37 — Etapa 4a: animações por código (vídeos para o Marco aprovar) · depende: P36
+- [ ] A1 — Sessão de escuta + sons, música e um ambiente por capítulo gerados na ElevenLabs e aprovados (parada do Marco, fora da fila) · depende: —
+- [ ] P38 — Etapa 4b: áudio (sons próprios, música, ambiente por capítulo, volumes separados) · depende: P37, A1
+- [ ] R2 — Rodada 2 do teste humano, 4 pessoas: portão para ampliar escopo (parada do Marco, fora da fila) · depende: P35, P36, P37 (vídeos aprovados), P38
+- [ ] P39 — Treino de equipe: especificação e protótipo de papel (Etapa 5, só design) · depende: R2
+- [ ] OK-P39 — Marco aprova a especificação do banco e o resultado do papel (parada do Marco, fora da fila) · depende: P39
+- [ ] P39b — Treino de equipe: 6 fases-piloto fora da campanha, validador por equipe · depende: P39, OK-P39
+- [ ] P40 — Chefes (Etapa 6) — bloqueado até aprovação do Marco após a rodada 2 · depende: R2, OK-E6
+- [ ] P41 — Expansão (Etapa 7) — bloqueado até aprovação do Marco após a rodada 2 · depende: R2, OK-E7
+- **Arte (fora da fila):** os ids `negrinho_pastoreiro` (manifesto, créditos, sprites, `tests/test_arte.gd`, `tools/preview_elenco.gd`) estão com a grafia errada; a lenda é "do Pastoreio" (D9). Corrigir na próxima rodada de arte.
 
 ## Notas e pendências
 
