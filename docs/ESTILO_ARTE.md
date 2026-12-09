@@ -13,6 +13,14 @@ desenhada à mão**, acolhedora, fantástica e artesanal. A v2.0 está arquivada
 `docs/MIGRACAO_ARTE.md`. **Migração não destrutiva**: o que foi aprovado na v2.0 fica como
 está até a versão v3.0 equivalente ser aprovada (seção 13.4).
 
+**Regra do Marco (vale para toda arte do jogo, acima das demais):** toda arte do jogo
+lembra o estilo dos filmes do Studio Ghibli: animação japonesa pintada à mão, cenários em
+aquarela com luz suave e quente, personagens expressivos e acolhedores, natureza viva. É
+**inspiração de atmosfera e acabamento**; nunca copiar personagem, cena ou design de nenhum
+filme. Esta referência vive **só neste guia**: o nome do estúdio e dos filmes **não entra em
+nenhum prompt** (seção 9, item 1); nos prompts a atmosfera é descrita por características
+(seção 10).
+
 Ficam iguais à v2.0: perfil lateral virado para a direita (2.1), cenário top-down, seta
 desenhada pelo Godot, invasores espelhados para a esquerda, sem texto nas imagens,
 proibições (seção 9).
@@ -208,7 +216,16 @@ diz o que balança nas animações (seção 12).
 | `mula` | Mula sem Cabeça | Mula marrom de perfil em galope para a direita, chama no lugar da cabeça, crina de fogo, ferraduras faiscando, sela simples de couro. Nunca macabra | Chama da cabeça, crina, cauda |
 | `lobisomem` | Lobisomem | Lobo peludo cinza-azulado em pé, de perfil virado para a direita, orelhas grandes, pelo em mechas grossas, calça rasgada de algodão; olhar mais desajeitado que assustador | Pelo, orelhas, barra da calça |
 | `mae_de_ouro` | Mãe-de-Ouro | Mulher de luz dourada de perfil virada para a direita (rosto pode girar ¾), cabelo de fogo dourado esvoaçando para trás, vestido longo brilhante, cercada de pepitas flutuando e partículas de luz; serena | Cabelo, barra do vestido, pepitas |
-| `et_varginha` | ET de Varginha | Criaturinha de perfil virada para a direita, pele marrom-oleosa com brilho úmido, olhos vermelhos grandes e doces, três calombos na cabeça, curiosa e simpática (temporada) | Cabeça inclinando, brilho da pele |
+| `et_varginha` | ET de Varginha | Alienígena simpático de perfil virado para a direita: cabeça oval grande e lisa com **três calombos arredondados** em fileira no topo (não são orelhas), sem orelhas, sem focinho e sem pelo, olhos vermelhos grandes e doces, boca minúscula, pescoço fino, braços e pernas finos, mãos de três dedos longos, pele lisa marrom-oliva com leve brilho úmido, **poncho verde** de tecido trançado; curioso e simpático (temporada). Não pode parecer ursinho nem alienígena cinza genérico | Cabeça inclinando, barra do poncho, brilho da pele |
+| `cuca` | Cuca | **Desenho original** de bruxa-jacaré do pântano (**não é a versão da televisão**: sem cabelo loiro, sem o vestido e a postura de lá). Velha sábia, baixa e curvada, escamas verde-musgo escuro, focinho longo e arredondado de jacaré com sorriso de boca fechada e esperto, olhos âmbar, sem cabelo, **capuz/xale azul-anil** de retalhos cobrindo cabeça e ombros, vestido marrom-terra de mangas longas, colar de sementes e cabacinhas, apoiada num **cajado** de raiz retorcida com uma **lamparina** de cabaça brilhando na ponta, cauda grossa atrás; travessa mas gentil, nunca assustadora, sem presas à mostra | Barra do xale, luz da lamparina, cauda |
+| `caipora` | Caipora | Menina da mata de pele morena, proporção de mascote, cabelo escuro e grosso preso com folhas e uma folha em forma de pena, **roupa inteira de folhas verdes** (túnica e calça, tronco coberto), **montada num porco-do-mato** robusto e simpático de pelo cinza-amarronado e coleira clara (quatro patas no chão); uma mão no pescoço do bicho e a outra segurando um galho com folhas; sorriso confiante e atento. Sem arma e sem cachimbo; difere do Curupira pelo cabelo escuro (não ruivo), pés normais e a montaria | Folhas da roupa, cerdas do porco, galho |
+| `boi_bumba` | Boi-bumbá | Boi de festa artesanal, preto, com corpo de veludo **bordado com flores, folhas e lantejoulas coloridas**, chifres curvos de marfim enrolados em fitas, rosto bondoso com focinho claro, **fitas compridas vermelha, amarela, verde e azul** esvoaçando para trás (esquerda), saia de tecido franzido até o chão, pose de dança com a cabeça um pouco baixa. **Sem estrela nem coração na testa** (símbolos de grupos reais da festa), sem pessoas aparecendo, sem bandeira, nunca um touro bravo | Fitas, saia de tecido, borlas |
+| `negrinho_pastoreio` | Negrinho do Pastoreio | Menino pastor negro **montado num cavalo baio** (crina e cauda pretas), sentado ereto e à vontade em sela simples com rédeas macias, camisa de manga longa **creme**, **lenço vermelho** no pescoço, calça marrom, botas e **chapéu** de aba larga; sorriso sereno e confiante, cavalo caminhando com calma, cavalo com quatro patas e sem chicote. **Retratar sempre com dignidade e afeto: sem caricatura nos traços, sem roupa rasgada, sem pés descalços, sem corrente, ferimento, tristeza ou violência.** O nome correto é **Pastoreio** (o id antigo `negrinho_pastoreiro_*` do manifesto tem erro de grafia; usar "Pastoreio" em textos de jogo e no id final) | Crina e cauda do cavalo, lenço, aba do chapéu |
+
+**Os cinco novos (ET de Varginha, Cuca, Caipora, Boi-bumbá, Negrinho do Pastoreio)** já têm
+a base aprovada (onda 6), mas **ainda não são jogáveis**: não têm animações, regras, fase
+nem integração no jogo. Entram em `assets/` e no tabuleiro só em tarefa própria, depois do
+designer-regras definir o papel de cada um.
 
 ## 6. Elenco: invasores
 
@@ -312,7 +329,13 @@ computador).
 ## 10. Prompts-base
 
 A Ludo entende melhor inglês. Todo prompt = **prefixo do tipo** + **descrição fixa** (seções
-5 a 8) + **pose/assunto**. Personagens levam também a imagem de estilo de personagem
+5 a 8) + **pose/assunto**.
+
+**Regras de atmosfera (regra do Marco, seção de abertura):** todo prompt inclui a descrição
+de **pintura à mão em aquarela com luz suave e quente** (ex.: `hand-painted watercolor
+look, soft warm light`) e **evita acabamento 3D, plástico ou de vetor brilhante** (ex.:
+`matte painted finish, no glossy plastic look, no 3D render look, no shiny vector look`).
+Nunca citar o estúdio nem filmes: descrever só as características. Personagens levam também a imagem de estilo de personagem
 (seção 1); tiles e fundos, a de cenário; UI, a de interface. Para personagens já aprovados
 em outra versão (Caramelo, Iara), **preferir `image edit` sobre a imagem aprovada** (na v2.0
 foi o que deu melhor fidelidade de traço e olhos).

@@ -1020,8 +1020,23 @@ apagar zera e não mexe no perfil; texto exportado exato (snapshot com relógio 
 corrompido recomeça sem travar; Desafio e Infinito com ids próprios; varredura sem
 `OS.get_unique_id` e sem rede.
 
+### Acréscimo 2026-12-09 (PLANO_EVOLUCAO, Etapa 1; entra na Fase H)
+O P27 é o item 1 da Etapa 1 do `docs/PLANO_EVOLUCAO.md`. Além dos campos acima:
+1. **Invasores que sobraram em cada derrota**: por tentativa perdida, a lista de invasores de
+   pé ao fim da resolução (tipo e vida que sobrou), em ordem de leitura (y, depois x), tirada
+   do estado final de `Rules.resolve` (não de animação).
+2. **"Pular animação"**: por fase, quantas resoluções foram feitas com "Pular animação" ligado.
+3. O texto exportado cobre a tabela de medidas da Etapa 1 do plano (tempo até o 1º RESOLVER,
+   onde travou, repetiu por estrelas, dicas) e os dois campos novos. "A tabela do plano" no
+   Pronto quando passa a ser essa.
+4. Testes: mais 2 (sobreviventes de uma derrota conhecida, na ordem certa; contagem de "Pular
+   animação"), total ≥ 13.
+5. Se travar 2 vezes no mesmo erro: `docs/BLOQUEIOS.md`, `[!]`, e a rodada 1 acontece com
+   gravação de tela (o P32 não espera).
+
 ### Pronto quando
 - [ ] Texto exportado cobre a tabela do plano; `docs/TESTE_HUMANO.md` explica como exportar
+- [ ] Os 2 campos do acréscimo de 2026-12-09 gravados, exportados e testados
 - [ ] `GATE: OK`; revisor `APROVADO`
 
 ---
@@ -1163,17 +1178,32 @@ fora do ar.
 
 ---
 
-## P31 — Rebalancear o Capítulo 1
+## P31 — Rebalancear o Capítulo 1 → absorvido pelo P35 (não executar)
+
+**Situação (2026-12-09):** substituído. O `docs/PLANO_EVOLUCAO.md` (D5; Etapa 0, item 5) junta
+este prompt ao lote A do Capítulo 1, no **P35**, para não haver dois planos para c1-12 e c1-15.
+O STATUS marca `[-]` e o orquestrador não o executa. O texto original fica abaixo como histórico.
+
+O que passou para o P35:
+- "mão de 1 ou 2 em c1-01 a c1-15" e "menos de 60 s por fase" viram **hipóteses a conferir com
+  os dados da rodada 1**, não exigência automática: com mão ≤ 2 e só Caramelo, Saci, Batatão e
+  Curupira, o Tratorzão (vida 3, firme) não cai (PLANO §5.2, c1-12);
+- c1-09 (mão 3 na fase 9) fica em observação e só muda se a rodada 1 mostrar trava em 2+ pessoas;
+- continuam valendo: ids e nomes mantidos; no máximo uma ideia nova a cada 5 fases, sempre numa
+  fase-tutorial; capítulo com 20 fases; `cap1.md`, `meta`, `hint_examples` e DECISOES; o que os
+  dados pedirem em outros capítulos só é anotado no STATUS.
+
+### Histórico — texto original (2026-12-06, não executar)
 
 **Agentes:** `level-designer` (Sonnet) → `solver-engineer` (Opus, só se o gerador ou a margem
 travar) → `/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) → `doc-keeper` (Haiku)
 **Depende de:** P27 · teste com pessoas feito (fora da fila), com os dados exportados
 
-### Objetivo
+#### Objetivo
 Fases curtas no começo: meta de menos de 60 s por fase e mão de 1 ou 2 guardiões nas
 primeiras 15 fases do Capítulo 1 (c1-01 a c1-15). Hoje c1-09, c1-12 e c1-15 têm mão de 3.
 
-### Tarefas
+#### Tarefas
 1. Refazer c1-09, c1-12 e c1-15 com mão de 1 ou 2, e as fases que a telemetria do teste
    apontar (mais derrotas ou mais de 60 s), mantendo ids e nomes.
 2. Manter a ordem das ideias do capítulo: no máximo uma ideia nova a cada 5 fases, sempre
@@ -1184,12 +1214,512 @@ primeiras 15 fases do Capítulo 1 (c1-01 a c1-15). Hoje c1-09, c1-12 e c1-15 tê
    perfil continuam, porque os ids não mudam).
 4. Se os dados do teste pedirem o mesmo nos caps. 0 e 2, só anotar no STATUS (prompt à parte).
 
-### Testes exigidos
+#### Testes exigidos
 - `bash tools/godot.sh validate`: todas as fases passam (1 a 3 soluções em Poder 1, margem, regra 10.6).
 - Teste novo: c1-01 a c1-15 com mão ≤ 2 e `par` ≤ mão.
 - Requisitos de cada fase-tutorial do `cap1.md` continuam valendo.
 - `data/hint_examples.json` cobre todas as fases.
 - Playtest `cap1` 20/20; goldens do cap0 inalterados.
 
+#### Pronto quando (histórico)
+- `GATE: OK`; playtest `cap1` 20/20; DECISOES com as fases trocadas; revisor `APROVADO`
+
+---
+
+# Fase H — Evolução do gameplay (P32–P41)
+
+Origem: `docs/PLANO_EVOLUCAO.md`, **aprovado pelo Marco em 2026-12-09** com D1–D11 da §11
+(registro em `docs/DECISOES.md`). Norte: jogo divertido e desafiador, Caramelo protagonista.
+
+**Ordem recomendada (D3):**
+P27 → P32 → P32b → { R1 ∥ P34 ∥ P33 } → OK-P33 → { P33b ∥ P35 } → P36 → P37 → A1 → P38 → R2
+→ P39 → OK-P39 → P39b → (P40, P41 bloqueados).
+Leitura: a Etapa 1 (telemetria, `audit`, rodada 1) corre em paralelo com o lote A do Cap. 2; o
+lote do Cap. 1 espera os dados da rodada 1.
+
+**Paradas do Marco (fora da fila).** O orquestrador nunca executa nem marca estas linhas; só o
+Marco troca `[ ]` por `[x]` no STATUS. Prompt que depende delas fica parado.
+
+| Id | O que o Marco faz | Libera |
+| --- | --- | --- |
+| R1 | Rodada 1 do teste humano: 4 pessoas, roteiro do P32, telemetria exportada, relatório | P35 |
+| OK-P33 | Aprova (ou corrige) o **texto exato** da RULES do Caramelo na mão (MUDANÇA DE REGRA) | P33b |
+| A1 | Sessão de escuta dos 12 sons; sons novos, música e ambientes gerados na ElevenLabs e aprovados | P38 |
+| R2 | Rodada 2 do teste (portão para ampliar escopo) | P39, P40, P41 |
+| OK-P39 | Aprova a especificação do banco e o resultado do protótipo de papel | P39b |
+| OK-E6 | Aprova os chefes (CHEFES.md + D6) | P40 |
+| OK-E7 | Dá a ordem de expansão | P41 |
+
+Convenções da Fase H:
+- Valem as da Fase G (nada de som, relógio, telemetria ou rede nos arquivos de regra; mudança só
+  visual ou sonora não altera `Rules.resolve`, goldens nem hash das fases).
+- `docs/RULES.md` só muda no P33b (texto do OK-P33) e no P39b (texto do OK-P39). Nenhum outro
+  prompt desta fase muda regra.
+- Fases refeitas mantêm `id` e nome quando der; cada troca vai para DECISOES com o hash novo.
+  Fases marcadas "manter" na PLANO §5.1 não mudam.
+- Arte e som **nunca** são gerados pela fila (`executar-fila`): arte só pelo `/gerar-arte`, no
+  estilo da regra Ghibli do `docs/ESTILO_ARTE.md`; som só pela ElevenLabs, na parada A1.
+- Fora do escopo desta fase: personagem novo jogável (ET na campanha, Cuca, Caipora, Boi-bumbá,
+  Negrinho do Pastoreio), mudança de habilidade (R5, R6), ordem de ação escolhida (D10), novo
+  deslocador (D8), monetização nova. A proposta da Cuca (`docs/PROPOSTA_CUCA.md`) segue por fora
+  e só vira prompt dentro do P41.
+- Lote B (p08, p10, c2-07, c3-03) não está na fila: entra depois da R2, se os dados pedirem.
+
+---
+
+## P32 — Etapa 1: comando `audit` e roteiro do teste humano
+
+**Agentes:** `qa-runner` (Haiku, fecha a Etapa 0) → `designer-regras` (Opus, definições das
+métricas e roteiro) → `test-writer` (Sonnet) → `dev-gdscript` (Sonnet, comando `audit`) →
+`/gate-validacao` → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P27
+
+### Objetivo
+Medir as fases com uma ferramenta reproduzível e preparar o teste com 8 pessoas em duas
+rodadas. Nenhuma regra, fase ou tela de jogo muda.
+
+### Tarefas
+1. **Fechar a Etapa 0** (`qa-runner`): com o trabalho de arte em andamento (branch
+   `arte-elenco2`) já integrado no `main` ou guardado, rodar `bash tools/check_all.sh` no `main`
+   (`GATE: OK`, nº de testes no STATUS) e conferir no código a PLANO §1.1, item "efeitos de arte"
+   (ligados ou "aguardando aprovação"; voo do derrotado; pulo de vitória). Só anotar no STATUS.
+2. **Definições** (`designer-regras`, arquivo novo `docs/AUDITORIA.md`): definição exata e
+   determinística de cada métrica do `audit` (posicionamentos, soluções, chute, gulosa, "soma" =
+   nenhuma ação muda o que a outra faz) e da coluna nova **"o empurrão do Caramelo muda o
+   resultado de outro guardião"** (como comparar, com quais eventos, empate por ordem de
+   leitura). Avisos, nunca reprovação, com os limites do plano (soma fora de rápida declarada;
+   chute ≥ 1 %).
+3. **Comando `audit`** (`dev-gdscript`): portar `reports/auditoria/metricas.gd` e `equipes.gd`
+   para `tools/audit_levels.gd`; `bash tools/godot.sh audit [filtro]`; saída em
+   `reports/auditoria/` (CSV + resumo); mesma entrada = mesmo arquivo byte a byte; sai com 0
+   salvo erro de leitura. **Fora do gate.** Criar `reports/.gdignore` (hoje o Godot importa os
+   CSV de `reports/auditoria/` como tradução) e apagar os `*.translation` e `*.csv.import`
+   gerados ali.
+4. **Roteiro novo** (`designer-regras`) em `docs/TESTE_HUMANO.md`, com o roteiro de 5 pessoas
+   movido para "Histórico": texto da PLANO §6, Etapa 1, item 3 (8 pessoas em 2 rodadas de 4,
+   perfis, preparação com perfil zerado começando em c1-01 depois do P32b, fala única,
+   intervenção, "pode parar" aos 15 min, perguntas finais, tabela de metas), tabela de anotação
+   (pessoa, rodada, perfil, intervenções, respostas) e como exportar a telemetria (P27).
+5. `reports/auditoria/` regenerado pelo comando novo; diferenças com o relatório de hoje
+   explicadas no STATUS.
+
+### Testes exigidos (≥ 8)
+`audit` 2× = saída idêntica; c1-12 sai como "soma" e p09 e c1-14 não; coluna do empurrão: p07 =
+sim e c1-12 = não; contagem de soluções do `audit` = `meta.solutions_nv1` nas 70 fases;
+`tools/check_all.sh` não chama o `audit`; `reports/.gdignore` existe; goldens e hash das fases
+inalterados; filtro por capítulo só lista as fases dele.
+
+### Não fazer
+- Não mexer em fase, RULES, solucionador, validador nem telas.
+- O `audit` não reprova nada e não entra no gate.
+- Não marcar R1: quem anota a rodada é o Marco.
+
 ### Pronto quando
-- [ ] `GATE: OK`; playtest `cap1` 20/20; DECISOES com as fases trocadas; revisor `APROVADO`
+- [ ] `bash tools/godot.sh audit` reproduz `reports/auditoria` (diferenças explicadas)
+- [ ] `docs/AUDITORIA.md` e `docs/TESTE_HUMANO.md` (8 pessoas, metas, exportação) escritos
+- [ ] Etapa 0 anotada no STATUS (gate do `main`, nº de testes, efeitos)
+- [ ] `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P32b — Protótipo vira "Treino" (D4)
+
+**Agentes:** `designer-regras` (Opus, seção "Treino" em `docs/PROGRESSAO.md`) → `test-writer`
+(Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` → `qa-runner` (Haiku, playtest com
+capturas) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P32
+
+### Objetivo
+Quem abre o jogo começa em c1-01. As 10 fases do Protótipo ficam iguais, num "Treino"
+opcional fora do caminho principal. Nenhuma regra de resolução muda.
+
+### Decisões que o designer fecha primeiro (`docs/PROGRESSAO.md`, seção "Treino")
+- Onde fica o botão e se o Treino começa aberto (proposta: aberto, na tela de capítulos, depois
+  dos capítulos).
+- O que o Treino dá: estrelas, moedas, fragmentos e a dica de última fase (hoje o Protótipo
+  conta como capítulo, PROGRESSAO §"Dicas"); quem ensina e desbloqueia **Saci e Iara**, que hoje
+  vêm do Protótipo (PROGRESSAO, tabela de desbloqueio, capítulo 0).
+- Cap. 1 aberto num perfil novo; Desafio do Dia, Infinito e chave de estrelas sem mudança de
+  efeito.
+- Perfis antigos: quem venceu ou está no meio do Protótipo não perde estrela, moeda nem
+  desbloqueio; migração silenciosa se precisar.
+- Build de lançamento (`launch_chapters`): o Treino entra ou não.
+- Nome: "Treino" (Protótipo) e "Treino de equipe" (P39) não podem se confundir; fixar os dois
+  nomes agora.
+- **MUDANÇA DE REGRA (progressão/interface)** em DECISOES, com os testes afetados
+  (`test_capitulos`, `test_navegacao`, progressão, playtest `all`).
+
+### Tarefas
+1. Menu e carregador: perfil novo começa em c1-01; Protótipo aparece como Treino.
+2. Desbloqueios e recompensas conforme a seção nova; migração do perfil, se houver.
+3. `docs/TESTE_HUMANO.md`: preparação começa em c1-01.
+
+### Testes exigidos (≥ 8)
+perfil novo oferece c1-01 primeiro; Treino abre e joga p01–p10; perfil antigo com o Protótipo
+vencido mantém tudo; perfil antigo no meio do Protótipo mantém tudo; Saci e Iara desbloqueados
+como a seção nova manda; Desafio do Dia e Infinito abrem como antes; `launch_chapters` ligado e
+desligado; goldens e hash do cap0 inalterados.
+
+### Não fazer
+Não alterar nem apagar fase do Protótipo; não refazer p08/p10 (lote B); não mexer em
+`scripts/rules*.gd`; não criar o "Treino de equipe" (P39).
+
+### Pronto quando
+- [ ] Seção "Treino" em `docs/PROGRESSAO.md`; MUDANÇA DE REGRA em `docs/DECISOES.md`
+- [ ] `GATE: OK`; playtest `all` com `launch_chapters` desligado e ligado, 0 falhas; capturas da tela de capítulos; revisor `APROVADO`
+
+---
+
+## P33 — Caramelo na mão: especificação (D1, D2, D11; só design, sem código)
+
+**Agentes:** `designer-regras` (Opus) → `solver-engineer` (Opus, medições em cópias) →
+`revisor` (Opus, leitura) → `doc-keeper` (Haiku)
+**Depende de:** P32 · **Parada depois:** OK-P33 (o Marco aprova o texto exato antes do P33b)
+
+### Objetivo
+Escrever o texto exato que vai para a RULES para "Caramelo sempre na equipe da campanha,
+posicionar opcional", com a exceção dos tutoriais solo e as estrelas do D11, e medir o impacto
+antes de qualquer código.
+
+### Tarefas
+1. `docs/PROPOSTA_CARAMELO_NA_MAO.md`, com "MUDANÇA DE REGRA:" no topo (testes e fases afetados):
+   - texto exato das seções da RULES que mudam (2, 7, 9, 10), com a versão nova; sem trava no
+     RESOLVER;
+   - como a fase declara isso (se `hand` sempre inclui `caramelo`; se o JSON ganha campo; `par` =
+     menor equipe vencedora, que pode não usar o Caramelo);
+   - exceção D2: tutoriais solo (mão de 1, Caramelo só na arte), com a lista de fases;
+   - **âncora** para tutoriais em dupla e fases com guardião da lição: nenhuma solução de tamanho
+     `par` em Poder 1 vence sem o guardião da lição (leitura estrita do Infinito, DECISOES
+     2026-12-07);
+   - 10.2, 10.3 e 10.4 com o Caramelo a mais (o que fazer se a contagem passar de 6);
+   - D11: usar o Caramelo sem precisar dá ★★; texto da tela de resultado;
+   - Treino (Protótipo), Desafio do Dia, Infinito e sandbox: dentro ou fora, com motivo;
+   - **tabela das 70 fases**, uma linha cada: tutorial solo / Caramelo já necessário / lote A
+     (P34, P35) / ganha Caramelo a mais agora / adiada, com motivo. Para as 11 sem Caramelo fora
+     do lote A (c2-15, c2-17, c3-03, c3-04, c3-11, c3-13, c3-14, c3-16, c3-17, c3-19, c3-20),
+     seguir a PLANO §1.5: não pôr nas 11 de uma vez sem medição;
+   - ≥ 8 casos de teste em ASCII (formato do designer).
+2. `solver-engineer`: em cópias fora de `data/levels/`, medir nas fases que ganham Caramelo a
+   mais: soluções em Poder 1 e 2, `par`, âncora e pior tempo de `solve` (mão 4 → 5, meta < 5 s).
+   Resultado na proposta.
+3. Resumo para o Marco no relatório do prompt: o texto a aprovar, as fases que mudam e onde ★★
+   passa a aparecer. STATUS: OK-P33 pendente.
+
+### Não fazer
+Não mudar `docs/RULES.md`, código, testes nem fases; não tocar em `docs/PROPOSTA_CUCA.md`; não
+propor trava no RESOLVER nem mudança de habilidade.
+
+### Pronto quando
+- [ ] Proposta com texto exato, tabela das 70, casos de teste e medições
+- [ ] Revisor `APROVADO` (leitura); STATUS com OK-P33 pendente
+
+---
+
+## P33b — Caramelo na mão: implementação
+
+**Agentes:** `designer-regras` (Opus, copia para a RULES o texto aprovado) → `test-writer`
+(Sonnet) → `solver-engineer` (Opus, validador: âncora e regras 10) → `dev-gdscript` (Sonnet,
+carregador e tela de resultado, se a proposta pedir) → `level-designer` (Sonnet, mãos e `par`
+das fases da tabela) → `/gate-validacao` → `qa-runner` (Haiku, playtest) → `revisor` (Opus) →
+`doc-keeper` (Haiku)
+**Depende de:** P33, OK-P33, P34
+
+### Objetivo
+Pôr em vigor a regra aprovada no OK-P33 e revalidar as 70 fases.
+
+### Tarefas
+1. RULES com o texto **idêntico** ao aprovado (qualquer diferença volta ao Marco) e versão nova.
+2. Testes a partir dos casos da proposta.
+3. Validador: âncora dos tutoriais e regras 10 como na RULES nova.
+4. Fases: só as que a tabela manda; ids e nomes mantidos; `meta`, `hint_examples`,
+   `docs/capitulos/*.md`; DECISOES com as fases e o hash novo.
+5. Revalidar as 70 com `validate` completo (inclui o `infinite --check`) e `audit` sem regressão
+   na coluna do empurrão.
+6. Interface: ★★ e "Dá para vencer com N guardiões" quando o Caramelo foi usado sem precisar.
+
+### Testes exigidos (≥ 10)
+os casos da proposta; tutorial solo continua com mão de 1; âncora reprova uma fase falsa em que o
+Caramelo vence no lugar do guardião da lição; ★★ ao usar o Caramelo a mais e ★★★ sem ele;
+goldens do cap0 iguais (ou mudança registrada em DECISOES).
+
+### Não fazer
+Nada de trava no RESOLVER; não pôr o Caramelo nas fases que a tabela adiou; não mudar Desafio
+do Dia nem Infinito além do que a proposta aprovada diz; não mudar habilidade.
+
+### Pronto quando
+- [ ] RULES = texto aprovado; `validate` completo e playtest `all` com 0 falhas
+- [ ] DECISOES com as fases mudadas; `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P34 — Lote A do Capítulo 2 (c2-05, c2-10, c2-03, c2-09, c2-18, c2-20)
+
+**Agentes:** `level-designer` (Sonnet) → `solver-engineer` (Opus, só se gerador, margem ou tempo
+travar) → `/gate-validacao` → `qa-runner` (Haiku, playtest `cap2` com capturas) → `revisor`
+(Opus) → `doc-keeper` (Haiku)
+**Depende de:** P32 (comando `audit`)
+
+### Objetivo
+As 6 fases fracas do Rio ganham o Caramelo como peça que muda o resultado de outro guardião
+(D1, D5). Direções na PLANO §5.2.
+
+### Tarefas
+1. Refazer nesta ordem, seguindo a PLANO §5.2: c2-05 (latido joga o Garimpeiro no rio limpo e ele
+   suja a casa), c2-10 (o empurrão escolhe quem o Boto encanta), c2-03 (o jogador escolhe quem o
+   latido joga na lagoa), c2-09 (isca isolada tirada pelo latido), c2-18 (o puxão põe alguém
+   colado no encantado; baixar `margin_cap`), c2-20 (prova final do lançamento: Caramelo + 3, duas
+   cadeias, empurra→rio→afoga e puxa→Galafuz).
+2. Cada fase: Caramelo na mão e necessário (`par` = mão, regra de hoje); sem "soma" no `audit`;
+   coluna do empurrão = sim; chute < 1 %; 1 a 6 soluções em Poder 1 (10.3); margem 10.4; dica
+   que diz a verdade.
+3. Ids e nomes mantidos quando der (nome trocado só se mentir sobre a fase, registrado);
+   `docs/capitulos/cap2.md`, `meta`, `hint_examples`, DECISOES (fase, o que mudou, hash novo).
+4. `validate` completo (inclui o `infinite --check`, que compara com a campanha).
+
+### Testes exigidos
+`validate` em todas; `audit` sem soma nas 6 e empurrão = sim; requisitos das fases-tutorial do
+`cap2.md` intactos; `hint_examples` cobre todas; playtest `cap2` 20/20 e `all` com
+`launch_chapters` ligado, 0 falhas; goldens do cap0 inalterados.
+
+### Não fazer
+Não mexer nas fases "manter" nem em c2-07 (lote B); não usar a regra do P33 (Caramelo a mais,
+★★): aqui ele é necessário; sem Draga (chefes bloqueados); nada em RULES nem em código de regra.
+
+### Pronto quando
+- [ ] 6 fases com `validate` e `audit` ok; `cap2.md` e DECISOES atualizados
+- [ ] `GATE: OK`; playtest sem falhas; revisor `APROVADO`
+
+---
+
+## P35 — Lote A do Capítulo 1 (c1-12, c1-15, c1-17, c1-20), com os dados da rodada 1
+
+**Agentes:** `level-designer` (Sonnet) → `solver-engineer` (Opus, só se travar) →
+`/gate-validacao` → `qa-runner` (Haiku, playtest `cap1`) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P32, R1 · **Absorve:** P31
+
+### Objetivo
+As 4 fases fracas da Mata viram cadeias em que o empurrão muda o resultado de outro, na ordem
+que os dados da rodada 1 indicarem.
+
+### Tarefas
+1. Ler o relatório da R1 (problemas em 2+ pessoas e telemetria): ordenar o lote; fase em que 2+
+   pessoas travaram entra no lote (registrar em DECISOES).
+2. c1-12: Tratorzão como **parede** (empurrar outro contra ele, Bateu). Fazer a conta da PLANO
+   §5.2 e escolher: trator só depois do Boitatá (c1-13) ou c1-12 sem trator; registrar.
+3. c1-15 (um latido fere o trator e joga o grileiro contra ele; o Boitatá fecha), c1-17 (o
+   empurrão põe alguém no caminho da bola depois do ricochete; senão renomear), c1-20 (duas
+   cadeias que se cruzam).
+4. Herdado do P31: mão ≤ 2 em c1-01–c1-15 e < 60 s por fase só onde a R1 mostrar trava ou
+   tempo alto; c1-09 só muda com trava em 2+ pessoas; no máximo uma ideia nova a cada 5 fases,
+   sempre em tutorial; capítulo com 20 fases.
+5. Mesmos critérios do P34 (sem soma, empurrão = sim, chute < 1 %, 10.3, 10.4, dica verdadeira),
+   ids e nomes, `cap1.md`, `meta`, `hint_examples`, DECISOES. O que os dados pedirem fora do
+   Cap. 1 só vai para o STATUS.
+
+### Testes exigidos
+`validate` completo; `audit` sem soma nas fases do lote; requisitos das fases-tutorial do
+`cap1.md` intactos; `hint_examples` cobre todas; playtest `cap1` 20/20 e `all` 0 falhas; goldens
+do cap0 inalterados.
+
+### Não fazer
+Não mexer em fase "manter" sem dado da R1; não refazer p08/p10; sem Rei (chefes bloqueados);
+nada em RULES nem em código de regra.
+
+### Pronto quando
+- [ ] Fases do lote com `validate` e `audit` ok; `cap1.md` e DECISOES atualizados
+- [ ] `GATE: OK`; playtest sem falhas; revisor `APROVADO`
+
+---
+
+## P36 — Etapa 3: clareza da derrota (só interface)
+
+**Agentes:** `designer-regras` (Opus, textos exatos e definição de "Cadeia!" em
+`docs/CARTOES.md`, seção nova) → `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) →
+`/gate-validacao` → `qa-runner` (Haiku, capturas) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P34
+
+### Objetivo
+Quem perde entende quem sobrou, quanto faltou e o que pode mudar. Nenhuma regra muda.
+
+### Tarefas
+1. Derrota: sobreviventes piscam com a vida que sobrou; título "Faltou derrubar: <invasor> (N de
+   vida)"; linha "Faltou N de vida no total"; texto sem "ordem do combo" ("Mude onde os
+   guardiões ficam").
+2. Diagnóstico por sobrevivente, tirado dos eventos: "ninguém acertou" ou "levou 1 de 2".
+3. Botão "Ver passo a passo": a mesma lista de eventos, um por toque, com a seta do movimento.
+4. Guardião da vez destacado durante a resolução (1-2-3).
+5. COMBO honesto: "Cadeia!" só para dano em invasor já movido, puxado ou solto nesta resolução,
+   ou dano de ambiente; o "Combo: N golpes" do resultado não muda (o Desafio do Dia usa).
+6. Poder: aviso **antes** do RESOLVER quando algum posicionado está evoluído ("vale no máximo ★").
+7. Textos cabem em 720×1280 e 1080×2400 sem corte.
+
+### Testes exigidos (≥ 12)
+título e "faltou" numa derrota conhecida; ordem dos sobreviventes (y, depois x); diagnóstico
+"ninguém acertou" e "levou 1 de 2"; passo a passo percorre todos os eventos na ordem e não muda
+o estado final; "Cadeia!" sim e não em casos conhecidos; "Combo: N golpes" igual ao de antes;
+aviso de Poder aparece e some; guardião da vez segue a ordem 3.2; nada do texto antigo "ordem do
+combo"; goldens e hash inalterados.
+
+### Não fazer
+Não mudar `Rules.resolve`, goldens nem hash; não mostrar a cadeia inteira na prévia (decisão do
+P23); sem animação nova (P37) nem som novo (P38).
+
+### Pronto quando
+- [ ] Textos em `docs/CARTOES.md`; `GATE: OK`; playtest `all` com capturas em 720×1280 e 1080×2400
+- [ ] Revisor `APROVADO`
+
+---
+
+## P37 — Etapa 4a: animações por código
+
+**Agentes:** `diretor-arte` (Sonnet, confere a lista de assinaturas contra o estilo) →
+`test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` → `qa-runner` (Haiku,
+tempos, capturas e vídeos) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P36
+
+### Objetivo
+Cada guardião tem uma assinatura visual feita só com tween, sem perder ritmo.
+
+### Tarefas
+1. Assinaturas da PLANO §6, Etapa 4, item 1 (Caramelo avança o peito e a onda segue a linha;
+   Saci; Iara; Galafuz; Cobra; Boto; Batatão; Boitatá; Mula; Lobisomem; Mãe-de-Ouro; Curupira),
+   ≤ 0,6 s cada em 1×. Os três de fogo ficam distintos entre si.
+2. Reação do invasor (item 2): pisca e recua; `firm` treme; escudo estoura; afundar; tonto;
+   fumaça; pausa de impacto 60–80 ms só no Bateu.
+3. Tetos: vitória ≤ 1,2 s; derrota ≤ 1 s; fase de 4 guardiões ≤ 5 s em 1×; 2× e "Pular
+   animação" cortam tudo.
+4. FPS medido em celular (sem aparelho: `docs/BLOQUEIOS.md`, não bloqueante).
+5. Um vídeo de 30 s por capítulo (Movie Maker do Godot, `--write-movie`) em `reports/p37/` para
+   o Marco.
+
+### Testes exigidos (≥ 10)
+tabela de assinatura cobre os 12 guardiões da campanha; cada tween ≤ 0,6 s em 1×; tetos de
+vitória, derrota e fase de 4; 2× divide os tempos; "Pular" não cria tween; pausa de impacto só
+no `bump`; estado final igual ao de `Rules.resolve`; goldens e hash inalterados.
+
+### Não fazer
+Nenhuma animação gerada nem arte nova pela fila (modo enxuto, DECISOES 2026-12-06); sem zoom de
+câmera; nada de som (P38); não mudar regra.
+
+### Pronto quando
+- [ ] Tempos medidos no STATUS; vídeos entregues; `GATE: OK`; revisor `APROVADO`
+- [ ] Aprovação dos vídeos pelo Marco anotada no STATUS (não bloqueia o gate; bloqueia a R2)
+
+---
+
+## A1 — Sessão de escuta e geração de som (parada do Marco, fora da fila)
+
+Não é prompt de código. Sessão principal com o Marco, nunca pela fila:
+1. Ouvir os 12 sons de `assets/audio/sfx/` em cadeias reais; cada um é aprovado ou trocado.
+2. Gerar **só na ElevenLabs**: água (Iara, Galafuz, Cobra), Boto, uivo, moedas, Curupira,
+   galope/relincho da Mula, brasa do Boitatá, bola rolando, Bateu, Tonto, escudo, `firm`.
+3. Música: 1 tema de menu + 1 loop de jogo. Ambiente (D7): **um loop por capítulo** (Mata,
+   Rio, Interior; o Treino usa o da Mata). OGG, loop de 60–90 s.
+4. Manifesto com estado "aprovado" e licença de cada faixa em `art/creditos.csv`.
+
+---
+
+## P38 — Etapa 4b: áudio
+
+**Agentes:** `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` →
+`qa-runner` (Haiku) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P37, A1
+
+### Objetivo
+Cada ação tem som próprio, com música e um ambiente por capítulo, sem cansar.
+
+### Tarefas
+1. Tabela `kind → som` e `act` por guardião com os sons aprovados no A1 (nada de três guardiões
+   no mesmo som de fogo ou de vento).
+2. Música (menu e jogo) e ambiente contínuo do capítulo, mais baixo durante a resolução.
+3. Volumes separados Música e Efeitos (o `volume` antigo vira Efeitos; arquivo antigo usa os
+   padrões); ícone `icone_musica`.
+4. "Pular animação" corta os sons da cadeia; arquivo ausente = silêncio sem erro.
+
+### Testes exigidos (≥ 11)
+tabela cobre todo `kind` sonoro e os 12 guardiões da campanha só com ids aprovados no manifesto;
+sequência de ids numa resolução conhecida; ambiente certo por capítulo (Treino = Mata); um
+ambiente por vez; abaixa na resolução e volta; Música 0 não cala Efeitos e vice-versa; migração
+do `volume`; mudo cala tudo; arquivo ausente sem erro; varredura sem áudio nos arquivos de regra.
+
+### Não fazer
+Não gerar nem baixar som pela fila; não tocar som com estado diferente de "aprovado"; nada de
+som em `scripts/rules*.gd`.
+
+### Pronto quando
+- [ ] `GATE: OK`; playtest `all` sem erro de áudio; revisor `APROVADO`
+- [ ] Marco ouviu uma cadeia por capítulo com música e ambiente (anotado no STATUS)
+
+---
+
+## R2 — Rodada 2 do teste humano (parada do Marco, fora da fila)
+
+Não é prompt de código. 4 pessoas novas, mesmo roteiro do P32, segunda sessão no Cap. 2 (perfil
+pronto em c2-01). Relatório contra as metas da Etapa 1. Sem bater as metas, registrar em
+DECISOES o plano de correção (voltar às Etapas 2–4) antes de banco e chefes.
+**Depende de:** P35, P36, P37 (vídeos aprovados), P38
+
+---
+
+## P39 — Treino de equipe: especificação e protótipo de papel (Etapa 5, só design)
+
+**Agentes:** `designer-regras` (Opus) → `solver-engineer` (Opus, custo do validador por equipe)
+→ `revisor` (Opus, leitura) → `doc-keeper` (Haiku)
+**Depende de:** R2 · **Parada depois:** OK-P39
+
+### Tarefas
+1. `docs/PROPOSTA_BANCO.md` (com "MUDANÇA DE REGRA:" se tocar RULES 2.4, 9, 10): `bank`,
+   `picks`; equipe = Caramelo + escolhidos; posicionar o Caramelo opcional (D1); `par` = menor
+   equipe vencedora; regras de qualidade da PLANO §6, Etapa 5, item 1; nenhum pago no banco.
+2. As 6 fases-piloto descritas (2 da Mata, 3 do Rio, 1 prova), só com o elenco do lançamento.
+3. Roteiro do protótipo de papel com 4 pessoas (o Marco conduz) e o resultado dele na proposta.
+4. Nome do modo coerente com o "Treino" do P32b.
+
+### Não fazer
+Nada de código; banco fora da campanha, do Desafio e do Infinito.
+
+### Pronto quando
+- [ ] Proposta com texto exato, 6 fases descritas, custo medido e resultado do papel
+- [ ] Revisor `APROVADO`; STATUS com OK-P39 pendente
+
+---
+
+## P39b — Treino de equipe: piloto jogável
+
+**Agentes:** `designer-regras` (Opus, copia o texto aprovado) → `test-writer` (Sonnet) →
+`solver-engineer` (Opus, validador por equipe) → `dev-gdscript` (Sonnet, tela de escolha e dica
+por equipe) → `level-designer` (Sonnet, 6 fases em `data/levels/piloto_banco/`) →
+`/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P39, OK-P39
+
+### Tarefas
+PLANO §6, Etapa 5, itens 2–4 e 6: fases-piloto fora da campanha, validador por equipe (cópia da
+fase com `hand` = equipe; `rules.gd` não muda), dica por equipe, relatório de equipes vencedoras
+e de eventos-chave por equipe. Relatório ao Marco **antes** de qualquer fase da campanha ganhar
+banco.
+
+### Não fazer
+Banco em fase da campanha, no Desafio ou no Infinito; guardião pago no banco; mudar `rules.gd`.
+
+### Pronto quando
+- [ ] 6 fases-piloto com as regras de qualidade; relatório de equipes entregue ao Marco
+- [ ] `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P40 — Chefes (Etapa 6) — bloqueado
+
+Bloqueado até aprovação do Marco depois da rodada 2 (OK-E6). Seção a escrever pelo
+`designer-regras` quando liberado. Base: `docs/CHEFES.md` e PLANO §6, Etapa 6 (Rei com a
+"couraça que quebra", D6; Draga com a condição A4; Coronel junto com o Cap. 3).
+**Depende de:** R2, OK-E6
+
+---
+
+## P41 — Expansão (Etapa 7) — bloqueado
+
+Bloqueado até ordem do Marco depois da rodada 2 (OK-E7). Base: PLANO §6, Etapa 7 (Cap. 3 no
+lançamento ou atualização; Coronel; modo de escolha livre, com o Caramelo como "essência" e não
+obrigatório; coleção de soluções; personagens novos da PLANO §1.8: Cuca paga, a partir de
+`docs/PROPOSTA_CUCA.md`; Negrinho do Pastoreio só com as condições do D9; monetização só depois).
+**Depende de:** R2, OK-E7

@@ -95,7 +95,9 @@ func has_art(id: String) -> bool:
 	if _chars.has(id):
 		if texture_path(id) == "":
 			return false
-		return is_still(id) or _existing(str(_entry(_chars, id).get("spriteframes", ""))) != ""
+		if is_still(id):  # quadro de altura 0 não desenha nada
+			return frame_size(id).y > 0.0
+		return _existing(str(_entry(_chars, id).get("spriteframes", ""))) != ""
 	var files: Array = _entry(_tiles, id).get("arquivos", [])
 	for f in files:
 		if _existing(str(f)) == "":

@@ -278,9 +278,10 @@ func test_peca_com_arte_e_desenhada_e_sem_arte_vira_ficha() -> void:
 	else:
 		var data := _raw().duplicate(true)
 		data["personagens"].erase("garimpeiro")
+		data["personagens"].erase("et_varginha")
 		board.set("art", _catalog([], _temp(data)))
 		app.play_level(_level_with(app, "et_varginha"))
-		eq(board.call("piece_look", "et_varginha"), "token", "ET sem arte: ficha")
+		eq(board.call("piece_look", "et_varginha"), "token", "ET fora do catálogo: ficha")
 		eq(board.call("piece_look", "garimpeiro"), "token", "invasor fora do catálogo: ficha")
 		eq(board.call("piece_look", "caramelo"), "sprite", "Caramelo desenhado")
 		eq(board.call("piece_look", "lenhador"), "sprite", "Lenhador desenhado")
@@ -300,7 +301,7 @@ func test_arte_desligada_mantem_o_desenho_provisorio() -> void:
 		ok(false, "board.gd sem piece_look()")
 	else:
 		eq(board.call("piece_look", "caramelo"), "plain", "peça com arte")
-		eq(board.call("piece_look", "et_varginha"), "plain", "peça sem arte")
+		eq(board.call("piece_look", "et_varginha"), "plain", "ET com arte desligada")
 	_close(app)
 	_end()
 

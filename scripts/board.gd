@@ -134,7 +134,10 @@ func floor_path(cell: Vector2i) -> String:
 		return ""
 	var t := Rules.tile(level, cell)
 	if t == Rules.RIO and dirty_cells.has(cell):
-		return art.mark_path("rio_sujo")
+		var mud: String = art.mark_path("rio_sujo")
+		if mud != "":
+			return mud
+		# sem o arquivo da marca: o piso do rio, que _draw_art_cell tinge com DIRTY_TINT
 	if t == Rules.TRILHA and not art.has_art(t):
 		t = "."
 	return art.tile_path(t, cell.x, cell.y)
@@ -733,7 +736,8 @@ func _draw_life(e: Dictionary, at: Vector2, cs: float) -> void:
 
 func _draw_art_cell(c: Vector2i, t: String, r: Rect2, tint: Color) -> void:
 	var dirty := t == Rules.RIO and dirty_cells.has(c)
-	var span: int = art.mark_span("rio_sujo") if dirty else art.tile_span(t if art.has_art(t) else ".")
+	var mud: bool = dirty and art.mark_path("rio_sujo") != ""
+	var span: int = art.mark_span("rio_sujo") if mud else art.tile_span(t if art.has_art(t) else ".")
 	var shade := DIRTY_TINT if dirty else (TRAIL_TINT if t == Rules.TRILHA else Color.WHITE)
 	painter.draw_floor(self, floor_path(c), span, c, r, tint * shade)
 	if t == Rules.TRILHA:
