@@ -1,0 +1,42 @@
+execucoes 1441 estouradas 0 max work 14237 max ms 948
+
+=== mao 2 : fases 26 equipes por fase 11 mediana resolvem 2.5 media 2.6
+fases com 0 equipes: ['c2-10', 'c3-03', 'c3-12', 'c3-13', 'c3-14']
+fases em que so a original (alternativas 0, original com caramelo): ['c1-14', 'c2-02', 'c2-11', 'c3-02']
+mao sem caramelo: ['c2-03', 'c2-05', 'c2-08', 'c2-09', 'c2-10', 'c3-03', 'c3-04', 'c3-11', 'c3-12', 'c3-13', 'c3-14']
+por fase: p05=4 p07=6 c1-05=3 c1-06=4 c1-07=6 c1-08=6 c1-11=4 c1-14=1 c2-02=1 c2-03=2 c2-05=1 c2-06=4 c2-08=7 c2-09=4 c2-10=0 c2-11=1 c3-02=1 c3-03=0 c3-04=1 c3-06=4 c3-07=4 c3-10=3 c3-11=1 c3-12=0 c3-13=0 c3-14=0
+equipes com menos guardioes (par<tam) em fases: {'c2-08': 2}
+top equipes: [('caramelo+lobisomem', 14, '14/26'), ('caramelo+mae_de_ouro', 14, '14/26'), ('caramelo+saci', 10, '10/26'), ('caramelo+mula', 8, '8/26'), ('caramelo+batatao', 8, '8/26'), ('caramelo+iara', 7, '7/26'), ('caramelo+cobra', 4, '4/26'), ('caramelo+curupira', 2, '2/26')]
+guardiao: fases em que alguma equipe com ele resolve / pares equipe-fase [('lobisomem', 14, 14), ('mae_de_ouro', 14, 14), ('saci', 10, 10), ('mula', 8, 8), ('batatao', 8, 8), ('iara', 7, 7), ('cobra', 4, 4), ('curupira', 2, 2), ('boitata', 1, 1)]
+
+=== mao 3 : fases 21 equipes por fase 55 mediana resolvem 9 media 9.0
+fases com 0 equipes: ['c2-17', 'c3-16']
+fases em que so a original (alternativas 0, original com caramelo): []
+mao sem caramelo: ['c2-15', 'c2-17', 'c2-18', 'c3-16', 'c3-17']
+por fase: p08=9 p09=12 p10=4 c1-09=15 c1-12=8 c1-15=5 c1-16=16 c1-17=12 c1-18=10 c2-07=17 c2-12=3 c2-13=3 c2-15=13 c2-16=11 c2-17=0 c2-18=10 c3-08=3 c3-15=5 c3-16=0 c3-17=23 c3-18=9
+equipes com menos guardioes (par<tam) em fases: {'c1-18': 2, 'c2-15': 1, 'c2-18': 2}
+top equipes: [('caramelo+lobisomem+mae_de_ouro', 16, '16/21'), ('caramelo+batatao+mae_de_ouro', 14, '14/21'), ('caramelo+saci+mae_de_ouro', 12, '12/21'), ('caramelo+mula+mae_de_ouro', 11, '11/21'), ('caramelo+batatao+lobisomem', 9, '9/21'), ('caramelo+saci+batatao', 8, '8/21'), ('caramelo+saci+lobisomem', 8, '8/21'), ('caramelo+iara+mae_de_ouro', 8, '8/21')]
+guardiao: fases em que alguma equipe com ele resolve / pares equipe-fase [('mae_de_ouro', 19, 80), ('batatao', 18, 48), ('lobisomem', 17, 56), ('saci', 17, 50), ('mula', 16, 38), ('iara', 11, 34), ('cobra', 7, 16), ('boitata', 5, 25), ('galafuz', 5, 12), ('curupira', 5, 9), ('boto', 5, 8)]
+
+cobertura geral (fases de 47): [('mae_de_ouro', 33), ('lobisomem', 31), ('saci', 27), ('batatao', 26), ('mula', 24), ('iara', 18), ('cobra', 11), ('curupira', 7), ('boitata', 6), ('boto', 5), ('galafuz', 5)]
+fases resolviveis por alguma equipe com Caramelo: 40 de 47
+mao 2 cobertura gulosa: 4 equipes [('caramelo+lobisomem', 14), ('caramelo+iara', 5), ('caramelo+boitata', 1), ('caramelo+saci', 1)]
+mao 3 cobertura gulosa: 3 equipes [('caramelo+lobisomem+mae_de_ouro', 16), ('caramelo+batatao+galafuz', 2), ('caramelo+batatao+boitata', 1)]
+ 1. c1-03 "Fila de lenhadores" [caramelo] pontos 9.0: soma solo basta (2/2 sols); gulosa vence; gulosa sorteada 100%; chute 1 em 60; 1 guardiao
+ 2. c1-02 "Pedra no caminho" [caramelo] pontos 9.0: soma solo basta (1/1 sols); gulosa vence; gulosa sorteada 100%; chute 1 em 128; repete mao+invasores; 1 guardiao
+ 3. c2-10 "Baile na beira" [boto iara] pontos 8.0: soma solo basta (2/2 sols); gulosa vence; gulosa sorteada 100%; chute 1 em 20
+ 4. c2-03 "Roda na lagoa" [saci iara] pontos 8.0: soma solo basta (2/2 sols); gulosa vence; gulosa sorteada 100%; chute 1 em 34
+ 5. c3-03 "Sol de rachar" [saci lobisomem] pontos 7.0: soma solo basta (2/2 sols); gulosa vence; gulosa sorteada 100%; chute 1 em 310
+ 6. c2-09 "Chega mais perto" [boto batatao] pontos 6.0: soma solo basta (4/4 sols); gulosa vence; gulosa sorteada 100%; chute 1 em 576
+ 7. c2-05 "Água barrenta" [galafuz iara] pontos 5.7: soma solo basta (1/1 sols); gulosa sorteada 34%; chute 1 em 4
+ 8. p10 "A mata em festa" [caramelo saci iara] pontos 5.3: soma solo basta (2/2 sols); gulosa vence; gulosa sorteada 66%; chute 1 em 676
+ 9. c2-07 "Lamaçal" [caramelo galafuz iara] pontos 5.3: soma solo basta (2/2 sols); gulosa sorteada 15%; chute 1 em 64
+10. c1-12 "Trator não sai" [caramelo saci batatao] pontos 5.1: soma solo basta (5/5 sols); gulosa vence; gulosa sorteada 57%; chute 1 em 20141
+11. c2-18 "Boto, brasa e Cobra" [cobra boto boitata] pontos 5.0: soma solo basta (3/3 sols); gulosa sorteada 50%; chute 1 em 293
+12. c1-15 "Trator na brasa" [caramelo saci boitata] pontos 4.0: soma solo basta (3/3 sols); gulosa sorteada 52%; chute 1 em 7352
+13. c3-16 "Lobisomem do rio" [cobra iara lobisomem] pontos 4.0: gulosa vence; gulosa sorteada 51%; chute 1 em 40
+14. c1-05 "Empurra e roda" [caramelo saci] pontos 4.0: gulosa vence; gulosa sorteada 100%; chute 1 em 708; repete mao+invasores
+15. c1-17 "Trio em ordem" [caramelo saci batatao] pontos 4.0: soma solo basta (3/3 sols); gulosa sorteada 49%; chute 1 em 29536
+16. c2-11 "Zum-zum no céu" [caramelo saci] pontos 3.7: soma solo basta (3/3 sols); gulosa sorteada 37%; chute 1 em 605
+17. c3-04 "Puxão ao luar" [cobra lobisomem] pontos 3.7: gulosa vence; gulosa sorteada 34%; chute 1 em 31
+18. c1-20 "Prova da Mata" [caramelo saci batatao boitata] pontos 3.5: soma solo basta (2/2 sols); gulosa sorteada 23%; chute 1 em 81024

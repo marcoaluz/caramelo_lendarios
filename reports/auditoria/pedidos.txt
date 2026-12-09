@@ -1,0 +1,533 @@
+
+
+===== TEXTO 1 DO MARCO =====
+
+# ANÁLISE E EVOLUÇÃO DA JOGABILIDADE — CARAMELO E OS LENDÁRIOS
+
+Quero realizar uma avaliação profunda da jogabilidade de **Caramelo e os Lendários**, com foco em transformar o projeto em um jogo de estratégia divertido, dinâmico, desafiador e com personagens verdadeiramente únicos.
+
+Repositório: `marcoaluz/caramelo_lendarios`
+
+**IMPORTANTE: Nesta primeira etapa, NÃO altere nenhum código. Quero que você estude o projeto atual, compreenda suas regras, personagens, habilidades, inimigos, terrenos, fases, progressão e economia. Depois apresente uma análise técnica e uma proposta de evolução.**
+
+Não quero ideias genéricas. Quero propostas que respeitem a arquitetura, as mecânicas e as funcionalidades que já existem no projeto.
+
+---
+
+# 1. VISÃO QUE QUERO PARA O JOGO
+
+Não quero que Caramelo e os Lendários seja apenas um jogo de resolver tabuleiros matematicamente.
+
+Quero que seja um jogo de estratégia em que:
+
+- O jogador precise pensar antes de escolher seus personagens.
+- Cada guardião tenha uma função e uma identidade muito bem definidas.
+- A escolha dos personagens seja importante para vencer cada fase.
+- Os terrenos influenciem diretamente as habilidades.
+- Os inimigos exijam estratégias diferentes.
+- As fases apresentem situações inesperadas e desafios progressivos.
+- O jogador tenha satisfação ao descobrir uma combinação inteligente.
+- As animações, efeitos e sons tornem cada ação interessante de assistir.
+- O jogador tenha vontade de experimentar personagens diferentes.
+
+Quero que o jogador olhe para uma fase e pense:
+
+"Qual é a melhor combinação de guardiões para resolver esse desafio?"
+
+Não quero que ele simplesmente utilize sempre os mesmos personagens.
+
+# 2. IDENTIDADE E CLASSES DOS PERSONAGENS
+
+Quero avaliar a possibilidade de organizar os guardiões por classes, funções ou estilos de combate.
+
+As classes não precisam ser necessariamente exibidas dessa forma na interface, mas devem existir conceitualmente para orientar o balanceamento e a criação das habilidades.
+
+Exemplos de funções que podemos explorar:
+
+- Impacto: empurra, desloca ou interrompe inimigos.
+- Área: ataca vários inimigos simultaneamente.
+- Controle: altera posições, limita movimentos ou prepara combinações.
+- Terreno: utiliza características específicas do ambiente.
+- Precisão: elimina ou enfraquece alvos específicos.
+- Suporte: fortalece outros guardiões ou melhora determinadas ações.
+- Estratégia: modifica a ordem das ações ou cria oportunidades.
+
+Essas são apenas referências. Avalie o elenco atual e proponha as classes que realmente fazem sentido.
+
+## Exemplos de identidade que quero explorar
+
+**Caramelo — Impacto e deslocamento**
+
+Caramelo deve ter uma personalidade própria. Uma possibilidade é utilizar sua força e seu corpo para emburrar, empurrar ou deslocar inimigos.
+
+Quero avaliar:
+- Se consegue empurrar inimigos para outras posições.
+- Se pode jogar um inimigo contra outro.
+- Se o deslocamento pode gerar efeitos em cadeia.
+- Se existem obstáculos ou posições que tornam seu impacto mais estratégico.
+
+**Saci — Ataque em área e padrões**
+
+O Saci pode ter um estilo de ataque diferente, utilizando movimentos rápidos e ataques em padrões específicos.
+
+Uma possibilidade é atacar posições em X, atingindo vários inimigos ao mesmo tempo.
+
+Quero avaliar:
+- Ataques em X, linha ou padrões alternativos.
+- Quantidade de inimigos atingidos.
+- Limitações de alcance e posicionamento.
+- Possibilidade de criar combinações com outros guardiões.
+
+**Iara — Especialista em água**
+
+A Iara deve ter uma identidade muito relacionada ao ambiente aquático.
+
+Quero avaliar:
+- Habilidades que funcionam na água.
+- Ataques que utilizam rios, lagos ou áreas alagadas.
+- Possibilidade de movimentar ou controlar inimigos dentro da água.
+- Vantagens específicas em determinadas fases.
+- Limitações quando não existe água disponível.
+
+IMPORTANTE: não implemente essas ideias automaticamente. Primeiro verifique as habilidades existentes e avalie como evoluí-las sem destruir o equilíbrio atual.
+
+Quero que cada guardião tenha uma característica que faça o jogador lembrar dele.
+
+# 3. IMPEDIR QUE O JOGADOR UTILIZE SEMPRE OS MESMOS PERSONAGENS
+
+Esse é um dos pontos mais importantes.
+
+Quero evitar que exista uma equipe universal que consiga resolver praticamente todas as fases.
+
+Avalie mecanismos para que a composição da equipe dependa da situação apresentada.
+
+Considere:
+
+- Inimigos com resistências e comportamentos diferentes.
+- Terrenos que favoreçam determinados guardiões.
+- Obstáculos que exijam habilidades específicas.
+- Inimigos protegidos por outros inimigos.
+- Formação de grupos que precise de ataques em área.
+- Inimigos posicionados em locais que exijam deslocamento.
+- Fases com múltiplas condições de vitória.
+- Combinações de habilidades que recompensem planejamento.
+- Limitações de quantidade de guardiões disponíveis em determinadas fases.
+
+Quero que o jogador tenha liberdade de escolha, mas que precise entender as características do desafio.
+
+Não quero simplesmente bloquear personagens aleatoriamente ou obrigar a utilização de um personagem específico.
+
+A dificuldade precisa vir da estratégia, não de restrições artificiais.
+
+# 4. CRIAÇÃO DE FASES MAIS INTELIGENTES E DINÂMICAS
+
+Quero avaliar como podemos criar fases que exijam diferentes tipos de raciocínio.
+
+Exemplos:
+
+- Uma fase em que o jogador precisa deslocar um inimigo para abrir caminho.
+- Uma fase em que atacar vários inimigos simultaneamente é a melhor solução.
+- Uma fase em que o terreno aquático é fundamental.
+- Uma fase em que a ordem de utilização dos guardiões faz toda a diferença.
+- Uma fase em que atacar diretamente é uma estratégia ruim.
+- Uma fase em que o jogador precisa preservar determinado guardião.
+- Uma fase em que precisa combinar duas ou três habilidades.
+- Uma fase em que existe mais de uma solução, mas algumas são mais eficientes.
+
+Quero explorar também inimigos com comportamentos próprios.
+
+Por exemplo:
+- Inimigos que se protegem.
+- Inimigos que se movimentam.
+- Inimigos que bloqueiam ataques.
+- Inimigos que fortalecem outros.
+- Inimigos que precisam ser atingidos de uma maneira específica.
+
+Avalie o que pode ser implementado dentro das regras atuais e o que exigiria novas mecânicas.
+
+# 5. DIFICULDADE E CURVA DE APRENDIZADO
+
+Quero uma progressão de dificuldade bem construída.
+
+Não quero que o jogo fique fácil demais, mas também não quero que fique frustrante.
+
+Proponha uma curva de dificuldade considerando:
+
+**Fases iniciais**
+- Ensinar as habilidades individualmente.
+- Apresentar os terrenos.
+- Mostrar como os inimigos funcionam.
+- Ensinar o jogador a pensar antes de agir.
+
+**Fases intermediárias**
+- Combinar habilidades.
+- Apresentar inimigos com comportamentos diferentes.
+- Exigir planejamento de posicionamento.
+- Introduzir situações em que a primeira estratégia não funciona.
+
+**Fases avançadas**
+- Exigir combinações específicas.
+- Apresentar vários tipos de inimigos.
+- Exigir domínio das habilidades.
+- Trabalhar com sequências de ações mais complexas.
+- Fazer o jogador avaliar diferentes possibilidades antes de iniciar.
+
+Quero que a dificuldade aumente pela complexidade estratégica, e não simplesmente aumentando a quantidade de inimigos ou a resistência deles.
+
+Avalie também:
+- Como medir a dificuldade real de uma fase.
+- Como identificar fases fáceis demais.
+- Como identificar fases frustrantes.
+- Como evitar fases com apenas uma solução óbvia.
+- Como criar desafios com soluções alternativas.
+- Como aproveitar o solucionador já existente para validar as fases.
+
+# 6. ECONOMIA, RECURSOS E DECISÕES DO JOGADOR
+
+Quero que o jogador tenha decisões interessantes envolvendo os recursos do jogo.
+
+Podemos explorar:
+- Habilidades especiais com uso limitado.
+- Itens consumíveis.
+- Recuperação de tentativas.
+- Recursos para facilitar determinadas situações.
+- Melhorias e evolução dos guardiões.
+- Recompensas por vencer utilizando menos recursos.
+- Recompensas por descobrir soluções mais eficientes.
+
+Mas existe uma regra fundamental:
+
+**O jogo precisa ser justo e possível de vencer sem gastar dinheiro real.**
+
+Quero que o jogador possa cometer erros, utilizar recursos do jogo e até gastar moedas virtuais para facilitar sua jornada.
+
+Porém, não quero criar fases artificialmente difíceis apenas para obrigar o jogador a comprar itens ou moedas.
+
+Avalie:
+- Quais recursos fazem sentido.
+- Onde eles poderiam ser utilizados.
+- Como evitar que sejam obrigatórios.
+- Como equilibrar a economia.
+- Como recompensar quem resolve uma fase sem utilizar recursos.
+- Como criar escolhas interessantes entre tentar novamente ou utilizar um recurso.
+
+Não quero Pay to Win.
+
+A monetização, caso exista, deve ser opcional e nunca uma exigência para concluir a campanha.
+
+# 7. PERSONALIDADE, ANIMAÇÕES E SATISFAÇÃO VISUAL
+
+Esse ponto é tão importante quanto a estratégia.
+
+Quero que os personagens tenham personalidade.
+
+Não basta um guardião executar uma ação matematicamente correta. Quero que o jogador goste de assistir ao que acontece.
+
+Avalie como cada habilidade poderia ter:
+
+- Animação de preparação.
+- Animação de execução.
+- Efeito visual de impacto.
+- Reação do inimigo.
+- Efeitos especiais relacionados ao personagem.
+- Animação de vitória.
+- Animação de falha ou interrupção quando fizer sentido.
+- Efeitos sonoros característicos.
+
+Exemplos:
+
+Caramelo pode preparar o corpo e avançar com força antes de empurrar um inimigo.
+
+Saci pode girar rapidamente, criar um redemoinho e atingir posições específicas do tabuleiro.
+
+Iara pode produzir movimentos fluidos, ondas e efeitos de água durante suas habilidades.
+
+Quero que cada guardião tenha uma apresentação visual própria.
+
+A referência estética é animação japonesa desenhada à mão, com personagens expressivos, movimentos bem trabalhados, cenários pintados e efeitos visuais marcantes.
+
+Não quero transformar o jogo em uma animação longa que atrapalhe a experiência. As ações precisam ser rápidas, claras e satisfatórias.
+
+Avalie também a possibilidade de:
+- Pequenas animações de idle.
+- Reações dos personagens.
+- Expressões faciais.
+- Efeitos de câmera discretos.
+- Pequenas pausas de impacto.
+- Velocidade ajustável das animações.
+
+# 8. ANÁLISE TÉCNICA OBRIGATÓRIA
+
+Antes de apresentar a proposta, examine o projeto atual.
+
+Leia e compreenda especialmente:
+
+- CLAUDE.md
+- docs/STATUS.md
+- docs/DECISOES.md
+- docs/VALIDACAO.md
+- docs/PROGRESSAO.md
+- docs/BLOQUEIOS.md
+- scripts/rules.gd
+- scripts/rules/
+- scripts/data/
+- scripts/progress/
+- scripts/ui/
+- data/guardioes.json
+- data/invasores.json
+- data/terrenos.json
+- data/capitulos.json
+- data/levels/
+- tests/
+- tools/
+
+Os caminhos podem ter mudado. Identifique os arquivos reais do projeto antes de concluir a análise.
+
+Quero que você identifique:
+
+1. Como cada guardião funciona atualmente.
+2. Quais habilidades já existem.
+3. Quais habilidades são parecidas demais.
+4. Quais guardiões estão fortes demais.
+5. Quais guardiões estão pouco úteis.
+6. Quais terrenos influenciam as habilidades.
+7. Quais inimigos oferecem desafios interessantes.
+8. Como o solucionador pode ajudar no balanceamento.
+9. Como a progressão atual pode comportar novas mecânicas.
+10. Quais mudanças podem ser feitas sem comprometer a arquitetura.
+
+Não invente funcionalidades que não existem. Diferencie claramente o que já está implementado do que é apenas uma proposta.
+
+# 9. ENTREGÁVEIS DA ANÁLISE
+
+Quero receber um documento organizado com as seguintes partes:
+
+**A. Diagnóstico atual**
+- Situação real do jogo.
+- Pontos fortes.
+- Problemas encontrados.
+- Mecânicas repetitivas.
+- Personagens sem identidade suficiente.
+
+**B. Proposta de classes**
+- Classes recomendadas.
+- Guardiões pertencentes a cada classe.
+- Função de cada personagem.
+- Pontos fortes e limitações.
+- Relação com os terrenos.
+
+**C. Matriz de habilidades**
+Monte uma tabela comparando todos os guardiões existentes, com:
+- Nome.
+- Classe.
+- Habilidade atual.
+- Função estratégica.
+- Terreno favorável.
+- Limitações.
+- Possível melhoria.
+
+**D. Proposta de dificuldade**
+- Progressão inicial, intermediária e avançada.
+- Exemplos concretos de fases.
+- Como ensinar cada mecânica.
+- Como aumentar a complexidade.
+- Como medir o equilíbrio.
+
+**E. Proposta de economia**
+- Recursos existentes.
+- Recursos que poderiam ser adicionados.
+- Como utilizar moedas e itens.
+- Como evitar Pay to Win.
+- Como recompensar boas decisões.
+
+**F. Proposta visual**
+- Animações necessárias.
+- Efeitos por personagem.
+- Sons.
+- Reações dos inimigos.
+- Melhorias na apresentação das habilidades.
+
+**G. Plano de implementação**
+Organize as mudanças por etapas, indicando:
+- Prioridade.
+- Arquivos afetados.
+- Complexidade.
+- Riscos.
+- Dependências.
+- Testes necessários.
+- Critérios de aceite.
+
+# 10. REGRAS PARA ESTA PRIMEIRA ETAPA
+
+- Não alterar código.
+- Não modificar fases.
+- Não alterar habilidades.
+- Não alterar economia.
+- Não excluir funcionalidades.
+- Não criar novas mecânicas sem antes explicar o impacto.
+- Não modificar a arquitetura apenas por preferência.
+- Preservar os testes e a validação existentes.
+- Não reduzir a dificuldade simplesmente aumentando a força dos personagens.
+- Não criar monetização obrigatória.
+
+Quero uma análise crítica e honesta.
+
+Se alguma ideia minha não fizer sentido para o jogo, explique o motivo e apresente uma alternativa melhor.
+
+**OBJETIVO FINAL:**
+
+Transformar Caramelo e os Lendários em um jogo de estratégia com personagens memoráveis, habilidades distintas, fases inteligentes, dificuldade progressiva, animações satisfatórias e uma experiência que faça o jogador querer continuar jogando.
+
+O jogador precisa vencer porque pensou, planejou e escolheu os guardiões certos — e não porque repetiu a mesma combinação em todas as fases.
+
+Ao final, apresente a análise e aguarde minha aprovação antes de implementar qualquer mudança.
+
+
+===== TEXTO 2 DO MARCO =====
+
+# DIRETRIZ FUNDAMENTAL — CARAMELO COMO PERSONAGEM CENTRAL
+
+Existe uma decisão de design que deve ser considerada em toda a análise e nas futuras propostas de evolução do jogo.
+
+**Caramelo é o protagonista e o personagem central de Caramelo e os Lendários.**
+
+Neste momento, ele é o único guardião que possui sua habilidade característica de impacto e deslocamento. Quero preservar essa exclusividade.
+
+Não quero que o Caramelo seja tratado como apenas mais um personagem do elenco ou que sua habilidade seja distribuída entre outros guardiões.
+
+## 1. Presença na equipe
+
+Inicialmente, considere Caramelo como um personagem obrigatório na composição da equipe durante a campanha.
+
+Ele será a base da estratégia do jogador.
+
+Os demais guardiões serão escolhidos para complementar suas habilidades, oferecendo diferentes possibilidades para resolver os desafios.
+
+Avalie como implementar essa regra respeitando a estrutura atual de seleção de personagens e validação das fases.
+
+## 2. Habilidade exclusiva
+
+Caramelo deve continuar sendo o principal personagem de impacto e deslocamento.
+
+Sua habilidade precisa ser útil em diferentes situações, mas não deve resolver todos os problemas sozinho.
+
+Quero explorar:
+- Empurrar inimigos.
+- Deslocar inimigos para posições estratégicas.
+- Provocar colisões entre inimigos.
+- Criar oportunidades para ataques em cadeia.
+- Interagir com obstáculos e elementos do cenário, quando fizer sentido.
+
+## 3. Os demais guardiões complementam Caramelo
+
+Cada guardião deve oferecer uma solução diferente.
+
+Exemplos:
+- Saci: ataques em área e padrões de ataque.
+- Iara: controle e habilidades relacionadas à água.
+- Outros guardiões: funções complementares, de acordo com suas características e habilidades existentes.
+
+O jogador deve pensar em qual combinação funciona melhor para cada fase, mantendo Caramelo como protagonista.
+
+## 4. Equilíbrio
+
+Não quero que a obrigatoriedade do Caramelo elimine a estratégia.
+
+O desafio deve estar em escolher os outros guardiões, posicioná-los e definir a ordem correta das ações.
+
+Caramelo não deve ser tão forte que torne os outros personagens dispensáveis.
+
+Também não quero enfraquecê-lo artificialmente para justificar o uso dos demais.
+
+## 5. Avaliação técnica
+
+Analise:
+- Como a seleção atual de personagens funciona.
+- Como tornar Caramelo obrigatório sem quebrar fases existentes.
+- Como o solucionador atual pode validar as equipes.
+- Como as fases devem ser projetadas considerando sua presença.
+- Como evitar que uma única combinação de personagens resolva toda a campanha.
+
+**IMPORTANTE:** não implemente alterações nesta etapa. Apresente os impactos técnicos, riscos, sugestões e critérios de validação antes de propor a implementação.
+
+Essa decisão deve ser tratada como uma diretriz central de identidade e design do jogo.
+
+
+===== TEXTO 3 DO MARCO =====
+
+# COMPLEMENTO À ANÁLISE — AUDITORIA CRÍTICA DA EXPERIÊNCIA E DAS 70 FASES
+
+Além dos pontos já solicitados nos prompts anteriores, quero que você faça uma análise crítica e independente do projeto. Não quero apenas sugestões para adicionar mecânicas. Quero descobrir se o jogo atual realmente tem potencial de ser divertido, estratégico e interessante por várias horas.
+
+## 1. Auditoria das fases existentes
+
+Analise as 70 fases da campanha, individualmente e em conjunto.
+
+Identifique:
+- Fases com estruturas ou soluções muito parecidas.
+- Fases que utilizam sempre os mesmos guardiões.
+- Guardiões que aparecem pouco ou parecem dispensáveis.
+- Fases em que a solução é previsível ou pouco interessante.
+- Fases que exigem decisões estratégicas reais.
+- Fases que poderiam explorar melhor terreno, invasores e combinações de habilidades.
+
+Não proponha mudanças sem apontar a fase, o problema encontrado e a justificativa.
+
+## 2. Diversão versus resolução matemática
+
+Avalie se o jogador está realmente participando da experiência ou apenas procurando uma combinação válida para apertar RESOLVER.
+
+Analise:
+- Se as ações são visualmente compreensíveis.
+- Se os ataques e movimentos geram satisfação.
+- Se o resultado das decisões é perceptível.
+- Se existe vontade de tentar novamente depois de uma derrota.
+- Se as fases criam momentos de surpresa e satisfação.
+
+O solucionador provar que uma fase tem solução não significa que ela seja divertida.
+
+## 3. Utilidade real dos guardiões
+
+Faça uma avaliação individual dos guardiões, considerando:
+- Identidade e personalidade.
+- Utilidade estratégica.
+- Situações em que são especialmente importantes.
+- Possíveis sobreposições de função.
+- Possibilidade de serem ignorados pelo jogador.
+
+Caramelo permanece obrigatório na campanha por enquanto, protagonista e único guardião com empurrão. Os outros devem complementar suas habilidades, e não substituí-lo.
+
+## 4. Dificuldade e justiça
+
+Identifique se a dificuldade cresce de maneira coerente e se o jogador consegue entender por que venceu ou perdeu.
+
+Não quero dificuldade artificial, fases frustrantes ou mecânicas que incentivem gastar recursos reais para avançar.
+
+## 5. Validação com jogadores
+
+Considere os testes automatizados e o solucionador como validação técnica, não como comprovação de diversão.
+
+Avalie o roteiro existente em docs/TESTE_HUMANO.md e recomende como executar e interpretar os testes com pessoas que nunca jogaram.
+
+## 6. Entrega obrigatória
+
+Apresente:
+1. Os principais problemas reais encontrados.
+2. As 10 fases que mais precisam de atenção, caso existam.
+3. Os guardiões mais fortes, mais fracos e com maior risco de serem ignorados.
+4. As oportunidades de melhorar a diversão sem aumentar desnecessariamente o escopo.
+5. Uma lista de prioridades, separando correções essenciais de melhorias opcionais.
+
+**Importante:** seja crítico e não tente agradar. Não considere uma mecânica boa apenas porque já está implementada. Não invente problemas, mas também não esconda problemas para preservar o trabalho existente.
+
+Nesta etapa, apenas analise e apresente recomendações. Não altere código, regras, fases, documentos ou balanceamento sem minha aprovação.
+
+
+===== TEXTO 4 DO MARCO =====
+
+O que poderia transformar o jogo em um produto realmente interessante?
+Eu colocaria cinco objetivos como prioridade:
+1. Cada guardião precisa ter importância real. O jogador deve sentir que escolher Saci em vez de outro personagem muda sua estratégia.
+2. As fases precisam oferecer decisões diferentes. Não adianta ter 70 fases se o jogador resolve todas praticamente da mesma maneira.
+3. Resolver uma fase precisa ser satisfatório. As ações devem ter impacto visual e sonoro, e o jogador precisa entender por que venceu ou perdeu.
+4. Os chefes precisam ser experiências próprias. Não apenas fases mais difíceis, mas desafios que obriguem o jogador a adaptar sua estratégia.

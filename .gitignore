@@ -32,3 +32,13 @@ ludo-assets.json
 art/*.translation
 art/A-complete-*/
 reports/p19_*/
+
+# Capturas de tela de revisão (pesadas, só local)
+reports/arte_elenco/
+reports/elenco_novo/
+reports/p29_playtest/
+
+# Gerados pelo Godot ao importar os CSV da auditoria
+reports/auditoria/*.translation
+reports/auditoria/*.import
+reports/auditoria/*.uid
