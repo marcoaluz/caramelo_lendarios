@@ -31,6 +31,7 @@ var _background: Dictionary = {}
 var _border: Dictionary = {}
 var _effects: Dictionary = {}
 var _portraits: Dictionary = {}
+var _marks: Dictionary = {}
 var _effect_frames := {}  # id -> SpriteFrames ou null
 var _frames := {}  # id -> SpriteFrames
 var _exists := {}  # caminho -> bool
@@ -56,6 +57,7 @@ func _read(path: String) -> void:
 	_border = _section(data, "moldura")
 	_effects = _section(data, "efeitos")
 	_portraits = _section(data, "retratos")
+	_marks = _section(data, "marcas")
 
 
 static func _section(data: Dictionary, key: String) -> Dictionary:
@@ -91,7 +93,9 @@ func ui_path(id: String) -> String:
 
 func has_art(id: String) -> bool:
 	if _chars.has(id):
-		return texture_path(id) != "" and _existing(str(_entry(_chars, id).get("spriteframes", ""))) != ""
+		if texture_path(id) == "":
+			return false
+		return is_still(id) or _existing(str(_entry(_chars, id).get("spriteframes", ""))) != ""
 	var files: Array = _entry(_tiles, id).get("arquivos", [])
 	for f in files:
 		if _existing(str(f)) == "":
@@ -99,8 +103,30 @@ func has_art(id: String) -> bool:
 	return not files.is_empty()
 
 
+## Imagem parada: um quadro só e nenhum SpriteFrames declarado.
+func is_still(id: String) -> bool:
+	var e := _entry(_chars, id)
+	return not e.has("spriteframes") and int(e.get("quadros", 0)) <= 1
+
+
+## Marca de chão (rio sujo, pegada, fogo); "" se ausente.
+func mark_path(id: String) -> String:
+	return _existing(str(_entry(_marks, id).get("arquivo", "")))
+
+
+## Quantas casas (por lado) a textura da marca cobre.
+func mark_span(id: String) -> int:
+	return maxi(1, int(_entry(_marks, id).get("casas", 1)))
+
+
+## Uma chama solta dentro da marca de fogo (px), para o ícone pequeno da pré-visualização.
+func flame_crop() -> Rect2:
+	var v: Array = _entry(_marks, "fogo_chao").get("chama", [0, 0, 0, 0])
+	return Rect2(float(v[0]), float(v[1]), float(v[2]), float(v[3]))
+
+
 ## Só o cenário decide (MIGRACAO_ARTE §5): moldura, piso de Mata e pisos de rio/pedra usados.
-## A Trilha é pintada pelo tabuleiro por cima da Mata; peça sem arte vira ficha.
+## Trilha sem piso é pintada por cima da Mata; peça sem arte vira ficha.
 func can_use_art(level: Dictionary, art_on: bool = true) -> bool:
 	if not art_on or level.is_empty() or border_path() == "" or not has_art("."):
 		return false
@@ -155,14 +181,22 @@ func frame_index(id: String, t: float) -> int:
 
 
 func frame_region(id: String, t: float) -> Rect2:
+	if is_still(id):
+		return Rect2(Vector2.ZERO, frame_size(id))
 	if not _frames.has(id):
 		var path := _existing(str(_entry(_chars, id).get("spriteframes", "")))
 		if path == "":
 			return Rect2()
 		_frames[id] = load(path)
 	var sf: SpriteFrames = _frames[id]
-	var tex: AtlasTexture = sf.get_frame_texture("default", frame_index(id, t))
-	return tex.region
+	return region_of(sf.get_frame_texture("default", frame_index(id, t)))
+
+
+## Região de um quadro: o recorte do atlas, ou a textura inteira se for imagem solta.
+static func region_of(tex: Texture2D) -> Rect2:
+	if tex is AtlasTexture:
+		return (tex as AtlasTexture).region
+	return Rect2() if tex == null else Rect2(Vector2.ZERO, tex.get_size())
 
 
 func frame_size(id: String) -> Vector2:
@@ -187,6 +221,11 @@ func height_cells(id: String) -> float:
 ## Alarga o sprite de personagens muito finos (1 = proporção original).
 func width_scale(id: String) -> float:
 	return float(_entry(_chars, id).get("largura", 1.0))
+
+
+## Personagem de rio: pisa numa poça com ondas em vez de fazer sombra.
+func in_water(id: String) -> bool:
+	return bool(_entry(_chars, id).get("agua", false))
 
 
 ## Personagem que precisa de contorno claro para se destacar do piso.
@@ -246,11 +285,14 @@ func effect_duration(effect_id: String) -> float:
 	return sf.get_frame_count("default") / sf.get_animation_speed("default")
 
 
-## Região do quadro no instante `t`, sem laço (para no último).
-func effect_region(effect_id: String, t: float) -> Rect2:
+## Quadro do efeito no instante `t`, sem laço (para no último); null sem animação.
+func effect_frame(effect_id: String, t: float) -> Texture2D:
 	var sf := effect_frames(effect_id)
 	if sf == null:
-		return Rect2()
+		return null
 	var index := mini(int(t * sf.get_animation_speed("default")), sf.get_frame_count("default") - 1)
-	var frame: AtlasTexture = sf.get_frame_texture("default", index)
-	return frame.region
+	return sf.get_frame_texture("default", index)
+
+
+func effect_region(effect_id: String, t: float) -> Rect2:
+	return region_of(effect_frame(effect_id, t))
