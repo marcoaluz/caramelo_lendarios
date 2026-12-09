@@ -35,15 +35,18 @@ func setup(main: Control) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 18)
 	panel.add_child(box)
-	box.add_child(Kit.label("Sem dicas", 44, Kit.GOLD))
-	coins_label = Kit.label("", 26)
+	box.add_child(Kit.label("Sem dicas", 44, "PanelTitle"))
+	coins_label = Kit.label("", 26, "PanelText")
 	box.add_child(coins_label)
-	box.add_child(Kit.button("Comprar 1 dica (%d moedas)" % Econ.HINT_PRICE, _on_buy, 26))
-	ad_btn = Kit.button(AD_TEXT, _on_ad, 26)
+	var buy := Kit.button("Comprar 1 dica (%d moedas)" % Econ.HINT_PRICE, _on_buy, 26)
+	buy.theme_type_variation = Kit.PRIMARY
+	box.add_child(Kit.icon(buy, "icone_moeda"))
+	ad_btn = Kit.icon(Kit.button(AD_TEXT, _on_ad, 26), "icone_video_anuncio")
 	box.add_child(ad_btn)
-	error_label = Kit.label("", 24, Kit.WARN)
+	error_label = Kit.label("", 24, "PanelWarn")
+	error_label.visible = false  # sem aviso, sem buraco no painel
 	box.add_child(error_label)
-	box.add_child(Kit.button("Voltar", close, 26))
+	box.add_child(Kit.icon(Kit.button("Voltar", close, 26), "icone_voltar"))
 
 
 func open() -> void:
@@ -54,7 +57,7 @@ func open() -> void:
 	var profile: Profile = app.profile
 	var can_watch := Econ.can_watch_ad(profile, app.today())
 	coins_label.text = "Moedas: %d" % profile.coins
-	error_label.text = ""
+	_set_error("")
 	ad_btn.visible = provider.is_available()
 	ad_btn.disabled = not can_watch
 	ad_btn.text = AD_TEXT if can_watch else AD_LIMIT_TEXT
@@ -77,16 +80,21 @@ func _on_ad() -> void:
 
 func _on_ad_done(watched: bool) -> void:
 	if not watched:
-		error_label.text = AD_UNFINISHED
+		_set_error(AD_UNFINISHED)
 		return
 	var profile: Profile = app.profile
 	_finish(profile.reward_ad(app.today()))
 
 
+func _set_error(t: String) -> void:
+	error_label.text = t
+	error_label.visible = t != ""
+
+
 ## `error` vazio = ganhou a dica: salva, fecha e avisa; senão mostra o motivo no painel.
 func _finish(error: String) -> void:
 	if error != "":
-		error_label.text = error
+		_set_error(error)
 		return
 	app.save()
 	close()

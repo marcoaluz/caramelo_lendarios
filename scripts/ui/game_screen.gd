@@ -15,11 +15,17 @@ const Actions = preload("res://scripts/rules/actions.gd")
 const HintExamples = preload("res://scripts/ui/hint_examples.gd")
 const HintPanel = preload("res://scripts/ui/hint_panel.gd")
 const Cards = preload("res://scripts/ui/cards.gd")
+const Token = preload("res://scripts/ui/token.gd")
 
 const STEP := 0.32
 const EVOLVED_TEXT := "Venceu com guardião evoluído. Desligue a evolução para mais estrelas."
 const ET_WAIT_TEXT := "Toque numa casa para o ET soltar."
 const DIR_NAMES := ["cima", "a direita", "baixo", "a esquerda"]
+const PREVIEW_TEXT := "Sozinho, faria isto."
+const ENEMY_PLURALS := {
+	"lenhador": "Lenhadores", "grileiro": "Grileiros", "turista": "Turistas", "trator": "Tratorzões",
+	"garimpeiro": "Garimpeiros", "drone": "Caçadores de Drone", "influencer": "Influencers",
+}
 
 var app: Control
 var level: Dictionary = {}
@@ -49,6 +55,7 @@ var band: PanelContainer
 var band_label: Label
 var hint_label: Label
 var msg_label: Label
+var preview_label: Label      # legenda da prévia, fora do tabuleiro
 var card_label: Label        # P28: cartão do último guardião selecionado ou tocado (CARTOES §4)
 var hand_scroll: ScrollContainer
 var hand_box: HBoxContainer
@@ -70,6 +77,8 @@ var overlay: Control
 var overlay_title: Label
 var overlay_text: Label
 var retry_btn: Button
+var overlay_stars: HBoxContainer  # P29: estrelas do kit no lugar do texto "★★☆"
+var copy_btn: Button
 var overlay_next: Button
 var list_btn: Button
 var campaign_box: VBoxContainer
@@ -79,30 +88,46 @@ var hint_panel: HintPanel
 
 func setup(main: Control) -> void:
 	app = main
-	var col := Kit.frame(self, 10)
+	var col := Kit.frame(self, 8, 0.5)
 	_build_backdrop()
 	_build_top(col)
 	_build_band(col)
+	var hint_plate := Kit.panel("Plate")
 	hint_label = Kit.label("", 22, Kit.SOFT)
 	hint_label.custom_minimum_size = Vector2(0, 56)
-	col.add_child(hint_label)
+	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint_plate.add_child(hint_label)
+	col.add_child(hint_plate)
 	board = BoardScript.new()
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	board.custom_minimum_size = Vector2(440, 440)
 	board.cell_tapped.connect(tap_cell)
 	board.cell_dragged.connect(drag_placed)
 	col.add_child(board)
-	msg_label = Kit.label("", 24)
-	msg_label.custom_minimum_size = Vector2(0, 36)
-	col.add_child(msg_label)
-	card_label = Kit.label("", 20, Kit.SOFT)
-	card_label.custom_minimum_size = Vector2(0, 56)  # 2 linhas: o tabuleiro não pula
-	col.add_child(card_label)
+	_build_texts(col)
 	_build_hand(col)
 	_build_power_rows(col)
 	_build_actions(col)
 	_build_overlay()
 	_build_hint_panel()
+
+
+## Mensagem da jogada e cartão do guardião, juntos embaixo do tabuleiro.
+func _build_texts(col: VBoxContainer) -> void:
+	var plate := Kit.panel("Plate")
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	plate.add_child(box)
+	preview_label = Kit.label("", 18, Kit.SOFT)
+	preview_label.custom_minimum_size = Vector2(0, 24)  # reservado: o tabuleiro não pula
+	box.add_child(preview_label)
+	msg_label = Kit.label("", 24, "MsgLabel")
+	msg_label.custom_minimum_size = Vector2(0, 34)
+	box.add_child(msg_label)
+	card_label = Kit.label("", 22, Kit.SOFT)
+	card_label.custom_minimum_size = Vector2(0, 56)  # 2 linhas: o tabuleiro não pula
+	box.add_child(card_label)
+	col.add_child(plate)
 
 
 ## Logo acima do fundo liso de Kit.frame, escurecido para o tabuleiro e os textos lerem.
@@ -115,21 +140,26 @@ func _build_backdrop() -> void:
 	backdrop.modulate = Color(0.5, 0.5, 0.52)
 	backdrop.visible = false
 	add_child(backdrop)
-	move_child(backdrop, 1)
+	move_child(backdrop, 3)  # acima do fundo, da clareira e do escurecimento de Kit.frame
 
 
 func _build_top(col: VBoxContainer) -> void:
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 8)
-	back_btn = Kit.button("Voltar", func(): app.go_back(), 26, 130)
+	top.add_theme_constant_override("separation", 10)
+	back_btn = Kit.button("Voltar", func(): app.go_back(), 26, Kit.SIDE)
+	Kit.icon(back_btn, "icone_voltar")
 	top.add_child(back_btn)
-	title_label = Kit.label("", 26)
-	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(title_label)
-	coins_label = Kit.label("", 22, Kit.GOLD)
-	coins_label.custom_minimum_size = Vector2(130, 0)
-	coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	top.add_child(coins_label)
+	var plate := Kit.panel("HeaderPlate")
+	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_label = Kit.label("", 24, "TitleLabel")
+	title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	plate.add_child(title_label)
+	top.add_child(plate)
+	var box := Kit.coins_box(22)
+	var chip: PanelContainer = box[0]
+	coins_label = box[1]
+	chip.custom_minimum_size = Vector2(124, 0)
+	top.add_child(chip)
 	col.add_child(top)
 
 
@@ -142,8 +172,10 @@ func _build_band(col: VBoxContainer) -> void:
 	sb.content_margin_right = 12
 	sb.content_margin_top = 4
 	sb.content_margin_bottom = 4
+	sb.border_color = Color(1, 1, 1, 0.25)
+	sb.set_border_width_all(2)
 	band.add_theme_stylebox_override("panel", sb)
-	band_label = Kit.label("", 22)
+	band_label = Kit.label("", 20)
 	band.add_child(band_label)
 	col.add_child(band)
 
@@ -154,10 +186,12 @@ func _build_hand(col: VBoxContainer) -> void:
 	hand_scroll = ScrollContainer.new()
 	hand_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	hand_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	hand_scroll.custom_minimum_size = Vector2(0, 96)
-	col.add_child(hand_scroll)
+	var bar := Kit.panel("HandBar")
+	bar.add_child(hand_scroll)
+	col.add_child(bar)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hand_scroll.add_child(center)
 	hand_box = HBoxContainer.new()
 	hand_box.add_theme_constant_override("separation", 10)
@@ -168,21 +202,23 @@ func _build_power_rows(col: VBoxContainer) -> void:
 	power_row = HBoxContainer.new()
 	power_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	power_row.add_theme_constant_override("separation", 10)
-	power_row.add_child(Kit.label("Poder:", 26, Color(0.95, 0.95, 0.9), false))
+	power_row.add_child(Kit.label("Poder:", 26, "", false))
 	var group := ButtonGroup.new()
 	for lvl in [1, 2, 3]:
 		var v: int = lvl
 		var b := Kit.button("Nv%d" % v, func(): _set_power(v), 26, 100)
 		b.toggle_mode = true
+		b.theme_type_variation = "ChoiceButton"
 		b.button_group = group
 		power_buttons.append(b)
 		power_row.add_child(b)
 	col.add_child(power_row)
 	evo_row = HBoxContainer.new()  # PROGRESSAO §12: no lugar da fileira de Nv, mesma altura
 	evo_row.add_theme_constant_override("separation", 12)
-	evo_btn = Kit.button("", _toggle_evolution, 24, 320)
+	evo_btn = Kit.button("", _toggle_evolution, 22, 280)
 	evo_row.add_child(evo_btn)
-	hand_power_label = Kit.label("", 20, Kit.SOFT)
+	hand_power_label = Kit.label("", 21, Kit.SOFT)
+	hand_power_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hand_power_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	evo_row.add_child(hand_power_label)
 	col.add_child(evo_row)
@@ -193,12 +229,17 @@ func _build_actions(col: VBoxContainer) -> void:
 	action_row.add_theme_constant_override("separation", 12)
 	clear_btn = Kit.button("Limpar", _on_clear, 26)
 	clear_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	clear_btn.theme_type_variation = Kit.DANGER
+	Kit.icon(clear_btn, "icone_fechar")
 	hint_btn = Kit.button("Dica", use_hint, 26)
 	hint_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Kit.icon(hint_btn, "icone_dica")
 	resolve_btn = Kit.button("RESOLVER", resolve, 34)
 	resolve_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	resolve_btn.size_flags_stretch_ratio = 1.6
-	resolve_btn.custom_minimum_size = Vector2(0, 84)
+	resolve_btn.custom_minimum_size = Vector2(216, 88)
+	resolve_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	resolve_btn.theme_type_variation = Kit.PRIMARY
 	for b in [clear_btn, hint_btn, resolve_btn]:
 		action_row.add_child(b)
 	col.add_child(action_row)
@@ -206,12 +247,14 @@ func _build_actions(col: VBoxContainer) -> void:
 	anim_row.add_theme_constant_override("separation", 12)
 	speed_btn = Kit.button("", toggle_speed, 26)
 	speed_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Kit.icon(speed_btn, "icone_velocidade")
 	skip_btn = Kit.button("Pular animação", skip_animation, 26)
 	skip_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	skip_btn.size_flags_stretch_ratio = 1.4
+	skip_btn.theme_type_variation = Kit.PRIMARY
 	anim_row.add_child(speed_btn)
 	anim_row.add_child(skip_btn)
-	anim_row.custom_minimum_size = Vector2(0, 84)
+	anim_row.custom_minimum_size = Vector2(0, 88)
 	anim_row.visible = false
 	col.add_child(anim_row)
 
@@ -224,7 +267,7 @@ func _build_overlay() -> void:
 	overlay.visible = false
 	add_child(overlay)
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
+	dim.color = Color(0, 0, 0, 0.68)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(dim)
 	var center := CenterContainer.new()
@@ -236,9 +279,12 @@ func _build_overlay() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 18)
 	panel.add_child(box)
-	overlay_title = Kit.label("", 52)
+	overlay_title = Kit.label("", 52, "PanelTitle")
 	box.add_child(overlay_title)
-	overlay_text = Kit.label("", 26)
+	overlay_stars = Kit.stars_row(116, 10)
+	overlay_stars.visible = false
+	box.add_child(overlay_stars)
+	overlay_text = Kit.label("", 26, "PanelText")
 	box.add_child(overlay_text)
 	campaign_box = VBoxContainer.new()
 	campaign_box.add_theme_constant_override("separation", 12)
@@ -246,21 +292,26 @@ func _build_overlay() -> void:
 	row.add_theme_constant_override("separation", 12)
 	retry_btn = Kit.button("Tentar de novo", retry, 26)
 	retry_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Kit.icon(retry_btn, "icone_tentar_de_novo")
 	overlay_next = Kit.button("Próxima fase", next_level, 26)
 	overlay_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(retry_btn)
 	row.add_child(overlay_next)
 	campaign_box.add_child(row)
 	list_btn = Kit.button("Lista de fases", func(): app.go_back(), 26)
+	Kit.icon(list_btn, "icone_voltar")
 	campaign_box.add_child(list_btn)
 	box.add_child(campaign_box)
 	daily_row = HBoxContainer.new()  # DESAFIO §7: sem Tentar de novo e sem Próxima
 	daily_row.add_theme_constant_override("separation", 12)
-	var copy := Kit.button("Copiar resultado", copy_daily, 26)
-	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	copy_btn = Kit.button("Copiar resultado", copy_daily, 26)
+	copy_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	copy_btn.theme_type_variation = Kit.PRIMARY
+	Kit.icon(copy_btn, "icone_compartilhar")
 	var back := Kit.button("Voltar", func(): app.go_back(), 26)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	daily_row.add_child(copy)
+	Kit.icon(back, "icone_voltar")
+	daily_row.add_child(copy_btn)
 	daily_row.add_child(back)
 	daily_row.visible = false
 	box.add_child(daily_row)
@@ -313,8 +364,7 @@ func show_daily_saved(date_str: String, lv: Dictionary) -> void:
 	_daily_title(lv)
 	var entry: Dictionary = app.profile.daily[date_str]
 	_set_overlay_daily(true)
-	overlay_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
-	overlay_title.text = "Desafio #%d · já jogado hoje" % DailyCalendar.challenge_number(date_str)
+	_set_title("Desafio #%d · já jogado hoje" % DailyCalendar.challenge_number(date_str))
 	overlay_text.text = _daily_saved_text(entry)
 	overlay.visible = true
 
@@ -363,7 +413,7 @@ func _show_level(lv: Dictionary) -> void:
 	hint_label.text = level["hint"]
 	card_label.text = ""
 	speed = app.settings.speed
-	_set_msg(_enemy_summary())
+	_set_msg(enemy_summary(level["enemies"]))
 	_rebuild_hand()
 	_apply_mode_ui()
 	_refresh()
@@ -372,6 +422,8 @@ func _show_level(lv: Dictionary) -> void:
 func _show_backdrop() -> void:
 	var path: String = board.art.background_path() if board.uses_art() else ""
 	backdrop.texture = load(path) if path != "" else null
+	var night: bool = level.get("period", "dia") == "noite"
+	backdrop.modulate = Color(0.24, 0.29, 0.55) if night else Color(0.5, 0.5, 0.52)
 	backdrop.visible = path != ""
 
 
@@ -417,14 +469,16 @@ func _is_directional(gid: String) -> bool:
 	return row["directional"]
 
 
-func _enemy_summary() -> String:
+## "Invasores: 2 Lenhadores, 1 Tratorzão", na ordem em que cada tipo aparece na fase.
+static func enemy_summary(enemies: Array) -> String:
 	var counts := {}
-	for e in level["enemies"]:
+	for e in enemies:
 		counts[e["type"]] = counts.get(e["type"], 0) + 1
 	var parts := []
 	for t in counts:
 		var row: Dictionary = Enemies.ENEMIES[t]
-		parts.append("%d %s" % [counts[t], row["name"]])
+		var plural: String = ENEMY_PLURALS.get(t, row["name"])
+		parts.append("%d %s" % [counts[t], row["name"] if counts[t] == 1 else plural])
 	return "Invasores: " + ", ".join(parts)
 
 
@@ -433,16 +487,22 @@ func _rebuild_hand() -> void:
 		hand_box.remove_child(c)
 		c.queue_free()
 	hand_buttons = {}
+	var art := Kit.art_on()
+	hand_scroll.custom_minimum_size = Vector2(0, 118 if art else 96)
 	var hand: Array = level["hand"].duplicate()
 	hand.sort_custom(func(a, b): return Rules.order_index(a) < Rules.order_index(b))
 	for gtype in hand:
 		var gid: String = gtype
-		var b := Kit.button("", func(): select(gid), 22, 130)
+		var b := Kit.button("", func(): select(gid), 22, 140)
 		b.toggle_mode = true
 		b.button_down.connect(func(): _hand_down(gid))
-		b.custom_minimum_size = Vector2(130, 84)
-		b.add_theme_color_override("font_color", _gcolor(gid).lightened(0.35))
+		b.custom_minimum_size = Vector2(140, 118 if art else 84)
+		b.add_theme_color_override("font_color", _gcolor(gid).lightened(0.55 if art else 0.35))
 		b.add_theme_color_override("font_pressed_color", Color.WHITE)
+		if art:
+			b.theme_type_variation = "SlotButton"
+			_add_slot_portrait(b, gid)
+			_add_slot_marks(b)
 		hand_buttons[gid] = b
 		hand_box.add_child(b)
 	if hand.size() > 0:
@@ -450,22 +510,60 @@ func _rebuild_hand() -> void:
 	hand_scroll.scroll_horizontal = 0
 
 
+## Medalhão do guardião no alto da ficha (retrato aprovado ou sigla).
+func _add_slot_portrait(b: Button, gid: String) -> void:
+	var medal := Token.medal(gid, 76, Kit.portrait(gid))
+	medal.position = Vector2(32, 4)
+	b.add_child(medal)
+
+
+## Selo de ordem no canto esquerdo e o "check" de já posicionado no direito.
+func _add_slot_marks(b: Button) -> void:
+	var badge := Kit.image("ui_badge_ordem", Vector2(36, 36))
+	badge.name = "Selo"
+	badge.position = Vector2(4, 4)
+	badge.size = Vector2(36, 36)
+	var number := Kit.label("", 20, "CardText", false)
+	number.name = "Ordem"
+	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	number.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	badge.add_child(number)
+	b.add_child(badge)
+	var check := Kit.image("icone_check", Vector2(34, 34))
+	check.name = "Posto"
+	check.position = Vector2(102, 4)
+	check.size = Vector2(34, 34)
+	b.add_child(check)
+
+
+## Sem arte: "1 ✓" e o nome no texto do botão. Com arte: número no selo e o check ao lado.
+func _hand_text(b: Button, gtype: String) -> void:
+	var order := str(Rules.relative_order(level["hand"], gtype))
+	var placed := placement_index(gtype) >= 0
+	if b.theme_type_variation != "SlotButton":
+		b.text = "%s%s\n%s" % [order, " ✓" if placed else "", _short_name(gtype)]
+		return
+	b.text = _short_name(gtype)
+	(b.get_node("Selo/Ordem") as Label).text = order
+	(b.get_node("Posto") as CanvasItem).visible = placed
+
+
 func _refresh() -> void:
 	var night: bool = level.get("period", "dia") == "noite"
 	var period := "Noite" if night else "Dia"  # sem símbolo: depende da fonte do aparelho
 	var sb: StyleBoxFlat = band.get_theme_stylebox("panel")
 	sb.bg_color = Color(0.16, 0.18, 0.36) if night else Color(0.45, 0.36, 0.10)
+	var par := int(level["par"])
+	var goal := "Para 3★: vença com %d %s" % [par, "guardião" if par == 1 else "guardiões"]
 	if _daily_any():
-		band_label.text = "%s · Poder 1 para todos · uma tentativa · 3★ = Nv1 com %d" % [period, int(level["par"])]
+		band_label.text = "%s · Poder 1 para todos · uma tentativa · %s" % [period, goal]
 	else:
 		var records: Dictionary = app.profile.inf_stars if infinite_mode else app.profile.stars
 		var s: int = int(records.get(level["id"], 0))
-		band_label.text = "%s · Recorde %s · 3★ = Nv1 com %d" % [period, Kit.stars_text(s), int(level["par"])]
+		band_label.text = "%s · Recorde %s · %s no Poder 1" % [period, Kit.stars_text(s), goal]
 	for gtype in hand_buttons:
 		var b: Button = hand_buttons[gtype]
-		var placed := placement_index(gtype) >= 0
-		b.text = "%s%s
-%s" % [Rules.relative_order(level["hand"], gtype), " ✓" if placed else "", _short_name(gtype)]
+		_hand_text(b, gtype)
 		b.set_pressed_no_signal(gtype == selected)
 		b.disabled = busy
 	board.drag_enabled = app.settings.arrastar
@@ -474,7 +572,7 @@ func _refresh() -> void:
 	var et_wait := _et_pending()
 	resolve_btn.disabled = busy or et_wait
 	resolve_btn.text = ET_WAIT_TEXT if et_wait else "RESOLVER"  # RESOLVER bloqueado sem alvo (RULES 4.13.12)
-	resolve_btn.add_theme_font_size_override("font_size", 24 if et_wait else 34)
+	resolve_btn.add_theme_font_size_override("font_size", 22 if et_wait else 32)
 	clear_btn.disabled = busy
 	back_btn.disabled = busy
 	evo_btn.disabled = busy
@@ -485,14 +583,15 @@ func _refresh() -> void:
 		hint_btn.text = "Dica (grátis)"
 	else:
 		hint_btn.text = "Dica (%d)" % app.profile.hints
-	coins_label.text = "Moedas\n%d" % app.profile.coins
+	coins_label.text = str(app.profile.coins) if Kit.art_on() else "Moedas\n%d" % app.profile.coins
 	hand_power_label.text = _hand_power_text()
+	preview_label.text = PREVIEW_TEXT if board.previewing() and not board.preview.is_empty() else ""
 	board.queue_redraw()
 
 
 func _set_msg(t: String, warn := false) -> void:
 	msg_label.text = t
-	msg_label.add_theme_color_override("font_color", Kit.WARN if warn else Color(0.85, 0.9, 0.8))
+	msg_label.theme_type_variation = Kit.WARN if warn else "MsgLabel"
 
 
 func _show_card(gid: String) -> void:
@@ -507,6 +606,7 @@ func _set_power(lvl: int) -> void:
 		_set_msg("Poder Nv%d simula guardiões evoluídos: vale 1★ no máximo." % lvl)
 	else:
 		_set_msg("Poder Nv1: a solução pura, que vale 3★.")
+	_refresh()
 
 
 func _toggle_evolution() -> void:
@@ -532,15 +632,14 @@ func _resolve_power() -> Variant:
 	return 1
 
 
-## Linha "C P2 · S P1" com o Poder que a mão vai usar (Progressão).
+## Linha "Poder: Caramelo 2 · Saci 1" com o Poder que a mão vai usar (Progressão).
 func _hand_power_text() -> String:
 	var pw: Variant = _resolve_power()
 	var parts: Array = []
 	for gtype in hand_buttons:
-		var row: Dictionary = Guardians.GUARDIANS[gtype]
 		var p := int(pw[gtype]) if pw is Dictionary else int(pw)
-		parts.append("%s P%d" % [row["letter"], p])
-	return " · ".join(parts)
+		parts.append("%s %d" % [_short_name(gtype), p])
+	return "Poder: " + " · ".join(parts)
 
 
 # ------------------------------------------------------------------ posicionar
@@ -819,7 +918,7 @@ func _on_clear() -> void:
 	selected = ""
 	if hand_buttons.size() > 0:
 		selected = hand_buttons.keys()[0]
-	_set_msg(_enemy_summary())
+	_set_msg(enemy_summary(level["enemies"]))
 	_refresh()
 
 
@@ -1084,7 +1183,7 @@ func _on_act(ev: Dictionary, charmed: bool) -> void:
 	if gid == "boitata":
 		shout = "Sem trilha!" if (ev["cells"] as Array).is_empty() else shout
 	if not skipping:
-		board.art_act(gid, ev["cell"])
+		board.art_act(gid, ev["cell"], ev["cells"])
 		board.add_floater(shout, Vector2(ev["cell"]), _gcolor(gid).lightened(0.5), 34)
 		if gid == "boto" and not charmed:
 			board.add_floater("Ninguém perto!", Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of("charm")["color"], 26)  # RULES 4.7 item 8
@@ -1228,8 +1327,7 @@ func _show_result(result: Dictionary, s: int) -> void:
 	overlay.visible = true
 	var info: Dictionary = app.chapter_info(int(level["book"]))
 	if result["win"]:
-		overlay_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
-		overlay_title.text = Kit.stars_text(s)
+		_set_title(Kit.stars_text(s))
 		var why := ""
 		if s == 3:
 			why = "Solução pura e enxuta!"
@@ -1253,10 +1351,27 @@ func _show_result(result: Dictionary, s: int) -> void:
 			for line in _chapter_lines(last_reward.get("opened", [])):
 				overlay_text.text += "\n" + line
 	else:
-		overlay_title.add_theme_color_override("font_color", Kit.WARN)
-		overlay_title.text = "Invadiram a vila!"
+		_set_title("Invadiram a vila!", "PanelWarn")
 		overlay_text.text = "Sobrou %d invasor(es) de pé.\nMude a posição ou a ordem do combo." % _alive_count(result)
 		overlay_next.visible = false
+	_mark_main_choice()
+
+
+## Título do painel; com arte, uma nota em estrelas vira as três estrelas do kit.
+func _set_title(text: String, variation := "PanelTitle") -> void:
+	overlay_title.text = text
+	overlay_title.theme_type_variation = variation
+	var stars := Kit.art_on() and text.replace("★", "").replace("☆", "") == ""
+	if stars:
+		Kit.set_stars(overlay_stars, text.count("★"))
+	overlay_stars.visible = stars
+	overlay_title.visible = not stars
+
+
+## O botão dourado é o próximo passo: "Próxima" quando existe, senão tentar de novo.
+func _mark_main_choice() -> void:
+	overlay_next.theme_type_variation = Kit.PRIMARY
+	retry_btn.theme_type_variation = &"" if overlay_next.visible else StringName(Kit.PRIMARY)
 
 
 func _alive_count(result: Dictionary) -> int:
@@ -1288,7 +1403,7 @@ func next_level() -> void:
 func retry() -> void:
 	overlay.visible = false
 	board.reset_enemies()
-	_set_msg(_enemy_summary())
+	_set_msg(enemy_summary(level["enemies"]))
 	_refresh()
 
 
@@ -1302,7 +1417,7 @@ func _set_overlay_buttons(again: String, next: String, back: String) -> void:
 func _set_overlay_daily(on: bool) -> void:
 	campaign_box.visible = not on
 	daily_row.visible = on
-	overlay_title.add_theme_font_size_override("font_size", 40 if on else 52)
+	overlay_title.add_theme_font_size_override("font_size", 38 if on else 48)
 
 
 ## PROGRESSAO §17.4: capítulo aberto nesta vitória e estrelas que faltam para o próximo.
@@ -1395,13 +1510,11 @@ func _show_daily_result(result: Dictionary) -> void:
 	var lines: Array = []
 	if result["win"]:
 		var s := int(result["stars"])
-		overlay_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
-		overlay_title.text = Kit.stars_text(s)
+		_set_title(Kit.stars_text(s))
 		lines.append("Desafio #%d vencido!" % n)
 	else:
 		var alive: Array = result["alive"]
-		overlay_title.add_theme_color_override("font_color", Kit.WARN)
-		overlay_title.text = "Invadiram a vila!"
+		_set_title("Invadiram a vila!", "PanelWarn")
 		lines.append("Sobrou %d invasor(es) de pé." % alive.size())
 	lines.append("Combo: %d golpes." % int(result["combo"]))
 	var coins := int(daily_attempt.get("coins", 0))
@@ -1452,9 +1565,12 @@ func _show_infinite_result(result: Dictionary, s: int) -> void:
 	_set_overlay_daily(false)
 	var win: bool = result["win"]
 	_set_overlay_buttons("Jogar de novo" if win else "Tentar de novo", "Próxima", "Voltar")
-	overlay_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25) if win else Kit.WARN)
-	overlay_title.text = Kit.stars_text(s) if win else "Invadiram a vila!"
+	if win:
+		_set_title(Kit.stars_text(s))
+	else:
+		_set_title("Invadiram a vila!", "PanelWarn")
 	overlay_next.visible = win and _infinite_open(int(level["n"]) + 1)
+	_mark_main_choice()
 	if win:
 		overlay_text.text = "\n".join(_infinite_win_lines(s))
 	else:

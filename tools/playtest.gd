@@ -13,6 +13,7 @@ extends SceneTree
 ##   com o mesmo esticamento do projeto (canvas_items + expand, base 720×1280). Ex.: 1080x2400.
 ## `daily <AAAA-MM-DD> <pasta> [tamanho LxA]`: abre o Desafio do Dia dessa data, joga a solução
 ## em Poder 1, captura o resultado e depois o painel "já jogado" (sem jogada nova).
+## `telas <pasta> [sem_arte] [tamanho LxA]`: uma captura de cada tela e estado da interface (P29).
 ## `infinito <pasta> [tamanho LxA]`: com os três capítulos vencidos no perfil de teste, entra pelo
 ## botão "Modo Infinito" da Início e joga as fases de INFINITE_PHASES com o meta.example.
 ## Joga no modo Progressão com perfil e ajustes isolados (apagados no começo e no fim): nunca
@@ -63,6 +64,13 @@ func _run() -> void:
 	await _frames(2)
 	game = main.game  # o _ready do main só roda quando a árvore começa
 	main.settings.arte = not sem_arte
+	main.apply_art()
+	if alvo == "telas":
+		var dir: String = args[1] if args.size() > 1 else "user://"
+		DirAccess.make_dir_recursive_absolute(dir)
+		await _all_screens(dir, "%dx%d%s" % [px.x, px.y, "_sem_arte" if sem_arte else ""])
+		_finish(0)
+		return
 	if alvo == "daily":
 		var dia: String = args[1] if args.size() > 1 else "2027-01-04"
 		var pasta: String = args[2] if args.size() > 2 else "user://"
@@ -276,6 +284,203 @@ func _play_infinite_level(n: int, out: String) -> bool:
 	var gravou: bool = main.profile.inf_best == n and main.profile.coins == coins + Infinite.COINS_PER_WIN
 	main.go_back()
 	return venceu and gravou and main.current == "home"
+
+
+## P29: uma captura de cada tela e estado da interface (<ordem>_<tela>_<sufixo>.png).
+func _all_screens(out: String, tag: String) -> void:
+	main.today_override = "2027-01-04"
+	var shot := func(name: String):
+		await _frames(8)
+		await _shot("%s/%s_%s.png" % [out, name, tag])
+	main.profile.coins = 480
+	main.open_home()
+	await shot.call("01_inicio")
+	main.home.set_msg("Termine a Mata para abrir o Modo Infinito.")
+	main.home.sound_btn.pressed.emit()
+	await shot.call("02_inicio_mudo_aviso")
+	main.home.sound_btn.pressed.emit()
+	main.home.set_msg("")
+	for i in 10:  # perfil com o cap0 vencido: mostra aberto, atual e bloqueado
+		var id: String = main.levels[i]["id"]
+		main.profile.stars[id] = 3 - i % 3
+		_unlock(id)
+	main.open_due_chapters()
+	for i in range(10, 14):
+		_unlock(main.levels[i]["id"])
+	main.profile.stars[main.levels[10]["id"]] = 2
+	main.open_chapters()
+	await shot.call("03_capitulos")
+	main.open_levels(1)
+	await shot.call("04_fases")
+	main.play_level(0)
+	await shot.call("05_jogo_inicio")
+	var sol: Array = Rules.solve(main.levels[0], 1)["example"]
+	_place(sol)
+	await shot.call("06_jogo_posicionado")
+	game.resolve()
+	await create_timer(0.8).timeout
+	await _shot("%s/07_jogo_resolvendo_%s.png" % [out, tag])
+	while game.busy:
+		await process_frame
+	await shot.call("08_resultado_vitoria")
+	main.play_level(0)
+	_place([_wrong_placement(main.levels[0], sol[0])])
+	game.resolve()
+	while game.busy:
+		await process_frame
+	await shot.call("09_resultado_derrota")
+	var big: int = main.chapter_range(1)[0] + 3
+	main.play_level(big)
+	game.use_hint()
+	await shot.call("10_jogo_dica")
+	main.profile.hints = 0
+	game.board.hint = {}
+	game.use_hint()
+	await shot.call("11_sem_dicas")
+	main.go_back()
+	main.go_back()
+	await _card_shot(out)
+	DirAccess.rename_absolute(out + "/tela_cartao.png", "%s/12_jogo_mao_grande_%s.png" % [out, tag])
+	main.open_guardians()
+	await shot.call("13_guardioes")
+	var scroll: ScrollContainer = main.guardians_screen.list_box.get_parent()
+	scroll.scroll_vertical = int(main.guardians_screen.list_box.size.y)
+	await shot.call("14_guardioes_fim")
+	scroll.scroll_vertical = 0
+	main.go_back()
+	main.open_settings()
+	await shot.call("15_configuracoes")
+	scroll = main.settings_screen.art_btn.get_parent().get_parent().get_parent().get_parent()
+	scroll.scroll_vertical = 100000
+	await shot.call("16_configuracoes_fim")
+	scroll.scroll_vertical = 0
+	main.go_back()
+	main.open_about()
+	await shot.call("17_sobre")
+	main.go_back()
+	for i in main.game_count:
+		main.profile.stars[main.levels[i]["id"]] = 3
+	main.open_infinite()
+	await shot.call("18_infinito")
+	_place(HintExamples.parse_list(game.level["meta"]["example"]))
+	game.resolve()
+	while game.busy:
+		await process_frame
+	await shot.call("19_infinito_resultado")
+	main.go_back()
+	main.open_daily()
+	await shot.call("20_desafio")
+	_place(Rules.solve(game.level, 1)["example"])
+	game.resolve()
+	while game.busy:
+		await process_frame
+	await shot.call("21_desafio_resultado")
+	main.go_back()
+	main.open_daily()
+	await shot.call("22_desafio_ja_jogado")
+	main.go_back()
+	await _board_shots(out, tag)
+	await _effect_shots(out, tag)
+
+
+## Fases dos capítulos 1 a 3 e do Infinito com a solução posicionada (legibilidade do piso:
+## trilha, rio sujo, pegadas, alvo, noite) e o fogo da Mula no meio da resolução.
+func _board_shots(out: String, tag: String) -> void:
+	main.settings.debug = true
+	var list := [["23_cap1_trilha_pegadas", "c1-16"], ["24_cap2_rio_sujo", "c2-05"],
+		["25_cap2_alvo_boto", "c2-18"], ["26_cap3_noite_trilha", "c3-18"], ["27_cap3_noite_chefes", "c3-19"]]
+	for pair in list:
+		if not _open_id(pair[1]):
+			continue
+		_place(Rules.solve(game.level, 1)["example"])
+		await _frames(10)
+		await _shot("%s/%s_%s.png" % [out, pair[0], tag])
+		main.go_back()
+	if _open_id("c3-08"):
+		var sol: Array = Rules.solve(game.level, 1)["example"]
+		_place(sol)
+		game.board.preview = {}
+		game.board.resolving = true
+		game._refresh()
+		for ev in Rules.resolve(game.level, game.board.placements, 1)["events"]:
+			if ev["kind"] == "fire_trail":
+				for c in ev["cells"]:
+					game.board.fire_cells[c] = true
+		await _frames(10)
+		await _shot("%s/28_cap3_fogo_%s.png" % [out, tag])
+		game.board.resolving = false
+		main.go_back()
+	main.play_infinite(150)
+	_place(HintExamples.parse_list(game.level["meta"]["example"]))
+	await _frames(10)
+	await _shot("%s/29_infinito_tabuleiro_%s.png" % [out, tag])
+	main.go_back()
+	main.settings.debug = false
+
+
+func _open_id(id: String) -> bool:
+	for i in main.levels.size():
+		if main.levels[i]["id"] == id:
+			main.play_level(i)
+			return main.current == "game"
+	return false
+
+
+## Três quadros de cada efeito animado, com o tempo do jogo parado.
+func _effect_shots(out: String, tag: String) -> void:
+	main.settings.debug = true
+	for pair in [["latido", "p01", "act", "caramelo"], ["redemoinho", "p04", "act", "saci"],
+			["splash", "", "splash", ""]]:
+		var found := _find_event(pair[1], pair[2], pair[3])
+		if found.is_empty():
+			print("Sem evento para o efeito ", pair[0])
+			continue
+		main.play_level(found["index"])
+		var board: Control = game.board
+		_place(found["solution"])
+		board.preview = {}
+		board.resolving = true
+		game._refresh()
+		var ev: Dictionary = found["event"]
+		Engine.time_scale = 0.0
+		if pair[2] == "act":
+			board.art_act(pair[3], ev["cell"], ev["cells"])
+		else:
+			var enemy: Dictionary = board.enemy(ev["id"])
+			enemy["vis"] = Vector2(ev["pos"])
+			board.art_effect("splash", Vector2(ev["pos"]))
+		var k := 0
+		for frac in [0.12, 0.45, 0.8]:
+			k += 1
+			for f in board.painter.effects:
+				f["t"] = frac * board.art.effect_duration(f["id"])
+			board.painter.punches = {}
+			board.queue_redraw()
+			await _frames(4)
+			await _shot("%s/efeito_%s_%d_%s.png" % [out, pair[0], k, tag])
+		Engine.time_scale = 1.0
+		board.resolving = false
+		board.art_clear()
+		main.go_back()
+	main.settings.debug = false
+
+
+## Primeira fase (ou a `id`) cuja solução gera o evento `kind` (de `guardian`, se for `act`).
+func _find_event(id: String, kind: String, guardian: String) -> Dictionary:
+	for i in main.game_count:
+		var lv: Dictionary = main.levels[i]
+		if id != "" and lv["id"] != id:
+			continue
+		var sol: Array = Rules.solve(lv, 1)["example"]
+		for ev in Rules.resolve(lv, sol, 1)["events"]:
+			if ev["kind"] == kind and (kind != "act" or ev["guardian"] == guardian):
+				return {"index": i, "solution": sol, "event": ev}
+	return {}
+
+
+func _unlock(id: String) -> void:
+	if not main.profile.liberadas.has(id):
+		main.profile.liberadas.append(id)
 
 
 ## Capturas das telas de menu e da tela Guardiões (antes e depois de evoluir o Caramelo).

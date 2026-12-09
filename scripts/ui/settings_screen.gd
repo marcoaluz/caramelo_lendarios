@@ -1,5 +1,5 @@
 extends Control
-## Tela Ajustes (P19): modo de jogo (perfil), velocidade padrão, mostrar alcance e modo
+## Tela Configurações (P19, P29): modo de jogo (perfil), velocidade padrão, mostrar alcance e modo
 ## debug (estes três em user://ajustes.cfg).
 
 const Kit = preload("res://scripts/ui/ui_kit.gd")
@@ -22,17 +22,23 @@ var msg_label: Label
 func setup(main: Control) -> void:
 	app = main
 	var col := Kit.frame(self, 18)
-	Kit.header(col, "Ajustes", app.go_back)
+	Kit.header(col, "Configurações", app.go_back)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
-	var box := VBoxContainer.new()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 14)
-	scroll.add_child(box)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 16)
+	scroll.add_child(list)
+	_build_game_cards(list)
+	_build_comfort_cards(list)
+	msg_label = Kit.label("", 24, Kit.SOFT)
+	list.add_child(msg_label)
 
-	box.add_child(_section("Modo de jogo"))
+
+func _build_game_cards(list: VBoxContainer) -> void:
+	var box := _card(list, "Modo de jogo")
 	var modes := _choice_row(box)
 	var mgroup := ButtonGroup.new()
 	for m in [[Econ.MODE_PROGRESSION, "Progressão"], [Econ.MODE_TEST, "Teste (Nv fixo)"]]:
@@ -41,7 +47,7 @@ func setup(main: Control) -> void:
 		mode_buttons[mid] = b
 		modes.add_child(b)
 
-	box.add_child(_section("Velocidade padrão da resolução"))
+	box = _card(list, "Velocidade padrão da resolução")
 	var speeds := _choice_row(box)
 	var sgroup := ButtonGroup.new()
 	for sp in [1, 2]:
@@ -50,48 +56,52 @@ func setup(main: Control) -> void:
 		speed_buttons[v] = b
 		speeds.add_child(b)
 
-	box.add_child(_section("Pré-visualização"))
-	reach_btn = Kit.button("", _on_reach, 26)
-	box.add_child(reach_btn)
+	box = _card(list, "Visual")
+	art_btn = _switch(box, _on_art)
+	box.add_child(Kit.label("Desligada: tabuleiro em formas e letras.", 22, "CardNote"))
+	reach_btn = _switch(box, _on_reach)
 
-	box.add_child(_section("Visual"))
-	art_btn = Kit.button("", _on_art, 26)
-	box.add_child(art_btn)
-	box.add_child(Kit.label("Desligada: tabuleiro em formas e letras.", 22, Kit.SOFT))
 
-	box.add_child(_section("Ritmo"))
-	drag_btn = Kit.button("", _on_drag, 26)
-	box.add_child(drag_btn)
-	box.add_child(Kit.label("Ligado: arraste o guardião até a casa. O toque continua valendo.", 22, Kit.SOFT))
-	shake_btn = Kit.button("", _on_shake, 26)
-	box.add_child(shake_btn)
-
-	box.add_child(_section("Som"))
+func _build_comfort_cards(list: VBoxContainer) -> void:
+	var box := _card(list, "Som")
 	var vrow := _choice_row(box)
-	var vminus := Kit.button("−", func(): change_volume(-Settings.VOLUME_STEP), 30)
-	var vplus := Kit.button("+", func(): change_volume(Settings.VOLUME_STEP), 30)
-	volume_label = Kit.label("", 26)
+	var vminus := Kit.button("−", func(): change_volume(-Settings.VOLUME_STEP), 36, 120)
+	var vplus := Kit.button("+", func(): change_volume(Settings.VOLUME_STEP), 36, 120)
+	volume_label = Kit.label("", 28, "CardText")
 	volume_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	volume_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	vrow.add_child(vminus)
 	vrow.add_child(volume_label)
 	vrow.add_child(vplus)
-	mute_btn = Kit.button("", _on_mute, 26)
-	box.add_child(mute_btn)
+	mute_btn = _switch(box, _on_mute)
 
-	box.add_child(_section("Modo debug"))
-	debug_btn = Kit.button("", _on_debug, 26)
-	box.add_child(debug_btn)
-	box.add_child(Kit.label("O debug libera todas as fases e o capítulo Sandbox.", 22, Kit.SOFT))
+	box = _card(list, "Ritmo")
+	drag_btn = _switch(box, _on_drag)
+	box.add_child(Kit.label("Ligado: arraste o guardião até a casa. O toque continua valendo.", 22, "CardNote"))
+	shake_btn = _switch(box, _on_shake)
 
-	msg_label = Kit.label("", 24, Kit.SOFT)
-	box.add_child(msg_label)
+	box = _card(list, "Modo debug")
+	debug_btn = _switch(box, _on_debug)
+	box.add_child(Kit.label("O debug libera todas as fases e o capítulo Sandbox.", 22, "CardNote"))
 
 
-func _section(t: String) -> Label:
-	var l := Kit.label(t, 26, Kit.GOLD)
+## Cartão com título; devolve a coluna onde entram os controles.
+func _card(list: VBoxContainer, title: String) -> VBoxContainer:
+	var card := Kit.panel("CardPanel")
+	list.add_child(card)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	card.add_child(box)
+	var l := Kit.label(title, 28, "CardTitle")
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	return l
+	box.add_child(l)
+	return box
+
+
+func _switch(box: VBoxContainer, cb: Callable) -> Button:
+	var b := Kit.button("", cb, 26)
+	box.add_child(b)
+	return b
 
 
 func _choice_row(box: VBoxContainer) -> HBoxContainer:
@@ -104,6 +114,7 @@ func _choice_row(box: VBoxContainer) -> HBoxContainer:
 func _toggle(text: String, group: ButtonGroup, cb: Callable) -> Button:
 	var b := Kit.button(text, cb, 26)
 	b.toggle_mode = true
+	b.theme_type_variation = "ChoiceButton"
 	b.button_group = group
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return b
@@ -123,6 +134,11 @@ func refresh() -> void:
 	volume_label.text = "Volume: %d%%" % app.settings.volume
 	mute_btn.text = "Som: " + ("mudo" if app.settings.mudo else "ligado")
 	art_btn.text = "Arte: " + ("ligada" if app.settings.arte else "desligada")
+	# Com arte, o que está ligado ganha o "check".
+	for pair in [[reach_btn, app.settings.show_reach], [debug_btn, app.settings.debug],
+			[drag_btn, app.settings.arrastar], [shake_btn, app.settings.tremor], [art_btn, app.settings.arte]]:
+		Kit.icon(pair[0], "icone_check" if pair[1] else "icone_fechar")
+	Kit.icon(mute_btn, "icone_som")
 
 
 func _on_mode(m: String) -> void:
@@ -146,6 +162,7 @@ func _on_reach() -> void:
 func _on_art() -> void:
 	app.settings.arte = not app.settings.arte
 	app.save_settings()
+	app.apply_art()
 	refresh()
 
 

@@ -35,8 +35,9 @@ extends "res://tests/base_test.gd"
 ##       id de guardião, de invasor ou símbolo de terreno. true só se há entrada E o(s)
 ##       arquivo(s) dela existe(m).
 ##   func can_use_art(level: Dictionary, art_on: bool = true) -> bool
-##       art_on E has_art de todos os símbolos de level["map"], todos os guardiões de
-##       level["hand"] e todos os tipos de level["enemies"].
+##       Só o cenário decide (Marco, 2026-12-07): art_on E fase não vazia E moldura E piso de
+##       Mata E piso dos símbolos "~"/"#" presentes em level["map"] ("=" não tem piso próprio
+##       e não derruba a arte). Peça sem arte NÃO derruba: vira ficha (test_p29_ajustes.gd).
 ##   static func flip_h(is_enemy: bool, dir: int) -> bool
 ##       invasor: sempre true; guardião: true só com dir 3 (esquerda).
 ##   static func tile_variant(x: int, y: int, n: int) -> int
@@ -335,17 +336,17 @@ func test_todas_as_fases_do_capitulo_0_podem_usar_arte() -> void:
 	_end()
 
 
-func test_um_terreno_ou_personagem_sem_arte_deixa_a_fase_inteira_sem_arte() -> void:
+func test_peca_ou_trilha_sem_arte_nao_tira_o_tabuleiro_pintado() -> void:
 	_begin()
 	var cat := _catalog()
 	if cat != null:
 		var plain := ["......", "..L...", "......", "......", "......", "......"]
 		var trail := ["......", "..L...", "..=...", "......", "......", "......"]
 		eq(cat.call("can_use_art", fase(plain, ["caramelo"])), true, "fase só com o que tem arte")
-		eq(cat.call("can_use_art", fase(trail, ["caramelo"])), false, "uma casa de Trilha")
-		eq(cat.call("can_use_art", fase(plain, ["caramelo", "curupira"])), false, "guardião da mão sem arte")
+		eq(cat.call("can_use_art", fase(trail, ["caramelo"])), true, "uma casa de Trilha")
+		eq(cat.call("can_use_art", fase(plain, ["caramelo", "curupira"])), true, "guardião da mão sem arte")
 		var drone := ["......", "..L...", "...V..", "......", "......", "......"]
-		eq(cat.call("can_use_art", fase(drone, ["caramelo"])), false, "um invasor sem arte")
+		eq(cat.call("can_use_art", fase(drone, ["caramelo"])), true, "um invasor sem arte")
 	_end()
 
 
@@ -388,7 +389,7 @@ func test_arquivo_ausente_conta_como_sem_arte() -> void:
 			eq(cat.call("has_art", "~"), false, "piso ausente")
 			eq(cat.call("has_art", "caramelo"), true, "os outros continuam")
 			eq(cat.call("can_use_art", _level("p01")), true, "p01 não usa saci nem rio")
-			eq(cat.call("can_use_art", _level("p04")), false, "p04 usa o saci")
+			eq(cat.call("can_use_art", _level("p04")), true, "p04: o Saci sem folha vira ficha")
 			eq(cat.call("can_use_art", _level("p06")), false, "p06 usa o rio")
 	_end()
 
@@ -570,21 +571,19 @@ func test_tabuleiro_usa_arte_no_cap0_e_obedece_o_ajuste() -> void:
 	_end()
 
 
-func test_tabuleiro_de_fase_sem_arte_completa_fica_no_desenho_atual() -> void:
+func test_tabuleiro_pintado_em_todas_as_fases_dos_capitulos_1_a_3() -> void:
 	_begin()
 	var app := _app()
-	var cat := _catalog()
-	if _board_ready(app) and cat != null:
+	if _board_ready(app):
 		var board: Control = app.game.board
-		var without := 0
-		for i in app.chapter_range(1)[1] - app.chapter_range(1)[0]:
-			var index: int = app.chapter_range(1)[0] + i
-			app.play_level(index)
-			var expected: bool = cat.call("can_use_art", app.levels[index])
-			eq(board.call("uses_art"), expected, "%s segue o catálogo" % app.levels[index]["id"])
-			if not expected:
-				without += 1
-		ok(without > 0, "o Capítulo 1 tem fases sem arte (Curupira, Trilha...)")
+		var played := 0
+		for chapter in [1, 2, 3]:
+			var span: Array = app.chapter_range(chapter)
+			for index in range(span[0], span[1]):
+				app.play_level(index)
+				played += 1
+				eq(board.call("uses_art"), true, "%s com tabuleiro pintado" % app.levels[index]["id"])
+		ok(played >= 60, "jogou os três capítulos (%d fases)" % played)
 	_close(app)
 	_end()
 

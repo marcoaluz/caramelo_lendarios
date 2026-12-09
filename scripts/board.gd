@@ -1,6 +1,6 @@
 extends Control
 ## Tabuleiro 6×6: desenha terreno, alcance, guardiões, invasores e efeitos.
-## Com arte (data/arte.json) desenha pisos e sprites; sem ela, formas e letras.
+## Com arte (data/arte.json) desenha pisos, sprites e fichas; sem ela, formas e letras.
 
 signal cell_tapped(cell: Vector2i)
 ## P23: guardião já posicionado arrastado de `from` até `to` (fora do grid = `OUTSIDE`).
@@ -62,7 +62,7 @@ var _press_pos := Vector2.ZERO
 var _boto_key := ""        # cache do alvo provável do Boto (recalcula quando a mão muda)
 var _boto_targets: Array = []
 
-## P-ARTE: catálogo e ajuste "Arte". A fase só usa arte se tudo nela tiver (decidido em set_level).
+## P-ARTE: catálogo e ajuste "Arte". A fase usa arte se o cenário dela tiver (decidido em set_level).
 var art: RefCounted = ArtCatalog.load_from()
 var art_enabled := true
 var painter := BoardArt.new()
@@ -119,6 +119,13 @@ func uses_art() -> bool:
 	return art != null and art.can_use_art(level, art_enabled)
 
 
+## "sprite" (arte da peça), "token" (ficha do kit) ou "plain" (sem arte no tabuleiro).
+func piece_look(id: String) -> String:
+	if not uses_art():
+		return "plain"
+	return "sprite" if art.has_art(id) else "token"
+
+
 func enemy(id: int) -> Dictionary:
 	for e in enemies:
 		if e["id"] == id:
@@ -145,6 +152,8 @@ func add_floater(text: String, cell: Vector2, color := Color.WHITE, fsize := 30)
 	var pos := cell_center(cell)
 	if _art_on:
 		pos.y -= cell_size() * 0.25  # o texto começa acima do rosto do personagem
+	# na primeira fileira ele começa mais baixo, para não subir por cima da dica da fase
+	pos.y = maxf(pos.y, origin().y + fsize + cell_size() * 0.6)
 	floaters.append({"text": text, "pos": pos, "t": 0.0, "color": color, "size": fsize})
 
 
@@ -157,8 +166,9 @@ func show_combo(n: int) -> void:
 # ------------------------------------------------------------------ animação da arte
 # Chamadas pela tela Jogo a partir dos eventos; sem arte não fazem nada.
 
-## `act`: o guardião avança e, se houver, o efeito sai na direção dele.
-func art_act(gid: String, cell: Vector2i) -> void:
+## `act`: o guardião avança e, se houver, o efeito sai na direção dele. `reached` são as casas
+## do evento: o golpe do Saci (redemoinho) aparece em cada uma, com ou sem invasor.
+func art_act(gid: String, cell: Vector2i, reached: Array = []) -> void:
 	if not _art_on:
 		return
 	var dir := Vector2.ZERO
@@ -172,6 +182,9 @@ func art_act(gid: String, cell: Vector2i) -> void:
 			rot = 0.0 if flip else (d - 1) * PI / 2.0
 	painter.punch(BoardArt.guardian_key(cell), "act", dir)
 	painter.add_effect(art.effect_for("act", gid), Vector2(cell) + dir * 0.7, rot, 1.0, flip)
+	for c in reached:
+		if c != cell:
+			painter.add_effect(art.reach_effect_for(gid), Vector2(c))
 
 
 ## `hit`/`drown`/`bump`/`tonto`/`burn`: golpe no invasor mais o efeito parado.
@@ -330,7 +343,10 @@ func _draw() -> void:
 	if shake > 0.0:
 		o += Vector2(sin(Time.get_ticks_msec() * 0.08), cos(Time.get_ticks_msec() * 0.11)) * shake * 6.0
 	# terreno (à noite as casas ficam mais escuras; textos não, RULES 6.3)
-	var tint := Color(0.70, 0.70, 0.85) if level.get("period", "dia") == "noite" else Color.WHITE
+	var night: bool = level.get("period", "dia") == "noite"
+	var tint := Color.WHITE
+	if night:
+		tint = Color(0.52, 0.60, 0.98) if _art_on else Color(0.70, 0.70, 0.85)
 	for y in Rules.SIZE:
 		for x in Rules.SIZE:
 			var c := Vector2i(x, y)
@@ -383,7 +399,10 @@ func _draw() -> void:
 		if p["type"] == "curupira" and (previewing() or resolving):
 			for c in Rules.reach_cells(level, placements, p):
 				var pc := o + (Vector2(c) + Vector2(0.5, 0.5)) * cs
-				draw_string(_font, pc + Vector2(-cs * 0.5, cs * 0.16), "↶", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.5), Color(1, 1, 1, 0.85))
+				if _art_on:
+					draw_circle(pc, cs * 0.27, Color(0.35, 0.12, 0.02, 0.6))
+					draw_arc(pc, cs * 0.27, 0, TAU, 32, Color(1.0, 0.62, 0.25), 3.0, true)
+				draw_string(_font, pc + Vector2(-cs * 0.5, cs * 0.16), "↶", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.5), Color(1, 1, 1, 0.9))
 	# caminho da bola do Batatão: linha tracejada laranja (RULES 4.4, item 9)
 	if previewing():
 		for p in placements:
@@ -488,10 +507,6 @@ func _draw_preview(o: Vector2, cs: float) -> void:
 				text_col = Color(1, 0.62, 0.55)
 			draw_string_outline(_font, tp, txt, HORIZONTAL_ALIGNMENT_CENTER, cs, fs, 7 if _art_on else 4, Color(0, 0, 0, ink_a))
 			draw_string(_font, tp, txt, HORIZONTAL_ALIGNMENT_CENTER, cs, fs, text_col)
-	var cap_fs := maxi(16, int(cs * 0.2))
-	var cap_pos := o + Vector2(6, cs * Rules.SIZE - 6)
-	draw_string_outline(_font, cap_pos, "Sozinho, faria isto.", HORIZONTAL_ALIGNMENT_LEFT, cs * Rules.SIZE - 12, cap_fs, 4, Color(0, 0, 0, 0.5))
-	draw_string(_font, cap_pos, "Sozinho, faria isto.", HORIZONTAL_ALIGNMENT_LEFT, cs * Rules.SIZE - 12, cap_fs, Color(1, 1, 1, 0.7))
 
 
 ## Com arte: casas atingidas pela prévia pintadas no chão, sem desbotar os personagens.
@@ -550,6 +565,8 @@ func _draw_boto_targets(o: Vector2, cs: float) -> void:
 	var col: Color = Guardians.GUARDIANS["boto"]["color"]
 	for c in boto_targets():
 		var center := o + (Vector2(c) + Vector2(0.5, 0.5)) * cs
+		if _art_on:
+			draw_arc(center, cs * 0.46, 0, TAU, 32, Color(0.1, 0.05, 0.03, 0.8), 9.0, true)
 		draw_arc(center, cs * 0.46, 0, TAU, 32, col, 5.0)
 		draw_string_outline(_font, center + Vector2(-cs * 0.5, cs * 0.47), "alvo", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.2), 4, Color(0, 0, 0, 0.8))
 		draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.47), "alvo", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.2), col)
@@ -565,6 +582,8 @@ func _draw_et_targets(o: Vector2, cs: float) -> void:
 		var from: Vector2 = o + (Vector2(p["cell"]) + Vector2(0.5, 0.5)) * cs
 		var to: Vector2 = o + (Vector2(p["target"]) + Vector2(0.5, 0.5)) * cs
 		draw_dashed_line(from, to, Color(col, 0.45), 3.0, 8.0)
+		if _art_on:
+			draw_arc(to, cs * 0.42, 0, TAU, 40, Color(0.05, 0.08, 0.03, 0.6), 9.0, true)
 		var n := 12
 		for k in n:  # 12 arcos curtos com folga = círculo pontilhado
 			var a0 := TAU * k / n
@@ -601,9 +620,11 @@ func _draw_hint(o: Vector2, cs: float) -> void:
 ## Pré-visualização da Mula (RULES 4.12 item 13): casa de Mata/Trilha que vai pegar fogo
 ## ganha uma chama provisória (triângulo laranja-avermelhado) no canto.
 func _draw_fire_mark(r: Rect2) -> void:
-	var base := r.position + r.size * Vector2(0.8, 0.85)
-	var w := r.size.x * 0.1
-	var tip := base + Vector2(0, -r.size.y * 0.25)
+	var base := r.position + r.size * Vector2(0.8, 0.9)
+	var w := r.size.x * (0.13 if _art_on else 0.1)
+	var tip := base + Vector2(0, -r.size.y * (0.34 if _art_on else 0.25))
+	if _art_on:  # contorno claro: lê sobre a terra e sobre a mata
+		draw_polyline(PackedVector2Array([tip, base + Vector2(w, 0), base - Vector2(w, 0), tip]), Color(1.0, 0.9, 0.45), 4.0, true)
 	draw_colored_polygon(PackedVector2Array([tip, base + Vector2(w, 0), base - Vector2(w, 0)]), Color(COL_FOGO, 0.9))
 
 
@@ -694,8 +715,12 @@ func _draw_life(e: Dictionary, at: Vector2, cs: float) -> void:
 # ------------------------------------------------------------------ arte
 
 func _draw_art_cell(c: Vector2i, t: String, r: Rect2, tint: Color) -> void:
-	var dirt := Color(0.85, 0.68, 0.5) if dirty_cells.has(c) else Color.WHITE
-	painter.draw_tile(self, t, c, r, tint * dirt)
+	# a Trilha não tem piso próprio: é um caminho de terra pintado por cima da Mata
+	painter.draw_tile(self, "." if t == Rules.TRILHA else t, c, r, tint)
+	if t == Rules.TRILHA:
+		_draw_art_trail(c, r, tint)
+	elif t == Rules.RIO and dirty_cells.has(c):
+		_draw_art_dirt(r, tint)
 	for p in placements:  # água mais funda sob a Iara: ela se destaca do rio
 		if p["cell"] == c and art.has_rim(p["type"]):
 			draw_rect(r, Color(0.0, 0.07, 0.13, 0.32))
@@ -704,8 +729,65 @@ func _draw_art_cell(c: Vector2i, t: String, r: Rect2, tint: Color) -> void:
 	elif (c.x + c.y) % 2 == 1:  # xadrez leve para contar casas
 		draw_rect(r, Color(0, 0, 0, 0.1))
 	if fire_cells.has(c):
-		draw_rect(r, Color(COL_FOGO, 0.6))
+		_draw_art_fire(r)
 	draw_rect(r, Color(0.03, 0.08, 0.02, 0.4), false, 1.5)
+
+
+## Caminho de terra com borda escura, ligado às casas de Trilha vizinhas.
+func _draw_art_trail(c: Vector2i, r: Rect2, tint: Color) -> void:
+	var cs := r.size.x
+	var m := cs * 0.14
+	var core := r.grow(-m)
+	var arms: Array = []  # {rect, side: eixo em que a borda engrossa}
+	for d in Rules.DIRS:
+		var n: Vector2i = c + d
+		if not Rules.inside(n) or Rules.tile(level, n) != Rules.TRILHA:
+			continue
+		var half := core.size / 2.0
+		var from := r.get_center()
+		var to := r.get_center() + Vector2(d) * cs * 0.5
+		var wide := Vector2(absf(d.y), absf(d.x)) * half
+		var arm := Rect2(from - wide, Vector2.ZERO).expand(to + wide)
+		arms.append({"rect": arm, "side": Vector2(absf(d.y), absf(d.x))})
+	var box := StyleBoxFlat.new()
+	box.set_corner_radius_all(int(cs * 0.22))
+	for pass_n in 2:
+		var color := (Color(0.30, 0.17, 0.07) if pass_n == 0 else Color(0.80, 0.63, 0.38)) * tint
+		var grow := 4.0 if pass_n == 0 else 0.0
+		box.bg_color = color
+		draw_style_box(box, core.grow(grow))
+		for a in arms:
+			var rect: Rect2 = a["rect"]
+			var side: Vector2 = a["side"]
+			draw_rect(rect.grow_individual(side.x * grow, side.y * grow, side.x * grow, side.y * grow), color)
+	for k in 6:  # pedrinhas em posições fixas por casa
+		var at := Vector2((k * 37 + c.x * 53 + c.y * 19) % 61, (k * 23 + c.x * 29 + c.y * 41) % 61) / 61.0
+		draw_circle(core.position + core.size * (Vector2(0.1, 0.1) + at * 0.8), cs * 0.028, Color(0.52, 0.37, 0.20) * tint)
+
+
+## Rio sujo (RULES 5.1): lama marrom por cima da água, com manchas e bolhas.
+func _draw_art_dirt(r: Rect2, tint: Color) -> void:
+	var cs := r.size.x
+	draw_rect(r, Color(0.55, 0.33, 0.09, 0.9) * tint)
+	for blot in [[0.28, 0.30, 0.17], [0.68, 0.62, 0.21], [0.72, 0.24, 0.10], [0.24, 0.76, 0.12]]:
+		var at := r.position + Vector2(blot[0], blot[1]) * cs
+		draw_circle(at, cs * blot[2], Color(0.30, 0.17, 0.04, 0.85) * tint)
+		draw_arc(at, cs * blot[2] * 0.55, PI, PI * 1.7, 8, Color(0.90, 0.74, 0.40, 0.9) * tint, 2.0, true)
+
+
+## Fogo da Mula: casa em brasa com labaredas na base.
+func _draw_art_fire(r: Rect2) -> void:
+	var cs := r.size.x
+	draw_rect(r, Color(COL_FOGO, 0.45))
+	draw_rect(r.grow(-2), Color(1.0, 0.72, 0.2, 0.9), false, 3.0)
+	for flame in [[0.2, 0.32], [0.5, 0.45], [0.8, 0.28]]:
+		var base := r.position + Vector2(flame[0], 0.96) * cs
+		for layer in [[0.15, 1.0, Color(0.95, 0.35, 0.08)], [0.08, 0.6, Color(1.0, 0.86, 0.25)]]:
+			var w: float = cs * layer[0]
+			var h: float = cs * flame[1] * layer[1]
+			draw_colored_polygon(PackedVector2Array([
+				base + Vector2(-w, 0), base + Vector2(-w * 0.7, -h * 0.45), base + Vector2(w * 0.15, -h),
+				base + Vector2(w * 0.8, -h * 0.4), base + Vector2(w, 0)]), layer[2])
 
 
 ## Ponto dos pés na casa `cell` (pode ser fracionária durante o movimento).
@@ -733,7 +815,7 @@ func _draw_art_actors(o: Vector2, cs: float) -> void:
 			"alpha": e["alpha"], "rot": e.get("rot", 0.0), "phase": e["id"] * 0.4}})
 	actors.sort_custom(func(a, b): return [a["cell"].y, a["cell"].x] < [b["cell"].y, b["cell"].x])
 	for a in actors:
-		if a["look"].get("rot", 0.0) == 0.0:  # derrotado voando não leva sombra
+		if a["look"].get("rot", 0.0) == 0.0 and art.has_art(a["id"]):  # voando ou ficha: sem sombra
 			painter.draw_shadow(self, _feet(a["cell"], o, cs), cs, a["look"].get("alpha", 1.0))
 	for a in actors:
 		painter.draw_actor(self, a["id"], _feet(a["cell"], o, cs), cs, a["look"])
