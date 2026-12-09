@@ -14,6 +14,7 @@ var tremor: bool = true     # P23: tremor da tela nos acertos
 var volume: int = 80        # P24: 0..100 em passos de VOLUME_STEP
 var mudo: bool = false      # P24: padrão = som ligado
 var arte: bool = true       # P-ARTE: sprites e pisos pintados (fases com o pacote completo)
+var telemetria: bool = true # P27: registrar dados do teste (só no aparelho)
 
 
 static func load_from(path: String) -> RefCounted:
@@ -45,6 +46,9 @@ static func load_from(path: String) -> RefCounted:
 	var art: Variant = cf.get_value("ajustes", "arte", true)
 	if art is bool:
 		s.arte = art
+	var tel: Variant = cf.get_value("ajustes", "telemetria", true)
+	if tel is bool:
+		s.telemetria = tel
 	return s
 
 
@@ -58,4 +62,5 @@ func save_to(path: String) -> Error:
 	cf.set_value("ajustes", "volume", volume)
 	cf.set_value("ajustes", "mudo", mudo)
 	cf.set_value("ajustes", "arte", arte)
+	cf.set_value("ajustes", "telemetria", telemetria)
 	return cf.save(path)

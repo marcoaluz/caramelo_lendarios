@@ -15,6 +15,7 @@ const SettingsScreen = preload("res://scripts/ui/settings_screen.gd")
 const GameScreen = preload("res://scripts/ui/game_screen.gd")
 const AboutScreen = preload("res://scripts/ui/about_screen.gd")
 const Kit = preload("res://scripts/ui/ui_kit.gd")
+const Telemetry = preload("res://scripts/ui/telemetry.gd")
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 
 const SANDBOX_DIR := "res://data/levels/sandbox"
@@ -33,6 +34,8 @@ var settings: Settings
 var settings_path := Settings.DEFAULT_PATH
 var today_override := ""    # DESAFIO §7: data fixa só para playtest e testes
 var art_catalog_path := "res://data/arte.json"  # P29: catálogo do kit de interface
+var telemetry_path := ""    # P27: vazio = deriva de settings_path (testes ficam isolados)
+var telemetry: Telemetry    # P27: dados do teste, só no aparelho
 var feature_check: Callable = OS.has_feature
 var quit_handler: Callable = func(): get_tree().quit()
 var ad_provider: AdProvider = FakeAdProvider.new()  # PROGRESSAO §13.4: injetado, sem rede
@@ -53,6 +56,7 @@ func _ready() -> void:
 	_load_levels()
 	min_stars = LevelLoader.load_min_stars(LevelLoader.game_chapters())
 	settings = Settings.load_from(settings_path)
+	_setup_telemetry()
 	_build_theme()
 	apply_audio()
 	var startup_msg := _load_profile()
@@ -66,6 +70,12 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:  # botão Voltar do Android
 		go_back()
+	elif telemetry == null:
+		return
+	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		telemetry.pause()
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		telemetry.resume()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -344,6 +354,17 @@ func apply_audio() -> void:
 
 func save_settings() -> void:
 	settings.save_to(settings_path)
+
+
+## P27: arquivo próprio; com ajustes de teste (settings_path trocado) o arquivo também é trocado.
+func _setup_telemetry() -> void:
+	var path := telemetry_path
+	if path == "":
+		path = Telemetry.DEFAULT_PATH if settings_path == Settings.DEFAULT_PATH else settings_path.get_basename() + "_telemetria.cfg"
+	telemetry = Telemetry.new()
+	telemetry.enabled = settings.telemetria
+	telemetry.setup(path, func() -> float: return Time.get_ticks_msec() / 1000.0,
+		func() -> String: return today())
 
 
 func testing() -> bool:

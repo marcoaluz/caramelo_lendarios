@@ -67,6 +67,7 @@ static func make_result(level: Dictionary, placements: Array) -> Dictionary:
 		"combo": int(r["combo"]),
 		"alive": alive,
 		"events": r["events"],
+		"enemies": enemies,  # P27: sobras da derrota na telemetria; fora do texto de compartilhamento
 	}
 
 

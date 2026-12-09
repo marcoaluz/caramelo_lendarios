@@ -332,6 +332,8 @@ func start_level(i: int) -> void:
 	daily_saved = false
 	level_index = i
 	_show_level(app.levels[i])
+	if not _testing() and not app.is_sandbox(i):  # P27 T5: Modo Teste e sandbox não registram
+		app.telemetry.open_level(str(level["id"]))
 	var info: Dictionary = app.chapter_info(int(level["book"]))
 	title_label.text = "%s · Fase %d\n%s" % [info["name"], int(level["number"]), level["name"]]
 
@@ -341,6 +343,7 @@ func start_infinite(lv: Dictionary) -> void:
 	daily_mode = false
 	daily_saved = false
 	_show_level(lv)
+	app.telemetry.open_level("inf-%04d" % int(lv["n"]))
 	title_label.text = "Infinito · Fase %d" % int(lv["n"])
 
 
@@ -351,6 +354,7 @@ func start_daily(date_str: String, lv: Dictionary) -> void:
 	daily_date = date_str
 	daily_attempt = {}
 	_show_level(lv)
+	app.telemetry.open_level(date_str)
 	_daily_title(lv)
 
 
@@ -389,6 +393,7 @@ func _daily_title(lv: Dictionary) -> void:
 
 
 func leave() -> void:
+	app.telemetry.leave()
 	_cancel_hand_drag()
 	overlay.visible = false
 	hint_panel.close()
@@ -943,7 +948,8 @@ func use_hint() -> void:
 	if target.is_empty():
 		_set_msg("Tudo no lugar: aperte RESOLVER.")
 		return
-	if not _testing() and board.hint != target:  # a mesma marca de novo não gasta
+	var fresh: bool = board.hint != target
+	if not _testing() and fresh:  # a mesma marca de novo não gasta
 		var profile: Profile = app.profile
 		if not profile.spend_hint():
 			hint_panel.open()
@@ -951,6 +957,8 @@ func use_hint() -> void:
 			return
 		app.save()
 	board.hint = target.duplicate()
+	if fresh:
+		app.telemetry.on_hint()  # P27 T5: só a marca nova
 	selected = target["type"]
 	var where := "na casa marcada"
 	if _is_directional(target["type"]):
@@ -1017,6 +1025,7 @@ func resolve() -> void:
 	if _et_pending():
 		_set_msg(ET_WAIT_TEXT, true)
 		return
+	app.telemetry.on_resolve()  # P27 T5: depois das recusas, nos 3 modos
 	if daily_mode:
 		await _resolve_daily()
 		return
@@ -1036,6 +1045,7 @@ func resolve() -> void:
 	if _records():
 		last_reward = _record(result, s)
 	_end_anim()
+	app.telemetry.on_result(bool(result["win"]), s if result["win"] else 0, result["enemies"])
 	_show_result(result, s)
 
 
@@ -1076,6 +1086,7 @@ func toggle_speed() -> void:
 
 func skip_animation() -> void:
 	if busy:
+		app.telemetry.on_skip()
 		skipping = true
 		board.shake = 0.0
 		board.art_clear()
@@ -1401,6 +1412,7 @@ func next_level() -> void:
 
 
 func retry() -> void:
+	app.telemetry.on_retry()
 	overlay.visible = false
 	board.reset_enemies()
 	_set_msg(enemy_summary(level["enemies"]))
@@ -1500,6 +1512,7 @@ func _resolve_daily() -> void:
 	await _animate(result["events"])
 	await _celebrate(result["win"])
 	_end_anim()
+	app.telemetry.on_result(bool(result["win"]), int(result["stars"]) if result["win"] else 0, result["enemies"])
 	_show_daily_result(result)
 
 
@@ -1552,6 +1565,7 @@ func _resolve_infinite() -> void:
 	await _animate(result["events"])
 	await _celebrate(result["win"])
 	_end_anim()
+	app.telemetry.on_result(bool(result["win"]), s if result["win"] else 0, result["enemies"])
 	_show_infinite_result(result, s)
 
 

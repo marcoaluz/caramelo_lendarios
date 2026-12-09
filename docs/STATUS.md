@@ -94,7 +94,7 @@ Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-art
   - **P26 — fechamento (2026-12-07):** 300 fases por semente em `data/infinite/bloco_1.json`; perfil v4; botão "Modo Infinito", que abre ao vencer o Capítulo 1 (101+ pede o 2, 201+ pede o 3); 5 moedas por fase nova; alvo de playtest `infinito` (10 fases, 0 falhas). Gate: 754 testes, `GATE: OK` (~5 min; conferência do Infinito ~52 s, teto de 60 s). Revisor `APROVADO`. Comando novo: `bash tools/godot.sh infinite`.
     - Pendências (observações do revisor, não bloqueiam): (1) o teste da âncora confere só a leitura fraca (o `--check` cobre a estrita); (2) `validate` com filtro também roda o `--check` do Infinito; (3) custo do contador `_tick` no solve não medido (falta bench).
     - Uso de modelos: designer-regras Opus; solver-engineer Opus (geração) e Sonnet (correção da âncora, desceu); test-writer Sonnet; dev-gdscript Sonnet; revisor Opus; doc-keeper Haiku.
-- [ ] P27 — Telemetria local (exportar em texto, sem rede e sem dado pessoal; + 2 campos do acréscimo de 2026-12-09: invasores que sobraram em cada derrota e uso de "Pular animação") · depende: P25
+- [x] P27 — Telemetria local (exportar em texto, sem rede e sem dado pessoal; + 2 campos do acréscimo de 2026-12-09: invasores que sobraram em cada derrota e uso de "Pular animação") · depende: P25 — concluído 2026-12-09
 - [x] P28 — Clareza (cartão de uma frase, estrelas como chave com padrão 0, opção `launch_chapters`) · depende: P23, P26 — concluído 2026-12-07 · pendências: (1) `tools/make_hints.gd` não força `launch_override = 0`; (2) caminhos de erro de `data/capitulos.json` no `validate` sem teste; (3) sem teste de perfil com `inf_best > 200` no lançamento; (4) `tests/test_infinito.gd` ainda inclui `*_lancamento.json` no sem-repetição
   - **P28 — fechamento (2026-12-07):** cartão de uma frase para os 13 guardiões; chave de estrelas por capítulo em `data/capitulos.json` (padrão 0 = como antes); opção de lançamento `caramelo/launch_chapters` (sem capítulo 3, 9 guardiões, Desafio próprio em `data/daily/2027_lancamento.json`, Infinito com 200 fases); comando `daily --check --lancamento`. Gate: 772 testes, `GATE: OK`. Playtest `all` com a opção desligada: 92 fases, 0 falhas; ligada: 50 fases, 0 falhas. Revisor `APROVADO`.
     - Uso de modelos: designer-regras Opus; solver-engineer Sonnet (desceu); test-writer Sonnet; dev-gdscript Sonnet; revisor Opus; doc-keeper Haiku.
@@ -258,6 +258,11 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
 | revisor | Opus | padrão |
 | dev-gdscript (desafio no gate + playtest) | Haiku | desceu: mecânico |
 | test-writer (determinismo do gerador) | Sonnet | padrão |
+| designer-regras (P27 telemetria: campos e formato em docs/TESTE_HUMANO.md) | Opus | padrão |
+| test-writer (P27, 27 testes em tests/test_telemetria.gd) | Sonnet | padrão |
+| dev-gdscript (P27 telemetria, ganchos e Ajustes) | Sonnet | padrão |
+| revisor (P27, 2 chamadas: 1ª reprovou, 2ª APROVADO) | Opus | padrão |
+| doc-keeper (P27) | Haiku | padrão |
 
 (designer-regras e test-writer iniciais foram feitos em sessão anterior, commit "as".)
 

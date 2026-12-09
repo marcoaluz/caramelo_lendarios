@@ -1035,9 +1035,9 @@ O P27 é o item 1 da Etapa 1 do `docs/PLANO_EVOLUCAO.md`. Além dos campos acima
    gravação de tela (o P32 não espera).
 
 ### Pronto quando
-- [ ] Texto exportado cobre a tabela do plano; `docs/TESTE_HUMANO.md` explica como exportar
-- [ ] Os 2 campos do acréscimo de 2026-12-09 gravados, exportados e testados
-- [ ] `GATE: OK`; revisor `APROVADO`
+- [x] Texto exportado cobre a tabela do plano; `docs/TESTE_HUMANO.md` explica como exportar
+- [x] Os 2 campos do acréscimo de 2026-12-09 gravados, exportados e testados
+- [x] `GATE: OK`; revisor `APROVADO`
 
 ---
 
