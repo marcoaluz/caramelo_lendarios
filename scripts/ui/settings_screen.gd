@@ -16,6 +16,12 @@ var shake_btn: Button
 var volume_label: Label
 var mute_btn: Button
 var art_btn: Button
+var telemetry_btn: Button
+var export_btn: Button
+var erase_btn: Button
+var export_note: Label
+var export_box: TextEdit
+var confirm_box: VBoxContainer
 var msg_label: Label
 
 
@@ -80,6 +86,8 @@ func _build_comfort_cards(list: VBoxContainer) -> void:
 	box.add_child(Kit.label("Ligado: arraste o guardião até a casa. O toque continua valendo.", 22, "CardNote"))
 	shake_btn = _switch(box, _on_shake)
 
+	_build_telemetry_card(list)
+
 	box = _card(list, "Modo debug")
 	debug_btn = _switch(box, _on_debug)
 	box.add_child(Kit.label("O debug libera todas as fases e o capítulo Sandbox.", 22, "CardNote"))
@@ -120,6 +128,36 @@ func _toggle(text: String, group: ButtonGroup, cb: Callable) -> Button:
 	return b
 
 
+## P27 (TESTE_HUMANO T1/T2): registrar, exportar e apagar os dados do teste (só no aparelho).
+func _build_telemetry_card(list: VBoxContainer) -> void:
+	var box := _card(list, "Dados do teste")
+	telemetry_btn = _switch(box, _on_telemetry)
+	export_btn = _switch(box, export_telemetry)
+	export_btn.text = "Exportar dados do teste"
+	erase_btn = _switch(box, _on_erase)
+	erase_btn.text = "Apagar dados do teste"
+	confirm_box = VBoxContainer.new()
+	confirm_box.add_theme_constant_override("separation", 12)
+	confirm_box.visible = false
+	box.add_child(confirm_box)
+	confirm_box.add_child(Kit.label("Apagar os dados do teste? O progresso do jogo não muda.", 24, "CardNote"))
+	var row := _choice_row(confirm_box)
+	var yes := Kit.button("Apagar", erase_telemetry, 26)
+	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var no := Kit.button("Cancelar", _on_erase_cancel, 26)
+	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(yes)
+	row.add_child(no)
+	export_note = Kit.label("", 22, "CardNote")
+	export_note.visible = false
+	box.add_child(export_note)
+	export_box = TextEdit.new()
+	export_box.editable = false
+	export_box.custom_minimum_size = Vector2(0, 360)
+	export_box.visible = false
+	box.add_child(export_box)
+
+
 func refresh() -> void:
 	for mid in mode_buttons:
 		var mb: Button = mode_buttons[mid]
@@ -134,6 +172,7 @@ func refresh() -> void:
 	volume_label.text = "Volume: %d%%" % app.settings.volume
 	mute_btn.text = "Som: " + ("mudo" if app.settings.mudo else "ligado")
 	art_btn.text = "Arte: " + ("ligada" if app.settings.arte else "desligada")
+	telemetry_btn.text = "Registrar dados do teste: " + ("ligado" if app.settings.telemetria else "desligado")
 	# Com arte, o que está ligado ganha o "check".
 	for pair in [[reach_btn, app.settings.show_reach], [debug_btn, app.settings.debug],
 			[drag_btn, app.settings.arrastar], [shake_btn, app.settings.tremor], [art_btn, app.settings.arte]]:
@@ -183,6 +222,39 @@ func _on_debug() -> void:
 	app.save_settings()
 	msg_label.text = "Debug ligado: todas as fases e o Sandbox abertos." if app.settings.debug else "Debug desligado."
 	refresh()
+
+
+func _on_telemetry() -> void:
+	app.settings.telemetria = not app.settings.telemetria
+	app.save_settings()
+	app.telemetry.set_enabled(app.settings.telemetria)
+	refresh()
+
+
+## Copia o texto para a área de transferência e o mostra, rolável; a linha de aviso não é copiada.
+func export_telemetry() -> void:
+	var txt: String = app.telemetry.export_text()
+	DisplayServer.clipboard_set(txt)
+	export_note.text = "Copiado para a área de transferência."
+	export_note.visible = true
+	export_box.text = txt
+	export_box.visible = true
+
+
+func _on_erase() -> void:
+	confirm_box.visible = true
+
+
+func _on_erase_cancel() -> void:
+	confirm_box.visible = false
+
+
+func erase_telemetry() -> void:
+	app.telemetry.clear()
+	confirm_box.visible = false
+	export_box.visible = false
+	export_note.visible = false
+	msg_label.text = "Dados do teste apagados."
 
 
 ## P24: soma `delta` ao volume (0..100), aplica no Sfx e toca `botao` como amostra.

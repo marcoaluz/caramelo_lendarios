@@ -1,5 +1,12 @@
 # Changelog
 
+## P27 — Telemetria local (2026-12-09)
+- Telemetria em `scripts/ui/telemetry.gd`, gravada em `user://telemetria.cfg` (separada do perfil): sessões, tempo até o 1º RESOLVER, e por fase tentativas, derrotas, vitória, estrelas, segundos, dicas e pulos de animação, além de repetição por estrelas
+- Cada derrota guarda os invasores que sobraram (tirados do estado final de `Rules.resolve`); ganchos em `main.gd`, `game_screen.gd` e `daily.gd` (`make_result` passa a devolver `enemies`, texto de compartilhamento igual)
+- Ajustes ganham Registrar, Exportar e Apagar dados do teste (padrão ligado; nada sai do aparelho; sem nome, e-mail, ID ou modelo do aparelho); formato em `docs/TESTE_HUMANO.md` (T1–T9)
+- Desafio e Infinito gravam com ids próprios, mesmo com Modo Teste; Apagar só regrava no próximo gancho
+- 27 testes novos em `tests/test_telemetria.gd`; `GATE: OK` com 841 testes e 0 falhas; revisor `APROVADO` na 2ª rodada (a 1ª reprovou por falta de teste de tela dos casos 6 e 19)
+
 ## Arte do elenco no jogo (2026-12-09)
 - 12 personagens entram como imagem parada: Curupira, Batatão, Boitatá, Boto, Galafuz, Cobra Grande, Mula, Lobisomem, Mãe-de-Ouro, Garimpeiro, Drone e Influencer; 9 retratos novos; só o ET segue como ficha
 - Pisos de trilha, rio sujo, pegada e fogo no chão, aprovados pelo Marco
