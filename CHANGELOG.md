@@ -1,5 +1,12 @@
 # Changelog
 
+## P30 — Conta de verdade (design) (2026-12-09)
+- Só design: `docs/CONTA.md` com provedor (Supabase novo em São Paulo, por escolha do Marco), conta opcional só para adulto, perfil local como fonte da verdade e livro de saldos por aparelho com etapa `settle`
+- Id do aparelho em `aparelho.cfg`; merge de dois perfis, sincronização offline-first e proposta de banco em SQL (só texto, não executado)
+- LGPD e ECA Digital com confirmação do advogado; 11 perguntas ao Marco e 12 ao advogado registradas em `docs/BLOQUEIOS.md`
+- Plano de 8 casos e 20 testes para o P30b (merge puro, sem rede); P30b/P30c ficam fora de `docs/PROMPTS.md` até ordem do Marco
+- Nenhum código alterado, portanto sem gate; revisor `APROVADO` na 2ª rodada. A conta de verdade não foi implementada (projeto Supabase ainda não existe)
+
 ## P27 — Telemetria local (2026-12-09)
 - Telemetria em `scripts/ui/telemetry.gd`, gravada em `user://telemetria.cfg` (separada do perfil): sessões, tempo até o 1º RESOLVER, e por fase tentativas, derrotas, vitória, estrelas, segundos, dicas e pulos de animação, além de repetição por estrelas
 - Cada derrota guarda os invasores que sobraram (tirados do estado final de `Rules.resolve`); ganchos em `main.gd`, `game_screen.gd` e `daily.gd` (`make_result` passa a devolver `enemies`, texto de compartilhamento igual)
