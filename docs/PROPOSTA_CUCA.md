@@ -1,5 +1,7 @@
 # Proposta: Cuca, guardiã paga
 
+Decidido pelo Marco em 2026-12-09: opção A, "Vira sapo!"; ordem de ação 1ª; sapo não leva dano; Influencer virado sapo perde os escudos; Poder 1 fixo para guardiões sem efeito de Poder; preço, raridade e cor ficam para depois; emprestada nas fases, nunca no banco/Infinito/Desafio; implementação só depois do lote A do Cap. 2 e passa pelo solver-engineer antes dos testes.
+
 2026-12-09 · `designer-regras` · **Proposta para aprovação do Marco. Nada aqui foi implementado.**
 `docs/RULES.md` (v1.11), `docs/PROGRESSAO.md`, `docs/DECISOES.md`, código e fases continuam como estão.
 A RULES só muda depois do "aprovado" do Marco.
