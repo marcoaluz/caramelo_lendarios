@@ -2,6 +2,38 @@
 
 Legenda: `[!]` bloqueado (ver item). Itens marcados como **NÃO bloqueante do gate** não reprovam o `check_all.sh`.
 
+## Conta — perguntas em aberto (P30) — NÃO bloqueante do gate
+
+**Estado:** abertas (2026-12-09). Desenho em `docs/CONTA.md`; decisões provisórias em `docs/DECISOES.md`.
+Travam só o P30c (rede); o P30b (merge puro, sem rede) pode andar com as respostas do Marco.
+
+**Para o Marco**
+1. Criar o projeto Supabase novo e dedicado ao jogo: região São Paulo (`sa-east-1`) está ok? Nome do projeto?
+2. Plano Pro (US$ 25/mês) antes de publicar? O Free pausa o projeto após 7 dias sem uso.
+3. SMTP para o código por e-mail (ex.: Resend, Amazon SES) e domínio remetente (`nao-responda@...`). Existe domínio do jogo?
+4. Site para a política de privacidade e para a página "pedir exclusão da conta" (exigida pela Google Play).
+5. Quem é o controlador dos dados (pessoa física ou CNPJ) e qual e-mail de contato/encarregado aparece na política?
+6. Conta **só de adulto** (18+), com o menor jogando na conta do responsável: aprova? (Alternativa: 16–17 com conta própria; depende da pergunta 3 do advogado.)
+7. Login social (Google/Apple) fica para depois do teste? No iOS ele obriga a oferecer também um login com privacidade (diretriz 4.8).
+8. Jogador **sem conta**: ligar o backup automático do Android (Auto Backup) para o `perfil.cfg` ir junto na troca de celular? Se sim, `telemetria.cfg`, `conta.cfg` e **`aparelho.cfg`** precisam ficar fora do backup. Decidido de qualquer forma: o id do aparelho mora em `user://aparelho.cfg`, fora do `perfil.cfg` e fora do backup; arquivo ausente gera id novo (`docs/CONTA.md` §4.2: o mesmo id em dois aparelhos, ou um perfil antigo restaurado com a entrada recuada, perderia saldo).
+9. Aceita os efeitos "a favor do jogador" do merge com dois aparelhos offline (recompensa de primeira vez paga duas vezes; limite diário contornável)? `docs/CONTA.md` §4.5.
+10. Quando entram P30b e P30c na fila? Proposta: depois da rodada 2 do teste humano (portão do PLANO §6).
+11. Haverá versão iOS? (Muda custo, diretrizes da Apple e o plugin de login social.)
+
+**Para o advogado**
+1. O ECA Digital (Lei 15.211/2025) se aplica a este jogo ("acesso provável" por crianças)? Data de vigência e regulamentação em vigor?
+2. Tela neutra de ano de nascimento (sem guardar o ano) basta para separar adulto e menor numa conta opcional de progresso, ou o ECA Digital exige verificação mais forte?
+3. Adolescente de 16–17 (e de 12–15) pode ter conta própria só com e-mail + progresso, ou precisa de vínculo com o responsável?
+4. E-mail do adulto + código de confirmação + caixa de consentimento é "esforço razoável" (LGPD art. 14 §5) para dado de criança?
+5. Base legal do progresso na nuvem: consentimento, execução de contrato ou outra? (Enunciado CD/ANPD nº 1/2023.)
+6. Precisa de encarregado (DPO)? Agente de pequeno porte tratando dado de criança conta como alto risco (Resolução CD/ANPD nº 2/2022)?
+7. Transferência internacional: Supabase (empresa dos EUA, subprocessadores) com dados em São Paulo exige cláusulas-padrão (art. 33)?
+8. Prazo para atender exclusão pedida fora do app (proposta: 15 dias) e retenção aceitável em backups (7 dias) e logs do provedor.
+9. Apagar contas inativas (ex.: 24 meses sem login) é obrigatório ou recomendável?
+10. Anúncio com recompensa, sempre não personalizado e por toque, é permitido para público de acesso provável por menores? E a política de Famílias da Google Play?
+11. Conteúdo mínimo da política de privacidade e dos termos de uso; mudança de texto exige novo consentimento?
+12. A conta do responsável precisa oferecer mais "ferramentas de supervisão" além de apagar, copiar os dados e os ajustes locais (ex.: `Sorteio: desligado`)?
+
 ## Pendências não bloqueantes do P22 (ET de Varginha) — NÃO bloqueante do gate
 
 **Estado:** abertas (P22 concluído, gate OK, revisor APROVADO). Não reprovam o `check_all.sh`.
