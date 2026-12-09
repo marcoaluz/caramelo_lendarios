@@ -5,11 +5,11 @@ extends "res://tests/base_test.gd"
 ## ====================================================================================
 ## CONTRATO PARA O DEV
 ##
-## 1) Retratos. data/arte.json ganha "retratos": {id: {"arquivo": "res://..."}} só com
-##    caramelo, saci e iara (as bases v3 aprovadas, <id>_base_v3.png).
+## 1) Retratos. data/arte.json ganha "retratos": {id: {"arquivo": "res://..."}} com todo
+##    guardião menos o ET (as bases v3 aprovadas, <pasta>_base_v3.png; "cobra" usa cobra_grande).
 ##    art_catalog.gd: func portrait_path(id) -> String   // "" se não há entrada ou arquivo
 ##    Com arte, tela Guardiões e barra da mão mostram o retrato (TextureRect ou Button.icon,
-##    direto ou em AtlasTexture). Os outros guardiões ficam na ficha do kit.
+##    direto ou em AtlasTexture). Sem retrato (ET) fica na ficha do kit.
 ##
 ## 2) board.gd: func piece_look(id: String) -> String     // id de guardião ou invasor
 ##      "sprite" = uses_art() e art.has_art(id); "token" = uses_art() sem arte da peça
@@ -48,7 +48,8 @@ const TEMP_CATALOG := "user://teste_p29_catalogo.json"
 const DAY := "2027-01-04"
 const UNFINISHED := "o teste não chegou ao fim (erro de execução)"
 
-const PORTRAITS := ["caramelo", "saci", "iara"]
+const PORTRAITS := ["caramelo", "saci", "iara", "curupira", "batatao", "boitata", "boto",
+	"galafuz", "cobra", "mula", "lobisomem", "mae_de_ouro"]
 const ANIMATED := ["latido", "splash", "redemoinho"]
 
 
@@ -146,7 +147,8 @@ func _sprite_images(root: Node) -> Array:
 
 
 func _portrait_file(id: String) -> String:
-	return "res://assets/sprites/%s/%s_base_v3.png" % [id, id]
+	var dir: String = "cobra_grande" if id == "cobra" else id
+	return "res://assets/sprites/%s/%s_base_v3.png" % [dir, dir]
 
 
 func _level_with(app: Control, gid: String) -> int:
@@ -167,18 +169,20 @@ func _level_index(app: Control, id: String) -> int:
 
 # ------------------------------------------------------------------ 1. retratos
 
-func test_catalogo_tem_retratos_aprovados_so_de_caramelo_saci_e_iara() -> void:
+func test_catalogo_tem_retratos_aprovados_de_todo_guardiao_menos_o_et() -> void:
 	_begin()
 	var section: Dictionary = _raw().get("retratos", {})
 	var ids: Array = section.keys()
 	ids.sort()
-	eq(ids, ["caramelo", "iara", "saci"], "ids com retrato")
+	var wanted: Array = PORTRAITS.duplicate()
+	wanted.sort()
+	eq(ids, wanted, "ids com retrato")
 	var cat := _catalog(["portrait_path"])
 	if cat != null:
 		for id in PORTRAITS:
 			eq(str(cat.call("portrait_path", id)), _portrait_file(id), id + ": retrato")
 			ok(ResourceLoader.exists(_portrait_file(id)), id + ": arquivo existe")
-		for id in ["curupira", "boto", "lenhador", "nada"]:
+		for id in ["et_varginha", "lenhador", "nada"]:
 			eq(str(cat.call("portrait_path", id)), "", id + ": sem retrato")
 	var data := _raw().duplicate(true)
 	data["retratos"] = {"saci": {"arquivo": "res://assets/sprites/saci/nao_existe.png"}}
@@ -198,7 +202,7 @@ func test_tela_guardioes_mostra_os_retratos_aprovados() -> void:
 	shown.sort()
 	var expected: Array = PORTRAITS.map(func(id): return _portrait_file(id))
 	expected.sort()
-	eq(shown, expected, "um retrato para cada um; os outros ficam na ficha do kit")
+	eq(shown, expected, "um retrato para cada um; o ET fica na ficha do kit")
 	_close(app)
 	_end()
 
@@ -206,8 +210,10 @@ func test_tela_guardioes_mostra_os_retratos_aprovados() -> void:
 func test_barra_da_mao_mostra_retrato_de_quem_tem() -> void:
 	_begin()
 	var app := _app()
-	for gid in PORTRAITS + ["curupira"]:
+	app.settings.debug = true  # o ET só existe no sandbox
+	for gid in PORTRAITS + ["et_varginha"]:
 		app.play_level(_level_with(app, gid))
+		ok(app.game.hand_buttons.has(gid), "abriu uma fase com " + gid)
 		for other in app.game.hand_buttons:
 			var expected: Array = [_portrait_file(other)] if PORTRAITS.has(other) else []
 			eq(_sprite_images(app.game.hand_buttons[other]), expected, "%s na mão" % other)
@@ -265,13 +271,17 @@ func test_desafio_e_infinito_usam_o_tabuleiro_pintado() -> void:
 func test_peca_com_arte_e_desenhada_e_sem_arte_vira_ficha() -> void:
 	_begin()
 	var app := _app()
+	app.settings.debug = true  # o ET só existe no sandbox
 	var board: Control = app.game.board
 	if not board.has_method("piece_look"):
 		ok(false, "board.gd sem piece_look()")
 	else:
-		app.play_level(_level_with(app, "curupira"))
-		eq(board.call("piece_look", "curupira"), "token", "Curupira sem arte: ficha")
-		eq(board.call("piece_look", "garimpeiro"), "token", "Garimpeiro sem arte: ficha")
+		var data := _raw().duplicate(true)
+		data["personagens"].erase("garimpeiro")
+		board.set("art", _catalog([], _temp(data)))
+		app.play_level(_level_with(app, "et_varginha"))
+		eq(board.call("piece_look", "et_varginha"), "token", "ET sem arte: ficha")
+		eq(board.call("piece_look", "garimpeiro"), "token", "invasor fora do catálogo: ficha")
 		eq(board.call("piece_look", "caramelo"), "sprite", "Caramelo desenhado")
 		eq(board.call("piece_look", "lenhador"), "sprite", "Lenhador desenhado")
 	_close(app)
@@ -281,15 +291,16 @@ func test_peca_com_arte_e_desenhada_e_sem_arte_vira_ficha() -> void:
 func test_arte_desligada_mantem_o_desenho_provisorio() -> void:
 	_begin()
 	var app := _app(false)
+	app.settings.debug = true  # o ET só existe no sandbox
 	var board: Control = app.game.board
-	app.play_level(_level_with(app, "curupira"))
+	app.play_level(_level_with(app, "et_varginha"))
 	eq(board.uses_art(), false, "sem tabuleiro pintado")
 	eq(app.game.backdrop.visible, false, "sem fundo")
 	if not board.has_method("piece_look"):
 		ok(false, "board.gd sem piece_look()")
 	else:
 		eq(board.call("piece_look", "caramelo"), "plain", "peça com arte")
-		eq(board.call("piece_look", "curupira"), "plain", "peça sem arte")
+		eq(board.call("piece_look", "et_varginha"), "plain", "peça sem arte")
 	_close(app)
 	_end()
 

@@ -1,0 +1,33 @@
+{
+  "lote": "lote_onda4-5_v3_20261208-1800",
+  "onda": "4-5",
+  "descricao": "Somente imagens base dos Capitulos 2 (O Rio) e 3 (O Interior), mais rio sujo e fogo no chao. Sem animacoes e sem efeitos. ET de Varginha fora (temporada).",
+  "criado_em": "2026-12-08",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "credito_estimado_total": 20.5,
+  "teto_max_credits_total": 41,
+  "precisa_aprovacao_do_marco": false,
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' de image create; usar exatamente os nomes de flag do --help.",
+    "Prompts: copiar do campo prompt do manifesto. Nao usar imagem de referencia.",
+    "Personagens e fogo no chao: image create --image-type sprite --art-style Hand-Painted. Rio sujo: --image-type texture --art-style Hand-Painted.",
+    "Saida em art/raw/<id>/ com contact.png. Nao sobrescrever nada; nada vai para assets/ sem aprovacao do Marco.",
+    "Se a moderacao recusar um item, nao insistir: registrar e seguir.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv."
+  ],
+  "itens": [
+    { "id": "boto_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "galafuz_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "cobra_grande_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "garimpeiro_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "drone_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "tile_rio_sujo", "comando": "image create", "n": 3, "credito_estimado": 1.5, "max_credits": 3 },
+    { "id": "mula_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "lobisomem_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "mae_de_ouro_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "influencer_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "tile_fogo_chao", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 }
+  ]
+}

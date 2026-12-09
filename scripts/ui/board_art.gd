@@ -100,11 +100,31 @@ func texture(path: String) -> Texture2D:
 
 # ------------------------------------------------------------------ piso e moldura
 
-func draw_tile(ci: CanvasItem, sym: String, cell: Vector2i, r: Rect2, tint: Color) -> void:
-	var tex := texture(catalog.tile_path(sym, cell.x, cell.y))
+## Marca de chão (pegada, fogo) inteira dentro de `r`, sem distorcer; false se não houver arte.
+func draw_mark(ci: CanvasItem, id: String, r: Rect2, color := Color.WHITE) -> bool:
+	var tex := texture(catalog.mark_path(id))
+	if tex == null:
+		return false
+	var size := tex.get_size() * minf(r.size.x / tex.get_width(), r.size.y / tex.get_height())
+	ci.draw_texture_rect(tex, Rect2(r.get_center() - size / 2.0, size), false, color)
+	return true
+
+
+## Chama solta (recorte da marca de fogo) em `r`; false se não houver arte.
+func draw_flame(ci: CanvasItem, r: Rect2) -> bool:
+	var tex := texture(catalog.mark_path("fogo_chao"))
+	var crop: Rect2 = catalog.flame_crop()
+	if tex == null or not crop.has_area():
+		return false
+	ci.draw_texture_rect_region(tex, r, crop)
+	return true
+
+
+## Pedaço de `path` (textura que cobre `span` casas por lado) correspondente a `cell`.
+func draw_floor(ci: CanvasItem, path: String, span: int, cell: Vector2i, r: Rect2, tint: Color) -> void:
+	var tex := texture(path)
 	if tex == null:
 		return
-	var span: int = catalog.tile_span(sym)
 	var part := tex.get_size() / span
 	ci.draw_texture_rect_region(tex, r, Rect2(Vector2(cell.x % span, cell.y % span) * part, part), tint)
 
@@ -133,7 +153,15 @@ func draw_border(ci: CanvasItem, grid: Rect2, wood_px: float, tint: Color) -> vo
 
 # ------------------------------------------------------------------ personagens
 
-func draw_shadow(ci: CanvasItem, feet: Vector2, cs: float, alpha: float) -> void:
+## Sombra no chão; para quem é do rio, uma poça com ondas.
+func draw_shadow(ci: CanvasItem, id: String, feet: Vector2, cs: float, alpha: float) -> void:
+	if catalog.in_water(id):
+		ci.draw_set_transform(feet, 0.0, Vector2(1.0, 0.36))
+		ci.draw_circle(Vector2.ZERO, cs * 0.48, Color(0.16, 0.52, 0.72, 0.9 * alpha))
+		ci.draw_arc(Vector2.ZERO, cs * 0.47, 0, TAU, 40, Color(0.86, 0.97, 1.0, 0.9 * alpha), 4.0, true)
+		ci.draw_arc(Vector2.ZERO, cs * 0.33, 0, TAU, 32, Color(0.86, 0.97, 1.0, 0.5 * alpha), 3.0, true)
+		ci.draw_set_transform(Vector2.ZERO)
+		return
 	ci.draw_set_transform(feet, 0.0, Vector2(1.0, 0.3))
 	ci.draw_circle(Vector2.ZERO, cs * 0.36, Color(0, 0, 0, 0.22 * alpha))
 	ci.draw_circle(Vector2.ZERO, cs * 0.27, Color(0, 0, 0, 0.2 * alpha))
@@ -142,7 +170,8 @@ func draw_shadow(ci: CanvasItem, feet: Vector2, cs: float, alpha: float) -> void
 
 ## Quadro atual de `id` com os pés em `feet`. `look`: {flip, alpha, rot, key, cheer, phase}.
 func draw_actor(ci: CanvasItem, id: String, feet: Vector2, cs: float, look: Dictionary) -> void:
-	var token: bool = not catalog.has_art(id)
+	var token: bool = not catalog.has_art(id) or texture(catalog.texture_path(id)) == null \
+		or catalog.frame_size(id).y <= 0.0
 	var offset := Vector2.ZERO
 	var stretch := Vector2.ONE
 	var color := Color(1, 1, 1, float(look.get("alpha", 1.0)))
@@ -202,13 +231,12 @@ func draw_effects(ci: CanvasItem, o: Vector2, cs: float) -> void:
 	for f in effects:
 		var id: String = f["id"]
 		var t: float = f["t"]
-		var frames: SpriteFrames = catalog.effect_frames(id)
 		var tex: Texture2D
 		var region := Rect2()
 		var grow := 1.0
-		if frames != null:
-			var first: AtlasTexture = frames.get_frame_texture("default", 0)
-			tex = first.atlas
+		var frame: Texture2D = catalog.effect_frame(id, t)
+		if frame != null:
+			tex = (frame as AtlasTexture).atlas if frame is AtlasTexture else frame
 			region = catalog.effect_region(id, t)
 		else:
 			tex = texture(catalog.effect_path(id))

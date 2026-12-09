@@ -18,6 +18,7 @@ const PARCHMENT := Color(0.97, 0.91, 0.78)
 const SHORT_NAMES := {"drone": "Drone", "mae_de_ouro": "Mãe-Ouro"}
 
 static var _bold: FontVariation
+static var _plate := StyleBoxFlat.new()  # reaproveitada: a ficha é redesenhada a cada quadro
 
 
 static func font() -> Font:
@@ -112,7 +113,7 @@ static func draw_piece(ci: CanvasItem, id: String, corner: Vector2, cs: float, a
 	text(ci, center, str(row_of(id)["letter"]), cs * 0.28, r * 1.4, CREAM, alpha)
 	var plate_center := corner + Vector2(cs * 0.5, cs * 0.70)
 	var plate := Rect2(plate_center - Vector2(cs * 0.47, cs * 0.105), Vector2(cs * 0.94, cs * 0.21))
-	var box := StyleBoxFlat.new()
+	var box := _plate
 	box.set_corner_radius_all(int(cs * 0.08))
 	box.bg_color = _a(FOE_DARK if enemy else Color(0.22, 0.13, 0.05), alpha)
 	box.border_color = _a(FOE if enemy else GOLD, alpha)

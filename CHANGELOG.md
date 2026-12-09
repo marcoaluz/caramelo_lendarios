@@ -1,5 +1,13 @@
 # Changelog
 
+## Arte do elenco no jogo (2026-12-09)
+- 12 personagens entram como imagem parada: Curupira, Batatão, Boitatá, Boto, Galafuz, Cobra Grande, Mula, Lobisomem, Mãe-de-Ouro, Garimpeiro, Drone e Influencer; 9 retratos novos; só o ET segue como ficha
+- Pisos de trilha, rio sujo, pegada e fogo no chão, aprovados pelo Marco
+- Base gerada, ainda sem aprovação nem integração: ET (v2), Cuca, Caipora, Boi-bumbá e Negrinho do Pastoreio (este sem regras, fora do jogo)
+- Gate com `GATE: OK`; playtest `all` com 92 fases e 0 falhas; revisor `APROVADO`
+- `reports/.gdignore` criado: o import do Godot deixou de varrer as capturas
+- Pendências do revisor: rio sujo sem arquivo deixa a casa sem piso (`floor_path`); `is_still` com quadros 0 conta como imagem parada (`has_art` deveria exigir altura do quadro > 0)
+
 ## P29 — Interface com arte (2026-12-09)
 - Tela inicial nova (logo, 7 botões e controle de som), além de Configurações, Sobre o jogo e Sair
 - Kit de interface aplicado em todas as telas, com volta à interface antiga quando faltar arte

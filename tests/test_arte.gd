@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## P-ARTE: integração da arte no tabuleiro, só com o que existe hoje (pacote do Capítulo 0).
+## P-ARTE: integração da arte no tabuleiro (Capítulo 0 animado; resto do elenco em imagem parada).
 ## Especificação: docs/MIGRACAO_ARTE.md §5 e §5.1, com o recorte do Marco (2026-12-07).
 ## A arte é só interface: nada aqui muda regra, teste de regra ou golden.
 ##
@@ -61,6 +61,18 @@ extends "res://tests/base_test.gd"
 ##   var art_enabled: bool    // a tela Jogo copia app.settings.arte ao abrir a fase
 ##   func uses_art() -> bool  // art.can_use_art(level, art_enabled); false sem fase
 ##
+## 5) Elenco em imagem parada (só o ET fica sem arte). "personagens" ganha os ids de STILLS:
+##    {"arquivo": ".../<pasta>/<pasta>_base_v3.png", "quadro": [w, h], "quadros": 1,
+##     "pivo": [x, y], "estilo": "v3", ...}, SEM "spriteframes". has_art vale só com o arquivo;
+##    frame_region devolve sempre Rect2(0, 0, quadro). Quem declara "spriteframes" ou tem
+##    mais de 1 quadro continua precisando dele.
+##    "terrenos" ganha "=" (assets/tiles/trilha/).
+##    Nova seção "marcas": {"rio_sujo": {"arquivo": ".../tiles/rio_sujo/rio_sujo_v3.png"},
+##    "pegada": {... overlay/pegada_v3.png}, "fogo_chao": {... overlay/fogo_chao_v3.png}}
+##    art_catalog.gd: func mark_path(id: String) -> String        // "" se ausente
+##    board.gd: func floor_path(cell: Vector2i) -> String         // piso pintado na casa;
+##    rio em dirty_cells = mark_path("rio_sujo"); "" sem uses_art()
+##
 ## 4) scripts/ui/settings.gd: var arte: bool = true, chave "arte" da seção "ajustes".
 ##    scripts/ui/settings_screen.gd: var art_btn: Button, texto "Arte: ligada" /
 ##    "Arte: desligada"; apertar alterna e salva.
@@ -92,7 +104,19 @@ const CHARACTERS := {
 	"grileiro": ["grileiro_parado_v3", 12],
 	"trator": ["trator_parado_v3", 12],
 }
-const ART_TERRAINS := [".", "~", "#"]
+const ART_TERRAINS := [".", "~", "#", "="]
+## Imagem parada: id -> pasta em assets/sprites/
+const STILLS := {
+	"curupira": "curupira", "batatao": "batatao", "boitata": "boitata", "boto": "boto",
+	"galafuz": "galafuz", "cobra": "cobra_grande", "mula": "mula", "lobisomem": "lobisomem",
+	"mae_de_ouro": "mae_de_ouro", "garimpeiro": "garimpeiro", "drone": "drone",
+	"influencer": "influencer",
+}
+const MARKS := {
+	"rio_sujo": "res://assets/tiles/rio_sujo/rio_sujo_v3.png",
+	"pegada": "res://assets/tiles/overlay/pegada_v3.png",
+	"fogo_chao": "res://assets/tiles/overlay/fogo_chao_v3.png",
+}
 
 
 # ------------------------------------------------------------------ apoio
@@ -202,14 +226,14 @@ func _board_ready(app: Control) -> bool:
 
 # ------------------------------------------------------------------ catálogo válido
 
-func test_catalogo_tem_os_sete_personagens_do_cap0_e_ids_validos() -> void:
+func test_catalogo_tem_o_elenco_inteiro_menos_o_et_com_ids_validos() -> void:
 	_begin()
 	var d := _raw()
 	if not d.is_empty():
 		var chars: Dictionary = d["personagens"]
 		var ids: Array = chars.keys()
 		ids.sort()
-		var expected: Array = CHARACTERS.keys()
+		var expected: Array = CHARACTERS.keys() + STILLS.keys()
 		expected.sort()
 		eq(ids, expected, "personagens do catálogo")
 		for id in ids:
@@ -285,7 +309,7 @@ func test_catalogo_terrenos_mata_rio_pedra_com_arquivos_em_assets() -> void:
 		syms.sort()
 		var expected: Array = ART_TERRAINS.duplicate()
 		expected.sort()
-		eq(syms, expected, "terrenos do catálogo (Trilha ainda não tem arte)")
+		eq(syms, expected, "terrenos do catálogo")
 		for sym in syms:
 			ok(Terrain.TERRAIN.has(sym), "símbolo desconhecido: " + str(sym))
 			var files: Array = terr[sym].get("arquivos", [])
@@ -319,9 +343,11 @@ func test_tem_arte_so_para_o_que_existe_hoje() -> void:
 	if cat != null:
 		for id in CHARACTERS:
 			eq(cat.call("has_art", id), true, "tem arte: " + id)
+		for id in STILLS:
+			eq(cat.call("has_art", id), true, "tem arte: " + id)
 		for sym in ART_TERRAINS:
 			eq(cat.call("has_art", sym), true, "tem arte: " + sym)
-		for id in ["curupira", "boto", "garimpeiro", "drone", "=", "nada"]:
+		for id in ["et_varginha", "nada"]:
 			eq(cat.call("has_art", id), false, "sem arte: " + id)
 	_end()
 
@@ -338,13 +364,21 @@ func test_todas_as_fases_do_capitulo_0_podem_usar_arte() -> void:
 
 func test_peca_ou_trilha_sem_arte_nao_tira_o_tabuleiro_pintado() -> void:
 	_begin()
-	var cat := _catalog()
+	var d := _raw()
+	var cat: RefCounted = null
+	if not d.is_empty():
+		var data: Dictionary = d.duplicate(true)
+		data["personagens"].erase("drone")
+		data["terrenos"].erase("=")
+		cat = _temp_catalog(JSON.stringify(data))
 	if cat != null:
+		eq(cat.call("has_art", "drone"), false, "catálogo temporário: drone sem arte")
+		eq(cat.call("has_art", "="), false, "catálogo temporário: Trilha sem arte")
 		var plain := ["......", "..L...", "......", "......", "......", "......"]
 		var trail := ["......", "..L...", "..=...", "......", "......", "......"]
 		eq(cat.call("can_use_art", fase(plain, ["caramelo"])), true, "fase só com o que tem arte")
 		eq(cat.call("can_use_art", fase(trail, ["caramelo"])), true, "uma casa de Trilha")
-		eq(cat.call("can_use_art", fase(plain, ["caramelo", "curupira"])), true, "guardião da mão sem arte")
+		eq(cat.call("can_use_art", fase(plain, ["caramelo", "et_varginha"])), true, "guardião da mão sem arte")
 		var drone := ["......", "..L...", "...V..", "......", "......", "......"]
 		eq(cat.call("can_use_art", fase(drone, ["caramelo"])), true, "um invasor sem arte")
 	_end()
@@ -442,7 +476,7 @@ func test_caminho_do_piso_segue_a_variacao() -> void:
 			for cell in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 4), Vector2i(5, 5)]:
 				var expected: String = files[(cell.x + 3 * cell.y) % files.size()]
 				eq(str(cat.call("tile_path", sym, cell.x, cell.y)), expected, "%s em %s" % [sym, str(cell)])
-		eq(str(cat.call("tile_path", "=", 0, 0)), "", "Trilha sem arte")
+		eq(str(cat.call("tile_path", "x", 0, 0)), "", "símbolo sem arte")
 	_end()
 
 
@@ -708,5 +742,114 @@ func test_efeito_para_a_esquerda_e_espelhado_sem_girar() -> void:
 			var f: Dictionary = board.painter.effects[0]
 			eq(f.get("flip", null), d == ESQUERDA, "espelho na direção %d" % d)
 			eq(f["rot"], 0.0 if d == ESQUERDA else (d - 1) * PI / 2.0, "giro na direção %d" % d)
+	_close(app)
+	_end()
+
+
+# ------------------------------------------------------------------ elenco parado, pisos, Saci
+
+func test_imagem_parada_e_um_quadro_so_da_base_aprovada() -> void:
+	_begin()
+	var cat := _catalog()
+	if cat != null:
+		for id in STILLS:
+			var path := "res://assets/sprites/%s/%s_base_v3.png" % [STILLS[id], STILLS[id]]
+			eq(str(cat.call("texture_path", id)), path, id + ": imagem (rodou o import?)")
+			if not ResourceLoader.exists(path):
+				ok(false, id + ": não importado: " + path)
+				continue
+			var tex: Texture2D = load(path)
+			var size: Vector2 = cat.call("frame_size", id)
+			var region := Rect2(Vector2.ZERO, size)
+			ok(size.x > 0 and size.y > 0 and Rect2(Vector2.ZERO, tex.get_size()).encloses(region),
+				"%s: quadro %s fora da imagem %s" % [id, str(size), str(tex.get_size())])
+			for t in [0.0, 0.2, 3.7]:
+				eq(cat.call("frame_region", id, t), region, "%s parado em %.1f s" % [id, t])
+			var pivot: Vector2 = cat.call("pivot", id)
+			ok(pivot.x > 0.0 and pivot.x < size.x and pivot.y > size.y * 0.5, "%s: pivô %s" % [id, str(pivot)])
+	_end()
+
+
+func test_todo_guardiao_e_invasor_dos_capitulos_0_a_3_e_desenhado_com_sprite() -> void:
+	_begin()
+	var app := _app()
+	if _board_ready(app):
+		var board: Control = app.game.board
+		var seen := {}
+		for chapter in [0, 1, 2, 3]:
+			var span: Array = app.chapter_range(chapter)
+			for index in range(span[0], span[1]):
+				app.play_level(index)
+				var level: Dictionary = app.levels[index]
+				var ids: Array = (level["hand"] as Array) + level["enemies"].map(func(e): return e["type"])
+				for id in ids:
+					if not seen.has(id):
+						seen[id] = true
+						eq(board.call("piece_look", id), "sprite", "%s em %s" % [id, level["id"]])
+		ok(seen.size() >= 19, "viu o elenco (%d peças)" % seen.size())
+	_close(app)
+	_end()
+
+
+func test_marcas_de_chao_apontam_para_os_arquivos_aprovados() -> void:
+	_begin()
+	var cat := _catalog()
+	if cat != null:
+		if not cat.has_method("mark_path"):
+			ok(false, "art_catalog.gd sem mark_path()")
+		else:
+			for id in MARKS:
+				eq(str(cat.call("mark_path", id)), MARKS[id], id)
+			eq(str(cat.call("mark_path", "nada")), "", "marca desconhecida")
+	_end()
+
+
+func test_piso_pintado_de_trilha_rio_e_rio_sujo() -> void:
+	_begin()
+	var board: Control = BoardScript.new()
+	if not board.has_method("floor_path"):
+		ok(false, "board.gd sem floor_path()")
+	else:
+		board.call("set_level", fase(["=~~...", "..L...", "......", "......", "......", "......"], ["caramelo"]))
+		ok(str(board.call("floor_path", Vector2i(0, 0))).begins_with("res://assets/tiles/trilha/"), "Trilha")
+		ok(str(board.call("floor_path", Vector2i(1, 0))).begins_with("res://assets/tiles/rio/"), "rio limpo")
+		var dirty: Dictionary = board.get("dirty_cells")
+		dirty[Vector2i(1, 0)] = true
+		eq(str(board.call("floor_path", Vector2i(1, 0))), MARKS["rio_sujo"], "rio sujo")
+		ok(str(board.call("floor_path", Vector2i(2, 0))).begins_with("res://assets/tiles/rio/"), "o vizinho segue limpo")
+		board.set("art_enabled", false)
+		eq(str(board.call("floor_path", Vector2i(0, 0))), "", "sem arte não há piso pintado")
+	board.free()
+	_end()
+
+
+## Casas (ordenadas) em que `art_act` põe o redemoinho.
+func _whirls(board: Control, gid: String, cell: Vector2i, reached: Array) -> Array:
+	board.call("art_clear")
+	board.placements = [{"type": gid, "cell": cell, "dir": CIMA}]
+	board.call("art_act", gid, cell, reached)
+	var out: Array = board.painter.effects.filter(func(f): return f["id"] == "redemoinho") \
+		.map(func(f): return Vector2i(f["cell"]))
+	out.sort()
+	return out
+
+
+func test_redemoinho_do_saci_aparece_em_cada_casa_do_evento_menos_na_dele() -> void:
+	_begin()
+	var app := _app()
+	if _board_ready(app):
+		var board: Control = app.game.board
+		app.play_level(_level_index(app, "p01"))
+		var cell := Vector2i(2, 2)
+		var lv := fase(["......", ".G....", "......", "......", "......", "......"], ["saci"])
+		var cells: Array = []
+		for ev in resolver(lv, [g("saci", cell.x, cell.y)])["events"]:
+			if ev["kind"] == "act":
+				cells = (ev["cells"] as Array).duplicate()
+		ok(cells.size() > 1, "o Saci alcança casas vazias além da do invasor")
+		var expected: Array = cells.duplicate()
+		expected.sort()
+		eq(_whirls(board, "saci", cell, cells + [cell]), expected, "uma por casa, nunca na do Saci")
+		eq(_whirls(board, "caramelo", cell, cells), [], "outro guardião não gera redemoinho")
 	_close(app)
 	_end()

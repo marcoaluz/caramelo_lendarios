@@ -1,0 +1,28 @@
+{
+  "lote": "lote_onda6_v3_20261209-1200",
+  "onda": 6,
+  "descricao": "Somente imagens base de 5 personagens novos pedidos pelo Marco: ET de Varginha, Cuca, Caipora, Boi-bumba e Negrinho do Pastoreiro (ao lado do cavalo e montado). Sem animacoes.",
+  "criado_em": "2026-12-09",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "credito_estimado_total": 10,
+  "teto_max_credits_total": 20,
+  "precisa_aprovacao_do_marco": false,
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' de image create; usar exatamente os nomes de flag do --help.",
+    "Prompts: copiar do campo prompt do manifesto. Nao usar imagem de referencia.",
+    "image create --image-type sprite --art-style Hand-Painted.",
+    "Saida em art/raw/<id>/ com contact.png. Nada vai para assets/ sem aprovacao do Marco.",
+    "Se a moderacao recusar um item, nao insistir nem reescrever o prompt: registrar e avisar o diretor-arte.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv."
+  ],
+  "itens": [
+    { "id": "et_varginha_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "cuca_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "caipora_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "boi_bumba_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "negrinho_pastoreiro_lado_base", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 },
+    { "id": "negrinho_pastoreiro_montado_base", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 }
+  ]
+}
