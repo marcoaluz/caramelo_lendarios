@@ -150,6 +150,36 @@
       "quadro": [235, 512], "quadros": 1,
       "pivo": [112, 484], "altura": 1.235, "largura": 1.12,
       "estilo": "v3"
+    },
+    "et_varginha": {
+      "arquivo": "res://assets/sprites/et_varginha/et_varginha_base_v3.png",
+      "quadro": [251, 512], "quadros": 1,
+      "pivo": [125, 483], "altura": 1.15, "largura": 1.15,
+      "estilo": "v3"
+    },
+    "cuca": {
+      "arquivo": "res://assets/sprites/cuca/cuca_base_v3.png",
+      "quadro": [512, 512], "quadros": 1,
+      "pivo": [255, 483], "altura": 1.0,
+      "estilo": "v3"
+    },
+    "caipora": {
+      "arquivo": "res://assets/sprites/caipora/caipora_base_v3.png",
+      "quadro": [451, 512], "quadros": 1,
+      "pivo": [225, 486], "altura": 1.05,
+      "estilo": "v3"
+    },
+    "boi_bumba": {
+      "arquivo": "res://assets/sprites/boi_bumba/boi_bumba_base_v3.png",
+      "quadro": [512, 451], "quadros": 1,
+      "pivo": [256, 425], "altura": 0.9,
+      "estilo": "v3"
+    },
+    "negrinho_pastoreiro": {
+      "arquivo": "res://assets/sprites/negrinho_pastoreiro/negrinho_pastoreiro_montado_base_v3.png",
+      "quadro": [502, 512], "quadros": 1,
+      "pivo": [250, 485], "altura": 1.0,
+      "estilo": "v3"
     }
   },
   "terrenos": {

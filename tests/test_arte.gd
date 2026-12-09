@@ -61,7 +61,7 @@ extends "res://tests/base_test.gd"
 ##   var art_enabled: bool    // a tela Jogo copia app.settings.arte ao abrir a fase
 ##   func uses_art() -> bool  // art.can_use_art(level, art_enabled); false sem fase
 ##
-## 5) Elenco em imagem parada (só o ET fica sem arte). "personagens" ganha os ids de STILLS:
+## 5) Elenco em imagem parada (o ET também tem arte). "personagens" ganha os ids de STILLS:
 ##    {"arquivo": ".../<pasta>/<pasta>_base_v3.png", "quadro": [w, h], "quadros": 1,
 ##     "pivo": [x, y], "estilo": "v3", ...}, SEM "spriteframes". has_art vale só com o arquivo;
 ##    frame_region devolve sempre Rect2(0, 0, quadro). Quem declara "spriteframes" ou tem
@@ -110,7 +110,13 @@ const STILLS := {
 	"curupira": "curupira", "batatao": "batatao", "boitata": "boitata", "boto": "boto",
 	"galafuz": "galafuz", "cobra": "cobra_grande", "mula": "mula", "lobisomem": "lobisomem",
 	"mae_de_ouro": "mae_de_ouro", "garimpeiro": "garimpeiro", "drone": "drone",
-	"influencer": "influencer",
+	"influencer": "influencer", "et_varginha": "et_varginha",
+}
+## Só no catálogo, para pré-visualização (tools/preview_elenco.gd): ainda não são peças do jogo.
+const PREVIEW_ONLY := {
+	"cuca": "cuca/cuca_base_v3", "caipora": "caipora/caipora_base_v3",
+	"boi_bumba": "boi_bumba/boi_bumba_base_v3",
+	"negrinho_pastoreiro": "negrinho_pastoreiro/negrinho_pastoreiro_montado_base_v3",
 }
 const MARKS := {
 	"rio_sujo": "res://assets/tiles/rio_sujo/rio_sujo_v3.png",
@@ -233,10 +239,12 @@ func test_catalogo_tem_o_elenco_inteiro_menos_o_et_com_ids_validos() -> void:
 		var chars: Dictionary = d["personagens"]
 		var ids: Array = chars.keys()
 		ids.sort()
-		var expected: Array = CHARACTERS.keys() + STILLS.keys()
+		var expected: Array = CHARACTERS.keys() + STILLS.keys() + PREVIEW_ONLY.keys()
 		expected.sort()
 		eq(ids, expected, "personagens do catálogo")
 		for id in ids:
+			if PREVIEW_ONLY.has(id):
+				continue
 			ok(Guardians.GUARDIANS.has(id) or Enemies.ENEMIES.has(id), "id desconhecido: " + str(id))
 	_end()
 
@@ -347,8 +355,33 @@ func test_tem_arte_so_para_o_que_existe_hoje() -> void:
 			eq(cat.call("has_art", id), true, "tem arte: " + id)
 		for sym in ART_TERRAINS:
 			eq(cat.call("has_art", sym), true, "tem arte: " + sym)
-		for id in ["et_varginha", "nada"]:
-			eq(cat.call("has_art", id), false, "sem arte: " + id)
+		for id in PREVIEW_ONLY:
+			eq(cat.call("has_art", id), true, "pré-visualização tem arte: " + id)
+		eq(cat.call("has_art", "nada"), false, "sem arte: nada")
+	_end()
+
+
+func test_pecas_so_de_previa_nao_entram_no_jogo() -> void:
+	_begin()
+	for id in PREVIEW_ONLY:
+		ok(not Guardians.GUARDIANS.has(id) and not Enemies.ENEMIES.has(id), id + ": não é peça do jogo")
+		ok(ResourceLoader.exists("res://assets/sprites/%s.png" % PREVIEW_ONLY[id]), id + ": png importado")
+	var raw := FileAccess.get_file_as_string("res://data/capitulos.json")
+	for id in PREVIEW_ONLY:
+		ok(not raw.contains('"%s"' % id), id + ": fora de data/capitulos.json")
+	_end()
+
+
+func test_imagem_parada_sem_altura_nao_tem_arte() -> void:
+	_begin()
+	var d := _raw()
+	if not d.is_empty():
+		var data: Dictionary = d.duplicate(true)
+		data["personagens"]["drone"]["quadro"] = [512, 0]
+		var cat := _temp_catalog(JSON.stringify(data))
+		if cat != null:
+			eq(cat.call("has_art", "drone"), false, "quadro de altura 0")
+			eq(cat.call("has_art", "mula"), true, "as outras seguem com arte")
 	_end()
 
 
@@ -369,10 +402,12 @@ func test_peca_ou_trilha_sem_arte_nao_tira_o_tabuleiro_pintado() -> void:
 	if not d.is_empty():
 		var data: Dictionary = d.duplicate(true)
 		data["personagens"].erase("drone")
+		data["personagens"].erase("et_varginha")
 		data["terrenos"].erase("=")
 		cat = _temp_catalog(JSON.stringify(data))
 	if cat != null:
 		eq(cat.call("has_art", "drone"), false, "catálogo temporário: drone sem arte")
+		eq(cat.call("has_art", "et_varginha"), false, "catálogo temporário: ET sem arte")
 		eq(cat.call("has_art", "="), false, "catálogo temporário: Trilha sem arte")
 		var plain := ["......", "..L...", "......", "......", "......", "......"]
 		var trail := ["......", "..L...", "..=...", "......", "......", "......"]
@@ -816,6 +851,12 @@ func test_piso_pintado_de_trilha_rio_e_rio_sujo() -> void:
 		var dirty: Dictionary = board.get("dirty_cells")
 		dirty[Vector2i(1, 0)] = true
 		eq(str(board.call("floor_path", Vector2i(1, 0))), MARKS["rio_sujo"], "rio sujo")
+		var plain: Dictionary = _raw().duplicate(true)
+		plain["marcas"]["rio_sujo"]["arquivo"] = "res://assets/tiles/rio_sujo/nao_existe.png"
+		board.set("art", _temp_catalog(JSON.stringify(plain)))
+		ok(str(board.call("floor_path", Vector2i(1, 0))).begins_with("res://assets/tiles/rio/"),
+			"sem o arquivo da marca: piso do rio (tingido na hora de desenhar)")
+		board.set("art", _catalog())
 		ok(str(board.call("floor_path", Vector2i(2, 0))).begins_with("res://assets/tiles/rio/"), "o vizinho segue limpo")
 		board.set("art_enabled", false)
 		eq(str(board.call("floor_path", Vector2i(0, 0))), "", "sem arte não há piso pintado")

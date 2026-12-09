@@ -1379,7 +1379,7 @@
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, thick organic hand-inked warm dark sepia brown outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, visible watercolor paint texture with soft pigment granulation inside every color area, matte storybook finish, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, large readable shapes, full body in side profile view facing right, feet on a level ground line, transparent background, no text, game sprite, original creature design, a small shy visitor creature from the stars with smooth brown skin with a soft damp sheen, a large head with three rounded bumps on top, big gentle red eyes with bright highlights, a tiny mouth, slender body wearing a short simple woven moss-green poncho, long fingers, large rounded bare feet, head tilted with curiosity, friendly and not scary, no antennae, no spaceship, no ground line drawn, no shadow",
       "destino": "assets/sprites/et_varginha/et_varginha_base_v3.png",
       "nota": "Gerar 4 variações; o Marco escolhe UMA. Ela vira a referência fixa de todas as animações. [diretor-arte 2026-12-09] Pedido do Marco: prompt reescrito no padrão v3 com a descrição fixa (ESTILO 5). O poncho é acréscimo (regra do tronco coberto e para não copiar mascote existente); o Marco confirma ao escolher. Conferir: três calombos, olhos vermelhos doces, não parecer alienígena cinza genérico nem mascote conhecido.",
-      "status": "gerado",
+      "status": "substituido",
       "credito_estimado": 2,
       "arquivos": [
         "art/raw/et_varginha_base/createImage-dc3e6aa1-v1.png",
@@ -1387,7 +1387,8 @@
         "art/raw/et_varginha_base/createImage-dc3e6aa1-v3.png",
         "art/raw/et_varginha_base/createImage-dc3e6aa1-v4.png"
       ],
-      "credito_gasto": 2.0
+      "credito_gasto": 2.0,
+      "substituido_por": "et_varginha_base_v2"
     },
     {
       "id": "et_varginha_base_v2",
@@ -1401,9 +1402,9 @@
       "art_style": "Hand-Painted",
       "n": 4,
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, thick organic hand-inked warm dark sepia brown outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, visible watercolor paint texture with soft pigment granulation inside every color area, matte storybook finish, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, large readable shapes, full body in side profile view facing right, feet on a level ground line, transparent background, no text, game sprite, original creature design, friendly cartoon extraterrestrial alien creature, clearly not an animal: oversized smooth oval head with three small rounded bony bumps in a row on top of the skull (not ears), no ears, no snout, no fur, no nose, huge almond-shaped glossy red eyes, tiny mouth, very thin neck, slim spindly arms and legs, long three-finger hands, smooth slightly shiny olive-brown skin, wearing a small woven green poncho, full body, no ground line drawn, no shadow",
-      "destino": "assets/sprites/et_varginha/et_varginha_base_v2_v3.png",
+      "destino": "assets/sprites/et_varginha/et_varginha_base_v3.png",
       "nota": "Regeracao a pedido do coordenador (2026-12-09): ursinho -> alienigena. Original et_varginha_base mantido. Escolher UMA variacao; o Marco aprova.",
-      "status": "gerado",
+      "status": "aprovado",
       "credito_estimado": 2,
       "arquivos": [
         "art/raw/et_varginha_base_v2/createImage-32d8555e-v1.png",
@@ -1411,7 +1412,8 @@
         "art/raw/et_varginha_base_v2/createImage-32d8555e-v3.png",
         "art/raw/et_varginha_base_v2/createImage-32d8555e-v4.png"
       ],
-      "credito_gasto": 2.0
+      "credito_gasto": 2.0,
+      "arquivo_escolhido": "art/raw/et_varginha_base_v2/createImage-32d8555e-v1.png"
     },
     {
       "id": "et_varginha_parado",
@@ -1472,7 +1474,7 @@
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, thick organic hand-inked warm dark sepia brown outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, visible watercolor paint texture with soft pigment granulation inside every color area, matte storybook finish, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, feet on a level ground line, transparent background, no text, game sprite, original character design, an old wise alligator witch of the swamp, short and hunched, dark moss-green bumpy scales, long rounded alligator snout with a closed sly smile, amber eyes, no hair, a deep indigo patchwork hooded shawl covering head and shoulders, a long earthy brown dress with long sleeves, a necklace of seeds and small gourds, leaning on a twisted root staff with a glowing gourd lantern hanging from its tip, a thick tail showing behind, mischievous but kind, not scary, no ground line drawn, no shadow",
       "destino": "assets/sprites/cuca/cuca_base_v3.png",
       "nota": "[diretor-arte 2026-12-09] Personagem novo a pedido do Marco. Desenho próprio de bruxa-jacaré; a versão da televisão é proibida. Descrição ainda não está no ESTILO_ARTE §5: incluir depois da escolha. Reprovar se houver cabelo loiro ou amarelo, vestido ou postura da versão televisiva, presas à mostra ou aspecto assustador.",
-      "status": "gerado",
+      "status": "aprovado",
       "credito_estimado": 2,
       "arquivos": [
         "art/raw/cuca_base/createImage-5efd61c3-v1.png",
@@ -1480,7 +1482,8 @@
         "art/raw/cuca_base/createImage-5efd61c3-v3.png",
         "art/raw/cuca_base/createImage-5efd61c3-v4.png"
       ],
-      "credito_gasto": 2.0
+      "credito_gasto": 2.0,
+      "arquivo_escolhido": "art/raw/cuca_base/createImage-5efd61c3-v2.png"
     },
     {
       "id": "caipora_base",
@@ -1496,7 +1499,7 @@
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, thick organic hand-inked warm dark sepia brown outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, visible watercolor paint texture with soft pigment granulation inside every color area, matte storybook finish, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, transparent background, no text, game sprite, original character design, an adult forest protector woman of small mascot proportions with warm brown skin, thick dark hair tied up with leaves and a feather-shaped leaf, a full tunic of large green leaves covering chest, shoulders, belly and thighs, leaf trousers to the ankles, riding on the back of a sturdy friendly peccary wild pig with dark grey-brown bristly fur and a pale collar band, one hand on its neck and the other holding a leafy branch, confident watchful smile, the pig standing with four hooves on a level ground line, no weapons, no pipe, no ground line drawn, no shadow",
       "destino": "assets/sprites/caipora/caipora_base_v3.png",
       "nota": "[diretor-arte 2026-12-09] Personagem novo a pedido do Marco. Adulta, vestida de folhas, montada num porco-do-mato; difere do Curupira (cabelo escuro, pés normais, montaria). Descrição a incluir no ESTILO_ARTE §5 depois da escolha. Conferir: aparência adulta ou de mascote, tronco coberto, porco com 4 patas, sem cachimbo ou arma, cabelo não vermelho.",
-      "status": "gerado",
+      "status": "aprovado",
       "credito_estimado": 2,
       "arquivos": [
         "art/raw/caipora_base/createImage-4a955353-v1.png",
@@ -1504,7 +1507,8 @@
         "art/raw/caipora_base/createImage-4a955353-v3.png",
         "art/raw/caipora_base/createImage-4a955353-v4.png"
       ],
-      "credito_gasto": 2.0
+      "credito_gasto": 2.0,
+      "arquivo_escolhido": "art/raw/caipora_base/createImage-4a955353-v2.png"
     },
     {
       "id": "boi_bumba_base",
@@ -1520,7 +1524,7 @@
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, thick organic hand-inked warm dark sepia brown outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, visible watercolor paint texture with soft pigment granulation inside every color area, matte storybook finish, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, transparent background, no text, game sprite, original character design, a joyful festival ox from a Brazilian folk celebration, a handcrafted ox figure with a body of dark velvet embroidered with large colorful flowers and leaves and small sequins, curved ivory horns wrapped in ribbons, a kind face with a pale muzzle, long satin ribbons of red, yellow, green and blue flowing back to the left, a gathered fabric skirt hanging from the body to a level ground line, dancing pose with the head slightly lowered, no people, no flags, no symbols on the forehead, no ground line drawn, no shadow",
       "destino": "assets/sprites/boi_bumba/boi_bumba_base_v3.png",
       "nota": "[diretor-arte 2026-12-09] Personagem novo a pedido do Marco. Sem coração ou estrela na testa (símbolos de grupos reais da festa). Descrição a incluir no ESTILO_ARTE §5 depois da escolha. Conferir: boi enfeitado (não touro bravo), sem pessoas aparecendo sob o tecido, fitas dentro do quadro, sem símbolo de agremiação.",
-      "status": "gerado",
+      "status": "aprovado",
       "credito_estimado": 2,
       "arquivos": [
         "art/raw/boi_bumba_base/createImage-d88fb089-v1.png",
@@ -1528,7 +1532,8 @@
         "art/raw/boi_bumba_base/createImage-d88fb089-v3.png",
         "art/raw/boi_bumba_base/createImage-d88fb089-v4.png"
       ],
-      "credito_gasto": 2.0
+      "credito_gasto": 2.0,
+      "arquivo_escolhido": "art/raw/boi_bumba_base/createImage-d88fb089-v3.png"
     },
     {
       "id": "negrinho_pastoreiro_lado_base",
@@ -1544,13 +1549,14 @@
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, thick organic hand-inked warm dark sepia brown outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, visible watercolor paint texture with soft pigment granulation inside every color area, matte storybook finish, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, feet on a level ground line, transparent background, no text, game sprite, original character design, a young Black herder boy drawn with dignity and affection, natural respectful facial features, short curly hair, wearing a clean cream long-sleeved shirt, a warm red neckerchief, sturdy brown trousers, leather boots and a wide-brimmed leather hat, standing proudly beside his bay horse with black mane and tail, one hand resting gently on the horse's neck, serene confident smile, warm companionship, both complete inside the frame, no ground line drawn, no shadow",
       "destino": "assets/sprites/negrinho_pastoreiro/negrinho_pastoreiro_lado_base_v3.png",
       "nota": "[diretor-arte 2026-12-09] Personagem novo a pedido do Marco, versão ao lado do cavalo (2 variações; o Marco escolhe UMA entre esta e a montada). Figura sensível: dignidade e afeto. Reprovar se houver qualquer caricatura nos traços, roupa rasgada, pés descalços, corrente, ferimento, tristeza ou violência. Descrição a incluir no ESTILO_ARTE §5 depois da escolha.",
-      "status": "gerado",
+      "status": "descartado",
       "credito_estimado": 1,
       "arquivos": [
         "art/raw/negrinho_pastoreiro_lado_base/createImage-f8197e3c-v1.png",
         "art/raw/negrinho_pastoreiro_lado_base/createImage-f8197e3c-v2.png"
       ],
-      "credito_gasto": 1.0
+      "credito_gasto": 1.0,
+      "nota_status": "Descartado em favor da versão montada (Marco, 2026-12-09)."
     },
     {
       "id": "negrinho_pastoreiro_montado_base",
@@ -1566,13 +1572,14 @@
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, thick organic hand-inked warm dark sepia brown outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, visible watercolor paint texture with soft pigment granulation inside every color area, matte storybook finish, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, transparent background, no text, game sprite, original character design, a young Black herder boy drawn with dignity and affection, natural respectful facial features, short curly hair, wearing a clean cream long-sleeved shirt, a warm red neckerchief, sturdy brown trousers, leather boots and a wide-brimmed leather hat, riding upright and at ease on his bay horse with black mane and tail, a simple saddle and soft reins, serene confident smile, the horse walking calmly with its hooves on a level ground line, both complete inside the frame, no ground line drawn, no shadow",
       "destino": "assets/sprites/negrinho_pastoreiro/negrinho_pastoreiro_montado_base_v3.png",
       "nota": "[diretor-arte 2026-12-09] Personagem novo a pedido do Marco, versão montada (2 variações). Mesmas regras de reprovação da versão ao lado do cavalo; conferir também perna do menino coerente na sela e cavalo com 4 patas, sem chicote.",
-      "status": "gerado",
+      "status": "aprovado",
       "credito_estimado": 1,
       "arquivos": [
         "art/raw/negrinho_pastoreiro_montado_base/createImage-b86f0c1b-v1.png",
         "art/raw/negrinho_pastoreiro_montado_base/createImage-b86f0c1b-v2.png"
       ],
-      "credito_gasto": 1.0
+      "credito_gasto": 1.0,
+      "arquivo_escolhido": "art/raw/negrinho_pastoreiro_montado_base/createImage-b86f0c1b-v1.png"
     },
     {
       "id": "turista_base",
