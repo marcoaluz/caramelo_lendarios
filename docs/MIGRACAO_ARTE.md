@@ -135,8 +135,10 @@ halo); sem texto; aprovação do Marco.
   em código.
 - **Fallback obrigatório**: sem entrada no catálogo (ou arquivo ausente) o tabuleiro desenha
   exatamente o que desenha hoje (formas e letras). O playtest atual continua passando.
-- **Pacote por capítulo**: o catálogo só liga a arte de um capítulo quando todos os ids
-  dele estão aprovados; nunca mistura estilos no mesmo tabuleiro.
+- ~~**Pacote por capítulo**: nunca mistura estilos no mesmo tabuleiro.~~ **Substituído em
+  2026-12-07 (Marco)**: com a arte ligada, **toda fase** usa piso, fundo e moldura pintados;
+  personagem com arte aprovada aparece desenhado; sem arte, vira uma ficha no estilo do kit.
+  Com a arte desligada, ou sem o piso/moldura, vale o desenho provisório de antes.
 - **Indicadores por cima**: seta, ordem, alvo, pré-visualização, erro e textos flutuantes
   continuam desenhados pelo `board.gd` depois dos sprites.
 - **Espelho**: guardião direção 3 = `flip_h`; invasor sempre `flip_h`; nada de rotação.

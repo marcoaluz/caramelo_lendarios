@@ -1,5 +1,13 @@
 # Changelog
 
+## P29 — Interface com arte (2026-12-09)
+- Tela inicial nova (logo, 7 botões e controle de som), além de Configurações, Sobre o jogo e Sair
+- Kit de interface aplicado em todas as telas, com volta à interface antiga quando faltar arte
+- Retratos de Caramelo, Saci e Iara; tabuleiro pintado em todas as fases (peça sem arte vira ficha)
+- Efeitos animados de latido, splash e redemoinho (ataque do Saci); textos da interface mais claros
+- Gate com 807 testes e `GATE: OK`; playtest `all` nas 4 configurações (arte/sem arte, 720x1280 e 1080x2400) com 92 fases e 0 falhas
+- Revisor `APROVADO`; visual aprovado pelo Marco; contraste ≥ 4,5:1 ainda não conferido (pendência em docs/STATUS.md)
+
 ## P28 — Clareza (2026-12-07)
 - Cartão de uma frase para os 13 guardiões (`scripts/ui/cards.gd`, `docs/CARTOES.md`)
 - Chave de estrelas por capítulo em `data/capitulos.json`; padrão 0 mantém o comportamento anterior

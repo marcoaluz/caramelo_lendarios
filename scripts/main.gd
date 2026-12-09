@@ -1,6 +1,7 @@
 extends Control
 ## Raiz do jogo (P19): carrega fases, perfil e ajustes e troca de tela.
-## Telas: Início → Capítulos → Fases → Jogo (com o painel de Resultado); Guardiões; Ajustes.
+## Telas: Início → Capítulos → Fases → Jogo (com o painel de Resultado); Guardiões;
+## Configurações; Sobre o jogo.
 ## Desafio do Dia e Modo Infinito abrem o Jogo no modo deles. Nenhuma regra mora aqui.
 
 const Econ = preload("res://scripts/progress/economy.gd")
@@ -12,6 +13,9 @@ const ChaptersScreen = preload("res://scripts/ui/chapters_screen.gd")
 const LevelsScreen = preload("res://scripts/ui/levels_screen.gd")
 const SettingsScreen = preload("res://scripts/ui/settings_screen.gd")
 const GameScreen = preload("res://scripts/ui/game_screen.gd")
+const AboutScreen = preload("res://scripts/ui/about_screen.gd")
+const Kit = preload("res://scripts/ui/ui_kit.gd")
+const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 
 const SANDBOX_DIR := "res://data/levels/sandbox"
 const SANDBOX_INFO := {"name": "Sandbox", "win": "Sandbox vencido!"}
@@ -28,6 +32,9 @@ var legacy_path := Profile.LEGACY_PATH
 var settings: Settings
 var settings_path := Settings.DEFAULT_PATH
 var today_override := ""    # DESAFIO §7: data fixa só para playtest e testes
+var art_catalog_path := "res://data/arte.json"  # P29: catálogo do kit de interface
+var feature_check: Callable = OS.has_feature
+var quit_handler: Callable = func(): get_tree().quit()
 var ad_provider: AdProvider = FakeAdProvider.new()  # PROGRESSAO §13.4: injetado, sem rede
 var purchase_provider: PurchaseProvider = FakePurchaseProvider.new()  # PROGRESSAO §15.5: idem
 
@@ -39,13 +46,14 @@ var level_list: Control
 var game: Control
 var guardians_screen: Control
 var settings_screen: Control
+var about_screen: Control
 
 
 func _ready() -> void:
 	_load_levels()
 	min_stars = LevelLoader.load_min_stars(LevelLoader.game_chapters())
-	_build_theme()
 	settings = Settings.load_from(settings_path)
+	_build_theme()
 	apply_audio()
 	var startup_msg := _load_profile()
 	if not open_due_chapters().is_empty():  # PROGRESSAO §17.3: também ao carregar
@@ -161,8 +169,9 @@ func _build_screens() -> void:
 	level_list = LevelsScreen.new()
 	settings_screen = SettingsScreen.new()
 	game = GameScreen.new()
+	about_screen = AboutScreen.new()
 	for pair in [["home", home], ["chapters", chapters], ["levels", level_list],
-			["settings", settings_screen], ["game", game]]:
+			["settings", settings_screen], ["game", game], ["about", about_screen]]:
 		var scr: Control = pair[1]
 		add_child(scr)
 		scr.setup(self)
@@ -170,6 +179,7 @@ func _build_screens() -> void:
 		screens[pair[0]] = scr
 	guardians_screen = GuardiansScreen.new()
 	guardians_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	guardians_screen.mouse_filter = Control.MOUSE_FILTER_STOP
 	guardians_screen.visible = false
 	guardians_screen.closed.connect(go_back)
 	add_child(guardians_screen)
@@ -258,10 +268,24 @@ func open_settings() -> void:
 	_show("settings")
 
 
+func open_about() -> void:
+	about_screen.refresh()
+	_show("about")
+
+
+## "Sair" não existe onde o sistema não deixa o app se fechar.
+func can_quit() -> bool:
+	return not (feature_check.call("ios") or feature_check.call("web"))
+
+
+func quit_game() -> void:
+	quit_handler.call()
+
+
 ## Volta uma tela (Voltar da tela, Esc ou botão Voltar do Android).
 func go_back() -> void:
 	match current:
-		"chapters", "guardians", "settings":
+		"chapters", "guardians", "settings", "about":
 			open_home()
 		"levels":
 			open_chapters()
@@ -343,39 +367,12 @@ func today() -> String:
 # ------------------------------------------------------------------ tema
 
 func _build_theme() -> void:
-	var th := Theme.new()
-	th.default_font_size = 28
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.20, 0.28, 0.18)
-	sb.set_corner_radius_all(14)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 10
-	sb.content_margin_bottom = 10
-	var sb_h := sb.duplicate()
-	sb_h.bg_color = Color(0.27, 0.37, 0.24)
-	var sb_p := sb.duplicate()
-	sb_p.bg_color = Color(0.85, 0.55, 0.20)
-	var sb_d := sb.duplicate()
-	sb_d.bg_color = Color(0.16, 0.20, 0.15)
-	th.set_stylebox("normal", "Button", sb)
-	th.set_stylebox("hover", "Button", sb_h)
-	th.set_stylebox("pressed", "Button", sb_p)
-	th.set_stylebox("hover_pressed", "Button", sb_p)
-	th.set_stylebox("disabled", "Button", sb_d)
-	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	th.set_color("font_color", "Button", Color(0.95, 0.95, 0.9))
-	th.set_color("font_pressed_color", "Button", Color.WHITE)
-	th.set_color("font_disabled_color", "Button", Color(0.5, 0.5, 0.5))
-	th.set_color("font_color", "Label", Color(0.95, 0.95, 0.9))
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color(0.08, 0.11, 0.07, 0.96)
-	panel.set_corner_radius_all(22)
-	panel.border_color = Color(0.85, 0.55, 0.20)
-	panel.set_border_width_all(4)
-	panel.content_margin_left = 30
-	panel.content_margin_right = 30
-	panel.content_margin_top = 26
-	panel.content_margin_bottom = 26
-	th.set_stylebox("panel", "PanelContainer", panel)
-	theme = th
+	Kit.set_art(settings.arte, art_catalog_path)
+	theme = UiTheme.build()
+
+
+## P29: ligar ou desligar "Arte" vale na hora, sem reiniciar.
+func apply_art() -> void:
+	_build_theme()
+	Kit.apply_art(self)
+	home.refresh()

@@ -732,7 +732,7 @@ func _jogada_perdedora(lv: Dictionary) -> Array:
 
 func test_botao_modo_infinito_fica_entre_desafio_e_guardioes() -> void:
 	var app := _app()
-	eq(_textos(app.home), ["Jogar", "Desafio do Dia", "Modo Infinito", "Guardiões", "Ajustes"], "botões da Início")
+	eq(_textos(app.home), ["Jogar", "Desafio do Dia", "Modo Infinito", "Guardiões", "Configurações", "Sobre o jogo", "Sair", ""], "botões da Início")
 	_close(app)
 
 
@@ -940,8 +940,9 @@ func test_evolucao_ligada_usa_o_nivel_e_vale_1_estrela() -> void:
 	app.profile.evolution = true
 	app.profile.guardians["caramelo"]["level"] = 20
 	if _abrir(app):
-		var letra: String = Guardians.GUARDIANS["caramelo"]["letter"]
-		ok(not app.game.hand_power_label.text.contains("%s P1" % letra), "Caramelo com Poder da evolução")
+		var power_text: String = app.game.hand_power_label.text
+		ok(power_text.contains("Caramelo ") and not power_text.contains("Caramelo 1"),
+			"Caramelo com Poder da evolução: %s" % power_text)
 		_vencer(app, 1)
 		eq(app.game.overlay_title.text, "★☆☆", "1 estrela")
 		ok(app.game.overlay_text.text.contains(MSG_EVOLVED), "aviso da evolução")
@@ -962,9 +963,8 @@ func test_curupira_emprestado_joga_em_poder_1_com_3_estrelas() -> void:
 	app.profile.evolution = true
 	app.profile.guardians["curupira"]["level"] = 20  # emprestado: o nível não conta
 	if _abrir(app):
-		var letra: String = Guardians.GUARDIANS["curupira"]["letter"]
 		ok(app.game.hand_buttons.has("curupira"), "Curupira na mão")
-		ok(app.game.hand_power_label.text.contains("%s P1" % letra),
+		ok(app.game.hand_power_label.text.contains("Curupira 1"),
 			"Poder 1: %s" % app.game.hand_power_label.text)
 		_vencer(app, n)
 		eq(app.game.overlay_title.text, "★★★", "nenhuma fase exige pagamento")

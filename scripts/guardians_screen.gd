@@ -8,6 +8,8 @@ signal closed
 const Econ = preload("res://scripts/progress/economy.gd")
 const Guardians = preload("res://scripts/data/guardians.gd")
 const Cards = preload("res://scripts/ui/cards.gd")
+const Kit = preload("res://scripts/ui/ui_kit.gd")
+const Token = preload("res://scripts/ui/token.gd")
 
 var profile: Profile
 var save: Callable
@@ -33,52 +35,16 @@ func setup(p: Profile, save_cb: Callable, shop: PurchaseProvider, only_view := f
 
 
 func _build() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg := ColorRect.new()
-	bg.color = Color(0.105, 0.149, 0.098)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 20)
-	add_child(margin)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
-	margin.add_child(col)
+	var col := Kit.frame(self, 14)
+	var box := Kit.coins_box(24)
+	coins_label = box[1]
+	Kit.header(col, "Guardiões", func(): closed.emit(), box[0])
 
-	var header := HBoxContainer.new()
-	var back := Button.new()
-	back.text = "Voltar"
-	back.custom_minimum_size = Vector2(150, 72)
-	back.pressed.connect(func(): closed.emit())
-	header.add_child(back)
-	var title := Label.new()
-	title.text = "Guardiões"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 34)
-	header.add_child(title)
-	coins_label = Label.new()
-	coins_label.custom_minimum_size = Vector2(150, 0)
-	coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	coins_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.2))
-	header.add_child(coins_label)
-	col.add_child(header)
-
-	test_label = Label.new()
-	test_label.text = "Modo Teste: evoluir só na Progressão."
-	test_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	test_label.add_theme_font_size_override("font_size", 24)
-	test_label.add_theme_color_override("font_color", Color(0.8, 0.85, 0.75))
+	test_label = Kit.label("Modo Teste: evoluir só na Progressão.", 24, Kit.SOFT)
 	col.add_child(test_label)
 
-	msg_label = Label.new()
-	msg_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	msg_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	msg_label = Kit.label("", 24, "MsgLabel")
 	msg_label.custom_minimum_size = Vector2(0, 40)
-	msg_label.add_theme_font_size_override("font_size", 24)
 	col.add_child(msg_label)
 
 	var scroll := ScrollContainer.new()
@@ -87,12 +53,12 @@ func _build() -> void:
 	col.add_child(scroll)
 	list_box = VBoxContainer.new()
 	list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_box.add_theme_constant_override("separation", 10)
+	list_box.add_theme_constant_override("separation", 14)
 	scroll.add_child(list_box)
 
 
 func refresh() -> void:
-	coins_label.text = "Moedas: %d" % profile.coins
+	coins_label.text = str(profile.coins) if Kit.art_on() else "Moedas: %d" % profile.coins
 	for c in list_box.get_children():
 		c.queue_free()
 	for gid in Econ.visible_guardians():
@@ -100,52 +66,81 @@ func refresh() -> void:
 
 
 func _row(gid: String) -> Control:
-	var data: Dictionary = Guardians.GUARDIANS[gid]
 	var gd: Dictionary = profile.guardians[gid]
 	var unlocked: bool = gd["unlocked"]
 	var level: int = gd["level"]
+	var card := Kit.panel("CardPanel")
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 10)
+	card.add_child(row)
+	var lent := Econ.is_paid(gid) and not unlocked  # PROGRESSAO §15.3
+	row.add_child(_portrait(gid, not unlocked and not lent))
+	row.add_child(_info(gid, lent))
+	var action := _buy_button(gid) if lent else _evolve_button(gid, unlocked, level)
+	if not action.disabled:
+		action.theme_type_variation = Kit.PRIMARY
+	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(action)
+	return card
 
+
+## Com arte: medalhão com o retrato aprovado (ou a sigla), com cadeado enquanto bloqueado.
+## Sem arte: quadrado na cor do guardião com a letra.
+func _portrait(gid: String, locked: bool) -> Control:
+	if not Kit.art_on():
+		return _plain_portrait(gid)
+	var holder := Token.medal(gid, 96, Kit.portrait(gid))
+	holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if locked:
+		holder.modulate = Color(0.72, 0.72, 0.72)
+		var lock := Kit.image("ui_cadeado", Vector2.ZERO)
+		lock.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		lock.offset_left = -32
+		lock.offset_top = -36
+		lock.offset_right = 4
+		lock.offset_bottom = 2
+		holder.add_child(lock)
+	return holder
+
+
+func _plain_portrait(gid: String) -> Control:
+	var data: Dictionary = Guardians.GUARDIANS[gid]
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(64, 64)
+	holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var square := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = data["color"]
 	sb.set_corner_radius_all(10)
 	square.add_theme_stylebox_override("panel", sb)
-	square.custom_minimum_size = Vector2(64, 64)
-	var letter := Label.new()
-	letter.text = data["letter"]
-	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	square.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var letter := Kit.label(data["letter"], 30, "CardText", false)
 	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	letter.add_theme_color_override("font_color", Color(0.08, 0.1, 0.07))
 	square.add_child(letter)
-	row.add_child(square)
+	holder.add_child(square)
+	return holder
 
+
+func _info(gid: String, lent: bool) -> VBoxContainer:
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_theme_constant_override("separation", 0)
-	var name_label := Label.new()
-	name_label.text = data["name"]
-	name_label.add_theme_font_size_override("font_size", 26)
+	info.add_theme_constant_override("separation", 2)
+	var name_label := Kit.label(Guardians.GUARDIANS[gid]["name"], 28, "CardTitle")
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	info.add_child(name_label)
 	var card := Cards.text_of(gid)
 	if card != "":
-		info.add_child(_info_label(card))
-	var lent := Econ.is_paid(gid) and not unlocked  # PROGRESSAO §15.3
-	info.add_child(_info_label(_stats_text(gid)))
+		info.add_child(_info_label(card, "CardText"))
+	info.add_child(_info_label(_stats_text(gid), "CardNote"))
 	if lent:
-		info.add_child(_info_label(_lent_text(gid)))
-	row.add_child(info)
-	row.add_child(_buy_button(gid) if lent else _evolve_button(gid, unlocked, level))
-	return row
+		info.add_child(_info_label(_lent_text(gid), "CardNote"))
+	return info
 
 
-func _info_label(t: String) -> Label:
-	var label := Label.new()
-	label.text = t
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 20)
-	label.add_theme_color_override("font_color", Color(0.8, 0.85, 0.75))
+func _info_label(t: String, variation: String) -> Label:
+	var label := Kit.label(t, 22, variation)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	return label
 
 
@@ -171,7 +166,7 @@ func _lent_text(gid: String) -> String:
 
 func _row_action(text: String, disabled: bool) -> Button:
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(190, 72)  # alvo de toque ≥ 72 px (P19)
+	btn.custom_minimum_size = Vector2(176, 80)  # alvo de toque ≥ 72 px (P19)
 	btn.add_theme_font_size_override("font_size", 22)
 	btn.text = text
 	btn.disabled = disabled
@@ -243,4 +238,4 @@ func evolve(gid: String) -> void:
 
 func _set_msg(t: String, warn := false) -> void:
 	msg_label.text = t
-	msg_label.add_theme_color_override("font_color", Color(1, 0.5, 0.45) if warn else Color(0.85, 0.9, 0.8))
+	msg_label.theme_type_variation = Kit.WARN if warn else "MsgLabel"

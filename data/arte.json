@@ -1,4 +1,34 @@
 {
+  "ui": {
+    "fundo_menu": {"arquivo": "res://assets/backgrounds/fundo_menu.png"},
+    "logo_titulo_v3": {"arquivo": "res://assets/ui/logo_titulo_v3.png"},
+    "moldura_tabuleiro_v3": {"arquivo": "res://assets/ui/moldura/moldura_tabuleiro_v3_v1.png"},
+    "ui_botao_primario": {"arquivo": "res://assets/ui/botao_primario.png"},
+    "ui_botao_secundario": {"arquivo": "res://assets/ui/botao_secundario.png"},
+    "ui_botao_perigo": {"arquivo": "res://assets/ui/botao_perigo.png"},
+    "ui_botao_redondo": {"arquivo": "res://assets/ui/botao_redondo.png"},
+    "ui_painel": {"arquivo": "res://assets/ui/painel.png"},
+    "ui_barra_mao": {"arquivo": "res://assets/ui/barra_mao.png"},
+    "ui_slot_guardiao": {"arquivo": "res://assets/ui/slot_guardiao.png"},
+    "ui_badge_ordem": {"arquivo": "res://assets/ui/badge_ordem.png"},
+    "ui_estrela_cheia": {"arquivo": "res://assets/ui/estrela_cheia.png"},
+    "ui_estrela_vazia": {"arquivo": "res://assets/ui/estrela_vazia.png"},
+    "ui_cadeado": {"arquivo": "res://assets/ui/cadeado.png"},
+    "icone_moeda": {"arquivo": "res://assets/ui/icones/moeda.png"},
+    "icone_fragmento": {"arquivo": "res://assets/ui/icones/fragmento.png"},
+    "icone_dica": {"arquivo": "res://assets/ui/icones/dica.png"},
+    "icone_config": {"arquivo": "res://assets/ui/icones/config.png"},
+    "icone_som": {"arquivo": "res://assets/ui/icones/som.png"},
+    "icone_musica": {"arquivo": "res://assets/ui/icones/musica.png"},
+    "icone_voltar": {"arquivo": "res://assets/ui/icones/voltar.png"},
+    "icone_fechar": {"arquivo": "res://assets/ui/icones/fechar.png"},
+    "icone_compartilhar": {"arquivo": "res://assets/ui/icones/compartilhar.png"},
+    "icone_calendario": {"arquivo": "res://assets/ui/icones/calendario.png"},
+    "icone_video_anuncio": {"arquivo": "res://assets/ui/icones/video_anuncio.png"},
+    "icone_check": {"arquivo": "res://assets/ui/icones/check.png"},
+    "icone_tentar_de_novo": {"arquivo": "res://assets/ui/icones/tentar_de_novo.png"},
+    "icone_velocidade": {"arquivo": "res://assets/ui/icones/velocidade.png"}
+  },
   "personagens": {
     "caramelo": {
       "arquivo": "res://assets/sprites/caramelo/caramelo_idle_v3.png",
@@ -62,9 +92,15 @@
     "madeira": 58,
     "canto": 190
   },
+  "retratos": {
+    "caramelo": {"arquivo": "res://assets/sprites/caramelo/caramelo_base_v3.png", "recorte": [246, 22, 262, 262]},
+    "saci": {"arquivo": "res://assets/sprites/saci/saci_base_v3.png", "recorte": [118, 36, 270, 270]},
+    "iara": {"arquivo": "res://assets/sprites/iara/iara_base_v3.png", "recorte": [208, 48, 196, 196]}
+  },
   "efeitos": {
-    "latido": {"arquivo": "res://assets/fx/latido/latido_base_v3_v2.png"},
-    "splash": {"arquivo": "res://assets/fx/splash/splash_base_v3_v1.png"},
+    "latido": {"arquivo": "res://assets/fx/latido/latido_base_v3_v2.png", "spriteframes": "res://assets/fx/latido/latido_v3.tres"},
+    "splash": {"arquivo": "res://assets/fx/splash/splash_base_v3_v1.png", "spriteframes": "res://assets/fx/splash/splash_v3.tres"},
+    "redemoinho": {"arquivo": "res://assets/fx/redemoinho/redemoinho_base_v3_v2.png", "spriteframes": "res://assets/fx/redemoinho/redemoinho_v3.tres"},
     "afogar": {"arquivo": "res://assets/fx/afogar/afogar_base_v3_v2.png"},
     "impacto": {"arquivo": "res://assets/fx/impacto/impacto_bateu_base_v3_v2.png"},
     "tonto": {"arquivo": "res://assets/fx/tonto/tonto_base_v3_v2.png"}

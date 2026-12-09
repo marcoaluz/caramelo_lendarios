@@ -3,6 +3,8 @@ extends RefCounted
 ## efeitos) e guarda o estado das animações. Só visual: não lê nem altera nenhuma regra.
 ## Tempos em segundos de jogo: Engine.time_scale (velocidade 2×) já vale para o `delta`.
 
+const Token = preload("res://scripts/ui/token.gd")
+
 const GROUND := 0.88       # linha dos pés dentro da casa
 const FPS_REDRAW := 8.0
 const HIT_TIME := 0.3
@@ -10,12 +12,14 @@ const ACT_TIME := 0.35
 const CHEER_TIME := 1.6
 const EFFECT_TIME := 0.45
 const RIM_PX := 2.5
+const FADE_FROM := 0.65  # fração da animação em que o efeito começa a sumir
 ## Acima de 1 de propósito: clareia o próprio traço escuro e vira um halo creme.
 const RIM_COLOR := Color(6.0, 5.8, 4.8, 0.2)
 ## Largura do efeito (em casas) e deslocamento a partir do centro da casa.
 const EFFECT_LOOK := {
-	"latido": {"width": 0.95, "offset": Vector2.ZERO},
-	"splash": {"width": 1.0, "offset": Vector2(0, 0.2)},
+	"latido": {"width": 1.25, "offset": Vector2.ZERO},
+	"splash": {"width": 1.3, "offset": Vector2(0, 0.05)},
+	"redemoinho": {"width": 1.35, "offset": Vector2(0, -0.05), "glow": Color(0.97, 1.0, 0.80, 0.22)},
 	"afogar": {"width": 0.5, "offset": Vector2(0, -0.1)},
 	"impacto": {"width": 0.8, "offset": Vector2(0, 0.05)},
 	"tonto": {"width": 0.75, "offset": Vector2(0, -0.45)},
@@ -47,7 +51,7 @@ func advance(delta: float) -> bool:
 	var busy := not effects.is_empty() or not punches.is_empty() or cheer_t >= 0.0
 	for f in effects:
 		f["t"] += delta
-	effects = effects.filter(func(f): return f["t"] < EFFECT_TIME)
+	effects = effects.filter(func(f): return f["t"] < _effect_life(f["id"]))
 	for key in punches.keys():
 		punches[key]["t"] += delta
 		if punches[key]["t"] >= (HIT_TIME if punches[key]["kind"] == "hit" else ACT_TIME):
@@ -57,6 +61,16 @@ func advance(delta: float) -> bool:
 		if cheer_t >= CHEER_TIME:
 			cheer_t = -1.0
 	return busy or int(clock * FPS_REDRAW) != tick
+
+
+## Efeito animado vive a animação inteira; o parado, EFFECT_TIME.
+func _effect_life(id: String) -> float:
+	var duration: float = catalog.effect_duration(id) if catalog != null else 0.0
+	return duration if duration > 0.0 else EFFECT_TIME
+
+
+static func effect_alpha(t: float, duration: float) -> float:
+	return clampf((duration - t) / (duration * (1.0 - FADE_FROM)), 0.0, 1.0)
 
 
 static func enemy_key(id: int) -> String:
@@ -128,11 +142,7 @@ func draw_shadow(ci: CanvasItem, feet: Vector2, cs: float, alpha: float) -> void
 
 ## Quadro atual de `id` com os pés em `feet`. `look`: {flip, alpha, rot, key, cheer, phase}.
 func draw_actor(ci: CanvasItem, id: String, feet: Vector2, cs: float, look: Dictionary) -> void:
-	var tex := texture(catalog.texture_path(id))
-	if tex == null:
-		return
-	var size: Vector2 = catalog.frame_size(id)
-	var s: float = catalog.height_cells(id) * cs / size.y
+	var token: bool = not catalog.has_art(id)
 	var offset := Vector2.ZERO
 	var stretch := Vector2.ONE
 	var color := Color(1, 1, 1, float(look.get("alpha", 1.0)))
@@ -154,14 +164,27 @@ func draw_actor(ci: CanvasItem, id: String, feet: Vector2, cs: float, look: Dict
 		offset.y -= cs * 0.2 * hop
 		stretch = Vector2(1.0 - 0.05 * hop, 1.0 + 0.08 * hop)
 	stretch.x *= float(catalog.width_scale(id))
-	var scale := Vector2(-stretch.x if bool(look.get("flip", false)) else stretch.x, stretch.y)
+	var mirrored: bool = bool(look.get("flip", false)) and not token  # texto nunca espelha
+	var scale := Vector2(-stretch.x if mirrored else stretch.x, stretch.y)
 	var half := Vector2(0, catalog.height_cells(id) * cs * 0.5)
 	var xf := Transform2D(0.0, feet + offset - half) \
 		* Transform2D(float(look.get("rot", 0.0)), Vector2.ZERO) * Transform2D(0.0, half) \
 		* Transform2D(0.0, scale, 0.0, Vector2.ZERO)
+	ci.draw_set_transform_matrix(xf)
+	if token:
+		Token.draw_piece(ci, id, Vector2(-0.5, -GROUND) * cs, cs, color.a)
+	else:
+		_draw_sprite(ci, id, cs, color, look)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Quadro do sprite com os pés na origem da transformação atual.
+func _draw_sprite(ci: CanvasItem, id: String, cs: float, color: Color, look: Dictionary) -> void:
+	var tex := texture(catalog.texture_path(id))
+	var size: Vector2 = catalog.frame_size(id)
+	var s: float = catalog.height_cells(id) * cs / size.y
 	var anchor: Vector2 = catalog.anchor(id)
 	var region: Rect2 = catalog.frame_region(id, clock + float(look.get("phase", 0.0)))
-	ci.draw_set_transform_matrix(xf)
 	var rect := Rect2(-anchor * s, size * s)
 	if catalog.has_rim(id):  # cópias deslocadas por baixo formam o contorno
 		var rim := Color(RIM_COLOR, RIM_COLOR.a * color.a)
@@ -169,26 +192,41 @@ func draw_actor(ci: CanvasItem, id: String, feet: Vector2, cs: float, look: Dict
 			var shift := Vector2.from_angle(TAU * k / 8.0) * RIM_PX
 			ci.draw_texture_rect_region(tex, Rect2(rect.position + shift, rect.size), region, rim)
 	ci.draw_texture_rect_region(tex, rect, region, color)
-	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 # ------------------------------------------------------------------ efeitos
 
-## Imagem parada do efeito: cresce rápido e some. `o` = canto do grid, `cs` = casa.
+## Efeito animado (folha) ou imagem parada que cresce rápido; os dois somem no fim.
+## `o` = canto do grid, `cs` = casa.
 func draw_effects(ci: CanvasItem, o: Vector2, cs: float) -> void:
 	for f in effects:
-		var tex := texture(catalog.effect_path(f["id"]))
-		if tex == null:
-			continue
-		var row: Dictionary = EFFECT_LOOK[f["id"]]
-		var p: float = f["t"] / EFFECT_TIME
-		var grow := lerpf(0.6, 1.05, minf(1.0, p * 3.0))
+		var id: String = f["id"]
+		var t: float = f["t"]
+		var frames: SpriteFrames = catalog.effect_frames(id)
+		var tex: Texture2D
+		var region := Rect2()
+		var grow := 1.0
+		if frames != null:
+			var first: AtlasTexture = frames.get_frame_texture("default", 0)
+			tex = first.atlas
+			region = catalog.effect_region(id, t)
+		else:
+			tex = texture(catalog.effect_path(id))
+			if tex == null:
+				continue
+			region = Rect2(Vector2.ZERO, tex.get_size())
+			grow = lerpf(0.6, 1.05, minf(1.0, t / EFFECT_TIME * 3.0))
+		var row: Dictionary = EFFECT_LOOK[id]
 		var w: float = float(row["width"]) * cs * grow * float(f["scale"])
-		var size := Vector2(w, w * tex.get_height() / tex.get_width())
+		var size := Vector2(w, w * region.size.y / region.size.x)
 		var offset: Vector2 = row["offset"]
 		var cell: Vector2 = f["cell"]
 		var center := o + (cell + Vector2(0.5, 0.5) + offset) * cs
-		var alpha := clampf((1.0 - p) * 2.5, 0.0, 1.0)
+		var alpha := effect_alpha(t, _effect_life(id))
+		if row.has("glow"):  # clarão atrás: o golpe verde aparece sobre a mata
+			var glow: Color = row["glow"]
+			for k in [0.44, 0.32]:
+				ci.draw_circle(center, cs * k, Color(glow, glow.a * alpha))
 		ci.draw_set_transform(center, float(f["rot"]), Vector2(-1.0 if f["flip"] else 1.0, 1.0))
-		ci.draw_texture_rect(tex, Rect2(-size / 2.0, size), false, Color(1, 1, 1, alpha))
+		ci.draw_texture_rect_region(tex, Rect2(-size / 2.0, size), region, Color(1, 1, 1, alpha))
 		ci.draw_set_transform(Vector2.ZERO)

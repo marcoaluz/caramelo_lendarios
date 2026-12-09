@@ -5,16 +5,33 @@ extends RefCounted
 const DEFAULT_PATH := "res://data/arte.json"
 const DIR_LEFT := 3
 const ACT_EFFECTS := {"caramelo": "latido"}  # o Saci não: o redemoinho já está no sprite
+## Efeito que cai nas casas alcançadas pelo `act` (nunca sobre quem age): o golpe do Saci.
+const REACH_EFFECTS := {"saci": "redemoinho"}
 const KIND_EFFECTS := {
 	"splash": "splash", "drown": "afogar", "bump": "impacto", "tonto": "tonto",
 	"hit": "impacto", "burn": "impacto",
 }
 
+## P29: pacote da interface (ids do art/manifesto.json). Entra inteiro ou não entra.
+const UI_PACK := [
+	"fundo_menu", "logo_titulo_v3", "moldura_tabuleiro_v3",
+	"ui_botao_primario", "ui_botao_secundario", "ui_botao_perigo", "ui_botao_redondo",
+	"ui_painel", "ui_barra_mao", "ui_slot_guardiao", "ui_badge_ordem",
+	"ui_estrela_cheia", "ui_estrela_vazia", "ui_cadeado",
+	"icone_moeda", "icone_fragmento", "icone_dica", "icone_config", "icone_som",
+	"icone_musica", "icone_voltar", "icone_fechar", "icone_compartilhar",
+	"icone_calendario", "icone_video_anuncio", "icone_check", "icone_tentar_de_novo",
+	"icone_velocidade",
+]
+
+var _ui: Dictionary = {}
 var _chars: Dictionary = {}
 var _tiles: Dictionary = {}
 var _background: Dictionary = {}
 var _border: Dictionary = {}
 var _effects: Dictionary = {}
+var _portraits: Dictionary = {}
+var _effect_frames := {}  # id -> SpriteFrames ou null
 var _frames := {}  # id -> SpriteFrames
 var _exists := {}  # caminho -> bool
 
@@ -32,11 +49,13 @@ func _read(path: String) -> void:
 	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
 		return
 	var data: Dictionary = json.data
+	_ui = _section(data, "ui")
 	_chars = _section(data, "personagens")
 	_tiles = _section(data, "terrenos")
 	_background = _section(data, "fundo")
 	_border = _section(data, "moldura")
 	_effects = _section(data, "efeitos")
+	_portraits = _section(data, "retratos")
 
 
 static func _section(data: Dictionary, key: String) -> Dictionary:
@@ -57,6 +76,19 @@ func _entry(table: Dictionary, id: String) -> Dictionary:
 	return _section(table, id)
 
 
+func has_ui_pack() -> bool:
+	for id in UI_PACK:
+		if _existing(str(_entry(_ui, id).get("arquivo", ""))) == "":
+			return false
+	return true
+
+
+func ui_path(id: String) -> String:
+	if not _ui.has(id) or not has_ui_pack():
+		return ""
+	return _existing(str(_entry(_ui, id).get("arquivo", "")))
+
+
 func has_art(id: String) -> bool:
 	if _chars.has(id):
 		return texture_path(id) != "" and _existing(str(_entry(_chars, id).get("spriteframes", ""))) != ""
@@ -67,22 +99,26 @@ func has_art(id: String) -> bool:
 	return not files.is_empty()
 
 
-## A fase só usa arte se tudo que aparece nela tem arte: nunca mistura estilos no tabuleiro.
+## Só o cenário decide (MIGRACAO_ARTE §5): moldura, piso de Mata e pisos de rio/pedra usados.
+## A Trilha é pintada pelo tabuleiro por cima da Mata; peça sem arte vira ficha.
 func can_use_art(level: Dictionary, art_on: bool = true) -> bool:
-	if not art_on or level.is_empty():
+	if not art_on or level.is_empty() or border_path() == "" or not has_art("."):
 		return false
-	var ids := {}
 	for row in level.get("map", []):
 		for ch in str(row):
-			ids[ch] = true
-	for gid in level.get("hand", []):
-		ids[str(gid)] = true
-	for e in level.get("enemies", []):
-		ids[str(e["type"])] = true
-	for id in ids:
-		if not has_art(id):
-			return false
+			if ch in ["~", "#"] and not has_art(ch):
+				return false
 	return true
+
+
+func portrait_path(id: String) -> String:
+	return _existing(str(_entry(_portraits, id).get("arquivo", "")))
+
+
+## Recorte (px) do busto dentro da imagem do retrato; Rect2() = imagem inteira.
+func portrait_crop(id: String) -> Rect2:
+	var v: Array = _entry(_portraits, id).get("recorte", [0, 0, 0, 0])
+	return Rect2(float(v[0]), float(v[1]), float(v[2]), float(v[3]))
 
 
 ## ESTILO 2.1: perfil virado para a direita; invasor sempre olha para a esquerda.
@@ -189,3 +225,32 @@ func effect_for(kind: String, guardian: String = "") -> String:
 
 func effect_path(effect_id: String) -> String:
 	return _existing(str(_entry(_effects, effect_id).get("arquivo", "")))
+
+
+func reach_effect_for(guardian: String) -> String:
+	return str(REACH_EFFECTS.get(guardian, ""))
+
+
+## Animação do efeito; null = só a imagem parada.
+func effect_frames(effect_id: String) -> SpriteFrames:
+	if not _effect_frames.has(effect_id):
+		var path := _existing(str(_entry(_effects, effect_id).get("spriteframes", "")))
+		_effect_frames[effect_id] = null if path == "" else load(path)
+	return _effect_frames[effect_id]
+
+
+func effect_duration(effect_id: String) -> float:
+	var sf := effect_frames(effect_id)
+	if sf == null:
+		return 0.0
+	return sf.get_frame_count("default") / sf.get_animation_speed("default")
+
+
+## Região do quadro no instante `t`, sem laço (para no último).
+func effect_region(effect_id: String, t: float) -> Rect2:
+	var sf := effect_frames(effect_id)
+	if sf == null:
+		return Rect2()
+	var index := mini(int(t * sf.get_animation_speed("default")), sf.get_frame_count("default") - 1)
+	var frame: AtlasTexture = sf.get_frame_texture("default", index)
+	return frame.region
