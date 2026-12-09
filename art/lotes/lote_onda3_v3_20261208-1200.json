@@ -1,0 +1,27 @@
+{
+  "lote": "lote_onda3_v3_20261208-1200",
+  "onda": 3,
+  "descricao": "Onda 3, somente imagens base do Capitulo 1 (A Mata): Curupira, Batatao, Boitata, piso Trilha e sobreposicao Pegada. Sem animacoes e sem efeitos. Invasores do cap. 1 (Lenhador, Grileiro, Turista, Trator) ja tem arte.",
+  "criado_em": "2026-12-08",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 764,
+  "credito_estimado_total": 8.5,
+  "teto_max_credits_total": 17,
+  "precisa_aprovacao_do_marco": false,
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' de image create; usar exatamente os nomes de flag do --help.",
+    "Prompts: copiar do campo prompt do manifesto.",
+    "Personagens e pegada: image create --image-type sprite --art-style Hand-Painted (mesmo da onda 1). Trilha: --image-type texture --art-style Hand-Painted.",
+    "Saida em art/raw/<id>_v3/ com --name <id>_v3. Nao sobrescrever nada; nada vai para assets/ sem aprovacao do Marco.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv."
+  ],
+  "itens": [
+    { "id": "curupira_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "batatao_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "boitata_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
+    { "id": "tile_trilha", "comando": "image create", "n": 3, "credito_estimado": 1.5, "max_credits": 3 },
+    { "id": "tile_pegada", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 }
+  ]
+}
