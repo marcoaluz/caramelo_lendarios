@@ -1,0 +1,36 @@
+fases 70 tutoriais 18
+cap 0 n 10 sols med 1.0 chute med 0.522% alguma sem int 7 todas sem int 7 gulosaA 7 gulosaB 7
+cap 1 n 20 sols med 3.5 chute med 0.040% alguma sem int 10 todas sem int 10 gulosaA 8 gulosaB 8
+cap 2 n 20 sols med 2.0 chute med 1.020% alguma sem int 12 todas sem int 12 gulosaA 8 gulosaB 10
+cap 3 n 20 sols med 2.0 chute med 0.324% alguma sem int 4 todas sem int 4 gulosaA 10 gulosaB 10
+total alguma sem int 33 todas 33 parcial []
+nao tutorial 52 alguma sem int 17 gA 18 gB 19
+nao tut mao>=2 50 sem int 15 gA 16 gB 17
+gA total 33 gB 35 gB_pct>=50 31 gB_pct 0 11
+mao 1 n 17 chute med 2.3438% pos med 120 semInt 17 gB 17
+mao 2 n 26 chute med 0.1877% pos med 1908.0 semInt 7 gB 12
+mao 3 n 21 chute med 0.0817% pos med 2944 semInt 8 gB 6
+mao 4 n 6 chute med 0.0208% pos med 65792.0 semInt 1 gB 0
+chute>=1% 24 >=10% ['p06', 'c1-13', 'c2-01', 'c2-04', 'c2-05', 'c2-14']
+eventos: fases em que alguma sol tem / todas as sols tem
+  blaze 9 9
+  bump 21 21
+  burn 5 5
+  charm 5 5
+  dirty 9 9
+  drown 16 15
+  fire_trail 8 8
+  firm 6 5
+  move 21 21
+  pull 9 9
+  ricochet 6 6
+  shield_block 3 3
+  shield_lost 3 3
+  splash 15 15
+  tonto 7 7
+caramelo na mao 40 empurrao necessario em todas as sols 36 em algumas 0 em nenhuma 4 fase resolve sem empurrao 5
+  nenhuma: ['p01', 'p08', 'c1-01', 'c1-12']
+  exigem todas mas fase resolve sem empurrao: ['p05']
+mao>=2 53 todas as sols exigem interacao 37
+sem int (mao>=2): ['p08', 'p10', 'c1-12', 'c1-15', 'c1-17', 'c1-20', 'c2-03', 'c2-05', 'c2-07', 'c2-08', 'c2-09', 'c2-10', 'c2-11', 'c2-12', 'c2-18', 'c3-03']
+gB (mao>=2): ['p07', 'p10', 'c1-11', 'c1-12', 'c2-02', 'c2-03', 'c2-06', 'c2-08', 'c2-09', 'c2-10', 'c2-16', 'c3-02', 'c3-03', 'c3-04', 'c3-14', 'c3-16', 'c3-17', 'c3-18']

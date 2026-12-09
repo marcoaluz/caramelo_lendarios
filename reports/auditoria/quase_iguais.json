@@ -1,0 +1,349 @@
+{
+ "mesma_mao_e_invasores": [
+  {
+   "chave": "caramelo || lenhador lenhador",
+   "fases": [
+    "p01",
+    "c1-01"
+   ]
+  },
+  {
+   "chave": "caramelo || grileiro lenhador",
+   "fases": [
+    "p02",
+    "c1-02"
+   ]
+  },
+  {
+   "chave": "caramelo saci || grileiro lenhador lenhador",
+   "fases": [
+    "p05",
+    "c1-05"
+   ]
+  },
+  {
+   "chave": "iara || grileiro lenhador lenhador",
+   "fases": [
+    "p06",
+    "c2-01"
+   ]
+  }
+ ],
+ "pares_geometricos": [
+  {
+   "a": "p02",
+   "b": "p03",
+   "casas_diferentes": 1,
+   "mesma_mao": true,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": true,
+   "transformacao": 7
+  },
+  {
+   "a": "c1-01",
+   "b": "c1-04",
+   "casas_diferentes": 2,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": true,
+   "transformacao": 1
+  },
+  {
+   "a": "p04",
+   "b": "c1-04",
+   "casas_diferentes": 2,
+   "mesma_mao": true,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": true,
+   "transformacao": 1
+  },
+  {
+   "a": "p04",
+   "b": "c1-01",
+   "casas_diferentes": 2,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": true,
+   "transformacao": 7
+  },
+  {
+   "a": "p01",
+   "b": "c1-01",
+   "casas_diferentes": 2,
+   "mesma_mao": true,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": true,
+   "transformacao": 7
+  },
+  {
+   "a": "p02",
+   "b": "c1-01",
+   "casas_diferentes": 3,
+   "mesma_mao": true,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 6
+  },
+  {
+   "a": "p01",
+   "b": "c3-05",
+   "casas_diferentes": 3,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 3
+  },
+  {
+   "a": "p01",
+   "b": "c1-07",
+   "casas_diferentes": 3,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 3
+  },
+  {
+   "a": "p01",
+   "b": "p02",
+   "casas_diferentes": 3,
+   "mesma_mao": true,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 1
+  },
+  {
+   "a": "c1-04",
+   "b": "c1-05",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 0
+  },
+  {
+   "a": "c1-04",
+   "b": "c1-10",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 0
+  },
+  {
+   "a": "c1-04",
+   "b": "c3-01",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 1
+  },
+  {
+   "a": "c1-05",
+   "b": "c1-10",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": true,
+   "transformacao": 0
+  },
+  {
+   "a": "c1-02",
+   "b": "c3-06",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 0
+  },
+  {
+   "a": "c1-01",
+   "b": "c3-10",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 3
+  },
+  {
+   "a": "c1-01",
+   "b": "c3-01",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 0
+  },
+  {
+   "a": "c1-01",
+   "b": "c1-13",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 1
+  },
+  {
+   "a": "c1-01",
+   "b": "c1-10",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 1
+  },
+  {
+   "a": "c1-01",
+   "b": "c1-07",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 4
+  },
+  {
+   "a": "c1-07",
+   "b": "c3-10",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 3
+  },
+  {
+   "a": "c3-01",
+   "b": "c3-03",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 6
+  },
+  {
+   "a": "c1-01",
+   "b": "c1-05",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 1
+  },
+  {
+   "a": "p04",
+   "b": "c1-05",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 1
+  },
+  {
+   "a": "p03",
+   "b": "c3-07",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 7
+  },
+  {
+   "a": "p03",
+   "b": "c1-13",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 4
+  },
+  {
+   "a": "p03",
+   "b": "c1-07",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 5
+  },
+  {
+   "a": "p03",
+   "b": "c1-01",
+   "casas_diferentes": 4,
+   "mesma_mao": true,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 1
+  },
+  {
+   "a": "p02",
+   "b": "c1-13",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 3
+  },
+  {
+   "a": "p02",
+   "b": "c1-07",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 2
+  },
+  {
+   "a": "p01",
+   "b": "c1-13",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 6
+  },
+  {
+   "a": "p01",
+   "b": "c1-04",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": true,
+   "transformacao": 0
+  },
+  {
+   "a": "p01",
+   "b": "c1-03",
+   "casas_diferentes": 4,
+   "mesma_mao": true,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 0
+  },
+  {
+   "a": "p01",
+   "b": "p05",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 4
+  },
+  {
+   "a": "p01",
+   "b": "p04",
+   "casas_diferentes": 4,
+   "mesma_mao": false,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": true,
+   "transformacao": 0
+  },
+  {
+   "a": "p01",
+   "b": "p03",
+   "casas_diferentes": 4,
+   "mesma_mao": true,
+   "mesmas_posicoes_invasores": false,
+   "mesmo_mapa": false,
+   "transformacao": 2
+  }
+ ]
+}

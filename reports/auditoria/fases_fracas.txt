@@ -1,0 +1,53 @@
+pontos = 3 (soma solo basta) + 1 (gulosa deterministica vence) + 2*taxa gulosa sorteada + 2 (chute>=1%) ou 1 (>=0,3%) + 1 (mao+invasores repetidos) + 1 (mao de 1)
+ 1. c1-03 "Fila de lenhadores" [caramelo] pontos 9.0: soma solo basta (2/2 sols); gulosa vence; gulosa sorteada 100%; chute 1 em 60; 1 guardiao
+ 2. c1-02 "Pedra no caminho" [caramelo] pontos 9.0: soma solo basta (1/1 sols); gulosa vence; gulosa sorteada 100%; chute 1 em 128; repete mao+invasores; 1 guardiao
+ 3. c2-10 "Baile na beira" [boto iara] pontos 8.0: soma solo basta (2/2 sols); gulosa vence; gulosa sorteada 100%; chute 1 em 20
+ 4. c2-03 "Roda na lagoa" [saci iara] pontos 8.0: soma solo basta (2/2 sols); gulosa vence; gulosa sorteada 100%; chute 1 em 34
+ 5. c3-03 "Sol de rachar" [saci lobisomem] pontos 7.0: soma solo basta (2/2 sols); gulosa vence; gulosa sorteada 100%; chute 1 em 310
+ 6. c2-09 "Chega mais perto" [boto batatao] pontos 6.0: soma solo basta (4/4 sols); gulosa vence; gulosa sorteada 100%; chute 1 em 576
+ 7. c2-05 "Água barrenta" [galafuz iara] pontos 5.7: soma solo basta (1/1 sols); gulosa sorteada 34%; chute 1 em 4
+ 8. p10 "A mata em festa" [caramelo saci iara] pontos 5.3: soma solo basta (2/2 sols); gulosa vence; gulosa sorteada 66%; chute 1 em 676
+ 9. c2-07 "Lamaçal" [caramelo galafuz iara] pontos 5.3: soma solo basta (2/2 sols); gulosa sorteada 15%; chute 1 em 64
+10. c1-12 "Trator não sai" [caramelo saci batatao] pontos 5.1: soma solo basta (5/5 sols); gulosa vence; gulosa sorteada 57%; chute 1 em 20141
+11. c2-18 "Boto, brasa e Cobra" [cobra boto boitata] pontos 5.0: soma solo basta (3/3 sols); gulosa sorteada 50%; chute 1 em 293
+12. c1-15 "Trator na brasa" [caramelo saci boitata] pontos 4.0: soma solo basta (3/3 sols); gulosa sorteada 52%; chute 1 em 7352
+13. c3-16 "Lobisomem do rio" [cobra iara lobisomem] pontos 4.0: gulosa vence; gulosa sorteada 51%; chute 1 em 40
+14. c1-05 "Empurra e roda" [caramelo saci] pontos 4.0: gulosa vence; gulosa sorteada 100%; chute 1 em 708; repete mao+invasores
+15. c1-17 "Trio em ordem" [caramelo saci batatao] pontos 4.0: soma solo basta (3/3 sols); gulosa sorteada 49%; chute 1 em 29536
+16. c2-11 "Zum-zum no céu" [caramelo saci] pontos 3.7: soma solo basta (3/3 sols); gulosa sorteada 37%; chute 1 em 605
+17. c3-04 "Puxão ao luar" [cobra lobisomem] pontos 3.7: gulosa vence; gulosa sorteada 34%; chute 1 em 31
+18. c1-20 "Prova da Mata" [caramelo saci batatao boitata] pontos 3.5: soma solo basta (2/2 sols); gulosa sorteada 23%; chute 1 em 81024
+19. p08 "Tratorzão do Desmate" [caramelo saci iara] pontos 3.3: soma solo basta (1/1 sols); gulosa sorteada 17%; chute 1 em 1224
+20. c2-12 "Bola no ar" [caramelo batatao iara] pontos 3.3: soma solo basta (1/1 sols); gulosa sorteada 17%; chute 1 em 3264
+21. c3-17 "Encanto dourado" [boto galafuz mae_de_ouro] pontos 3.3: gulosa vence; gulosa sorteada 15%; chute 1 em 64
+22. c2-06 "Banho de lama" [caramelo iara] pontos 3.0: gulosa vence; gulosa sorteada 52%; chute 1 em 132
+23. c2-02 "Banho forçado" [caramelo iara] pontos 3.0: gulosa vence; gulosa sorteada 51%; chute 1 em 184
+24. p07 "Para o rio!" [caramelo iara] pontos 3.0: gulosa vence; gulosa sorteada 100%; chute 1 em 348
+25. c3-02 "Uivo e latido" [caramelo lobisomem] pontos 3.0: gulosa vence; gulosa sorteada 100%; chute 1 em 1224
+26. c2-17 "Rio sem lei" [cobra saci iara] pontos 2.5: gulosa sorteada 26%; chute 1 em 30
+27. c3-14 "Ouro sem filtro" [mula mae_de_ouro] pontos 2.3: gulosa vence; gulosa sorteada 67%; chute 1 em 500
+28. c2-20 "Prova do Rio" [cobra saci galafuz iara] pontos 2.0: gulosa sorteada 0%; chute 1 em 24
+29. c2-15 "Puxa e queima" [cobra saci galafuz] pontos 2.0: gulosa sorteada 0%; chute 1 em 78
+30. c2-16 "Abraço apertado" [caramelo cobra iara] pontos 2.0: gulosa vence; gulosa sorteada 48%; chute 1 em 464
+31. c3-13 "Resto é ouro" [lobisomem mae_de_ouro] pontos 1.7: gulosa sorteada 33%; chute 1 em 136
+32. c3-18 "Trilha da Mula" [mula caramelo boitata] pontos 1.5: gulosa vence; gulosa sorteada 25%; chute 1 em 19848
+33. c1-11 "Quina de pedra" [caramelo batatao] pontos 1.4: gulosa vence; gulosa sorteada 18%; chute 1 em 5312
+34. p05 "Late e gira" [caramelo saci] pontos 1.1: gulosa sorteada 3%; chute 1 em 2648; repete mao+invasores
+35. c3-19 "Rio assombrado" [cobra galafuz lobisomem mae_de_ouro] pontos 1.0: gulosa sorteada 0%; chute 1 em 184
+36. c3-11 "Live da madrugada" [saci lobisomem] pontos 1.0: gulosa sorteada 0%; chute 1 em 308
+37. c3-06 "Pisou na brasa" [mula caramelo] pontos 0.7: gulosa sorteada 34%; chute 1 em 4944
+38. c1-06 "Selfie na beira" [caramelo saci] pontos 0.5: gulosa sorteada 25%; chute 1 em 616
+39. c1-16 "Trilha sem saída" [curupira caramelo boitata] pontos 0.1: gulosa sorteada 4%; chute 1 em 13272
+40. c1-08 "Muro invisível" [curupira caramelo] pontos 0.1: gulosa sorteada 3%; chute 1 em 2648
+41. c3-15 "Pegada ao luar" [curupira caramelo lobisomem] pontos 0.1: gulosa sorteada 3%; chute 1 em 33536
+42. c3-10 "Escudo de selfie" [mula caramelo] pontos 0.1: gulosa sorteada 3%; chute 1 em 5264
+43. c1-09 "Trio na pegada" [curupira caramelo saci] pontos 0.0: gulosa sorteada 1%; chute 1 em 32496
+44. c2-19 "Mata ciliar" [curupira caramelo galafuz iara] pontos 0.0: gulosa sorteada 1%; chute 1 em 2720
+45. c1-19 "Mata fechada" [curupira caramelo saci boitata] pontos 0.0: gulosa sorteada 1%; chute 1 em 201024
+46. c2-13 "Drone na lama" [caramelo saci iara] pontos 0.0: gulosa sorteada 0%; chute 1 em 556
+47. c1-14 "Puxa pro fogo" [caramelo boitata] pontos 0.0: gulosa sorteada 0%; chute 1 em 570
+48. p09 "Turista no rio" [caramelo saci iara] pontos 0.0: gulosa sorteada 0%; chute 1 em 736
+49. c3-07 "Selfie na fogueira" [mula caramelo] pontos 0.0: gulosa sorteada 0%; chute 1 em 5312
+50. c1-18 "Beira do rio em fogo" [caramelo saci boitata] pontos 0.0: gulosa sorteada 0%; chute 1 em 5772
+51. c3-20 "Prova do Interior" [mula saci lobisomem mae_de_ouro] pontos 0.0: gulosa sorteada 0%; chute 1 em 21024
+52. c3-08 "Brasa ao luar" [mula caramelo lobisomem] pontos 0.0: gulosa sorteada 0%; chute 1 em 52944
