@@ -327,15 +327,15 @@
 	],
 	"c2-03": [
 		{
-			"type": "saci",
+			"type": "caramelo",
 			"x": 4,
-			"y": 1,
-			"dir": 0
+			"y": 3,
+			"dir": 3
 		},
 		{
 			"type": "iara",
-			"x": 5,
-			"y": 3,
+			"x": 1,
+			"y": 2,
 			"dir": 0
 		}
 	],
@@ -349,9 +349,9 @@
 	],
 	"c2-05": [
 		{
-			"type": "galafuz",
-			"x": 3,
-			"y": 2,
+			"type": "caramelo",
+			"x": 1,
+			"y": 5,
 			"dir": 0
 		},
 		{
@@ -411,28 +411,40 @@
 	],
 	"c2-09": [
 		{
-			"type": "boto",
-			"x": 0,
-			"y": 1,
+			"type": "caramelo",
+			"x": 1,
+			"y": 3,
 			"dir": 0
 		},
 		{
-			"type": "batatao",
-			"x": 2,
-			"y": 3,
-			"dir": 0
-		}
-	],
-	"c2-10": [
-		{
 			"type": "boto",
-			"x": 3,
+			"x": 0,
 			"y": 0,
 			"dir": 0
 		},
 		{
+			"type": "batatao",
+			"x": 3,
+			"y": 1,
+			"dir": 2
+		}
+	],
+	"c2-10": [
+		{
+			"type": "caramelo",
+			"x": 5,
+			"y": 4,
+			"dir": 3
+		},
+		{
+			"type": "boto",
+			"x": 0,
+			"y": 5,
+			"dir": 0
+		},
+		{
 			"type": "iara",
-			"x": 4,
+			"x": 1,
 			"y": 3,
 			"dir": 0
 		}
@@ -561,20 +573,26 @@
 	],
 	"c2-18": [
 		{
-			"type": "cobra",
-			"x": 2,
-			"y": 1,
-			"dir": 0
-		},
-		{
-			"type": "boto",
-			"x": 5,
+			"type": "caramelo",
+			"x": 4,
 			"y": 5,
 			"dir": 0
 		},
 		{
+			"type": "cobra",
+			"x": 1,
+			"y": 0,
+			"dir": 0
+		},
+		{
+			"type": "boto",
+			"x": 3,
+			"y": 1,
+			"dir": 0
+		},
+		{
 			"type": "boitata",
-			"x": 4,
+			"x": 2,
 			"y": 2,
 			"dir": 0
 		}
@@ -607,27 +625,27 @@
 	],
 	"c2-20": [
 		{
-			"type": "cobra",
-			"x": 0,
-			"y": 1,
-			"dir": 0
-		},
-		{
-			"type": "saci",
+			"type": "caramelo",
 			"x": 5,
-			"y": 2,
-			"dir": 0
+			"y": 5,
+			"dir": 3
 		},
 		{
-			"type": "galafuz",
+			"type": "cobra",
 			"x": 2,
 			"y": 4,
 			"dir": 0
 		},
 		{
-			"type": "iara",
+			"type": "saci",
 			"x": 1,
-			"y": 5,
+			"y": 2,
+			"dir": 0
+		},
+		{
+			"type": "iara",
+			"x": 4,
+			"y": 0,
 			"dir": 0
 		}
 	],

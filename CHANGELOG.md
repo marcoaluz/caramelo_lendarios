@@ -1,5 +1,12 @@
 # Changelog
 
+## P34 — Lote A do Cap. 2 com o Caramelo (2026-12-10)
+- Refeitas c2-03, c2-05, c2-09, c2-10, c2-18 e c2-20 com o Caramelo: ele é necessário e o empurrão muda o resultado em todas
+- Audit: as 6 fases saem sem soma; empurrão muda outro guardião em 76% das fases (meta 75%)
+- 3 direções do plano foram adaptadas por serem impossíveis com as regras atuais (detalhes em `docs/DECISOES.md`, P34)
+- Revisão: 1ª volta REPROVADO (c2-10 travava com Caramelo evoluído; teste do Galafuz sem cobertura); 2ª APROVADO
+- Gate: `GATE: OK` com 948 testes; playtest all (92 fases) com 0 falhas antes do ajuste da c2-10, cap2 20/20 depois
+
 ## Arte: animações de ação e reação no jogo (2026-12-10)
 - Ação (Caramelo, Saci, Iara), comemoração na vitória, susto do Caramelo na derrota (espera de 0,5 s antes do Resultado) e reações de turista, lenhador, grileiro e trator
 - Tocar em "Pular" durante a comemoração ou o susto não conta mais como "pulou a animação" na telemetria

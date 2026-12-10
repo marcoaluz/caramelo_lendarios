@@ -2,67 +2,75 @@
   "id": "c2-20",
   "chapter": 2,
   "name": "Prova do Rio",
-  "hint": "Prova final: junte puxão, redemoinho, fogo e canto. Olho na lama!",
+  "hint": "Prova final: um vai para a água no latido, outros no puxão. Quem termina cada um?",
   "period": "dia",
   "map": [
-    "~.....",
-    "~~....",
-    ".#....",
+    "....~.",
     "......",
-    "~~~...",
-    ".~...."
+    "......",
+    "..~...",
+    "..~~..",
+    ".~..~."
   ],
   "enemies": [
     {
       "type": "garimpeiro",
-      "x": 2,
-      "y": 1
+      "x": 4,
+      "y": 5
     },
     {
       "type": "drone",
-      "x": 3,
-      "y": 0
+      "x": 0,
+      "y": 3
     },
     {
       "type": "turista",
-      "x": 0,
-      "y": 4
+      "x": 2,
+      "y": 5
     },
     {
       "type": "grileiro",
-      "x": 0,
-      "y": 0
+      "x": 2,
+      "y": 2
     },
     {
       "type": "lenhador",
-      "x": 2,
-      "y": 5
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 1
     }
   ],
   "hand": [
+    "caramelo",
     "cobra",
     "saci",
-    "galafuz",
     "iara"
   ],
   "par": 4,
   "margin_cap": 25,
   "meta": {
-    "solutions_nv1": 2,
-    "wins_nv2": 5,
-    "par_nv2": 3,
+    "solutions_nv1": 1,
+    "wins_nv2": 4,
+    "par_nv2": 4,
     "events": [
       "defeat",
       "dirty",
       "dirty_hit",
       "drown",
       "hit",
+      "move",
+      "move_then_hit",
       "pull",
       "pull_hit",
+      "push_drown",
       "splash"
     ],
     "difficulty": 5,
-    "teaches": "Prova final: puxão, drone, rio sujo, fogo no rio e canto juntos",
+    "teaches": "Prova final: o latido joga um na água para a Iara afogar; a Cobra puxa outro para o Saci",
     "recommended_power": 1,
     "boost_power": 1
   }

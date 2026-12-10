@@ -2,56 +2,64 @@
   "id": "c2-09",
   "chapter": 2,
   "name": "Chega mais perto",
-  "hint": "O Boto escolhe sempre o mais perto. A bola vem depois e fecha a conta.",
+  "hint": "O Boto encanta sempre o mais perto. Tem alguém atrapalhando a paquera?",
   "period": "dia",
   "map": [
-    ".~....",
-    "......",
-    "......",
     "....~.",
-    "..~...",
+    "~~....",
+    "....#.",
+    "...#..",
+    "......",
     "......"
   ],
   "enemies": [
     {
       "type": "grileiro",
-      "x": 2,
-      "y": 2
-    },
-    {
-      "type": "lenhador",
-      "x": 2,
-      "y": 1
+      "x": 1,
+      "y": 0
     },
     {
       "type": "lenhador",
       "x": 3,
-      "y": 1
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 0,
+      "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 0,
+      "y": 3
     },
     {
       "type": "lenhador",
       "x": 2,
-      "y": 0
+      "y": 2
     }
   ],
   "hand": [
+    "caramelo",
     "boto",
     "batatao"
   ],
-  "par": 2,
+  "par": 3,
   "margin_cap": 20,
   "meta": {
-    "solutions_nv1": 4,
-    "wins_nv2": 4,
-    "par_nv2": 2,
+    "solutions_nv1": 3,
+    "wins_nv2": 3,
+    "par_nv2": 3,
     "events": [
+      "bump",
       "charm",
       "charm_hit",
       "defeat",
-      "hit"
+      "hit",
+      "ricochet"
     ],
     "difficulty": 2,
-    "teaches": "O encantado sai ileso: a bola do Batatão passa depois e termina quem sobrou",
+    "teaches": "Tirar a isca: o latido derruba quem o Boto encantaria à toa, e o encanto pega quem tem vizinho",
     "recommended_power": 1,
     "boost_power": 1
   }

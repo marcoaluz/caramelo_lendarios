@@ -209,7 +209,7 @@ func test_lobisomem_poder_por_id_e_noite() -> void:
 # ---------------------------------------------------------------- L9: o período só muda o Lobisomem
 
 ## Mesma fase e mesmo posicionamento sem Lobisomem: dia, noite e sem a chave dão o mesmo.
-func _periodo_nao_muda(lv0: Dictionary, rotulo: String) -> void:
+func _periodo_nao_muda(lv0: Dictionary, rotulo: String) -> Array:
 	var ex: Array = Rules.solve(lv0, 1, 99, 1)["example"]
 	ok(not ex.is_empty(), "%s tem solução de exemplo" % rotulo)
 	var dia := lv0.duplicate(true)
@@ -226,6 +226,7 @@ func _periodo_nao_muda(lv0: Dictionary, rotulo: String) -> void:
 	eq(rn["win"], rd["win"], "%s resultado de noite = de dia" % rotulo)
 	eq(str(rs["events"]), str(rd["events"]), "%s sem a chave = dia" % rotulo)
 	eq(rs["win"], rd["win"], "%s resultado sem a chave = dia" % rotulo)
+	return ex
 
 
 func test_periodo_nao_muda_outros_guardioes_prototipo() -> void:
@@ -234,12 +235,17 @@ func test_periodo_nao_muda_outros_guardioes_prototipo() -> void:
 
 
 func test_periodo_nao_muda_iara_cobra_galafuz_boto_cap2() -> void:
-	# c2-20: Iara, Cobra e Galafuz; c2-10: Iara e Boto; c2-18: Cobra e Boto.
-	for id in ["c2-20", "c2-10", "c2-18"]:
+	# c2-20: Iara e Cobra; c2-15: Cobra e Galafuz; c2-10: Iara e Boto; c2-18: Cobra e Boto.
+	var usados := {}
+	for id in ["c2-20", "c2-15", "c2-10", "c2-18"]:
 		var lv := LevelLoader.load_file(id)
 		ok(not lv.has("error"), "%s carrega" % id)
 		if not lv.has("error"):
-			_periodo_nao_muda(lv, id)
+			for p in _periodo_nao_muda(lv, id):
+				usados[p["type"]] = true
+	# Se uma fase mudar de mão, a cobertura não pode sumir em silêncio.
+	for gid in ["iara", "cobra", "galafuz", "boto"]:
+		ok(usados.has(gid), "nenhuma solução de exemplo usa %s" % gid)
 
 
 # ---------------------------------------------------------------- L10-L11: terreno, tipos, escudo

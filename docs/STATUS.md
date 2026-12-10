@@ -86,7 +86,7 @@ Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-art
 - [x] P23 — Ritmo casual (arrastar para posicionar, prévia do primeiro golpe, tremor em outros acertos) · depende: P22 — concluído 2026-12-06
 - [x] P24 — Espetáculo e som (invasor voa para fora, gerenciador de áudio, volume e mudo) · depende: P23 · pré-condição: escopo de som — concluído 2026-12-06 · pendências: Marco ainda não ouviu uma cadeia nem aprovou os 12 sons (manifesto: gerado); rotação do voo sem teste nem captura
 - [x] P25 — Dicas no perfil v3 + AdProvider falso, sem rede ("pular fase" só desenhado) · depende: P22 · pré-condição: escopo de monetização sem rede — concluído 2026-12-07 · pendências: (1) o Voltar do painel "Sem dicas" não tem teste; (2) sem teste da linha "+1 dica" na tela de resultado; (3) a varredura sem rede do teste não olha tools/ nem addons/; (4) painel sem conferência visual (playtest com capturas não rodado); (5) o anúncio falso exige settings.debug e OS.is_debug_build(), então não aparece em APK release
-- [x] P-ARTE — Integração da arte no tabuleiro do Capítulo 0 (personagens parados, pisos Mata/Rio/Pedra, fundo, moldura, sombra, efeitos parados, tweens de golpe/derrota/vitória; `data/arte.json` + `art_catalog.gd` + `board_art.gd`; fallback por fase; ajuste `Arte: ligada/desligada`) — concluído 2026-12-07 · pendências: (1) animações de ação e comemoração e efeitos animados (15 itens, 135 créditos); (2) memória das texturas (~100 MB: usar VRAM comprimida ou reduzir folhas antes de publicar); (3) uma só variação por piso; (4) estilo de Lenhador/Grileiro/Trator mais liso que o de Caramelo/Iara; (5) Iara com pouco contraste; (6) não conferidos: efeitos afogar e tonto, pulo de vitória, noite, FPS e aparelho real; (7) possível vazamento entre quadros nos mipmaps · botões e painéis ficam para o P29
+- [x] P-ARTE — Integração da arte no tabuleiro do Capítulo 0 (personagens parados, pisos Mata/Rio/Pedra, fundo, moldura, sombra, efeitos parados, tweens de golpe/derrota/vitória; `data/arte.json` + `art_catalog.gd` + `board_art.gd`; fallback por fase; ajuste `Arte: ligada/desligada`) — concluído 2026-12-07 · pendências: (1) animações de ação e comemoração e efeitos animados (15 itens, 135 créditos) — as 12 animações de ação e reação já estão ligadas no jogo (commit 7d793e1, 2026-12-10); faltam os efeitos animados; (2) memória das texturas (~100 MB: usar VRAM comprimida ou reduzir folhas antes de publicar); (3) uma só variação por piso; (4) estilo de Lenhador/Grileiro/Trator mais liso que o de Caramelo/Iara; (5) Iara com pouco contraste; (6) não conferidos: efeitos afogar e tonto, pulo de vitória, noite, FPS e aparelho real; (7) possível vazamento entre quadros nos mipmaps · botões e painéis ficam para o P29
   - **Arte do elenco no jogo (2026-12-09):** 12 personagens e pisos de trilha, rio sujo, pegada e fogo entram como imagem parada (aprovados pelo Marco); 9 retratos novos; só o ET segue como ficha. Base de ET (v2), Cuca, Caipora, Boi-bumbá e Negrinho do Pastoreio gerada, sem aprovação nem integração. Pendências do revisor: `floor_path` do rio sujo sem arquivo e `has_art` aceitando quadro de altura 0.
 - [x] Curupira pago (compra falsa) · depende: P25 · pré-condição: escopo de monetização sem rede — concluído 2026-12-07 · pendências: (1) tela Guardiões sem conferência visual; (2) caso do build de lançamento sem teste automático; (3) no jogo publicado ninguém compra o Curupira até existir loja real; (4) Cuca precisa de regra, fases e arte original (hoje só registrada como paga)
 - [x] P26 — Modo Infinito (300 fases por semente, perfil v4) · depende: P25 — concluído 2026-12-07
@@ -121,7 +121,12 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
   - Gate: `GATE: OK` com 940 testes; playtest all 92 fases (launch_chapters desligado) e 50 (ligado), 0 falhas; revisor `APROVADO`.
   - Pendência do Marco: o plano de monetização promete "uso livre no Treino" a quem compra Curupira/Cuca, e o Treino não oferece isso; decidir antes de qualquer ficha de loja.
 - [ ] R1 — Rodada 1 do teste humano, 4 pessoas (parada do Marco, fora da fila) · depende: P32, P32b
-- [ ] P34 — Lote A do Cap. 2: c2-05, c2-10, c2-03, c2-09, c2-18, c2-20 com o Caramelo (D1, D5) · depende: P32
+- [x] P34 — Lote A do Cap. 2: c2-05, c2-10, c2-03, c2-09, c2-18, c2-20 com o Caramelo (D1, D5) · depende: P32 — concluído 2026-12-10
+  - Feito: as 6 fases refeitas; Caramelo necessário e empurrão muda o resultado em todas; audit sem soma nas 6; empurrão muda outro guardião em 76% das fases (meta 75%). 3 direções do plano adaptadas por serem impossíveis com as regras atuais (detalhes em `docs/DECISOES.md`, P34).
+  - Revisão: 1ª volta REPROVADO (c2-10 travava com Caramelo evoluído; teste do Galafuz sem cobertura); 2ª APROVADO.
+  - Gate: `GATE: OK` com 948 testes. Playtest all (92 fases): 0 falhas antes do ajuste da c2-10; cap2 20/20 depois do ajuste.
+  - Pendência leve: `reports/auditoria/audit_equipes.csv` está desatualizado; rodar `bash tools/godot.sh audit --equipes`.
+  - Uso de modelos: level-designer Sonnet (padrão, 2 chamadas); revisor Opus (padrão, 2); test-writer Sonnet (padrão); doc-keeper Haiku (padrão).
 - [ ] P33 — Caramelo na mão: especificação, só design (D1, D2, D11; MUDANÇA DE REGRA proposta) · depende: P32
 - [ ] OK-P33 — Marco aprova o texto exato da RULES do P33 (parada do Marco, fora da fila) · depende: P33
 - [ ] P33b — Caramelo na mão: RULES, testes, validador, fases e revalidação das 70 · depende: P33, OK-P33, P34
@@ -298,6 +303,15 @@ Origem: resposta do Marco ao `docs/PLANO_MONETIZACAO.md` em 2026-12-09. Regras e
 | doc-keeper | Haiku | padrão |
 
 Gate: 249 s.
+
+### P34 — uso de modelos
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| level-designer | Sonnet | padrão (2 chamadas) |
+| revisor | Opus | padrão (2 chamadas: 1ª REPROVADO, 2ª APROVADO) |
+| test-writer | Sonnet | padrão |
+| doc-keeper | Haiku | padrão |
 
 ### P-ARTE — uso de modelos
 

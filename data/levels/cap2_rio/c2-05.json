@@ -2,53 +2,57 @@
   "id": "c2-05",
   "chapter": 2,
   "name": "Água barrenta",
-  "hint": "Água suja não afoga. Ali, o canto só alcança quem está colado.",
+  "hint": "Água suja não afoga: quem cai nela só leva o canto se parar colado na Iara.",
   "period": "dia",
   "map": [
+    "...#..",
+    "~~....",
     "......",
-    "~..~..",
-    "~..~..",
+    "~~....",
     "~.....",
-    "......",
     "......"
   ],
   "enemies": [
     {
       "type": "garimpeiro",
-      "x": 0,
-      "y": 2
+      "x": 1,
+      "y": 4
     },
     {
       "type": "grileiro",
-      "x": 3,
-      "y": 1
+      "x": 1,
+      "y": 2
     },
     {
       "type": "lenhador",
-      "x": 0,
-      "y": 4
+      "x": 1,
+      "y": 0
     }
   ],
   "hand": [
-    "galafuz",
+    "caramelo",
     "iara"
   ],
   "par": 2,
   "margin_cap": 20,
   "meta": {
     "solutions_nv1": 1,
-    "wins_nv2": 2,
+    "wins_nv2": 10,
     "par_nv2": 1,
     "events": [
       "defeat",
       "dirty",
       "dirty_hit",
       "drown",
-      "hit"
+      "hit",
+      "move",
+      "move_then_hit",
+      "push_drown",
+      "splash"
     ],
     "difficulty": 2,
-    "teaches": "Rio sujo não afoga: o fogo no rio e o golpe colado da Iara somam 2",
+    "teaches": "O latido joga cada um numa água: a limpa afoga, a suja do garimpeiro só deixa o golpe colado",
     "recommended_power": 1,
-    "boost_power": 1
+    "boost_power": 2
   }
 }

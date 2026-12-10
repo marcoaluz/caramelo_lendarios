@@ -429,7 +429,7 @@ em c2-19, não em c2-09; só informativo (§11 item 7: a checagem 10.6 não repr
    `Economy.boost_above_free(rows: Array, boost: Dictionary) -> Array`: os ids, na ordem de
    `rows`, em que `boost[id] > min_power` (`boost` = id → `meta.boost_power`; id ausente vale 1).
    Mostra onde o Poder mais ajudaria quem paga, para balancear a futura loja. Com as fases
-   atuais, espera-se que sejam as 35 fases do jogo com `boost_power` 2: o Caramelo de quem não
+   atuais, espera-se que sejam as 36 fases do jogo com `boost_power` 2: o Caramelo de quem não
    gasta só chega a Poder 2 em c2-09, e todos os outros ficam em Poder 1.
 7. **Honestidade sobre a regra 10.6**: enquanto as 3★ exigirem Poder 1 em todo guardião
    posicionado (RULES 7) e toda fase precisar de solução em Poder 1 (RULES 10.1/10.2), a
