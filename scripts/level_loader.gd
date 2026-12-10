@@ -22,7 +22,7 @@ const LAUNCH_CHAPTERS := 3  # PROGRESSAO §18.2: o lançamento não tem O Interi
 ## Capítulos do jogo normal, em ordem (sandbox fica de fora). Lista única: jogo, teste e playtest usam esta.
 ## O cap0 vem primeiro: o progresso salvo é um índice (fases 0-9).
 const GAME_CHAPTERS := [
-	{"dir": "res://data/levels/cap0_prototipo", "name": "Protótipo", "win": "A mata está a salvo!"},
+	{"dir": "res://data/levels/cap0_prototipo", "name": "Treino", "win": "A mata está a salvo!"},
 	{"dir": "res://data/levels/cap1_mata", "name": "A Mata", "win": "A mata está a salvo!"},
 	{"dir": "res://data/levels/cap2_rio", "name": "O Rio", "win": "O rio está a salvo!"},
 	{"dir": "res://data/levels/cap3_interior", "name": "O Interior", "win": "O interior está a salvo!"},

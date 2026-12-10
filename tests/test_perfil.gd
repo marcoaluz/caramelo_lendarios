@@ -130,17 +130,17 @@ func test_ouro_gravado_so_se_maior_que_zero() -> void:
 
 # --- Caso 11: desbloqueio por capítulo -----------------------------------------
 
-func test_vencer_ultima_fase_da_mata_desbloqueia_dois() -> void:
+func test_vencer_ultima_fase_da_mata_desbloqueia_saci_batatao_e_boitata() -> void:
 	var P = prof()
 	if P == null:
 		return
 	var p = P.fresh("p01")
 	var ret: Dictionary = p.record_result(resultado("c1-20", ["caramelo"], {"stars": 1}), "c2-01", 1)
-	eq(ret.get("unlocked"), ["batatao", "boitata"], "anunciados na ordem da tabela")
-	for gid in ["batatao", "boitata"]:
+	eq(ret.get("unlocked"), ["saci", "batatao", "boitata"], "anunciados na ordem da tabela")
+	for gid in ["saci", "batatao", "boitata"]:
 		eq(p.guardians[gid]["unlocked"], true, gid + " desbloqueado")
 	eq(p.guardians["curupira"]["unlocked"], false, "Curupira é pago: continua bloqueado (§15)")
-	eq(p.guardians["saci"]["unlocked"], false, "Saci continua bloqueado (é do cap. 0)")
+	eq(p.guardians["iara"]["unlocked"], false, "Iara continua bloqueada (vem no Treino ou no cap. 2)")
 
 
 func test_vencer_fase_que_nao_e_a_ultima_nao_desbloqueia() -> void:
@@ -150,7 +150,7 @@ func test_vencer_fase_que_nao_e_a_ultima_nao_desbloqueia() -> void:
 	var p = P.fresh("p01")
 	var ret: Dictionary = p.record_result(resultado("c1-19", ["caramelo"]), "c1-20", -1)
 	eq(ret.get("unlocked"), [], "nada desbloqueado")
-	for gid in ["curupira", "batatao", "boitata"]:
+	for gid in ["saci", "curupira", "batatao", "boitata"]:
 		eq(p.guardians[gid]["unlocked"], false, gid + " bloqueado")
 
 
@@ -619,7 +619,12 @@ func test_desbloqueio_por_fragmentos_vem_antes_do_capitulo() -> void:
 	var p = P.fresh("p01")
 	p.guardians["cobra"]["fragments"] = 9
 	var ret: Dictionary = p.record_result(resultado("c1-20", ["cobra"], {"stars": 1}), "c2-01", 1)
-	eq(ret.get("unlocked"), ["cobra", "batatao", "boitata"], "fragmentos primeiro, depois capítulo")
+	eq(ret.get("unlocked"), ["cobra", "saci", "batatao", "boitata"], "fragmentos primeiro, depois capítulo")
+	var dono = P.fresh("p01")
+	dono.guardians["saci"]["unlocked"] = true
+	dono.guardians["cobra"]["fragments"] = 9
+	var ret2: Dictionary = dono.record_result(resultado("c1-20", ["cobra"], {"stars": 1}), "c2-01", 1)
+	eq(ret2.get("unlocked"), ["cobra", "batatao", "boitata"], "Saci já era seu: não é anunciado")
 
 
 func test_desbloqueio_por_fragmentos_e_capitulo_entra_so_nos_fragmentos() -> void:
@@ -630,7 +635,7 @@ func test_desbloqueio_por_fragmentos_e_capitulo_entra_so_nos_fragmentos() -> voi
 	p.guardians["boitata"]["fragments"] = 9
 	p.guardians["cobra"]["fragments"] = 9
 	var ret: Dictionary = p.record_result(resultado("c1-20", ["cobra", "boitata"], {"stars": 1}), "c2-01", 1)
-	eq(ret.get("unlocked"), ["boitata", "cobra", "batatao"],
+	eq(ret.get("unlocked"), ["boitata", "cobra", "saci", "batatao"],
 		"grupo dos fragmentos na ordem fixa; Boitatá não se repete no grupo do capítulo")
 
 

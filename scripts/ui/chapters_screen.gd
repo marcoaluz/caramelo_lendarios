@@ -1,5 +1,6 @@
 extends Control
-## Tela Capítulos (P19): um botão por capítulo do jogo; o sandbox só aparece no modo debug.
+## Tela Capítulos (P19): um botão por capítulo do jogo, com o Treino (book 0) depois deles
+## (PROGRESSAO §21.2); o sandbox só aparece no modo debug.
 
 const Kit = preload("res://scripts/ui/ui_kit.gd")
 const ChapterArt = preload("res://scripts/ui/chapter_art.gd")
@@ -9,7 +10,7 @@ const BOX_STATES := ["normal", "hover", "pressed", "hover_pressed", "disabled"]
 
 var app: Control
 var list_box: VBoxContainer
-var buttons: Array = []  # Button por capítulo, na ordem de app.chapter_count()
+var buttons: Array = []  # Button por capítulo, indexado por book (a ordem na tela é outra)
 
 
 func setup(main: Control) -> void:
@@ -49,19 +50,29 @@ func refresh() -> void:
 		var b := Kit.button("", func(): app.open_levels(book), 30)
 		b.custom_minimum_size = Vector2(0, 128)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var head := "Cap. %d · %s" % [book, info["name"]] if book < app.game_chapter_count() else String(info["name"])
+		var numbered: bool = book > 0 and book < app.game_chapter_count()
+		var head := "Cap. %d · %s" % [book, info["name"]] if numbered else String(info["name"])
 		if open:
 			b.text = "%s\n%d/%d fases · %d/%d ★" % [head, done, total, stars, total * 3]
 		else:
 			b.text = "%s\n%s" % [head, _locked_line(book)]
 			b.disabled = true
-		list_box.add_child(b)
 		buttons.append(b)
 		ratios.append(float(stars) / maxf(1.0, total * 3.0))
+	for book in _screen_order():
+		list_box.add_child(buttons[book])
 	_highlight_current()
 	if Kit.art_on():
 		for book in buttons.size():
 			_decorate(buttons[book], book, ratios[book])
+
+
+## PROGRESSAO §21.2: capítulos, depois o Treino, depois o sandbox.
+func _screen_order() -> Array:
+	var order: Array = range(buttons.size())
+	order.erase(0)
+	order.insert(app.game_chapter_count() - 1, 0)
+	return order
 
 
 ## Com arte o cartão cresce até encher a tela: vinheta à esquerda, texto no resto e a barra
@@ -94,9 +105,9 @@ func _decorate(b: Button, book: int, ratio: float) -> void:
 	b.add_child(bar)
 
 
-## O capítulo do jogo mais adiante já aberto é o botão principal.
+## O capítulo do jogo mais adiante já aberto é o botão principal; o Treino nunca é.
 func _highlight_current() -> void:
-	for book in range(mini(buttons.size(), app.game_chapter_count()) - 1, -1, -1):
+	for book in range(mini(buttons.size(), app.game_chapter_count()) - 1, 0, -1):
 		var b: Button = buttons[book]
 		if not b.disabled:
 			b.theme_type_variation = Kit.PRIMARY

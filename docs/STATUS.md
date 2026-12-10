@@ -116,7 +116,10 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
   - Pendências opcionais do revisor (não bloqueiam): (a) caso 1 do teste devia limpar `a._cache` entre as duas rodadas; (b) falta teste de `--equipes`; (c) `tools/audit_levels.gd:128-134` pode deixar o 1º arquivo gravado se o 2º falhar, contra a §1.
   - Modelos usados: qa-runner Haiku, designer-regras Opus, test-writer Sonnet, dev-gdscript Sonnet, revisor Opus (APROVADO), doc-keeper Haiku; todos padrão.
   - R1 continua `[ ]` (parada do Marco).
-- [ ] P32b — Protótipo vira "Treino" opcional; jogador novo começa em c1-01 (D4) · depende: P32
+- [x] P32b — Protótipo vira "Treino" opcional; jogador novo começa em c1-01 (D4) · depende: P32 — concluído 2026-12-10
+  - Feito: jogador novo começa em c1-01; Protótipo vira "Treino" opcional no fim da tela Capítulos, mesmas recompensas; Saci também vem com c1-20 e Iara com c2-20; perfis antigos não perdem nada; modo do P39 passa a se chamar "Monte a equipe".
+  - Gate: `GATE: OK` com 940 testes; playtest all 92 fases (launch_chapters desligado) e 50 (ligado), 0 falhas; revisor `APROVADO`.
+  - Pendência do Marco: o plano de monetização promete "uso livre no Treino" a quem compra Curupira/Cuca, e o Treino não oferece isso; decidir antes de qualquer ficha de loja.
 - [ ] R1 — Rodada 1 do teste humano, 4 pessoas (parada do Marco, fora da fila) · depende: P32, P32b
 - [ ] P34 — Lote A do Cap. 2: c2-05, c2-10, c2-03, c2-09, c2-18, c2-20 com o Caramelo (D1, D5) · depende: P32
 - [ ] P33 — Caramelo na mão: especificação, só design (D1, D2, D11; MUDANÇA DE REGRA proposta) · depende: P32
@@ -128,9 +131,9 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
 - [ ] A1 — Sessão de escuta + sons, música e um ambiente por capítulo gerados na ElevenLabs e aprovados (parada do Marco, fora da fila) · depende: —
 - [ ] P38 — Etapa 4b: áudio (sons próprios, música, ambiente por capítulo, volumes separados) · depende: P37, A1
 - [ ] R2 — Rodada 2 do teste humano, 4 pessoas: portão para ampliar escopo (parada do Marco, fora da fila) · depende: P35, P36, P37 (vídeos aprovados), P38
-- [ ] P39 — Treino de equipe: especificação e protótipo de papel (Etapa 5, só design) · depende: R2
+- [ ] P39 — Monte a equipe: especificação e protótipo de papel (Etapa 5, só design) · depende: R2
 - [ ] OK-P39 — Marco aprova a especificação do banco e o resultado do papel (parada do Marco, fora da fila) · depende: P39
-- [ ] P39b — Treino de equipe: 6 fases-piloto fora da campanha, validador por equipe · depende: P39, OK-P39
+- [ ] P39b — Monte a equipe: 6 fases-piloto fora da campanha, validador por equipe · depende: P39, OK-P39
 - [ ] P40 — Chefes (Etapa 6) — bloqueado até aprovação do Marco após a rodada 2 · depende: R2, OK-E6
 - [ ] P41 — Expansão (Etapa 7) — bloqueado até aprovação do Marco após a rodada 2 · depende: R2, OK-E7
 - [ ] Cuca (opção A): especificação RULES → testes → código; depende P34 · decidida pelo Marco em 2026-12-09 (`docs/PROPOSTA_CUCA.md`)

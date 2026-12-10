@@ -37,8 +37,8 @@ const PRICE_LABELS := {"curupira": "R$ 4,90"}
 ## PROGRESSAO §5.2: índice em LevelLoader.GAME_CHAPTERS -> desbloqueios.
 const CHAPTER_UNLOCKS := [
 	["saci", "iara"],
-	["batatao", "boitata"],
-	["cobra", "boto", "galafuz"],
+	["saci", "batatao", "boitata"],  # PROGRESSAO §21.5: o Treino é opcional
+	["iara", "cobra", "boto", "galafuz"],
 	["mula", "lobisomem", "mae_de_ouro"],
 ]
 

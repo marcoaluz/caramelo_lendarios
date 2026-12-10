@@ -29,7 +29,7 @@ func _init() -> void:
 			ok = false
 	if not _check_free_player():
 		ok = false
-	var key_error := _min_stars_error()
+	var key_error := min_stars_error()
 	if key_error != "":
 		print("%s: %s" % [LevelLoader.MIN_STARS_PATH.trim_prefix("res://"), key_error])
 		ok = false
@@ -39,10 +39,10 @@ func _init() -> void:
 
 
 ## PROGRESSAO §17.1: "" se data/capitulos.json está certo; o jogo é leniente, o validador não.
-func _min_stars_error() -> String:
-	if not FileAccess.file_exists(LevelLoader.MIN_STARS_PATH):
+static func min_stars_error(path := LevelLoader.MIN_STARS_PATH) -> String:
+	if not FileAccess.file_exists(path):
 		return "arquivo não existe"
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LevelLoader.MIN_STARS_PATH))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not parsed is Dictionary:
 		return "JSON inválido (esperava um objeto)"
 	var data: Dictionary = _ints(parsed)
@@ -60,6 +60,8 @@ func _min_stars_error() -> String:
 		if not tops.has(key):
 			return "chave desconhecida '%s'" % key
 		var v: Variant = mins[key]
+		if key == "cap1_mata" and v is int and int(v) != 0:  # PROGRESSAO §21.3
+			return "cap1_mata não tem efeito (A Mata abre sempre); use 0"
 		if not v is int or int(v) < 0 or int(v) > int(tops[key]):
 			return "'%s' precisa ser inteiro de 0 a %d (veio %s)" % [key, tops[key], str(v)]
 	return ""
@@ -212,7 +214,7 @@ func _write_meta(lv: Dictionary, r1: Dictionary, recommended: int, boost: int) -
 
 
 ## JSON lê todo número como float; devolve inteiros onde o valor é inteiro.
-func _ints(v: Variant) -> Variant:
+static func _ints(v: Variant) -> Variant:
 	if v is Dictionary:
 		var d: Dictionary = {}
 		for k in v:

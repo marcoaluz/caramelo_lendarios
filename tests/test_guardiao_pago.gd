@@ -82,10 +82,10 @@ func test_curupira_e_o_unico_guardiao_pago_e_tem_preco_de_exibicao() -> void:
 
 # ---------------------------------------------------------------- desbloqueio
 
-func test_vencer_c1_20_desbloqueia_so_batatao_e_boitata() -> void:
+func test_vencer_c1_20_desbloqueia_so_os_gratuitos_saci_batatao_e_boitata() -> void:
 	var p = novo()
 	var ret: Dictionary = p.record_result(resultado("c1-20", ["caramelo"]), "c2-01", 1)
-	eq(ret.get("unlocked"), ["batatao", "boitata"], "só os dois gratuitos do capítulo")
+	eq(ret.get("unlocked"), ["saci", "batatao", "boitata"], "só os três gratuitos do capítulo")
 	eq(p.guardians["curupira"]["unlocked"], false, "Curupira continua emprestado")
 
 
@@ -266,7 +266,7 @@ func test_jogador_sem_gastar_nunca_fica_com_o_curupira() -> void:
 		})
 	var linhas: Array = E.simulate_free_player(ents)
 	var depois: Array = linhas[5]["unlocked"]
-	ok(depois.has("batatao") and depois.has("boitata"), "o capítulo foi fechado")
+	ok(depois.has("saci") and depois.has("batatao") and depois.has("boitata"), "o capítulo foi fechado")
 	for l in linhas:
 		ok(not (l["unlocked"] as Array).has("curupira"), "sem compra em " + str(l["id"]))
 		eq(l["power"], {"curupira": 1}, "emprestado em Poder 1 em " + str(l["id"]))
@@ -529,7 +529,7 @@ func test_tela_guardioes_no_modo_teste_sem_debug_mostra_emprestado() -> void:
 	_close(app)
 
 
-func test_resultado_de_c1_20_anuncia_so_batatao_e_boitata() -> void:
+func test_resultado_de_c1_20_anuncia_so_saci_batatao_e_boitata() -> void:
 	var app := _app(false)
 	var ids := _ids_do_jogo()
 	app.profile.liberadas.append("c1-20")
@@ -544,6 +544,6 @@ func test_resultado_de_c1_20_anuncia_so_batatao_e_boitata() -> void:
 	for l in game.overlay_text.text.split("\n"):
 		if l.ends_with("desbloqueado!") or l.ends_with("desbloqueada!"):
 			linhas.append(l)
-	eq(linhas, ["Batatão desbloqueado!", "Boitatá desbloqueado!"], "duas linhas de desbloqueio")
+	eq(linhas, ["Saci desbloqueado!", "Batatão desbloqueado!", "Boitatá desbloqueado!"], "três linhas de desbloqueio")
 	eq(app.profile.guardians["curupira"]["unlocked"], false, "Curupira segue emprestado")
 	_close(app)

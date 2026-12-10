@@ -86,7 +86,7 @@ func test_jogar_cinco_fases_fechar_abrir_mantem_estrelas_e_moedas() -> void:
 	var app := _open()
 	eq(app.profile.mode, "progressao", "perfil novo no modo Progressão")
 	eq(app.profile.coins, 0, "perfil novo sem moedas")
-	eq(app.profile.liberadas, ["p01"], "só a p01 liberada")
+	eq(app.profile.liberadas, ["p01", "c1-01"], "só a p01 e a c1-01 liberadas (PROGRESSAO §21.3)")
 	var lose := _losing(app.levels[_index(app, "p03")])
 	for id in IDS:
 		if id == "p03":

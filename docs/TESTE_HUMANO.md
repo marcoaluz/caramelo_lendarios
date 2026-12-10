@@ -25,9 +25,12 @@ problema visto em **2 ou mais pessoas é real**; em 1, é hipótese.
 Uma vez por rodada:
 1. Mesmo build para as 4 pessoas; anotar o commit e a data. Celular Android (preferido) ou PC em
    janela 720x1280.
-2. Ensaio sozinho num perfil zerado: o jogo abre, a 1ª fase oferecida é c1-01, Exportar dados do
-   teste funciona. Depois, zerar de novo.
-3. Só na R2: preparar o **perfil pronto em c2-01**: num perfil zerado (sem `debug`), vencer
+2. Ensaio sozinho num perfil zerado: o jogo abre; em `Jogar`, o primeiro botão (o destacado) é
+   `Cap. 1 · A Mata` e a 1ª fase oferecida é c1-01; o `Treino` aparece aberto no fim da lista
+   (PROGRESSAO §21); Exportar dados do teste funciona. Se o 1º botão não for o Cap. 1, o build é
+   anterior ao P32b: não comece. Depois, zerar de novo.
+3. Só na R2: preparar o **perfil pronto em c2-01**: num perfil zerado (sem `debug`), **sem jogar
+   o Treino**, vencer
    c1-01 a c1-20 com 3★ até o Cap. 2 abrir e a próxima fase ser c2-01; guardar uma cópia de
    `perfil.cfg` (e de `progresso.cfg`, se existir) numa pasta `perfil_c2/`. Não guardar
    `ajustes.cfg` nem `telemetria.cfg`.
@@ -51,7 +54,9 @@ Antes de cada pessoa (**perfil zerado**):
 2. Abra o jogo, entregue na tela inicial e diga **só**: **"É um jogo. Joga aí."** Comece o
    cronômetro.
 3. Não explique regras, não mostre a Ajuda, não aponte nada. Qualquer pergunta da pessoa:
-   "Joga aí como você achar melhor." (isso não é intervenção).
+   "Joga aí como você achar melhor." (isso não é intervenção). Se ela abrir o `Treino`, deixe
+   (não é intervenção) e anote `Treino mm:ss` abaixo da linha da pessoa na tabela (fora da contagem
+   de intervenções); as metas contam igual.
 4. **Intervenção**, só quando (a) a pessoa fica **3 min sem tocar** na tela ou (b) diz que vai parar
    porque não entende. Diga só: **"Toque num guardião e veja o que ele faria."** Anote minuto,
    fase e motivo (a ou b). Pode repetir; cada vez conta uma.

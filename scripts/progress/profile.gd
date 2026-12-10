@@ -142,6 +142,16 @@ func open_chapters(chapters: Array, min_stars: Array) -> Array:
 	return opened
 
 
+## PROGRESSAO §21.3: acrescenta ao fim de `liberadas` o que falta; devolve os acrescentados.
+func ensure_open(ids: Array) -> Array:
+	var added: Array = []
+	for id in ids:
+		if not liberadas.has(id):
+			liberadas.append(id)
+			added.append(id)
+	return added
+
+
 # --- Dicas (PROGRESSAO §13) -----------------------------------------------------
 
 ## §13.5: false sem saldo (nada muda).

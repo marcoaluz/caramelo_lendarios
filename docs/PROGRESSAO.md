@@ -12,7 +12,8 @@ O Modo Infinito (P26) está em `docs/INFINITO.md`; aqui ficam os campos dele no 
 tela (§16). Estrelas como chave de capítulo (P28): §17. Versão de lançamento (P28): §18.
 Energia (MD6, 2026-12-09): §19, a implementar no P42. Nível do herói, ★ da carta e habilidade
 (pedido do Marco, 2026-12-09, sobre a PROPOSTA_EVOLUCAO_COLECAO aprovada): §20, a implementar
-do P43 ao P45; **até lá valem os §2, §3, §6 e §8 como estão**.
+do P43 ao P45; **até lá valem os §2, §3, §6 e §8 como estão**. Treino (o antigo Protótipo fora
+do caminho principal, D4, P32b): §21.
 
 Tudo aqui é **determinístico**: nenhuma função usa `randi`, `Time` ou estado global. Mesmo
 perfil + mesmo resultado = mesmo perfil novo.
@@ -99,15 +100,16 @@ fase é jogável com a mão inteira, desbloqueada ou não.
 
    | `chapter` | Capítulo | Desbloqueia |
    | --- | --- | --- |
-   | 0 | Protótipo | `saci`, `iara` |
-   | 1 | A Mata | `batatao`, `boitata` (o `curupira` saiu: é pago, §15) |
-   | 2 | O Rio | `cobra`, `boto`, `galafuz` |
+   | 0 | Treino (Protótipo, §21) | `saci`, `iara` |
+   | 1 | A Mata | `saci`, `batatao`, `boitata` (o `curupira` saiu: é pago, §15) |
+   | 2 | O Rio | `iara`, `cobra`, `boto`, `galafuz` |
    | 3 | O Interior | `mula`, `lobisomem`, `mae_de_ouro` |
    | outro | — | `[]` |
 
    Vale ao **vencer (≥ 1★) a última fase** daquele capítulo no modo Progressão (como as fases
-   liberam em sequência, isso implica ter vencido todas). Caramelo + as 4 linhas +
-   `PAID_GUARDIANS` = os 12.
+   liberam em sequência, isso implica ter vencido todas). Caramelo + as linhas 1–3 (sem
+   repetir) + `PAID_GUARDIANS` = os 12: o caminho principal sozinho dá todos os grátis. O Treino
+   (linha 0) só **adianta** Saci e Iara (P32b, §21.5); quem já é dono não é anunciado de novo.
 3. **Por fragmentos**: guardião bloqueado **e não pago** com `fragmentos ≥ 10` é desbloqueado
    na hora. Fragmentos **não são gastos** (ficam para as estrelas de guardião no futuro) e
    continuam acumulando depois do desbloqueio. Guardião pago acumula fragmentos, mas eles
@@ -116,7 +118,8 @@ fase é jogável com a mão inteira, desbloqueada ou não.
    desbloqueados por fragmentos, **depois** os desbloqueados pelo capítulo. Dentro de cada
    grupo, a ordem é a da "ordem fixa" abaixo. Um guardião aparece uma vez só: se ele cumpre
    os dois na mesma vitória, entra no grupo dos fragmentos. Ex.: vencer c1-20 com a Cobra
-   chegando a 10 fragmentos → `["cobra", "batatao", "boitata"]`.
+   chegando a 10 fragmentos → `["cobra", "batatao", "boitata"]` se o Saci já era seu;
+   `["cobra", "saci", "batatao", "boitata"]` se não era.
    **Ordem fixa dos guardiões** (`Economy.GUARDIAN_ORDER`, usada aqui, na tela "Guardiões" e
    no arquivo): `caramelo, saci, iara, curupira, batatao, boitata, cobra, boto, galafuz, mula,
    lobisomem, mae_de_ouro` (Caramelo e depois as linhas da tabela acima, em ordem).
@@ -179,7 +182,7 @@ desligar volta tudo a Poder 1 e as 3★ continuam possíveis.
 | `mode` | `"progressao"` \| `"teste"` | `"progressao"` |
 | `test_power` | int 1–3 | 1 |
 | `evolution` | bool | false |
-| `liberadas` | Array[String] (ids, em ordem de liberação) | `[primeira fase do jogo]` |
+| `liberadas` | Array[String] (ids, em ordem de liberação) | `[primeira fase do jogo]` (`p01`); a interface acrescenta `c1-01` ao carregar (§21.3) |
 | `stars` | Dictionary id → 1–3 (só fases vencidas) | `{}` |
 | `gold` | Dictionary id → int ≥ 1 (recorde de `gold`) | `{}` |
 | `guardians` | Dictionary gid → `{unlocked: bool, level: 1–30, fragments: ≥ 0, stars: 1–5}` | os 12, só o Caramelo desbloqueado, todos Nv1, 0 fragmentos, 1★ |
@@ -387,6 +390,9 @@ O jogador sem gastar **nunca compra** (§15.7): o Curupira fica emprestado em Po
 fases e não aparece em `unlocked`; a tabela acima e o `min_power` de cada fase não mudam.
 O Modo Infinito (P26) **não entra** na simulação: ela só joga as fases de `load_game()` e não
 ganha as moedas do Infinito (INFINITO §7). A tabela acima não muda.
+O Treino (P32b, §21.9) **continua na simulação**, na mesma posição (fases 1–10): ela modela quem
+joga o Treino primeiro. Quem pula o Treino tem 300 moedas a menos e o Caramelo chega ao Poder 2
+em c2-19, não em c2-09; só informativo (§11 item 7: a checagem 10.6 não reprova por isso).
 
 ## 11. Validador (`tools/validate_levels.gd`)
 
@@ -481,12 +487,12 @@ perfil**. Todas as funções abaixo são puras e determinísticas; a data entra 
 
 | Fonte | Quanto | Regra exata |
 | --- | --- | --- |
-| Última fase de capítulo | +1 por capítulo (4 no jogo atual: Protótipo, Mata, Rio, Interior) | `record_result` passo 5 (§7): vitória (≥ 1★) no modo Progressão, `chapter_done ≥ 0` e `best_stars == 0` antes (primeira vitória). Rejogar não dá de novo. Teste e Desafio do Dia nunca dão. |
+| Última fase de capítulo | +1 por capítulo (4 no jogo atual: Treino, Mata, Rio, Interior; o Treino é opcional, §21.4) | `record_result` passo 5 (§7): vitória (≥ 1★) no modo Progressão, `chapter_done ≥ 0` e `best_stars == 0` antes (primeira vitória). Rejogar não dá de novo. Teste e Desafio do Dia nunca dão. |
 | Anúncio (falso, §13.4) | +1 por anúncio terminado | até 3 por data (`ADS_PER_DAY`) |
 | Comprar com moedas (§13.3) | +1 por compra | 60 moedas cada |
 
 Sem dica retroativa por capítulos vencidos antes do P25. No jogo atual, quem nunca vê anúncio
-nem compra recebe **3 + 4 = 7** dicas grátis na campanha inteira.
+nem compra recebe **3 + 4 = 7** dicas grátis na campanha inteira com o Treino, **6** sem ele.
 
 ### 13.3 Comprar com moedas (`Profile.buy_hint() -> String`)
 
@@ -608,8 +614,8 @@ o guardião **seu** (evoluir e coleção). Nenhuma fase exige pagamento. A compr
 - **Só por compra** (§15.4). Não desbloqueia por capítulo (saiu da tabela §5.2) nem por
   fragmentos (§5.3), mesmo com `fragmentos ≥ 10`.
 - Dono = `unlocked == true`, o mesmo campo dos outros guardiões. Não há campo novo.
-- Vencer c1-20 anuncia só `Batatão desbloqueado!` e `Boitatá desbloqueado!`. Nenhuma linha
-  sobre o Curupira no resultado.
+- Vencer c1-20 anuncia só `Saci desbloqueado!` (se o Saci ainda não era seu, §21.5),
+  `Batatão desbloqueado!` e `Boitatá desbloqueado!`. Nenhuma linha sobre o Curupira no resultado.
 
 ### 15.3 Emprestado (não comprado)
 
@@ -765,8 +771,10 @@ decidir depois do teste com pessoas (só muda o arquivo de dados, sem código).
 ```
 
 - Chave = pasta do capítulo que **abre** (último trecho de `GAME_CHAPTERS[b].dir`); valor =
-  estrelas mínimas **somadas no capítulo anterior** (`b − 1`). O primeiro capítulo
-  (`cap0_prototipo`) está sempre aberto: chave dele, se houver, é ignorada.
+  estrelas mínimas **somadas no capítulo anterior** (`b − 1`). Os dois primeiros (`cap0_prototipo`,
+  o Treino, e `cap1_mata`) estão sempre abertos (§21.3): a chave `cap0_prototipo`, se houver, é
+  ignorada; a `cap1_mata` continua lida por `load_min_stars`, mas **não tem efeito** e o
+  validador só a aceita com valor 0.
 - `LevelLoader.load_min_stars(chapters: Array, path := "res://data/capitulos.json") -> Array`:
   um int por capítulo de `chapters` (a lista de `LevelLoader.game_chapters()`, §18), índice =
   `book`; índice 0 sempre 0. Leniente (o jogo nunca trava por este arquivo): arquivo ausente,
@@ -775,12 +783,14 @@ decidir depois do teste com pessoas (só muda o arquivo de dados, sem código).
   capítulo que não está em `chapters` (ex.: `cap3_interior` no lançamento) é ignorada.
 - **Validador** (`godot.sh validate`): confere o arquivo — existe, `format` 1, chaves só de
   pastas de `GAME_CHAPTERS` com `b ≥ 1`, valores inteiros de 0 a `3 × nº de fases do capítulo
-  b − 1`. Erro = linha `data/capitulos.json: <motivo>` e `RESULTADO: HA PROBLEMAS`.
+  b − 1`; `cap1_mata` só com 0 (P32b; motivo `cap1_mata não tem efeito (A Mata abre sempre); use
+  0`). Erro = linha `data/capitulos.json: <motivo>` e `RESULTADO: HA PROBLEMAS`.
 
 ### 17.2 Regra
 
-Capítulo `b ≥ 1` **aberto** = a primeira fase dele está em `liberadas`. Ele abre quando valem
-as duas condições:
+Capítulo `b ≥ 1` **aberto** = a primeira fase dele está em `liberadas`. A Mata (`b = 1`) está
+sempre aberta desde o P32b (§21.3); para ela as condições abaixo nunca chegam a ser usadas
+(`c1-01` já está em `liberadas`). Os outros capítulos abrem quando valem as duas condições:
 
 1. a **última fase** do capítulo `b − 1` foi vencida (`stars` tem o id, ≥ 1★, como §5.2);
 2. `X ≥ Y`, com `X` = soma das estrelas (`stars[id]`, 1–3) das fases do capítulo `b − 1` e
@@ -819,9 +829,12 @@ continuam liberando em sequência (§7 item 3).
   2. logo depois de todo `record_result`, chama `open_chapters`;
   3. também ao carregar o perfil (depois de `load_from`, antes da primeira tela; no
      `read_only` fica só em memória).
+  4. (P32b) antes de `open_chapters`, nos dois momentos acima, `ensure_open` abre a A Mata
+     (§21.3).
 
-  Com todos os mínimos 0, `liberadas` fica **idêntica à de hoje**, na mesma ordem: a primeira
-  fase do capítulo seguinte entra logo depois da vitória na última, como antes.
+  Com todos os mínimos 0, `liberadas` fica **idêntica à de antes do P28**, na mesma ordem: a
+  primeira fase do capítulo seguinte entra logo depois da vitória na última, como antes (desde o
+  P32b, com `c1-01` já na segunda posição, §21.3).
 
 ### 17.4 Interface (sem arte)
 
@@ -838,8 +851,8 @@ continuam liberando em sequência (§7 item 3).
 
 ## 18. Versão de lançamento — `launch_chapters` (P28)
 
-Build com **2 capítulos e 9 guardiões** (Protótipo, A Mata, O Rio). O Interior vira
-atualização. Desligado = tudo igual a hoje.
+Build com **2 capítulos e 9 guardiões** (A Mata, O Rio), **mais o Treino** (§21.7). O Interior
+vira atualização. Desligado = tudo igual a hoje.
 
 ### 18.1 Onde liga (um lugar só)
 
@@ -857,7 +870,7 @@ atualização. Desligado = tudo igual a hoje.
 | Capítulo **O Interior** | `LevelLoader.game_chapters() -> Array` = `GAME_CHAPTERS` sem o índice 3. `load_game()`, tela Capítulos, lista de fases, ◀ ▶, `chapter_last_ids()`, `load_min_stars` e o playtest `all` usam `game_chapters()`. Os índices 0–2 (`book`) não mudam. |
 | **ET** e sandbox | o sandbox continua só no Debug (como hoje); o playtest `all` no lançamento é só caps. 0–2 (50 fases), sem sandbox. |
 | **Mula, Lobisomem, Mãe-de-Ouro** | `Economy.LAUNCH_HIDDEN = ["mula", "lobisomem", "mae_de_ouro"]`; `Economy.visible_guardians() -> Array` = `GUARDIAN_ORDER` sem eles no lançamento (9, na ordem fixa), igual a `GUARDIAN_ORDER` fora dele. A tela Guardiões mostra só `visible_guardians()`. |
-| Desbloqueios e mensagens | `unlocks_after(3)` nunca é chamado (não há cap. 3). No lançamento, `apply_unlocks` **não desbloqueia** os 3 escondidos (nem por fragmentos) e a tela de resultado só anuncia guardiões de `visible_guardians()`. Vencer c2-20 anuncia só o que o §5 já dá (`Cobra Grande`, `Boto`, `Galafuz`) e nenhum texto sobre outro capítulo. |
+| Desbloqueios e mensagens | `unlocks_after(3)` nunca é chamado (não há cap. 3). No lançamento, `apply_unlocks` **não desbloqueia** os 3 escondidos (nem por fragmentos) e a tela de resultado só anuncia guardiões de `visible_guardians()`. Vencer c2-20 anuncia só o que o §5 já dá (`Iara`, se ainda não era sua, `Cobra Grande`, `Boto`, `Galafuz`) e nenhum texto sobre outro capítulo. |
 
 ### 18.3 O que muda (ligado)
 
@@ -895,8 +908,8 @@ energia em `scripts/rules*.gd`, `level_loader.gd`, solucionador, gerador ou vali
 | Onde | Custo |
 | --- | --- |
 | Campanha (`Jogar`), em qualquer modo (Progressão ou Teste) | **0, nunca** |
-| Treino (Protótipo, P32b) | **0, nunca** |
-| Treino de equipe (P39) e Provas (§20.5) | 0 |
+| Treino (Protótipo, P32b, §21) | **0, nunca** |
+| Monte a equipe (P39; antes "Treino de equipe", §21.10) e Provas (§20.5) | 0 |
 | Sandbox e Debug | 0 |
 | Desafio do Dia | **0, nunca** (`ENERGY_COST_DAILY`; confirmado pelo Marco em 2026-12-09) |
 | **Modo Infinito** | **1 por entrada** (`ENERGY_COST_INFINITE`), não por fase (§19.7) |
@@ -1105,7 +1118,7 @@ jogando** e a **habilidade que sobe**, sem mudar a resolução. **Até o P43b en
 Princípios (não mudam):
 1. Nível, ★ da carta e habilidade vêm **só de jogar**. Dinheiro, gemas, moedas, anúncio,
    passe, sorteio e compra de guardião **nunca** dão fragmento, nível, ★ de carta ou habilidade.
-2. Nada disso muda campanha, Treino, Treino de equipe, Infinito ou Desafio: lá todo guardião
+2. Nada disso muda campanha, Treino, Monte a equipe, Infinito ou Desafio: lá todo guardião
    posicionado resolve em **Poder 1**, exceto a "Ajuda: Poder 2" do M1 (igual para todos,
    depois de 2 derrotas, vale no máximo ★). Goldens, as 70 fases, solucionador e validador
    ficam intocados.
@@ -1184,7 +1197,7 @@ carregar e depois de cada ganho).
 - **Quando** (Marco, 2026-12-09): piloto com **3 Provas do Caramelo logo depois da tela Coleção**
   (P45), sem esperar o banco. As Provas dos outros guardiões esperam o relatório do piloto e o
   banco (M5).
-- **Nunca vale** na campanha, no Treino, no Treino de equipe, no Infinito nem no Desafio.
+- **Nunca vale** na campanha, no Treino, no Monte a equipe, no Infinito nem no Desafio.
 - Curupira, ET e Cuca: o Poder não muda nada na regra deles. A carta diz com franqueza `A
   habilidade do Curupira é a mesma em todo nível.`; as Provas deles são só quebra-cabeças
   difíceis.
@@ -1238,3 +1251,187 @@ carregar e depois de cada ganho).
     escreve `fragments`/`feitos`; anúncio, compra e passe não mudam `hero_level` de ninguém.
 12. **Determinismo**: o mesmo perfil + o mesmo resultado dá o mesmo perfil e os mesmos
     `level_ups`; `economy.gd` sem `Time` e sem `randi`.
+
+## 21. Treino (P32b, D4)
+
+O Protótipo vira o **Treino**: opcional, fora do caminho principal. Quem abre o jogo começa em
+c1-01. As 10 fases (`p01`–`p10`) não mudam (nem arquivo, nem id, nem hash, nem golden). Nenhuma
+regra de resolução muda. **MUDANÇA DE REGRA (progressão/interface)** registrada em DECISOES
+(2026-12-10).
+
+### 21.1 O que é, por dentro
+
+- Continua sendo o `book` 0 (`cap0_prototipo`), na mesma posição de `GAME_CHAPTERS`,
+  `load_game()`, `game_chapters()`, `chapter_last_ids()`, migração v0 e playtest. **Nenhum índice
+  muda.** Só o nome visível: `GAME_CHAPTERS[0]["name"] = "Treino"` (o `win`, `A mata está a
+  salvo!`, fica).
+- As fases do Treino liberam em sequência como hoje (`p02` ao vencer `p01` etc.).
+- "Protótipo" sai de todo texto de interface; continua só em nome de pasta, documento e teste.
+
+### 21.2 Onde fica (tela Capítulos)
+
+- **Ordem na tela**: `Cap. 1`, `Cap. 2`, (`Cap. 3`), **`Treino`**, (`Sandbox`, só no Debug).
+  `chapters.buttons` continua **indexado por `book`** (`buttons[0]` é o Treino); só a posição na
+  lista muda.
+- Botão: 1ª linha `Treino` (sem "Cap. 0"); 2ª linha igual à dos capítulos,
+  `D/10 fases · S/30 ★`. Mesma vinheta de arte do `book` 0 de hoje (sem arte nova).
+- **Sempre aberto**, em perfil novo e antigo, em qualquer modo (`p01` já está sempre em
+  `liberadas`, §9.2).
+- **Nunca é o botão destacado**: o destacado (`Kit.PRIMARY`) é o capítulo de `book ≥ 1` mais
+  adiante já aberto. Perfil novo → `Cap. 1 · A Mata`.
+- Lista de fases: título `Treino`; tela de jogo: `Treino · Fase N` / nome da fase. `Voltar` da
+  fase → lista do Treino → Capítulos (como hoje).
+- `Próxima fase` depois de vencer `p10` abre `c1-01` (já aberta), como hoje.
+
+### 21.3 A Mata aberta desde o começo
+
+- `Profile.ensure_open(ids: Array) -> Array` (pura): acrescenta ao **fim** de `liberadas` cada id
+  de `ids` que ainda não está lá, na ordem de `ids`; devolve os acrescentados. Não mexe em mais
+  nada (`to_dict()` só difere em `liberadas`).
+- `main.open_due_chapters()`: primeiro `added = profile.ensure_open([primeira fase do book 1])`,
+  depois `open_chapters` como hoje. Devolve `[1] + abertos` se `added` não é vazio, senão só os
+  abertos. Ela já roda ao carregar o perfil e depois de cada `record_result` (§17.3); ao carregar,
+  devolver algo → salva (no `read_only`, só em memória).
+- `Profile.fresh` e `Profile.load_from` **não mudam** (continuam pondo só `level_ids[0]`).
+- Perfil novo, depois de abrir o jogo: `liberadas = ["p01", "c1-01"]`, salvo.
+- Chave de estrelas (§17): `cap2_rio` e `cap3_interior` sem mudança de efeito; `cap1_mata` sem
+  efeito (§17.1). `_chapter_lines` nunca anuncia `Capítulo aberto: A Mata!` (o `1` só volta de
+  `open_due_chapters` ao carregar, quando não há tela de resultado).
+
+### 21.4 O que o Treino dá
+
+Tudo como o Protótipo dava, no modo Progressão: estrelas, moedas (§4), fragmentos (§4), ouro (as
+fases não têm), **+1 dica** na primeira vitória em `p10` (§13.2) e Saci + Iara ao vencer `p10`
+(§21.5). Teste, Debug e o resto do §12 iguais. Energia: 0, nunca (§19.1). Rejogar não paga de
+novo (§4). As estrelas do Treino **não abrem nada** (nenhuma chave lê o Treino).
+
+### 21.5 Saci e Iara
+
+| | Saci | Iara |
+| --- | --- | --- |
+| Quem ensina no caminho principal | `c1-04` (tutorial) | `c2-01` (tutorial) |
+| Quem ensina no Treino | `p04` | `p06` |
+| Fica do jogador ao (o que vier primeiro) | vencer `p10` · vencer `c1-20` · 10 fragmentos | vencer `p10` · vencer `c2-20` · 10 fragmentos |
+
+Tabela do §5.2: linha 1 ganha `saci`, linha 2 ganha `iara`; linha 0 igual. "Cada guardião é seu
+ao fim do capítulo que o ensina"; o Treino só adianta. `apply_unlocks` já pula quem é dono: nada
+é anunciado duas vezes. Sem Treino, o resultado de `c1-20` num perfil sem o Saci mostra
+`Saci desbloqueado!`, `Batatão desbloqueado!`, `Boitatá desbloqueado!`, nesta ordem.
+
+### 21.6 Perfis antigos
+
+- **Sem mudança de formato**: `FORMAT_VERSION` igual; nenhuma `_migrate_vN`.
+- Ao carregar, `ensure_open` acrescenta `c1-01` se faltar: **silencioso** (sem mensagem). Nada é
+  removido nem zerado: estrelas, ouro, moedas, fragmentos, níveis, desbloqueios, dicas, desafio,
+  Infinito, energia e `liberadas` ficam.
+  - Venceu o Protótipo: `c1-01` já estava; o perfil não muda.
+  - No meio do Protótipo (ex.: `liberadas = [p01..p05]`): fica tudo e ganha `c1-01` no fim.
+  - Legado v0 (`progresso.cfg`): cadeia de hoje (§9.3), depois `ensure_open`.
+- Saci e Iara já desbloqueados continuam; quem não tinha ganha pelo §21.5 quando acontecer.
+
+### 21.7 Versão de lançamento
+
+O Treino **entra** (`book` 0 de `game_chapters()`, como hoje): 50 fases, sem mudança no §18.
+Tela Capítulos no lançamento: `Cap. 1`, `Cap. 2`, `Treino`.
+
+### 21.8 Desafio do Dia, Infinito, Teste, Debug, telemetria
+
+Sem mudança. O Desafio não lê o perfil; o Infinito abre com `c1-20` vencida (INFINITO §6); Teste e
+Debug navegam tudo; a telemetria registra `p01`–`p10` pelo id, como hoje.
+
+### 21.9 Jogador sem gastar e validador
+
+Simulação do §10 igual (Treino incluído, nota no §10); saída do `validate` igual com os dados de
+hoje. Única regra nova do validador: `cap1_mata` só com 0 (§17.1).
+
+### 21.10 Nomes (fixos)
+
+| Nome na interface | É | Nunca chamar de |
+| --- | --- | --- |
+| `Treino` | as 10 fases do antigo Protótipo (P32b) | Protótipo, Tutorial |
+| `Monte a equipe` | o modo com banco de guardiões do P39/P39b (`piloto_banco`) | Treino de equipe, Treino |
+
+"Treino" sozinho só nomeia o P32b. O P39 já nasce com `Monte a equipe` (título, botão e textos).
+`docs/PROMPTS.md`, `PLANO_EVOLUCAO.md` e `STATUS.md` ainda dizem "Treino de equipe" como nome de
+trabalho; o `doc-keeper` troca quando o P39 entrar.
+
+**Pendente do Marco (dinheiro):** o "uso livre no Treino" que o PLANO_MONETIZACAO (§ "O que a
+compra de Curupira ou Cuca entrega") e a PROPOSTA_SORTEIO prometem ao dono **não é este Treino**:
+aqui a mão é a da fase, o Curupira não aparece em `p01`–`p10` e há estrelas. Essa promessa não pode
+ir para ficha de loja citando "Treino" até o Marco decidir a que modo ela se refere (DECISOES
+2026-12-10).
+
+### 21.11 O que muda no código (para `dev-gdscript`)
+
+| Arquivo | Mudança |
+| --- | --- |
+| `scripts/level_loader.gd` | `GAME_CHAPTERS[0]["name"]` → `"Treino"` |
+| `scripts/progress/economy.gd` | `CHAPTER_UNLOCKS[1]` → `["saci", "batatao", "boitata"]`; `[2]` → `["iara", "cobra", "boto", "galafuz"]` |
+| `scripts/progress/profile.gd` | nova `ensure_open(ids)` |
+| `scripts/main.gd` | `open_due_chapters` chama `ensure_open` antes (§21.3) |
+| `scripts/ui/chapters_screen.gd` | ordem (Treino depois dos capítulos); cabeçalho `Treino`; destaque só em `book ≥ 1` |
+| `tools/validate_levels.gd` | `cap1_mata` ≠ 0 reprova (§17.1) |
+| `docs/TESTE_HUMANO.md` | preparação começa em c1-01 (feito no P32b pelo designer) |
+
+Não mudam: `scripts/rules*.gd`, `data/levels/**`, `data/capitulos.json`, goldens,
+`Profile.fresh/load_from/open_chapters/record_result`, `simulate_free_player`, `Infinite`, `Daily`.
+
+### 21.12 Casos de teste (≥ 8)
+
+Notação de perfil: `L` = `liberadas`, `S` = `stars`, `D` = guardiões desbloqueados.
+
+1. **Perfil novo oferece c1-01 primeiro.** Sem arquivos; abrir o jogo → `L = ["p01", "c1-01"]`,
+   salvo; `D = [caramelo]`. `Jogar` → Capítulos: 1º botão da lista = `buttons[1]`, texto
+   `Cap. 1 · A Mata\n0/20 fases · 0/60 ★`, ativo e destacado (`PRIMARY`); `buttons[2]`
+   (`Cap. 2 · O Rio\nbloqueado`) desativado; Treino depois do último capítulo, ativo, texto
+   `Treino\n0/10 fases · 0/30 ★`, não destacado. Lista do Cap. 1: `c1-01` aberta, `c1-02`
+   fechada.
+2. **Treino abre e joga p01–p10.** Perfil novo; Capítulos → Treino → `p01` aberta, `p02`
+   fechada; vencer `p01`..`p10` em sequência com o `example` do solucionador (Poder 1) → cada
+   vitória libera a seguinte; título da tela de jogo `Treino · Fase 1`; depois de `p10`:
+   `+1 dica` no resultado (saldo 3 → 4); as linhas `Saci desbloqueado!` e `Iara desbloqueada!`
+   saem exatamente uma vez cada durante o Treino (com 3★ em sequência, já na `p09`, pelos
+   fragmentos, §5.3), e os dois são do jogador ao fim;
+   `Próxima fase` abre `c1-01`. Energia não muda.
+3. **Perfil antigo com o Protótipo vencido.** v-atual com `L = [p01..p10, c1-01, c1-02]`,
+   `S` 3★ em p01–p10, 412 moedas, `D = [caramelo, saci, iara]`, 4 dicas → carregar: `to_dict()`
+   **idêntico** ao gravado (nada acrescentado, nada salvo de novo por causa disso).
+4. **Perfil antigo no meio do Protótipo.** `L = [p01..p05]`, `S = {p01: 3, p02: 2, p03: 1,
+   p04: 3}`, 90 moedas, Saci 9 fragmentos → carregar: `L = [p01..p05, c1-01]`; `to_dict()` só
+   difere em `liberadas`; sem mensagem. Depois, vencer `p05` libera `p06` (o Treino continua de
+   onde parou).
+5. **Saci e Iara sem Treino.** Perfil novo; vencer `c1-20` (L com c1-20, Saci e Iara bloqueados,
+   0 fragmentos) → `unlocked = ["saci", "batatao", "boitata"]`, Iara continua bloqueada,
+   Curupira emprestado; resultado com 3 linhas `... desbloqueado!` nessa ordem. Vencer `c2-20` →
+   `["iara", "cobra", "boto", "galafuz"]`.
+6. **Saci e Iara com Treino.** Mesmo perfil, mas com `p10` vencida antes → `c1-20` dá
+   `["batatao", "boitata"]`; `c2-20` dá `["cobra", "boto", "galafuz"]` (ninguém anunciado duas
+   vezes). Sem Treino, mas com o Saci já desbloqueado por 10 fragmentos numa fase anterior →
+   `c1-20` dá `["batatao", "boitata"]`.
+7. **Tabela inteira.** `unlocks_after(0) = [saci, iara]`, `(1) = [saci, batatao, boitata]`,
+   `(2) = [iara, cobra, boto, galafuz]`, `(3)` igual; Caramelo + união **sem repetição** das
+   linhas 1–3 + `PAID_GUARDIANS` = as 12 chaves de lançamento.
+8. **Desafio do Dia e Infinito como antes.** Perfil novo: `Desafio do Dia` abre o desafio da
+   data; `Modo Infinito` mostra `Vença A Mata na campanha para abrir o Modo Infinito.` e não gasta
+   energia; com só `p10` vencida, a mesma mensagem; com `c1-20` vencida (sem Treino), abre a
+   fase 1 e gasta 1 energia.
+9. **`launch_chapters` desligado e ligado.** Desligado: `game_chapters()` com nomes
+   `["Treino", "A Mata", "O Rio", "O Interior"]`, 70 fases, tela com `Cap. 1`, `Cap. 2`, `Cap. 3`,
+   `Treino` (4 botões; 5 no Debug, Sandbox por último). Ligado: `["Treino", "A Mata", "O Rio"]`,
+   50 fases, tela `Cap. 1`, `Cap. 2`, `Treino`; `chapter_last_ids() = ["p10", "c1-20", "c2-20"]`;
+   perfil novo também com `L = ["p01", "c1-01"]`.
+10. **Goldens e hash do cap0 inalterados.** `test_golden` e `test_prototipo` passam sem mudança;
+    `data/levels/cap0_prototipo/*.json` com os mesmos bytes (hash registrado igual);
+    `levels[0..9]` = `p01`..`p10` com `book` 0 (`test_capitulos`).
+11. **Chave de estrelas sem mudança de efeito.** `min_stars = [0, 10, 50, 0]`, perfil novo:
+    Cap. 1 aberto (o 10 não vale). Com `c1-01`..`c1-19` em 2★ e `c1-20` liberada, vencer `c1-20`
+    com 2★ (40 somadas) → Cap. 2 fechado, botão `Cap. 2 · O Rio\n★ 40/50 para abrir`, resultado
+    com `Faltam 10 ★ em A Mata para abrir O Rio.`; nunca aparece `Capítulo aberto: A Mata!`.
+12. **Validador.** `data/capitulos.json` com `"cap1_mata": 3` → linha `data/capitulos.json:
+    cap1_mata não tem efeito (A Mata abre sempre); use 0` e `RESULTADO: HA PROBLEMAS`; com o
+    arquivo de hoje (`cap1_mata: 0`), saída do `validate` igual à de antes do P32b.
+13. **`ensure_open` puro.** `L = ["a1"]`; `ensure_open(["b1", "a1", "c1"])` → devolve
+    `["b1", "c1"]`, `L = ["a1", "b1", "c1"]`; de novo → `[]`, `L` igual; `to_dict()` só difere em
+    `liberadas`. Perfil `read_only`: acrescenta em memória, arquivo intacto.
+14. **Nomes.** Nenhum texto visível em Capítulos, lista de fases, tela de jogo e resultado
+    contém `Protótipo` nem `Treino de equipe`.

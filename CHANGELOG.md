@@ -1,5 +1,13 @@
 # Changelog
 
+## P32b — Protótipo vira "Treino" opcional (2026-12-10)
+- Jogador novo começa em c1-01; o antigo Protótipo aparece como "Treino" opcional no fim da tela Capítulos, com as mesmas recompensas (estrelas, moedas, fragmentos e dica)
+- Saci passa a vir com c1-20 e Iara com c2-20
+- Perfis antigos não perdem nada: quem venceu ou está no meio do Protótipo mantém estrelas, moedas e desbloqueios
+- Modo do P39 renomeado para "Monte a equipe", para não se confundir com o "Treino"
+- Gate: `GATE: OK` com 940 testes; playtest all 92 fases (launch_chapters desligado) e 50 (ligado), 0 falhas; revisor `APROVADO`
+- Pendência do Marco: "uso livre no Treino" prometido a quem compra Curupira/Cuca não existe no Treino; decidir antes de qualquer ficha de loja
+
 ## P32 — Etapa 1: comando audit e fechamento da Etapa 0 (2026-12-10)
 - Novo `bash tools/godot.sh audit [filtro] [--equipes]` (fora do gate) em `tools/audit_levels.gd`, com testes em `tests/test_audit.gd`; gera `reports/auditoria/` (audit.csv, audit_equipes.csv, audit_resumo.txt)
 - Relatório com formato novo: colunas de soma e empurrão viram "-" quando não se aplicam; saem `solucoes_distintas`, `pct_sem_interacao`, `resolve_sem_empurrao`; entram `tipo`, `soma`, `empurrao_muda*`, `ev_gold`, `repete`, `avisos`
