@@ -1,48 +1,178 @@
-# Roteiro de teste humano (5 pessoas)
+# Roteiro de teste humano (8 pessoas, 2 rodadas)
 
-> **Roteiro: P32.** O roteiro de 8 pessoas em duas rodadas (`docs/PLANO_EVOLUCAO.md`, Etapa 1)
-> substitui o de 5 pessoas abaixo no P32. A telemetria que ele usa está no fim deste arquivo
-> ("Telemetria local: formato exato", P27).
+> **P32** (`docs/PLANO_EVOLUCAO.md` §6, Etapa 1, item 3). Substitui o roteiro de 5 pessoas do
+> P20, que fica em "Histórico", no fim. A telemetria usada aqui está em "Telemetria local:
+> formato exato" (P27). Quem marca R1 e R2 no STATUS é o Marco.
 
-Objetivo: ver se alguém sem explicação entende o jogo, quer mais fases e volta por 3★.
+Objetivo: ver, sem explicação nenhuma, se a pessoa entende as habilidades, entende por que perdeu,
+decide (em vez de chutar ou fazer conta) e quer continuar; e onde ela trava. Amostra pequena:
+problema visto em **2 ou mais pessoas é real**; em 1, é hipótese.
 
-## Preparação (quem conduz)
+## 1. Quem joga
 
-- Jogo em celular ou em tela 720x1280. Antes de cada pessoa, apagar `user://perfil.cfg`, `user://progresso.cfg` e `user://ajustes.cfg` (o `progresso.cfg` é migrado pelo jogo; o `ajustes.cfg` pode ter `debug=true`, que libera todas as fases). No PC, o `user://` fica em `%APPDATA%\Godot\app_userdata\Caramelo e os Lendários\` (nome em `config/name` do `project.godot`).
-- Não explique regras, não mostre a tela de ajuda, não aponte soluções.
-- Se a pessoa pedir ajuda, responda só: "Joga aí como você achar melhor."
-- Deixe a pessoa jogar sozinha até ela dizer que parou.
-- Anote tudo na tabela do fim, sem interpretar na hora.
+- **8 pessoas diferentes**, cada uma joga uma rodada só.
+- Perfis: **3 C** (casual de celular), **3 E** (puzzle ou estratégia), **2 F** (fora do nicho: não
+  joga no celular nem puzzle).
+- Ninguém da família do Marco, do projeto, nem quem já viu o jogo.
+- **Rodada 1 (R1)**: 4 pessoas, perfis C, C, E, F. **Rodada 2 (R2)**: as outras 4, perfis C, E, E, F.
+- Códigos: P1–P4 na R1, P5–P8 na R2. Nome nunca vai para tabela, arquivo nem relatório.
+- Menor de 18 anos: só com autorização do responsável, que fica presente.
+- Quando: **R1 depois do P32b** (o jogo novo começa em c1-01; se ainda abrir no Protótipo, não
+  comece). **R2 depois do P38** (Etapas 3 e 4 prontas), com o mesmo roteiro.
 
-## Roteiro
+## 2. Preparação (quem conduz)
 
-1. Entregue o aparelho e diga só: "Esse é um jogo de puzzle. Joga aí."
-2. Cronometre desde o início até o **primeiro Resolver** apertado.
-3. Anote em que fase e em que momento a pessoa travou (ficou parada mais de 1 minuto sem tocar, ou desistiu).
-4. Anote cada fase que a pessoa repetiu (jogou de novo depois de vencer ou de perder).
-5. Quando a pessoa parar, pergunte uma vez: "Quer mais fases?" e anote a resposta literal.
-6. Dia seguinte (ou uma hora depois, se não for possível): pergunte "Quer jogar de novo?" e anote se ela voltou para tentar 3★.
+Uma vez por rodada:
+1. Mesmo build para as 4 pessoas; anotar o commit e a data. Celular Android (preferido) ou PC em
+   janela 720x1280.
+2. Ensaio sozinho num perfil zerado: o jogo abre, a 1ª fase oferecida é c1-01, Exportar dados do
+   teste funciona. Depois, zerar de novo.
+3. Só na R2: preparar o **perfil pronto em c2-01**: num perfil zerado (sem `debug`), vencer
+   c1-01 a c1-20 com 3★ até o Cap. 2 abrir e a próxima fase ser c2-01; guardar uma cópia de
+   `perfil.cfg` (e de `progresso.cfg`, se existir) numa pasta `perfil_c2/`. Não guardar
+   `ajustes.cfg` nem `telemetria.cfg`.
+4. Gravação de tela e das mãos (gravador do celular ou OBS no PC, câmera de cima). Rosto fora.
+5. Cronômetro no aparelho de quem conduz e as tabelas da seção 6.
 
-Não pergunte mais nada além disso.
+Antes de cada pessoa (**perfil zerado**):
+- Android: Configurações → Apps → Caramelo e os Lendários → Armazenamento → **Limpar dados**
+  (apaga perfil, progresso, ajustes e telemetria de uma vez).
+- PC: com o jogo fechado, apagar `perfil.cfg`, `progresso.cfg`, `ajustes.cfg` e `telemetria.cfg`
+  em `%APPDATA%\Godot\app_userdata\Caramelo e os Lendários\`.
+- **Não abra o jogo antes da pessoa chegar.** Limpar dados já deixa o padrão (telemetria
+  ligada, sem `debug`). A sessão 1 da telemetria começa quando o app abre, e o "tempo até o 1º
+  RESOLVER" conta dali.
 
-## Critério de aceite
+## 3. Sessão
 
-- **4 de 5** pessoas pedem mais fases.
-- **3 de 5** pessoas voltam para tentar 3★.
+1. Consentimento, antes de abrir o jogo: "Posso gravar a tela e as suas mãos? É só para eu rever
+   o jogo depois; não aparece seu rosto nem seu nome." Sem consentimento: joga sem gravar e quem
+   conduz anota mais.
+2. Abra o jogo, entregue na tela inicial e diga **só**: **"É um jogo. Joga aí."** Comece o
+   cronômetro.
+3. Não explique regras, não mostre a Ajuda, não aponte nada. Qualquer pergunta da pessoa:
+   "Joga aí como você achar melhor." (isso não é intervenção).
+4. **Intervenção**, só quando (a) a pessoa fica **3 min sem tocar** na tela ou (b) diz que vai parar
+   porque não entende. Diga só: **"Toque num guardião e veja o que ele faria."** Anote minuto,
+   fase e motivo (a ou b). Pode repetir; cada vez conta uma.
+5. Aos **15:00**: **"Pode parar quando quiser."** Anote o minuto em que ela para.
+   Continuou = minuto da parada − 15:00.
+6. Teto: aos **30:00**, "Vamos parar aqui, obrigado." Continuou = 15 min (marcar "teto").
+7. Assim que ela parar, **antes das perguntas**: exportar a telemetria (seção 5). (Rever a derrota
+   na pergunta 1 pode gerar uma tentativa nova.)
+8. Perguntas finais (seção 4).
+9. **Só na R2 — sessão 2**: pausa de até 5 min. Feche o jogo, ponha a cópia de `perfil_c2/` no
+   lugar do perfil (PC: copiar os arquivos para a pasta do `user://`; Android: só com build de
+   teste e `adb`; se não der, a sessão 2 é no PC) e apague `telemetria.cfg` se existir. Abra o
+   jogo, entregue e diga só **"Joga aí."** Itens 3 a 7 iguais, com o arquivo `R2_P<n>_s2.txt`.
+   Perguntas: 1, 3 (com um guardião do Cap. 2 que ela usou), 4 e 5.
 
-Se não atingir, não ajuste as fases sem registrar em `docs/DECISOES.md` o que foi observado.
+## 4. Perguntas finais (texto exato, nesta ordem; nada além delas)
 
-## Tabela de anotação
+1. Mostre de novo a última derrota dela (pela gravação; sem gravação, abra aquela fase e peça
+   "Põe como estava e aperta Resolver") e pergunte: **"O que aconteceu aí?"**
+   *Explicou* = cita quem sobrou ou o que faltou ("faltou acertar o grileiro", "o trator ficou com
+   1") de acordo com a linha `derrota na tentativa N:` daquela fase na telemetria. Sem derrota na
+   sessão: anotar "sem derrota" e pular.
+2. **"O que o Caramelo faz?"** *Certo* = diz as duas ideias: ataca em linha **e** empurra.
+3. **"E o [guardião que ela mais usou, fora o Caramelo] faz o quê?"** *Certo* = a ideia da tabela
+   abaixo.
+4. **"Teve fase em que você pensou e acertou? E uma que pareceu sorte ou conta?"** Anotar as fases
+   (ou "não lembro").
+5. **"De 1 a 5, quanto você sentiu que tomou decisões? 1 é 'fui tentando até dar', 5 é 'decidi
+   cada jogada'."**
 
-| Pessoa (código) | Data | Tempo até o 1º Resolver (min:s) | Onde travou (fase e momento) | Fases repetidas | Pediu mais fases? (sim/não) | Voltou para 3★? (sim/não) | Observações |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
-| 4 | | | | | | | |
-| 5 | | | | | | | |
+Anotar as respostas **literais**; corrigir depois, não na hora.
 
-Resultado: pedem mais fases ____ de 5 · voltam por 3★ ____ de 5 · critério atingido? (sim/não)
+| Guardião | Ideia que conta como certa |
+| --- | --- |
+| Caramelo | late/ataca em linha e empurra 1 casa |
+| Saci | acerta nas diagonais (em X) |
+| Curupira | deixa pegadas; quem é empurrado nelas fica tonto e não passa |
+| Batatão | bola de fogo em linha que vira na pedra |
+| Boitatá | queima quem está na trilha |
+| Iara | afoga quem está no rio (e fere quem está colado nela) |
+| Galafuz | acerta quem está no rio |
+| Boto | encanta um invasor, que bate em quem está do lado dele |
+| Cobra Grande | puxa para o rio |
+
+## 5. Exportar a telemetria (P27)
+
+Formato e linhas: "Telemetria local: formato exato", T1 e T7, abaixo.
+1. Logo que a pessoa parar: Início → Ajustes → **`Exportar dados do teste`**. O texto vai para a
+   área de transferência e aparece num painel.
+2. Cole, sem editar, num arquivo de texto UTF-8 `R<rodada>_P<n>.txt` (sessão 2 da R2:
+   `R2_P<n>_s2.txt`). Android: cole numa nota ou mensagem para você mesmo e passe para o PC.
+3. Confira que começa com `Caramelo e os Lendários · dados do teste` e termina em `fim`.
+4. Guarde em `reports/teste_humano/` (o texto não tem dado pessoal; o código da pessoa basta).
+   No PC, guarde junto uma cópia do `telemetria.cfg`.
+5. Só depois zere o perfil para a próxima pessoa (Limpar dados apaga a telemetria junto).
+
+## 6. Tabelas de anotação
+
+**Tabela A — sessão** (uma linha por pessoa e sessão):
+
+| Pessoa | Rodada | Sessão | Perfil (C/E/F) | Data | Build | Gravou? | Intervenções (nº; minuto, fase, motivo) | Travou (fase; > 3 min parado ou > 5 derrotas) | "Pode parar" (min:s) | Parou (min:s) | Continuou (min) | Arquivo da telemetria |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P1 | 1 | 1 | | | | | | | 15:00 | | | R1_P1.txt |
+| P2 | 1 | 1 | | | | | | | 15:00 | | | R1_P2.txt |
+| P3 | 1 | 1 | | | | | | | 15:00 | | | R1_P3.txt |
+| P4 | 1 | 1 | | | | | | | 15:00 | | | R1_P4.txt |
+| P5 | 2 | 1 | | | | | | | 15:00 | | | R2_P5.txt |
+| P6 | 2 | 1 | | | | | | | 15:00 | | | R2_P6.txt |
+| P7 | 2 | 1 | | | | | | | 15:00 | | | R2_P7.txt |
+| P8 | 2 | 1 | | | | | | | 15:00 | | | R2_P8.txt |
+| P5 | 2 | 2 | | | | | | | 15:00 | | | R2_P5_s2.txt |
+| P6 | 2 | 2 | | | | | | | 15:00 | | | R2_P6_s2.txt |
+| P7 | 2 | 2 | | | | | | | 15:00 | | | R2_P7_s2.txt |
+| P8 | 2 | 2 | | | | | | | 15:00 | | | R2_P8_s2.txt |
+
+**Tabela B — respostas** (texto literal; "certo?" preenchido depois):
+
+| Pessoa | Sessão | Derrota mostrada (fase) | "O que aconteceu aí?" | Explicou? | "O que o Caramelo faz?" | Certo? | Outro guardião | Resposta | Certo? | Pensou e acertou (fase) | Sorte ou conta (fase) | Nota 1–5 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P1 | 1 | | | | | | | | | | | |
+| P2 | 1 | | | | | | | | | | | |
+| P3 | 1 | | | | | | | | | | | |
+| P4 | 1 | | | | | | | | | | | |
+| P5 | 1 | | | | | | | | | | | |
+| P6 | 1 | | | | | | | | | | | |
+| P7 | 1 | | | | | | | | | | | |
+| P8 | 1 | | | | | | | | | | | |
+
+(Sessão 2 da R2: mesma tabela, linhas P5–P8 com sessão 2; coluna do Caramelo em branco.)
+
+**Tabela C — da telemetria** (linhas do texto exportado, T7):
+
+| Pessoa | Sessão | `tempo até o 1º RESOLVER:` | `travou (mais de 5 derrotas):` | `repetiu por estrelas:` | `dicas usadas:` | `fases jogadas:` |
+| --- | --- | --- | --- | --- | --- | --- |
+| P1 | 1 | | | | | |
+| … | | | | | | |
+
+## 7. Metas e como contar
+
+As metas valem para as **8 pessoas somadas, sessão 1** (sessões comparáveis entre as rodadas). A
+sessão 2 da R2 entra só em "Trava" e nas observações do Cap. 2. Depois da R1, a mesma conta em
+"x de 4" serve só de leitura (proporção arredondada para cima: ≥ 6/8 e ≥ 5/8 → ≥ 3/4; ≥ 3/8 →
+≥ 2/4); quem decide é a conta com as 8, depois da R2.
+
+| Medida | Fonte | Meta | Como contar |
+| --- | --- | --- | --- |
+| Tempo até o 1º RESOLVER | Tabela C | mediana ≤ 90 s | mediana das 8; `-` (nunca apertou) conta como o maior valor |
+| Entende habilidades | perguntas 2 e 3 | ≥ 6 de 8 | pessoa conta se acertar as duas |
+| Explica a derrota | pergunta 1 | ≥ 3 de 4 na R2 (R1 = linha de base) | entre as pessoas da R2 com derrota na sessão 1; menos de 4 com derrota: ≥ 75 % delas |
+| Interesse | Tabela A | ≥ 5 de 8 | continuou ≥ 5 min depois de "pode parar" (teto conta) |
+| Repete por vontade | Tabela C | ≥ 3 de 8 | `repetiu por estrelas: sim, …` |
+| Decide × faz conta | perguntas 4 e 5 | ≥ 5 de 8 | cita uma fase em que "pensou e acertou" **e** nota ≥ 4 |
+| Trava | Tabelas A e C (sessões 1 e 2) | anotar a fase | > 5 derrotas na mesma fase ou > 3 min parado; **2+ pessoas na mesma fase = ajustar** |
+
+Depois de cada rodada: para cada fase em que alguém travou, copie ao lado a linha dela do
+`reports/auditoria/audit.csv` (`soma`, `chute_pct`, `empurrao_muda`, `avisos`; `docs/AUDITORIA.md`).
+A R1 reordena o lote do Cap. 1 (P35); sem bater as metas na R2, volta-se às Etapas 2–4 antes de
+banco e chefes (PLANO §6).
+
+Resultado (preencher): tempo mediano ____ s · entende ____ de 8 · explica (R2) ____ de ____ ·
+interesse ____ de 8 · repete ____ de 8 · decide ____ de 8 · fases com trava em 2+ pessoas: ____
 
 ---
 
@@ -287,3 +417,47 @@ fim
 Conta do snapshot: `c1-01` segundos = (80−10) + (185−160) = 95; `c1-02` = 150−90 = 60; `inf-0007` =
 212−185 = 27; `2027-01-05` = 70−5 = 65; sessão 2: 45−0 = 45. `onde travou`: `c1-02` tem 2 (as outras
 ≤ 1).
+
+---
+
+## Histórico — roteiro de 5 pessoas (P20, substituído no P32; não usar)
+
+Objetivo: ver se alguém sem explicação entende o jogo, quer mais fases e volta por 3★.
+
+### Preparação (quem conduz)
+
+- Jogo em celular ou em tela 720x1280. Antes de cada pessoa, apagar `user://perfil.cfg`, `user://progresso.cfg` e `user://ajustes.cfg` (o `progresso.cfg` é migrado pelo jogo; o `ajustes.cfg` pode ter `debug=true`, que libera todas as fases). No PC, o `user://` fica em `%APPDATA%\Godot\app_userdata\Caramelo e os Lendários\` (nome em `config/name` do `project.godot`).
+- Não explique regras, não mostre a tela de ajuda, não aponte soluções.
+- Se a pessoa pedir ajuda, responda só: "Joga aí como você achar melhor."
+- Deixe a pessoa jogar sozinha até ela dizer que parou.
+- Anote tudo na tabela do fim, sem interpretar na hora.
+
+### Roteiro
+
+1. Entregue o aparelho e diga só: "Esse é um jogo de puzzle. Joga aí."
+2. Cronometre desde o início até o **primeiro Resolver** apertado.
+3. Anote em que fase e em que momento a pessoa travou (ficou parada mais de 1 minuto sem tocar, ou desistiu).
+4. Anote cada fase que a pessoa repetiu (jogou de novo depois de vencer ou de perder).
+5. Quando a pessoa parar, pergunte uma vez: "Quer mais fases?" e anote a resposta literal.
+6. Dia seguinte (ou uma hora depois, se não for possível): pergunte "Quer jogar de novo?" e anote se ela voltou para tentar 3★.
+
+Não pergunte mais nada além disso.
+
+### Critério de aceite
+
+- **4 de 5** pessoas pedem mais fases.
+- **3 de 5** pessoas voltam para tentar 3★.
+
+Se não atingir, não ajuste as fases sem registrar em `docs/DECISOES.md` o que foi observado.
+
+### Tabela de anotação
+
+| Pessoa (código) | Data | Tempo até o 1º Resolver (min:s) | Onde travou (fase e momento) | Fases repetidas | Pediu mais fases? (sim/não) | Voltou para 3★? (sim/não) | Observações |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | | | | | | | |
+| 2 | | | | | | | |
+| 3 | | | | | | | |
+| 4 | | | | | | | |
+| 5 | | | | | | | |
+
+Resultado: pedem mais fases ____ de 5 · voltam por 3★ ____ de 5 · critério atingido? (sim/não)

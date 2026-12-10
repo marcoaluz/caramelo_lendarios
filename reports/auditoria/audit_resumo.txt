@@ -1,0 +1,17 @@
+Caramelo e os Lendários · audit
+formato: 1
+filtro: todas
+fases: 70 (tutoriais: 18)
+aviso soma: 13 (p08 c1-12 c1-15 c1-17 c1-20 c2-03 c2-05 c2-09 c2-10 c2-11 c2-12 c2-18 c3-03)
+aviso chute: 11 (c1-03 c2-03 c2-05 c2-07 c2-10 c2-15 c2-17 c2-20 c3-04 c3-16 c3-17)
+soma: sim 15, parcial 0, não 35 (mão >= 2, não tutorial)
+empurrão muda outro guardião: sim 24, parcial 0, não 9 (72% sim; meta 75%)
+empurrão parcial: -
+empurrão não: p08 p10 c1-12 c1-15 c1-17 c1-20 c2-07 c2-11 c2-12
+gulosa vence: A 18, B 19 (de 52 não tutoriais)
+capítulo 0: fases 10, soluções (mediana) 1.0, chute (mediana) 0.5225%, aviso soma 1, aviso chute 0, empurrão sim 3 de 5
+capítulo 1: fases 20, soluções (mediana) 3.5, chute (mediana) 0.0397%, aviso soma 4, aviso chute 1, empurrão sim 9 de 13
+capítulo 2: fases 20, soluções (mediana) 2.0, chute (mediana) 1.0198%, aviso soma 7, aviso chute 7, empurrão sim 5 de 8
+capítulo 3: fases 20, soluções (mediana) 2.0, chute (mediana) 0.3236%, aviso soma 1, aviso chute 3, empurrão sim 7 de 7
+equipes: 47 fases, 1441 equipes, 0 estouradas
+fim

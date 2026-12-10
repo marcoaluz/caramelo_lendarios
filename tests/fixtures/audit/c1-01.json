@@ -1,0 +1,46 @@
+{
+  "id": "c1-01",
+  "chapter": 1,
+  "name": "Late, Caramelo!",
+  "hint": "O latido empurra todo mundo da linha. Alinhe os lenhadores!",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "enemies": [
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 1
+    }
+  ],
+  "hand": [
+    "caramelo"
+  ],
+  "par": 1,
+  "margin_cap": 25,
+  "meta": {
+    "solutions_nv1": 3,
+    "wins_nv2": 3,
+    "par_nv2": 1,
+    "events": [
+      "defeat",
+      "hit"
+    ],
+    "difficulty": 1,
+    "teaches": "O latido empurra e acerta todos na linha",
+    "recommended_power": 1,
+    "boost_power": 1
+  },
+  "tutorial": true
+}

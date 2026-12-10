@@ -1,0 +1,45 @@
+{
+  "id": "p09",
+  "chapter": 0,
+  "name": "Turista no rio",
+  "hint": "Empurre o turista: ele escorrega até parar no rio ou numa pedra.",
+  "period": "dia",
+  "map": [
+    "....~.",
+    "..###.",
+    "#...~#",
+    "..###.",
+    "....~.",
+    "....~."
+  ],
+  "enemies": [
+    {
+      "type": "turista",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "type": "grileiro",
+      "x": 3,
+      "y": 5
+    },
+    {
+      "type": "lenhador",
+      "x": 5,
+      "y": 5
+    }
+  ],
+  "hand": [
+    "caramelo",
+    "saci",
+    "iara"
+  ],
+  "par": 3,
+  "margin_cap": 25,
+  "meta": {
+    "teaches": "turista escorrega até a água",
+    "solutions_nv1": 4,
+    "recommended_power": 1,
+    "boost_power": 2
+  }
+}
