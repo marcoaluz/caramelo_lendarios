@@ -106,3 +106,18 @@ data,id,comando,creditos,saldo_depois
 2026-12-09,negrinho_pastoreiro_lado_base,image create,1,723.01
 2026-12-09,negrinho_pastoreiro_montado_base,image create,1,722.01
 2026-12-09,et_varginha_base_v2,image create,2,720.01
+2026-12-09,caramelo_acao_v3,toolbox sprite (sem credito),0,720.01
+2026-12-09,saci_acao_v3,sprite animate,9,711.01
+2026-12-09,iara_acao_v3,sprite animate,3,708.01
+2026-12-09,curupira_parado,sprite animate,9,699.01
+2026-12-09,batatao_parado,sprite animate,9,690.01
+2026-12-09,boitata_parado,sprite animate,9,681.01
+2026-12-09,caramelo_comemora_v3,sprite animate,9,672.01
+2026-12-09,caramelo_assustado_v3,sprite animate,9,663.01
+2026-12-09,iara_comemora_v3,sprite animate,3,660.01
+2026-12-09,saci_comemora_v3,sprite animate,9,651.01
+2026-12-09,turista_escorrega_v3,sprite animate,9,642.01
+2026-12-09,turista_afogando_v3,sprite animate,9,633.01
+2026-12-09,lenhador_afogando_v3,sprite animate,9,624.01
+2026-12-09,grileiro_afogando_v3,sprite animate,9,615.01
+2026-12-09,trator_firme_v3,sprite animate,9,606.01

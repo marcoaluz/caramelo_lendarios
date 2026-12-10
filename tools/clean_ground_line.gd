@@ -8,6 +8,11 @@ extends SceneTree
 # lenhador_parado_v3 não tem linha e por isso não está na tabela.
 const SHEETS := [
 	{
+		# Folha 6x5 (células 464x562). Linha solta em y 545-548, vão transparente em 539-544 em todos os 30 quadros; pé termina em 538.
+		"id": "saci_acao_v3", "source": "ajuste", "cols": 6, "rows": 5,
+		"cuts": [[[0, 538], [463, 538]]],
+	},
+	{
 		# Linha solta, separada do pé por um vão transparente.
 		"id": "saci_parado_v3", "source": "ajuste", "cols": 5, "rows": 2,
 		"cuts": [[[0, 632], [475, 632]]],
@@ -34,6 +39,16 @@ const SHEETS := [
 			[[8, 401], [30, 401], [33, 402], [42, 406], [46, 407], [47, 408]],
 			[[296, 411], [300, 409], [307, 406], [309, 404], [338, 403]],
 		],
+	},
+	{
+		# Fase B (ajuste): folha 6x6 (células 396x552). Linha solta em y 540-543 em todos os 36 quadros; pés terminam em 538.
+		"id": "saci_comemora_v3", "source": "ajuste", "cols": 6, "rows": 6,
+		"cuts": [[[0, 538], [395, 538]]],
+	},
+	{
+		# Fase B (ajuste): folha 6x6 (células 504x728). Sombra preta sob a sola em y 717-723; sola termina em 716 nos quadros medidos.
+		"id": "grileiro_afogando_v3", "source": "ajuste", "cols": 6, "rows": 6,
+		"cuts": [[[0, 716], [503, 716]]],
 	},
 ]
 

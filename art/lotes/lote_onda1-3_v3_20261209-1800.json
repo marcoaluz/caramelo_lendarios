@@ -1,0 +1,92 @@
+{
+  "lote": "lote_onda1-3_v3_20261209-1800",
+  "onda": "1 (capitulo 0) e 3 (parados do capitulo 1)",
+  "descricao": "Refazer as 3 acoes com problema, gerar os parados de curupira, batatao e boitata; depois, se aprovados na revisao, as 9 pendentes da onda 1.",
+  "criado_em": "2026-12-09",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 720.01,
+  "credito_estimado_total": 114,
+  "creditos_por_fase": { "A": 39, "B": 75 },
+  "reserva_caramelo": 9,
+  "autorizacao": "Fase A gerada (39). Fase B (9 itens, 75 creditos) autorizada pelo Marco, conforme relatado pelo orquestrador em 2026-12-09. Prompts de caramelo_assustado_v3, iara_comemora_v3 e saci_comemora_v3 reescritos no manifesto.",
+  "fases": {
+    "A": ["caramelo_acao_v3", "saci_acao_v3", "iara_acao_v3", "curupira_parado", "batatao_parado", "boitata_parado"],
+    "B": ["caramelo_comemora_v3", "caramelo_assustado_v3", "iara_comemora_v3", "saci_comemora_v3", "turista_escorrega_v3", "turista_afogando_v3", "lenhador_afogando_v3", "grileiro_afogando_v3", "trator_firme_v3"]
+  },
+  "condicao_fase_B": "Rodar so se o diretor-arte, em modo REVISAR, nao marcar 'refazer' em curupira_parado, batatao_parado e boitata_parado.",
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e 'ludo sprite animate --help' / 'ludo toolbox sprite frames --help'. Os nomes de flag abaixo vem da API (model, duration, final_image, loop, margin_ratio_horizontal, margin_ratio_vertical, frames): usar os nomes que o --help mostrar. Dry-run em cada item de custo ou modelo diferente.",
+    "motion_prompt: copiar do manifesto (revisado em 2026-12-09).",
+    "Um item por vez, uma tentativa cada, com --max-credits do item. Sem nova tentativa por conta propria. Parar se o gasto passar 20% do estimado.",
+    "Saida bruta com --name <id> na pasta 'saida' do item; nunca sobrescrever a geracao antiga.",
+    "Parados (metodo dos aprovados): modelo padrao (hydra), 3 s, 36 quadros; depois reduzir sem credito a 12 quadros a 8 fps, escolhendo a janela mais calma (vaivem se o laco pular; conferir com 'ludo toolbox sprite loop', alvo >= 0,8). Limpar linha sob os pes com tools/clean_ground_line.gd.",
+    "Alinhamento: curupira pelos pes; batatao (flutua) com o mesmo deslocamento em todos os quadros; boitata pela base do corpo.",
+    "Acoes: loop desligado; primeiro e ultimo quadro na pose parada; reduzir a 10 quadros a 12 fps; mesma escala e linha do chao do parado aprovado (sprite pack).",
+    "Nada vai para assets/ sem aprovacao do Marco. Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' somado no manifesto e uma linha em art/creditos.csv."
+  ],
+  "itens": [
+    {
+      "fase": "A", "id": "caramelo_acao_v3", "comando": "toolbox sprite (sem credito)", "credito_estimado": 0,
+      "entrada": "art/raw/caramelo_acao_v3/caramelo_acao_v3-1.png",
+      "saida": "art/raw/caramelo_acao_v3/ajuste/",
+      "quadros": 10, "fps": 12, "sequencia": [1, 2, 4, 12, 12, 12, 12, 13, 14, 15],
+      "passos": [
+        "1. Rodar 'ludo toolbox sprite slice' na folha com --grid 5x5 em art/raw/caramelo_acao_v3/ajuste/quadros/ (numeracao aqui comeca em 1, da esquerda para a direita, de cima para baixo; conferir se os nomes dos arquivos comecam em 0).",
+        "2. Juntar com 'ludo toolbox sprite join' na ordem da sequencia, repetindo o quadro 12 quatro vezes, 12 fps.",
+        "3. Gerar GIF ('sprite gif', sem laco) e SpriteFrames ('sprite export --engine godot --pivot feet').",
+        "4. Nao usar os quadros 5 a 11 (orelhas em pe, lingua)."
+      ],
+      "reserva": { "quando": "so se o Marco achar o latido fraco", "comando": "sprite animate", "motion_prompt": "campo motion_prompt_reserva do manifesto", "imagem_entrada": "assets/sprites/caramelo/caramelo_base_v3.png", "imagem_final": "assets/sprites/caramelo/caramelo_base_v3.png", "modelo": "hydra", "duracao_s": 3, "frames": 25, "loop": false, "saida": "art/raw/caramelo_acao_v3_r2/", "credito_estimado": 9, "max_credits": 9 }
+    },
+    {
+      "fase": "A", "id": "saci_acao_v3", "comando": "sprite animate", "modelo": "hydra", "duracao_s": 3, "frames": 36, "loop": false,
+      "imagem_entrada": "assets/sprites/saci/saci_base_v3.png",
+      "imagem_final": "assets/sprites/saci/saci_base_v3.png",
+      "margin_ratio_horizontal": 0.25, "margin_ratio_vertical": 0.15,
+      "saida": "art/raw/saci_acao_v3_r2/",
+      "destino": "assets/sprites/saci/saci_acao_v3.png", "quadros": 10, "fps": 12, "credito_estimado": 9, "max_credits": 9,
+      "atencao": "Tentativa 2 de 3. Reprovar se houver segunda perna, giro do corpo ou algo cortado na borda."
+    },
+    {
+      "fase": "A", "id": "iara_acao_v3", "comando": "sprite animate", "modelo": "ignis", "duracao_s": 2, "frames": 25, "loop": false,
+      "imagem_entrada": "assets/sprites/iara/iara_base_v3.png",
+      "imagem_final": "assets/sprites/iara/iara_base_v3.png",
+      "saida": "art/raw/iara_acao_v3/",
+      "destino": "assets/sprites/iara/iara_acao_v3.png", "quadros": 10, "fps": 12, "credito_estimado": 3, "max_credits": 4,
+      "atencao": "Ignis sai em resolucao maior: igualar a escala ao parado da Iara com sprite pack. Se a moderacao recusar de novo, parar (nao tentar outro modelo)."
+    },
+    {
+      "fase": "A", "id": "curupira_parado", "comando": "sprite animate", "modelo": "hydra", "duracao_s": 3, "frames": 36, "loop": true,
+      "imagem_entrada": "assets/sprites/curupira/curupira_base_v3.png",
+      "saida": "art/raw/curupira_parado/",
+      "destino": "assets/sprites/curupira/curupira_parado_v3.png", "quadros": 12, "fps": 8, "credito_estimado": 9, "max_credits": 9,
+      "atencao": "Pes virados para tras em todos os quadros."
+    },
+    {
+      "fase": "A", "id": "batatao_parado", "comando": "sprite animate", "modelo": "hydra", "duracao_s": 3, "frames": 36, "loop": true,
+      "imagem_entrada": "assets/sprites/batatao/batatao_base_v3.png",
+      "saida": "art/raw/batatao_parado/",
+      "destino": "assets/sprites/batatao/batatao_parado_v3.png", "quadros": 12, "fps": 8, "credito_estimado": 9, "max_credits": 9,
+      "atencao": "Sem bracos nem pernas; brasas soltas nao podem pular no laco."
+    },
+    {
+      "fase": "A", "id": "boitata_parado", "comando": "sprite animate", "modelo": "hydra", "duracao_s": 3, "frames": 36, "loop": true,
+      "imagem_entrada": "assets/sprites/boitata/boitata_base_v3.png",
+      "saida": "art/raw/boitata_parado/",
+      "destino": "assets/sprites/boitata/boitata_parado_v3.png", "quadros": 12, "fps": 8, "credito_estimado": 9, "max_credits": 9,
+      "atencao": "Boca fechada, sem presas; silhueta estavel."
+    },
+
+    { "fase": "B", "id": "caramelo_comemora_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/caramelo/caramelo_base_v3.png", "saida": "art/raw/caramelo_comemora_v3/", "destino": "assets/sprites/caramelo/caramelo_comemora_v3.png", "loop": false, "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9, "atencao": "Mesmo risco de orelha em pe do latido." },
+    { "fase": "B", "id": "caramelo_assustado_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/caramelo/caramelo_base_v3.png", "saida": "art/raw/caramelo_assustado_v3/", "destino": "assets/sprites/caramelo/caramelo_assustado_v3.png", "imagem_final": "assets/sprites/caramelo/caramelo_base_v3.png", "loop": false, "quadros": 8, "fps": 10, "credito_estimado": 9, "max_credits": 9, "atencao": "Prompt reescrito: orelhas caidas o tempo todo. Reprovar quadros com orelha em pe." },
+    { "fase": "B", "id": "iara_comemora_v3", "comando": "sprite animate", "modelo": "ignis", "duracao_s": 2, "frames": 25, "imagem_entrada": "assets/sprites/iara/iara_base_v3.png", "imagem_final": "assets/sprites/iara/iara_base_v3.png", "saida": "art/raw/iara_comemora_v3/", "destino": "assets/sprites/iara/iara_comemora_v3.png", "loop": false, "quadros": 12, "fps": 12, "credito_estimado": 3, "max_credits": 4, "atencao": "Prompt reescrito so com frases afirmativas. Igualar a escala ao parado da Iara." },
+    { "fase": "B", "id": "saci_comemora_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/saci/saci_base_v3.png", "saida": "art/raw/saci_comemora_v3/", "destino": "assets/sprites/saci/saci_comemora_v3.png", "imagem_final": "assets/sprites/saci/saci_base_v3.png", "margin_ratio_horizontal": 0.25, "margin_ratio_vertical": 0.2, "loop": false, "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9, "atencao": "Sem pulo, so o braco. Reprovar segunda perna ou giro." },
+    { "fase": "B", "id": "turista_escorrega_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/turista/turista_base_v3_v3.png", "saida": "art/raw/turista_escorrega_v3/", "destino": "assets/sprites/turista/turista_escorrega_v3.png", "loop": false, "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "turista_afogando_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/turista/turista_base_v3_v3.png", "saida": "art/raw/turista_afogando_v3/", "destino": "assets/sprites/turista/turista_afogando_v3.png", "loop": false, "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "lenhador_afogando_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/lenhador/lenhador_base_v3_v3.png", "saida": "art/raw/lenhador_afogando_v3/", "destino": "assets/sprites/lenhador/lenhador_afogando_v3.png", "loop": false, "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "grileiro_afogando_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/grileiro/grileiro_base_v3_v1.png", "saida": "art/raw/grileiro_afogando_v3/", "destino": "assets/sprites/grileiro/grileiro_afogando_v3.png", "loop": false, "quadros": 12, "fps": 12, "credito_estimado": 9, "max_credits": 9 },
+    { "fase": "B", "id": "trator_firme_v3", "comando": "sprite animate", "imagem_entrada": "assets/sprites/trator/trator_base_v3_v4.png", "saida": "art/raw/trator_firme_v3/", "destino": "assets/sprites/trator/trator_firme_v3.png", "loop": false, "quadros": 8, "fps": 10, "credito_estimado": 9, "max_credits": 9 }
+  ]
+}
