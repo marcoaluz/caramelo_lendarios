@@ -2,40 +2,40 @@
   "id": "c2-03",
   "chapter": 2,
   "name": "Roda na lagoa",
-  "hint": "O Saci pega na diagonal; deixe a água por conta de quem canta.",
+  "hint": "O latido empurra a fila toda. Escolha quem vai parar dentro da lagoa.",
   "period": "dia",
   "map": [
     "......",
     "......",
-    ".....~",
-    ".....~",
-    "....~~",
-    ".....~"
+    "~~~~..",
+    ".~....",
+    ".~....",
+    "......"
   ],
   "enemies": [
     {
       "type": "grileiro",
-      "x": 5,
-      "y": 5
+      "x": 0,
+      "y": 3
     },
     {
       "type": "grileiro",
-      "x": 5,
-      "y": 2
+      "x": 2,
+      "y": 3
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
+      "y": 1
     },
     {
       "type": "lenhador",
       "x": 3,
-      "y": 0
-    },
-    {
-      "type": "lenhador",
-      "x": 5,
-      "y": 0
+      "y": 3
     }
   ],
   "hand": [
-    "saci",
+    "caramelo",
     "iara"
   ],
   "par": 2,
@@ -45,12 +45,17 @@
     "wins_nv2": 2,
     "par_nv2": 2,
     "events": [
+      "bump",
       "defeat",
       "drown",
-      "hit"
+      "hit",
+      "move",
+      "move_then_hit",
+      "push_drown",
+      "splash"
     ],
     "difficulty": 2,
-    "teaches": "Dividir alvos: o Saci pega as diagonais e a Iara cuida da água",
+    "teaches": "Escolher o alvo do empurrão: o latido joga na lagoa quem a Iara vai afogar",
     "recommended_power": 1,
     "boost_power": 1
   }

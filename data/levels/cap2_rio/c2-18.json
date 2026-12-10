@@ -2,67 +2,71 @@
   "id": "c2-18",
   "chapter": 2,
   "name": "Boto, brasa e Cobra",
-  "hint": "Junte a turma: quem apanha do encantado ainda pode queimar na trilha.",
+  "hint": "A Cobra puxa antes do Boto agir. Deixe alguém colado em quem vai ser encantado.",
   "period": "dia",
   "map": [
-    "~.....",
-    "..~..=",
-    "~.~..=",
-    "....==",
+    ".~....",
+    ".~=...",
+    "#..==.",
     ".....#",
+    "#.#.~.",
     "......"
   ],
   "enemies": [
     {
-      "type": "trator",
+      "type": "grileiro",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "grileiro",
       "x": 4,
       "y": 3
     },
     {
-      "type": "grileiro",
-      "x": 5,
-      "y": 3
-    },
-    {
-      "type": "grileiro",
-      "x": 5,
-      "y": 2
-    },
-    {
       "type": "turista",
-      "x": 5,
-      "y": 1
+      "x": 4,
+      "y": 4
     },
     {
       "type": "lenhador",
-      "x": 1,
-      "y": 2
+      "x": 4,
+      "y": 0
+    },
+    {
+      "type": "lenhador",
+      "x": 2,
+      "y": 1
     }
   ],
   "hand": [
+    "caramelo",
     "cobra",
     "boto",
     "boitata"
   ],
-  "par": 3,
-  "margin_cap": 20,
+  "par": 4,
+  "margin_cap": 5,
   "meta": {
     "solutions_nv1": 3,
-    "wins_nv2": 52,
-    "par_nv2": 2,
+    "wins_nv2": 13,
+    "par_nv2": 3,
     "events": [
       "blaze",
+      "bump",
       "charm",
       "charm_hit",
       "defeat",
       "hit",
+      "move",
+      "move_then_hit",
       "pull",
       "pull_hit",
       "splash"
     ],
     "difficulty": 4,
-    "teaches": "Puxão, encanto e trilha em chamas na mesma jogada",
+    "teaches": "O puxão monta o encanto: a Cobra põe alguém colado no encantado, e o latido leva outro à brasa",
     "recommended_power": 1,
-    "boost_power": 2
+    "boost_power": 1
   }
 }

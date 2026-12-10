@@ -2,63 +2,69 @@
   "id": "c2-10",
   "chapter": 2,
   "name": "Baile na beira",
-  "hint": "Encante alguém que esteja bem acompanhado e deixe a água para o canto.",
+  "hint": "O Boto encanta quem está mais perto na hora dele. O latido muda quem é.",
   "period": "dia",
   "map": [
     "......",
-    "~~....",
-    "...~~.",
-    "....~.",
     "......",
-    "......"
+    "......",
+    ".~....",
+    ".~....",
+    "...~~~"
   ],
   "enemies": [
     {
       "type": "grileiro",
-      "x": 3,
-      "y": 3
+      "x": 0,
+      "y": 4
     },
     {
       "type": "grileiro",
-      "x": 4,
-      "y": 2
-    },
-    {
-      "type": "lenhador",
-      "x": 2,
-      "y": 2
-    },
-    {
-      "type": "lenhador",
       "x": 3,
+      "y": 4
+    },
+    {
+      "type": "lenhador",
+      "x": 1,
       "y": 2
+    },
+    {
+      "type": "lenhador",
+      "x": 4,
+      "y": 4
     },
     {
       "type": "turista",
-      "x": 1,
-      "y": 1
+      "x": 2,
+      "y": 4
     }
   ],
   "hand": [
+    "caramelo",
     "boto",
     "iara"
   ],
-  "par": 2,
+  "par": 3,
   "margin_cap": 20,
   "meta": {
-    "solutions_nv1": 2,
-    "wins_nv2": 3,
+    "solutions_nv1": 1,
+    "wins_nv2": 15,
     "par_nv2": 2,
     "events": [
+      "bump",
       "charm",
       "charm_hit",
       "defeat",
       "drown",
-      "hit"
+      "hit",
+      "move",
+      "move_then_hit",
+      "push_drown",
+      "splash"
     ],
     "difficulty": 3,
-    "teaches": "O encantado fere os vizinhos e a Iara termina na água e colada",
+    "teaches": "O latido escolhe o encantado: empurrar alguém para perto do Boto muda quem apanha",
     "recommended_power": 1,
-    "boost_power": 1
+    "boost_power": 2
   }
 }
