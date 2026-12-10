@@ -321,16 +321,15 @@
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/caramelo/caramelo_acao_v3.png",
-      "nota": "[diretor-arte 2026-12-06] Onda 1: ação = latido. Sem ondas sonoras no motion_prompt (o efeito é o fx_latido_v3, separado). Id/destino com _v3 e sufixo_motion. Depende de caramelo_base_v3 APROVADO. [diretor-arte 2026-12-07] motion_prompt contido (lições dos parados): começa e termina na pose parada, patas plantadas, orelhas sobem pouco sem mudar de forma, sem linha ou sombra. [arte-runner 2026-12-07] Folha bruta de 25 quadros (5x5); reduzida para 10 (quadros 3-12) em 12q/. Defeito: orelhas pontudas com interior rosa nos quadros 5-7 (viola atencao do lote); sem lingua. Aguarda aprovacao do Marco.",
-      "status": "gerado",
+      "nota": "[diretor-arte 2026-12-06] Onda 1: ação = latido. Sem ondas sonoras no motion_prompt (o efeito é o fx_latido_v3, separado). Id/destino com _v3 e sufixo_motion. Depende de caramelo_base_v3 APROVADO. [diretor-arte 2026-12-07] motion_prompt contido (lições dos parados): começa e termina na pose parada, patas plantadas, orelhas sobem pouco sem mudar de forma, sem linha ou sombra. [arte-runner 2026-12-07] Folha bruta de 25 quadros (5x5); reduzida para 10 (quadros 3-12) em 12q/. Defeito: orelhas pontudas com interior rosa nos quadros 5-7 (viola atencao do lote); sem lingua. Aguarda aprovacao do Marco. [diretor-arte 2026-12-09] REPROVADO (1a vez): quadros 5 a 11 deformam as orelhas (em pé, interior rosa) e mostram a língua. Correção recomendada, sem crédito: sequência 1,2,4,12,12,12,12,13,14,15 da folha de 25, a 12 fps (passos no lote lote_onda1-3_v3_20261209-1800). Se o Marco achar o latido fraco, regerar com o motion_prompt do campo motion_prompt_reserva (9 créditos).",
+      "motion_prompt_reserva": "the dog gives one short bark: he lifts his chin a little, opens his mouth slightly, closes it and returns to the starting pose. Both ears stay soft and hanging down against his head the whole time, exactly as in the first frame. The tail stays raised, all four paws stay planted, tongue hidden, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on bandana tip, tail and chest tuft, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line",
+      "status": "aprovado",
       "credito_estimado": 9,
       "arquivos": [
-        "art/raw/caramelo_acao_v3/caramelo_acao_v3-1.png",
-        "art/raw/caramelo_acao_v3/caramelo_acao_v3-1.tres",
-        "art/raw/caramelo_acao_v3/caramelo_acao_v3-2.mp4",
-        "art/raw/caramelo_acao_v3/caramelo_acao_v3-3.wav",
-        "art/raw/caramelo_acao_v3/12q/caramelo_acao_v3-1.png",
-        "art/raw/caramelo_acao_v3/12q/caramelo_acao_v3-1.gif"
+        "art/raw/caramelo_acao_v3/ajuste/sequencia/caramelo_acao_v3-1.png",
+        "art/raw/caramelo_acao_v3/ajuste/sequencia/caramelo_acao_v3-1.gif",
+        "art/raw/caramelo_acao_v3/ajuste/sequencia/caramelo_acao_v3-1.tres",
+        "art/raw/caramelo_acao_v3/ajuste/sequencia/caramelo_acao_v3-1.tscn"
       ],
       "credito_gasto": 9
     },
@@ -348,8 +347,15 @@
       "quadro_final": "240x208",
       "destino": "assets/sprites/caramelo/caramelo_comemora_v3.png",
       "nota": "[diretor-arte 2026-12-05] Base trocada para caramelo_base_v3. motion_prompt corrigido: tirado 'tongue out' (o guia proíbe língua de fora, inclusive na comemoração, ESTILO §5). [diretor-arte 2026-12-07] motion_prompt contido; pulo pequeno: no pack, não alinhar quadro a quadro pelos pés (anula o pulo).",
-      "status": "pendente",
-      "credito_estimado": 9
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/caramelo_comemora_v3/animateSprite-0af17cd5-2.mp4",
+        "art/raw/caramelo_comemora_v3/animateSprite-0af17cd5-3.mp3",
+        "art/raw/caramelo_comemora_v3/animateSprite-0af17cd5-1.png",
+        "art/raw/caramelo_comemora_v3/animateSprite-0af17cd5-1.tres"
+      ],
+      "credito_gasto": 9.0
     },
     {
       "id": "caramelo_assustado_v3",
@@ -358,15 +364,22 @@
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "caramelo_base_v3",
-      "motion_prompt": "starting from the exact standing pose of the first frame, the dog is briefly surprised, leans back a little, both floppy ears lifting slightly, eyes wide, brows raised, tail straight up, then relaxes and returns to exactly the same standing pose, small contained movement, all four paws stay planted, the head, ears, bandana and tail keep the same shape and colors, no new objects, no ground line, no shadow, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on ears, bandana tip, tail and chest tuft, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line",
+      "motion_prompt": "the dog is briefly surprised: his eyes open wide, his brows rise and he pulls his head back a little, then relaxes and returns to the starting pose. Both ears stay soft and hanging down against his head the whole time, exactly as in the first frame. Mouth closed, tail raised in its curve, all four paws planted, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on bandana tip, tail and chest tuft, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line",
       "duracao_s": 0.8,
       "laco": false,
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/caramelo/caramelo_assustado_v3.png",
-      "nota": "[diretor-arte 2026-12-05] Base trocada para caramelo_base_v3. [diretor-arte 2026-12-07] motion_prompt contido: susto sem pulo para trás, começa e termina na pose parada.",
-      "status": "pendente",
-      "credito_estimado": 9
+      "nota": "[diretor-arte 2026-12-05] Base trocada para caramelo_base_v3. [diretor-arte 2026-12-07] motion_prompt contido: susto sem pulo para trás, começa e termina na pose parada. [diretor-arte 2026-12-09] Tirado o pedido de orelhas levantando (no latido elas ficaram em pé, com interior rosa).",
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/caramelo_assustado_v3/animateSprite-f1dcb306-2.mp4",
+        "art/raw/caramelo_assustado_v3/animateSprite-f1dcb306-3.mp3",
+        "art/raw/caramelo_assustado_v3/animateSprite-f1dcb306-1.png",
+        "art/raw/caramelo_assustado_v3/animateSprite-f1dcb306-1.tres"
+      ],
+      "credito_gasto": 9.0
     },
     {
       "id": "caramelo_idle",
@@ -561,15 +574,23 @@
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "iara_base_v3",
-      "motion_prompt": "starting from the exact sitting pose of the first frame, the girl draws a breath, then sings with her mouth open and eyes softly closed while gently raising and opening both arms forward, then lowers her hands back to her lap and returns to exactly the same sitting pose, small contained movement, the hair, flower, necklace, leaf top and tail keep the same shape and colors, no water, no ripples, no musical notes, no new objects, no ground line, no shadow, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on hair, tail fin and flower, same character design, colors and line thickness in every frame, side view facing right, the lowest curve of the tail stays fixed on the ground line",
+      "motion_prompt": "the girl sings: she takes a breath, opens her mouth with eyes softly closed while gently raising both hands forward, then lowers her hands to her lap and returns to the starting pose. Small gentle movement, she stays seated on her tail, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on hair, tail fin and flower, same character design, colors and line thickness in every frame, side view facing right, the lowest curve of the tail stays on the same ground line",
+      "modelo": "ignis",
       "duracao_s": 0.8,
       "laco": false,
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/iara/iara_acao_v3.png",
-      "nota": "[diretor-arte 2026-12-06] Onda 1: sufixo_motion. Depende de iara_base_v3 APROVADA. [diretor-arte 2026-12-07] Tiradas as ondas de água e gotas (elemento novo, muda o contorno; água é efeito à parte no Godot). Apoio é a cauda, não pés. [arte-runner 2026-12-07] Falha: moderacao do hydra recusou a base (iara_base_v3 parece personagem de terceiros). 0 creditos cobrados. Sem nova tentativa; candidato a ignis em outra rodada.",
-      "status": "falhou",
-      "credito_estimado": 9
+      "nota": "[diretor-arte 2026-12-06] Onda 1: sufixo_motion. Depende de iara_base_v3 APROVADA. [diretor-arte 2026-12-07] Tiradas as ondas de água e gotas (elemento novo, muda o contorno; água é efeito à parte no Godot). Apoio é a cauda, não pés. [arte-runner 2026-12-07] Falha: moderacao do hydra recusou a base (iara_base_v3 parece personagem de terceiros). 0 creditos cobrados. Sem nova tentativa; candidato a ignis em outra rodada. [diretor-arte 2026-12-09] Marco pediu outro modelo: ignis (a especificação do CLI indica ignis para recusa de moderação do hydra), 2 s = 3 créditos. Prompt só com frases afirmativas (negação só funciona bem no hydra).",
+      "status": "aprovado",
+      "credito_estimado": 3,
+      "arquivos": [
+        "art/raw/iara_acao_v3/iara_acao_v3-1.png",
+        "art/raw/iara_acao_v3/iara_acao_v3-1.tres",
+        "art/raw/iara_acao_v3/iara_acao_v3-2.mp4",
+        "art/raw/iara_acao_v3/iara_acao_v3-3.mp3"
+      ],
+      "credito_gasto": 3
     },
     {
       "id": "iara_comemora_v3",
@@ -578,15 +599,23 @@
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "iara_base_v3",
-      "motion_prompt": "starting from the exact sitting pose of the first frame, the girl claps her hands happily twice with a bright smile and flicks only the tip of her tail fin up, then returns her hands to her lap in exactly the same sitting pose, small contained movement, the hair, flower, necklace, leaf top and tail keep the same shape and colors, no water, no new objects, no ground line, no shadow, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on hair, tail fin and flower, same character design, colors and line thickness in every frame, side view facing right, the lowest curve of the tail stays fixed on the ground line",
+      "motion_prompt": "the girl celebrates: with a bright smile she raises one hand and gives a small happy wave while the tip of her tail fin flicks up once, then rests her hand back on her lap and returns to the starting pose. Small gentle movement, she stays seated on her tail, her long hair hangs calmly down her back, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on hair, tail fin and flower, same character design, colors and line thickness in every frame, side view facing right, the lowest curve of the tail stays on the same ground line",
+      "modelo": "ignis",
       "duracao_s": 1,
       "laco": false,
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/iara/iara_comemora_v3.png",
-      "nota": "[diretor-arte 2026-12-05] Base trocada para iara_base_v3. [diretor-arte 2026-12-07] motion_prompt contido: sem respingo de água (efeito à parte), cauda só abana a ponta.",
-      "status": "pendente",
-      "credito_estimado": 9
+      "nota": "[diretor-arte 2026-12-05] Base trocada para iara_base_v3. [diretor-arte 2026-12-07] motion_prompt contido: sem respingo de água (efeito à parte), cauda só abana a ponta. [diretor-arte 2026-12-09] Ignis, 2 s, só frases afirmativas; palmas trocadas por aceno (mãos deformaram na ação) e cabelo calmo (voou demais na ação).",
+      "status": "aprovado",
+      "credito_estimado": 3,
+      "arquivos": [
+        "art/raw/iara_comemora_v3/animateSprite-6342460b-2.mp4",
+        "art/raw/iara_comemora_v3/animateSprite-6342460b-3.mp3",
+        "art/raw/iara_comemora_v3/animateSprite-6342460b-1.png",
+        "art/raw/iara_comemora_v3/animateSprite-6342460b-1.tres"
+      ],
+      "credito_gasto": 3.0
     },
     {
       "id": "saci_base_v3",
@@ -684,22 +713,22 @@
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "saci_base_v3",
-      "motion_prompt": "starting from the exact pose of the first frame, the boy bends the knee of his single leg and pulls his arm back, then springs up straight and sweeps the arm forward with a mischievous grin while the leaves and golden dust already around his leg swirl faster, then settles back into exactly the same pose, exactly one leg and one foot in every frame, the body does not turn around, no additional whirlwind, the whirlwind stays low around the leg, the head, cap and shorts keep the same shape, no new objects, no ground line, no shadow, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on cap tip, whirlwind leaves and shorts, same character design, colors and line thickness in every frame, side view facing right, the foot stays on the same ground line",
-      "nota": "[diretor-arte 2026-12-07] A base já tem redemoinho pintado: sem redemoinho extra e sem giro do corpo (o giro trocaria o perfil e poderia criar a segunda perna). [arte-runner 2026-12-07] Folha bruta de 36 quadros (6x6) sem reducao nem GIF: reprovacao tecnica pela leitura. Defeitos: aparecem pernas extras e passo de corrida (dupla perna em varios quadros), corpo gira, folhas e redemoinho em excesso, personagem sai do quadro (bordas inferior, esquerda e direita). Nao usar sem nova geracao.",
+      "motion_prompt": "the boy does one quick playful arm sweep: he pulls his arm back, swings it forward with a mischievous grin, then returns to the starting pose. Only the arm, face and cap tip move. His single foot stays planted on the same spot, exactly one leg in every frame, no turning. The small ring of leaves around his leg keeps the same size, everything stays well inside the frame, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on cap tip, whirlwind leaves and shorts, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line",
+      "nota": "[diretor-arte 2026-12-09] REPROVADO (1a vez): pernas extras e passo de corrida, corpo gira, sai do quadro. A pedido do Marco, refazer: prompt curto, só o braço se move (sem salto e sem acelerar o redemoinho), quadro final = base, margem manual. [diretor-arte 2026-12-07]A base já tem redemoinho pintado: sem redemoinho extra e sem giro do corpo (o giro trocaria o perfil e poderia criar a segunda perna). [arte-runner 2026-12-07] Folha bruta de 36 quadros (6x6) sem reducao nem GIF: reprovacao tecnica pela leitura. Defeitos: aparecem pernas extras e passo de corrida (dupla perna em varios quadros), corpo gira, folhas e redemoinho em excesso, personagem sai do quadro (bordas inferior, esquerda e direita). Nao usar sem nova geracao.",
       "duracao_s": 0.8,
       "laco": false,
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/saci/saci_acao_v3.png",
-      "status": "gerado",
+      "status": "aprovado",
       "credito_estimado": 9,
       "arquivos": [
-        "art/raw/saci_acao_v3/saci_acao_v3-1.png",
-        "art/raw/saci_acao_v3/saci_acao_v3-1.tres",
-        "art/raw/saci_acao_v3/saci_acao_v3-2.mp4",
-        "art/raw/saci_acao_v3/saci_acao_v3-3.wav"
+        "art/raw/saci_acao_v3_r2/saci_acao_v3-1.png",
+        "art/raw/saci_acao_v3_r2/saci_acao_v3-1.tres",
+        "art/raw/saci_acao_v3_r2/saci_acao_v3-2.mp4",
+        "art/raw/saci_acao_v3_r2/saci_acao_v3-3.mp3"
       ],
-      "credito_gasto": 9
+      "credito_gasto": 18
     },
     {
       "id": "saci_comemora_v3",
@@ -708,15 +737,22 @@
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "saci_base_v3",
-      "motion_prompt": "starting from the exact pose of the first frame, the boy makes one small happy hop on his single leg, raising one fist and laughing, lands on the same spot and returns to exactly the same pose, exactly one leg and one foot in every frame, the red cap stays on his head, no additional whirlwind, the head, cap and shorts keep the same shape, no new objects, no ground line, no shadow, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on cap tip, whirlwind leaves and shorts, same character design, colors and line thickness in every frame, side view facing right, he lands on the same ground line",
-      "nota": "[diretor-arte 2026-12-07] Tirado o gorro jogado para o alto (mudaria cabeça e gorro, risco alto de inconsistência): agora é um pulinho com o punho erguido.",
+      "motion_prompt": "the boy celebrates: laughing, he raises one fist up beside his head, shakes it once, then lowers it and returns to the starting pose. Only the front arm, face and cap tip move. His single foot stays planted, exactly one leg in every frame, no turning. The ring of leaves and golden dust around his leg stays the same from start to end, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on cap tip, whirlwind leaves and shorts, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line",
+      "nota": "[diretor-arte 2026-12-09] Tirado o pulo: o que funcionou na ação foi mover só o braço com o pé plantado; pedida a poeira estável (sumiu na ação). [diretor-arte 2026-12-07]Tirado o gorro jogado para o alto (mudaria cabeça e gorro, risco alto de inconsistência): agora é um pulinho com o punho erguido.",
       "duracao_s": 1,
       "laco": false,
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/saci/saci_comemora_v3.png",
-      "status": "pendente",
-      "credito_estimado": 9
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/saci_comemora_v3/animateSprite-62913f96-2.mp4",
+        "art/raw/saci_comemora_v3/animateSprite-62913f96-3.mp3",
+        "art/raw/saci_comemora_v3/animateSprite-62913f96-1.png",
+        "art/raw/saci_comemora_v3/animateSprite-62913f96-1.tres"
+      ],
+      "credito_gasto": 9.0
     },
     {
       "id": "curupira_base",
@@ -759,13 +795,22 @@
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "curupira_base",
-      "motion_prompt": "idle, looks around alertly, hair flickering like fire, seamless loop",
+      "motion_prompt": "calm subtle idle, the boy stands in place, breathes, blinks and glances up a little, only his flame-like hair flickers gently and the leaf skirt sways slightly, small contained movement, arms stay at his sides, both bare feet stay completely still exactly as in the first frame, the head, hair, leaf clothes and feet keep the same shape and colors, no new objects, no ground line, no shadow, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on hair and skirt leaves, same character design, colors and line thickness in every frame, side view facing right, feet stay on the same ground line, seamless loop back to the first pose",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
-      "destino": "assets/sprites/curupira/curupira_parado.png",
-      "status": "pendente",
-      "credito_estimado": 9
+      "quadro_final": "240x208",
+      "destino": "assets/sprites/curupira/curupira_parado_v3.png",
+      "nota": "[diretor-arte 2026-12-09] motion_prompt reescrito no método dos parados aprovados (movimento contido, formas estáveis, laço) com o sufixo do guia; destino com _v3. Reprovar se os pés virarem para a frente.",
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/curupira_parado/curupira_parado-1.png",
+        "art/raw/curupira_parado/curupira_parado-1.tres",
+        "art/raw/curupira_parado/curupira_parado-2.mp4",
+        "art/raw/curupira_parado/curupira_parado-3.wav"
+      ],
+      "credito_gasto": 9
     },
     {
       "id": "curupira_acao",
@@ -833,13 +878,22 @@
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "batatao_base",
-      "motion_prompt": "idle floating, flames flickering, embers popping, seamless loop",
+      "motion_prompt": "calm idle floating in place, the fireball bobs very slightly up and down, blinks and keeps smiling, only the tips of its trailing flames and the two small embers flicker gently, small contained movement, the round body, face and flames keep the same size, shape and colors, no arms, no legs, no new objects, no extra sparks, no ground line, no shadow, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on flames and embers, same character design, colors and line thickness in every frame, side view facing right, stays in the same spot, seamless loop back to the first pose",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
-      "destino": "assets/sprites/batatao/batatao_parado.png",
-      "status": "pendente",
-      "credito_estimado": 9
+      "quadro_final": "240x208",
+      "destino": "assets/sprites/batatao/batatao_parado_v3.png",
+      "nota": "[diretor-arte 2026-12-09] motion_prompt reescrito no método dos parados aprovados; sem 'brasas saltando' soltas (pulam no laço, lição do trator). Destino com _v3. Ser flutuante: não alinhar quadro a quadro pela base.",
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/batatao_parado/batatao_parado-1.png",
+        "art/raw/batatao_parado/batatao_parado-1.tres",
+        "art/raw/batatao_parado/batatao_parado-2.mp4",
+        "art/raw/batatao_parado/batatao_parado-3.wav"
+      ],
+      "credito_gasto": 9
     },
     {
       "id": "batatao_acao",
@@ -907,13 +961,22 @@
       "categoria": "guardiao",
       "comando": "sprite animate",
       "base": "boitata_base",
-      "motion_prompt": "idle coiling slowly, flames rippling along the body, seamless loop",
+      "motion_prompt": "calm idle in place, the gentle fire serpent breathes, blinks and moves its head very slightly, only the tips of the flames along its back and tail ripple in soft waves, small contained movement, the mouth stays closed without fangs, the head, curved body and scales keep the same shape and colors, no new objects, no extra sparks, no ground line, no shadow, smooth hand-drawn animation with clear anticipation and follow-through, secondary motion on body flames and sparks, same character design, colors and line thickness in every frame, side view facing right, the lowest curve of the body stays fixed on the same spot, seamless loop back to the first pose",
       "duracao_s": 1.5,
       "laco": true,
       "tamanho": "256x256",
-      "destino": "assets/sprites/boitata/boitata_parado.png",
-      "status": "pendente",
-      "credito_estimado": 9
+      "quadro_final": "240x208",
+      "destino": "assets/sprites/boitata/boitata_parado_v3.png",
+      "nota": "[diretor-arte 2026-12-09] motion_prompt reescrito no método dos parados aprovados (sem enrolar o corpo, que mudaria a silhueta). Destino com _v3.",
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/boitata_parado/boitata_parado-1.png",
+        "art/raw/boitata_parado/boitata_parado-1.tres",
+        "art/raw/boitata_parado/boitata_parado-2.mp4",
+        "art/raw/boitata_parado/boitata_parado-3.wav"
+      ],
+      "credito_gasto": 9
     },
     {
       "id": "boitata_acao",
@@ -1756,8 +1819,15 @@
       "quadro_final": "240x208",
       "destino": "assets/sprites/turista/turista_escorrega_v3.png",
       "nota": "[diretor-arte 2026-12-05] Base trocada para turista_base_v3. [diretor-arte 2026-12-07] Tirado o pau de selfie (a base aprovada não tem); escorregão no lugar, termina na pose parada.",
-      "status": "pendente",
-      "credito_estimado": 9
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/turista_escorrega_v3/animateSprite-dff2d376-2.mp4",
+        "art/raw/turista_escorrega_v3/animateSprite-dff2d376-3.mp3",
+        "art/raw/turista_escorrega_v3/animateSprite-dff2d376-1.png",
+        "art/raw/turista_escorrega_v3/animateSprite-dff2d376-1.tres"
+      ],
+      "credito_gasto": 9.0
     },
     {
       "id": "turista_afogando_v3",
@@ -1772,9 +1842,16 @@
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/turista/turista_afogando_v3.png",
-      "nota": "[diretor-arte 2026-12-05] Base trocada para turista_base_v3. [diretor-arte 2026-12-07] Sem pau de selfie; sem água nem bolhas pintadas (o Godot soma fx_afogar); cara de susto cômico em vez de pânico.",
-      "status": "pendente",
-      "credito_estimado": 9
+      "nota": "[diretor-arte 2026-12-05] Base trocada para turista_base_v3. [diretor-arte 2026-12-07] Sem pau de selfie; sem água nem bolhas pintadas (o Godot soma fx_afogar); cara de susto cômico em vez de pânico. [diretor-arte 2026-12-09] REPROVADO (1a vez): água e respingos pintados (duplicam o fx_afogar) e gotas cortadas na borda; não há trecho limpo do movimento. Saída sem crédito, se o Marco aceitar a água pintada (sem somar fx_afogar neste invasor): quadros 1,3,4,5,6,7,8,9,10,29,34,36.",
+      "status": "refazer",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/turista_afogando_v3/animateSprite-a33fcf97-2.mp4",
+        "art/raw/turista_afogando_v3/animateSprite-a33fcf97-3.mp3",
+        "art/raw/turista_afogando_v3/animateSprite-a33fcf97-1.png",
+        "art/raw/turista_afogando_v3/animateSprite-a33fcf97-1.tres"
+      ],
+      "credito_gasto": 9.0
     },
     {
       "id": "lenhador_base_v3",
@@ -1903,8 +1980,15 @@
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/lenhador/lenhador_afogando_v3.png",
-      "status": "pendente",
-      "credito_estimado": 9
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/lenhador_afogando_v3/animateSprite-028d6995-2.mp4",
+        "art/raw/lenhador_afogando_v3/animateSprite-028d6995-3.mp3",
+        "art/raw/lenhador_afogando_v3/animateSprite-028d6995-1.png",
+        "art/raw/lenhador_afogando_v3/animateSprite-028d6995-1.tres"
+      ],
+      "credito_gasto": 9.0
     },
     {
       "id": "grileiro_base_v3",
@@ -2040,8 +2124,15 @@
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/grileiro/grileiro_afogando_v3.png",
-      "status": "pendente",
-      "credito_estimado": 9
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/grileiro_afogando_v3/animateSprite-d1188419-2.mp4",
+        "art/raw/grileiro_afogando_v3/animateSprite-d1188419-3.mp3",
+        "art/raw/grileiro_afogando_v3/animateSprite-d1188419-1.png",
+        "art/raw/grileiro_afogando_v3/animateSprite-d1188419-1.tres"
+      ],
+      "credito_gasto": 9.0
     },
     {
       "id": "trator_base_v3",
@@ -2156,8 +2247,15 @@
       "tamanho": "256x256",
       "quadro_final": "240x208",
       "destino": "assets/sprites/trator/trator_firme_v3.png",
-      "status": "pendente",
-      "credito_estimado": 9
+      "status": "aprovado",
+      "credito_estimado": 9,
+      "arquivos": [
+        "art/raw/trator_firme_v3/animateSprite-872511ec-2.mp4",
+        "art/raw/trator_firme_v3/animateSprite-872511ec-3.mp3",
+        "art/raw/trator_firme_v3/animateSprite-872511ec-1.png",
+        "art/raw/trator_firme_v3/animateSprite-872511ec-1.tres"
+      ],
+      "credito_gasto": 9.0
     },
     {
       "id": "trator_derrotado",
