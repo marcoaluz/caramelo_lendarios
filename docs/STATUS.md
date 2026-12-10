@@ -127,7 +127,7 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
   - Gate: `GATE: OK` com 948 testes. Playtest all (92 fases): 0 falhas antes do ajuste da c2-10; cap2 20/20 depois do ajuste.
   - Pendência leve: `reports/auditoria/audit_equipes.csv` está desatualizado; rodar `bash tools/godot.sh audit --equipes`.
   - Uso de modelos: level-designer Sonnet (padrão, 2 chamadas); revisor Opus (padrão, 2); test-writer Sonnet (padrão); doc-keeper Haiku (padrão).
-- [ ] P33 — Caramelo na mão: especificação, só design (D1, D2, D11; MUDANÇA DE REGRA proposta) · depende: P32
+- [x] P33 — Caramelo na mão: especificação, só design (D1, D2, D11; MUDANÇA DE REGRA proposta) · depende: P32 — concluído 2026-12-10
 - [ ] OK-P33 — Marco aprova o texto exato da RULES do P33 (parada do Marco, fora da fila) · depende: P33
 - [ ] P33b — Caramelo na mão: RULES, testes, validador, fases e revalidação das 70 · depende: P33, OK-P33, P34
 - [ ] P35 — Lote A do Cap. 1: c1-12, c1-15, c1-17, c1-20 com os dados da R1 (absorve o P31) · depende: P32, R1

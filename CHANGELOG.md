@@ -1,5 +1,13 @@
 # Changelog
 
+## P33 — Caramelo na mão: especificação (2026-12-10)
+- Proposta em `docs/PROPOSTA_CARAMELO_NA_MAO.md` com o texto exato da mudança de regra RULES 1.11→1.12 (2.4, 2.8, 7.5–7.6, 9, 10.2–10.8), exceção D2 para 11 tutoriais solo, âncora, ★★ do D11 e tabela das 70 fases
+- Medições: c2-15 e c2-17 entram (pior solve 253 ms); c2-08 adiada pela âncora
+- "Empurrão muda" cairia de 76% para 73% (Rio 78% → 68%); decisão do Marco pendente
+- Nenhuma mudança em RULES, código ou fases; OK-P33 segue `[ ]`, aguardando aprovação do Marco
+- Modelos: designer-regras Opus (padrão; caiu no limite de uso depois de escrever a proposta); solver-engineer Opus (padrão); revisor Opus (padrão, REPROVADO com 6 pontos de texto); designer-regras Sonnet (desceu: correções já especificadas, teto de 3 Opus); revisor Sonnet (desceu: conferência de checklist; REPROVADO por 1 contagem, corrigida pelo orquestrador conforme prescrito); doc-keeper Haiku (desceu: mecânico)
+- Gate: `GATE: OK` com 948 testes (rodado pelo solver-engineer; nenhum código mudou)
+
 ## P34 — Lote A do Cap. 2 com o Caramelo (2026-12-10)
 - Refeitas c2-03, c2-05, c2-09, c2-10, c2-18 e c2-20 com o Caramelo: ele é necessário e o empurrão muda o resultado em todas
 - Audit: as 6 fases saem sem soma; empurrão muda outro guardião em 76% das fases (meta 75%)
