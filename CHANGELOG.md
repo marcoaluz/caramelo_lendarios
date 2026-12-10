@@ -1,5 +1,11 @@
 # Changelog
 
+## Arte: animações de ação e reação no jogo (2026-12-10)
+- Ação (Caramelo, Saci, Iara), comemoração na vitória, susto do Caramelo na derrota (espera de 0,5 s antes do Resultado) e reações de turista, lenhador, grileiro e trator
+- Tocar em "Pular" durante a comemoração ou o susto não conta mais como "pulou a animação" na telemetria
+- Gate: `GATE: OK`; revisor `APROVADO`
+- Pendências opcionais do revisor: teste do fluxo de tela ao pular; `.tres` corrompido em `_anim_sheet` deveria cair no parado
+
 ## P32b — Protótipo vira "Treino" opcional (2026-12-10)
 - Jogador novo começa em c1-01; o antigo Protótipo aparece como "Treino" opcional no fim da tela Capítulos, com as mesmas recompensas (estrelas, moedas, fragmentos e dica)
 - Saci passa a vir com c1-20 e Iara com c2-20

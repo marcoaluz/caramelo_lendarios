@@ -12,6 +12,13 @@ const KIND_EFFECTS := {
 	"hit": "impacto", "burn": "impacto",
 }
 
+## Momento (evento do jogo, mais "win"/"lose") -> animação do personagem. Quem não tem a
+## animação em "animacoes" no catálogo continua no parado.
+const EVENT_ANIMS := {
+	"act": "acao", "move": "escorrega", "pull": "escorrega", "drop": "escorrega",
+	"drown": "afogando", "firm": "firme", "win": "comemora", "lose": "assustado",
+}
+
 ## P29: pacote da interface (ids do art/manifesto.json). Entra inteiro ou não entra.
 const UI_PACK := [
 	"fundo_menu", "logo_titulo_v3", "moldura_tabuleiro_v3",
@@ -34,6 +41,7 @@ var _portraits: Dictionary = {}
 var _marks: Dictionary = {}
 var _effect_frames := {}  # id -> SpriteFrames ou null
 var _frames := {}  # id -> SpriteFrames
+var _anim_frames := {}  # caminho do .tres -> SpriteFrames
 var _exists := {}  # caminho -> bool
 
 
@@ -238,6 +246,56 @@ func has_rim(id: String) -> bool:
 static func _pair(e: Dictionary, key: String) -> Vector2:
 	var v: Array = e.get(key, [0, 0])
 	return Vector2(float(v[0]), float(v[1]))
+
+
+static func anim_for(kind: String) -> String:
+	return str(EVENT_ANIMS.get(kind, ""))
+
+
+## Entrada da animação `anim` de `id` (arquivo, spriteframes, quadro, pivo, centro, altura);
+## {} se o personagem não tem arte, não declara a animação ou falta arquivo.
+func anim_entry(id: String, anim: String) -> Dictionary:
+	var e := _section(_section(_entry(_chars, id), "animacoes"), anim)
+	if e.is_empty() or not has_art(id) or _pair(e, "quadro").y <= 0.0:
+		return {}
+	for key in ["arquivo", "spriteframes"]:
+		if _existing(str(e.get(key, ""))) == "":
+			return {}
+	return e
+
+
+func _anim_sheet(e: Dictionary) -> SpriteFrames:
+	var path := str(e["spriteframes"])
+	if not _anim_frames.has(path):
+		_anim_frames[path] = load(path)
+	return _anim_frames[path]
+
+
+## Segundos da animação inteira; 0 sem ela.
+func anim_duration(id: String, anim: String) -> float:
+	var e := anim_entry(id, anim)
+	if e.is_empty():
+		return 0.0
+	var sf := _anim_sheet(e)
+	return sf.get_frame_count("default") / sf.get_animation_speed("default")
+
+
+## O que desenhar no instante `t`: {texture, region, size, anchor, height}. Sem `anim` (ou sem
+## a animação) é o parado em laço; a animação não tem laço e para no último quadro.
+func pose(id: String, anim: String, t: float, idle_t: float) -> Dictionary:
+	var e := anim_entry(id, anim)
+	if e.is_empty():
+		return {
+			"texture": texture_path(id), "region": frame_region(id, idle_t),
+			"size": frame_size(id), "anchor": anchor(id), "height": height_cells(id),
+		}
+	var sf := _anim_sheet(e)
+	var index := clampi(int(t * sf.get_animation_speed("default")), 0, sf.get_frame_count("default") - 1)
+	return {
+		"texture": str(e["arquivo"]), "region": region_of(sf.get_frame_texture("default", index)),
+		"size": _pair(e, "quadro"), "anchor": Vector2(float(e["centro"]), _pair(e, "pivo").y),
+		"height": float(e["altura"]),
+	}
 
 
 ## Fundo da fase: o do capítulo em "capitulos", se houver o arquivo; senão o padrão.

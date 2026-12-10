@@ -33,6 +33,7 @@ var clock := 0.0
 var effects: Array = []  # {id, cell: Vector2, t, rot, scale, flip}
 var punches := {}        # chave do personagem -> {kind, t, dir: Vector2}
 var cheer_t := -1.0      # >= 0: guardiões comemorando
+var poses := {}          # chave do personagem -> {id, anim, t, hold}: animação no lugar do parado
 var _textures := {}
 var _border_box: StyleBoxTexture  # reaproveitado entre quadros; refeito se o catálogo mudar
 var _border_metrics: Dictionary = {}
@@ -42,6 +43,21 @@ func reset() -> void:
 	effects = []
 	punches = {}
 	cheer_t = -1.0
+	poses = {}
+
+
+## Toca a animação `anim` no personagem `key`; false se ele não a tem. A mesma animação ainda
+## em andamento não recomeça (o Turista desliza em vários `move` seguidos). Com `hold` fica no
+## último quadro até `reset` (quem caiu).
+func play(key: String, id: String, anim: String, hold := false) -> bool:
+	if catalog == null or catalog.anim_entry(id, anim).is_empty():
+		return false
+	var now: Dictionary = poses.get(key, {})
+	if now.get("anim", "") == anim and now["t"] < catalog.anim_duration(id, anim):
+		now["hold"] = hold or now["hold"]
+		return true
+	poses[key] = {"id": id, "anim": anim, "t": 0.0, "hold": hold}
+	return true
 
 
 ## Avança as animações; true quando o tabuleiro precisa ser redesenhado.
@@ -56,6 +72,13 @@ func advance(delta: float) -> bool:
 		punches[key]["t"] += delta
 		if punches[key]["t"] >= (HIT_TIME if punches[key]["kind"] == "hit" else ACT_TIME):
 			punches.erase(key)
+	for key in poses.keys():
+		var p: Dictionary = poses[key]
+		var duration: float = catalog.anim_duration(p["id"], p["anim"])
+		busy = busy or p["t"] < duration
+		p["t"] += delta
+		if p["t"] >= duration and not p["hold"]:
+			poses.erase(key)  # volta ao parado
 	if cheer_t >= 0.0:
 		cheer_t += delta
 		if cheer_t >= CHEER_TIME:
@@ -209,11 +232,14 @@ func draw_actor(ci: CanvasItem, id: String, feet: Vector2, cs: float, look: Dict
 
 ## Quadro do sprite com os pés na origem da transformação atual.
 func _draw_sprite(ci: CanvasItem, id: String, cs: float, color: Color, look: Dictionary) -> void:
-	var tex := texture(catalog.texture_path(id))
-	var size: Vector2 = catalog.frame_size(id)
-	var s: float = catalog.height_cells(id) * cs / size.y
-	var anchor: Vector2 = catalog.anchor(id)
-	var region: Rect2 = catalog.frame_region(id, clock + float(look.get("phase", 0.0)))
+	var playing: Dictionary = poses.get(look.get("key", ""), {})
+	var frame: Dictionary = catalog.pose(id, playing.get("anim", ""), playing.get("t", 0.0),
+		clock + float(look.get("phase", 0.0)))
+	var tex := texture(frame["texture"])
+	var size: Vector2 = frame["size"]
+	var s: float = float(frame["height"]) * cs / size.y
+	var anchor: Vector2 = frame["anchor"]
+	var region: Rect2 = frame["region"]
 	var rect := Rect2(-anchor * s, size * s)
 	if catalog.has_rim(id):  # cópias deslocadas por baixo formam o contorno
 		var rim := Color(RIM_COLOR, RIM_COLOR.a * color.a)

@@ -198,6 +198,7 @@ func art_act(gid: String, cell: Vector2i, reached: Array = []) -> void:
 			flip = ArtCatalog.flip_h(false, d)  # MIGRACAO_ARTE §5: esquerda espelha, não gira
 			rot = 0.0 if flip else (d - 1) * PI / 2.0
 	painter.punch(BoardArt.guardian_key(cell), "act", dir)
+	painter.play(BoardArt.guardian_key(cell), gid, ArtCatalog.anim_for("act"))
 	painter.add_effect(art.effect_for("act", gid), Vector2(cell) + dir * 0.7, rot, 1.0, flip)
 	for c in reached:
 		if c != cell:
@@ -211,6 +212,15 @@ func art_hit(kind: String, id: int) -> void:
 		return
 	painter.punch(BoardArt.enemy_key(id), "hit")
 	painter.add_effect(art.effect_for(kind), e["vis"], 0.0, 0.75 if kind == "hit" else 1.0)
+	art_react(kind, id)
+
+
+## Reação animada do invasor ao evento (`move`/`pull`/`drop`, `drown`, `firm`), se ele tiver.
+## Quem ficou sem vida para no último quadro até sair.
+func art_react(kind: String, id: int) -> void:
+	var e := enemy(id)
+	if _art_on and not e.is_empty():
+		painter.play(BoardArt.enemy_key(id), e["type"], ArtCatalog.anim_for(kind), e["hp"] <= 0)
 
 
 func art_effect(kind: String, cell: Vector2) -> void:
@@ -218,10 +228,24 @@ func art_effect(kind: String, cell: Vector2) -> void:
 		painter.add_effect(art.effect_for(kind), cell)
 
 
-## Vitória: os guardiões pulam.
+## Vitória: os guardiões pulam e quem tem animação comemora.
 func art_cheer() -> void:
 	if _art_on:
 		painter.cheer_t = 0.0
+		_play_guardians("win")
+
+
+## Derrota: quem tem animação se assusta; false se ninguém no tabuleiro tem.
+func art_scare() -> bool:
+	return _art_on and _play_guardians("lose")
+
+
+func _play_guardians(moment: String) -> bool:
+	var any := false
+	for p in placements:
+		if painter.play(BoardArt.guardian_key(p["cell"]), p["type"], ArtCatalog.anim_for(moment)):
+			any = true
+	return any
 
 
 ## "Pular animação": some com efeitos e golpes em andamento.

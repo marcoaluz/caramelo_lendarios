@@ -18,6 +18,7 @@ const Cards = preload("res://scripts/ui/cards.gd")
 const Token = preload("res://scripts/ui/token.gd")
 
 const STEP := 0.32
+const SCARE_TIME := 0.5  # derrota: o susto aparece antes de o Resultado escurecer a tela
 const EVOLVED_TEXT := "Venceu com guardião evoluído. Desligue a evolução para mais estrelas."
 const ET_WAIT_TEXT := "Toque numa casa para o ET soltar."
 const DIR_NAMES := ["cima", "a direita", "baixo", "a esquerda"]
@@ -67,6 +68,7 @@ var evo_btn: Button
 var hand_power_label: Label
 var action_row: HBoxContainer
 var anim_row: HBoxContainer
+var _celebrating := false
 var back_btn: Button
 var clear_btn: Button
 var hint_btn: Button
@@ -1087,7 +1089,8 @@ func toggle_speed() -> void:
 
 func skip_animation() -> void:
 	if busy:
-		app.telemetry.on_skip()
+		if not _celebrating:  # os eventos já passaram: não conta como "pulou" (P27)
+			app.telemetry.on_skip()
 		skipping = true
 		board.shake = 0.0
 		board.art_clear()
@@ -1131,6 +1134,8 @@ func _animate(events: Array) -> void:
 				_play_sounds(EventFx.sound_of(ev))
 				var e: Dictionary = board.enemy(ev["id"])
 				_floater(EventFx.text_for(ev), Vector2(ev["to"]), kind)
+				if not skipping:
+					board.art_react(kind, ev["id"])
 				await _slide(e, Vector2(ev["from"]), Vector2(ev["to"]))
 				if kind == "pull":
 					await _step(STEP * 0.6)  # o "Puxou!" sobe antes do "Splash!" na mesma casa
@@ -1156,6 +1161,8 @@ func _animate(events: Array) -> void:
 			"drop":
 				var e: Dictionary = board.enemy(ev["id"])
 				_floater(EventFx.text_for(ev), Vector2(ev["to"]), kind)
+				if not skipping:
+					board.art_react(kind, ev["id"])
 				await _slide(e, Vector2(ev["from"]), Vector2(ev["to"]))
 				await _step(STEP * 0.6)
 			"ricochet":
@@ -1173,6 +1180,8 @@ func _animate(events: Array) -> void:
 				_floater(EventFx.text_for(ev), _event_pos(ev), kind)
 				if not skipping:
 					board.art_effect(kind, _event_pos(ev))
+					if ev.has("id"):
+						board.art_react(kind, ev["id"])
 				await _step(STEP * (0.4 if kind.begins_with("shield") else 0.6 if kind in ["splash", "gold"] else 1.0))
 	board.beam_cells = []
 	board.active_cell = Vector2i(-1, -1)
@@ -1207,12 +1216,18 @@ func _on_act(ev: Dictionary, charmed: bool) -> void:
 		await _roll_ball(ev["cell"], ev["cells"])
 
 
-## P-ARTE: pulo curto dos guardiões antes do Resultado (só com arte; pulando não espera).
+## P-ARTE: pulo curto (vitória) ou susto (derrota) dos guardiões antes do Resultado
+## (só com arte; pulando não espera; sem ninguém para se assustar, a derrota não espera).
 func _celebrate(win: bool) -> void:
-	if not win or skipping or not board.uses_art():
+	if skipping or not board.uses_art():
 		return
-	board.art_cheer()
-	await _step(0.7)
+	_celebrating = true
+	if win:
+		board.art_cheer()
+		await _step(0.7)
+	elif board.art_scare():
+		await _step(SCARE_TIME)
+	_celebrating = false
 
 
 func _event_pos(ev: Dictionary) -> Vector2:
