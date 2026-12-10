@@ -223,7 +223,7 @@ func test_perfil_v3_com_curupira_dono_continua_dono() -> void:
 	p.save_to(path)
 	var cf := ConfigFile.new()
 	eq(cf.load(path), OK, "ConfigFile lê")
-	eq(cf.get_value("perfil", "versao", -1), 4, "versao=4 (P26)")
+	eq(cf.get_value("perfil", "versao", -1), 5, "versao=5 (P42)")
 	var res: Dictionary = load(PROFILE_PATH).load_from(path, ["p01"])
 	eq(res.get("ok"), true, "carregou")
 	eq(res.get("error"), "", "sem aviso")
@@ -459,7 +459,7 @@ func test_tela_guardioes_comprar_deixa_o_curupira_seu_e_salva() -> void:
 	eq(cf.load(NAV_PROFILE), OK, "perfil salvo")
 	var gd: Dictionary = cf.get_value("guardioes", "curupira", {})
 	eq(gd.get("desbloqueado"), true, "gravado como desbloqueado")
-	eq(cf.get_value("perfil", "versao", -1), 4, "versao=4")
+	eq(cf.get_value("perfil", "versao", -1), 5, "versao=5")
 	_close(app)
 
 

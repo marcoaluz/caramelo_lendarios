@@ -133,7 +133,7 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
 
 Origem: resposta do Marco ao `docs/PLANO_MONETIZACAO.md` em 2026-12-09. Regras em `docs/PROGRESSAO.md` §19 e §20; detalhes e convenções em `docs/PROMPTS.md` (Fase I).
 **Ordem recomendada:** P42 (já pode rodar) → … P37 … → P43 → P43b → P43c → P44 → P45. Sem paradas do Marco pendentes nesta fase.
-- [ ] P42 — Energia no Modo Infinito (MD6) · depende: P25, P26 (regra já escrita: PROGRESSAO §19)
+- [x] P42 — Energia no Modo Infinito (MD6) · depende: P25, P26 (regra já escrita: PROGRESSAO §19) — concluído 2026-12-09 · pendências opcionais do revisor: (a) comentário em `energy_panel.gd` sobre §19.4 passo 2; (b) painel aberto continua com o título "Sem energia" depois de recarregar +1
 - [ ] P43 — Coleção e nível do herói: texto das regras (C1) · depende: P37 (M9)
 - [ ] P43b — Coleção e nível do herói: regras, perfil e Ajuda (C2 + C3, sem tela nova) · depende: P43
 - [ ] P43c — Calibração do nível e feitos alcançáveis (C4) · depende: P43b

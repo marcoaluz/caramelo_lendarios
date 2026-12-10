@@ -4,8 +4,11 @@ extends Control
 
 const Kit = preload("res://scripts/ui/ui_kit.gd")
 const Econ = preload("res://scripts/progress/economy.gd")
+const EnergyPanel = preload("res://scripts/ui/energy_panel.gd")
 
 const WIDTH := 500  # largura da pilha de botões
+const ENERGY_TICK := 30.0  # PROGRESSAO §19.7: a linha de energia se atualiza sozinha
+const MSG_ENERGY_GAINED := "Você ganhou 1 energia. Toque em Modo Infinito para jogar."
 
 var app: Control
 var coins_label: Label
@@ -13,6 +16,9 @@ var mode_label: Label
 var msg_label: Label
 var quit_btn: Button
 var sound_btn: Button
+var energy_panel: EnergyPanel
+var _energy_plate: PanelContainer
+var _energy_label: Label
 var _mute_mark: TextureRect
 
 
@@ -28,7 +34,9 @@ func setup(main: Control) -> void:
 	msg_label.custom_minimum_size = Vector2(0, 64)
 	col.add_child(msg_label)
 	_spacer(col, 0.4)
-	_build_sound()  # por último na árvore: é o 8º botão
+	_build_sound()  # último botão visível na árvore: é o 8º
+	_build_energy_panel()
+	_build_energy_timer()
 
 
 func _spacer(col: VBoxContainer, ratio: float) -> void:
@@ -67,6 +75,7 @@ func _build_menu(col: VBoxContainer) -> void:
 	Kit.icon(play, "icone_velocidade")
 	Kit.icon(_menu_button(col, "Desafio do Dia", app.open_daily, 32, 88), "icone_calendario")
 	Kit.icon(_menu_button(col, "Modo Infinito", app.open_infinite, 32, 88), "icone_tentar_de_novo")
+	_build_energy_line(col)
 	Kit.icon(_menu_button(col, "Guardiões", app.open_guardians, 32, 88), "icone_fragmento")
 	Kit.icon(_menu_button(col, "Configurações", app.open_settings, 32, 88), "icone_config")
 	var row := HBoxContainer.new()
@@ -116,6 +125,43 @@ func _build_sound() -> void:
 	sound_btn.add_child(_mute_mark)
 
 
+func _build_energy_line(col: VBoxContainer) -> void:
+	_energy_plate = Kit.panel("Plate")
+	_energy_plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_energy_label = Kit.label("", 22, Kit.SOFT, false)
+	_energy_plate.add_child(_energy_label)
+	col.add_child(_energy_plate)
+
+
+func _build_energy_panel() -> void:
+	energy_panel = EnergyPanel.new()
+	add_child(energy_panel)
+	energy_panel.setup(app)
+	energy_panel.gained.connect(_on_energy_gained)
+
+
+func _build_energy_timer() -> void:
+	var timer := Timer.new()
+	timer.wait_time = ENERGY_TICK
+	timer.autostart = true
+	timer.timeout.connect(update_energy)
+	add_child(timer)
+
+
+## PROGRESSAO §19.7: a linha some enquanto o Infinito está trancado.
+func update_energy() -> void:
+	var profile: Profile = app.profile
+	_energy_plate.visible = Infinite.lock_message(profile, profile.inf_current, app.chapter_last_ids()) == ""
+	_energy_label.text = EnergyPanel.energy_text(profile, app.now())
+	if energy_panel.visible:
+		energy_panel.update_count()
+
+
+func _on_energy_gained() -> void:
+	set_msg(MSG_ENERGY_GAINED)
+	update_energy()
+
+
 func _toggle_sound() -> void:
 	app.settings.mudo = not app.settings.mudo
 	app.apply_audio()
@@ -134,6 +180,7 @@ func refresh() -> void:
 	# Com arte, o mudo é um X sobre o alto-falante.
 	_mute_mark.texture = Kit.texture("icone_fechar") if muted else null
 	_mute_mark.visible = art and muted
+	update_energy()
 
 
 func set_msg(t: String) -> void:

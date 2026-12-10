@@ -206,7 +206,7 @@ func test_arquivo_salvo_tem_versao_3() -> void:
 	p.save_to(path)
 	var cf := ConfigFile.new()
 	eq(cf.load(path), OK, "ConfigFile lê o arquivo")
-	eq(cf.get_value("perfil", "versao", -1), 4, "versao=4 (P26: MUDANÇA DE REGRA, DECISOES)")
+	eq(cf.get_value("perfil", "versao", -1), 5, "versao=5 (P42: MUDANÇA DE REGRA, DECISOES)")
 	eq(cf.get_value("guardioes", "caramelo", {}).get("desbloqueado"), true, "Caramelo gravado em [guardioes]")
 	apagar(path)
 
@@ -217,16 +217,16 @@ func test_versao_mais_nova_fica_somente_leitura() -> void:
 	var P = prof()
 	if P == null:
 		return
-	var path := ARQ % "v5"
+	var path := ARQ % "v6"
 	apagar(path)
 	var cf := ConfigFile.new()
-	cf.set_value("perfil", "versao", 5)
+	cf.set_value("perfil", "versao", 6)
 	cf.set_value("perfil", "moedas", 999)
 	cf.save(path)
 	var antes := FileAccess.get_file_as_string(path)
 	var res: Dictionary = P.load_from(path, IDS)
 	eq(res.get("ok"), false, "falhou")
-	eq(res.get("error"), "Perfil de versão mais nova (v5); atualize o jogo. Nada será salvo nesta sessão.", "mensagem exata")
+	eq(res.get("error"), "Perfil de versão mais nova (v6); atualize o jogo. Nada será salvo nesta sessão.", "mensagem exata")
 	var q = res.get("profile")
 	ok(q != null, "perfil não nulo")
 	if q != null:

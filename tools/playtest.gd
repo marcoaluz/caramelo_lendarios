@@ -238,12 +238,30 @@ func _play_infinite(out: String) -> int:
 	main.open_home()
 	await _frames(10)
 	await _shot(out + "/infinito_inicio.png")
+	await _energy_shots(out)
 	var falhas := 0
 	for n in _infinite_phases():
 		if not await _play_infinite_level(n, out):
 			falhas += 1
 			print("FALHOU playtest do Infinito, fase %d" % n)
 	return falhas
+
+
+## PROGRESSAO §19.7: Início com 3/5 e o painel "Sem energia".
+func _energy_shots(out: String) -> void:
+	_set_energy(3)
+	main.open_home()
+	await _frames(10)
+	await _shot(out + "/energia_inicio_3.png")
+	_set_energy(0)
+	main.open_infinite()
+	await _frames(10)
+	await _shot(out + "/energia_sem_energia.png")
+
+
+func _set_energy(n: int) -> void:
+	main.profile.energy = n
+	main.profile.energy_anchor = main.now()
 
 
 ## As fases de INFINITE_PHASES que existem neste build (INFINITO §9).
@@ -257,6 +275,7 @@ func _play_infinite_level(n: int, out: String) -> bool:
 	main.profile.inf_best = n - 1
 	main.profile.inf_current = n
 	var coins: int = main.profile.coins
+	_set_energy(Energy.ENERGY_MAX)  # cada fase é uma entrada nova: enche o perfil de teste
 	main.open_home()
 	var button: Button = main.home.find_child("Modo Infinito", true, false)
 	button.pressed.emit()
