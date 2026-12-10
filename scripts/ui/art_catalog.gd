@@ -240,8 +240,10 @@ static func _pair(e: Dictionary, key: String) -> Vector2:
 	return Vector2(float(v[0]), float(v[1]))
 
 
-func background_path() -> String:
-	return _existing(str(_background.get("arquivo", "")))
+## Fundo da fase: o do capítulo em "capitulos", se houver o arquivo; senão o padrão.
+func background_path(chapter: int = -1) -> String:
+	var own := _existing(str(_section(_background, "capitulos").get(str(chapter), "")))
+	return own if own != "" else _existing(str(_background.get("arquivo", "")))
 
 
 func border_path() -> String:

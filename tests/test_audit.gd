@@ -549,7 +549,8 @@ func test_resumo_de_uma_fase_segue_o_modelo_byte_a_byte() -> void:
 	var a: Variant = _tool()
 	if a == null:
 		return
-	eq(a.summary_text([_row(a, _c112(), "-")], "c1-12"), RESUMO_C112, "resumo de c1-12")
+	# Com core.autocrlf o checkout traz CRLF para dentro da constante; a saída tem de ser LF.
+	eq(a.summary_text([_row(a, _c112(), "-")], "c1-12"), RESUMO_C112.replace("\r\n", "\n"), "resumo de c1-12")
 	_fim()
 
 

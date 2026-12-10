@@ -105,11 +105,15 @@ const CHARACTERS := {
 	"trator": ["trator_parado_v3", 12],
 }
 const ART_TERRAINS := [".", "~", "#", "="]
+## Parados animados fora do pacote cap0 (sem .tscn): id -> [pasta em assets/sprites/, quadros]
+const ANIMATED := {
+	"curupira": ["curupira", 12], "batatao": ["batatao", 12], "boitata": ["boitata", 12],
+	"boto": ["boto", 12], "galafuz": ["galafuz", 12], "cobra": ["cobra_grande", 12],
+	"garimpeiro": ["garimpeiro", 12], "drone": ["drone", 12],
+}
 ## Imagem parada: id -> pasta em assets/sprites/
 const STILLS := {
-	"curupira": "curupira", "batatao": "batatao", "boitata": "boitata", "boto": "boto",
-	"galafuz": "galafuz", "cobra": "cobra_grande", "mula": "mula", "lobisomem": "lobisomem",
-	"mae_de_ouro": "mae_de_ouro", "garimpeiro": "garimpeiro", "drone": "drone",
+	"mula": "mula", "lobisomem": "lobisomem", "mae_de_ouro": "mae_de_ouro",
 	"influencer": "influencer", "et_varginha": "et_varginha",
 }
 ## Só no catálogo, para pré-visualização (tools/preview_elenco.gd): ainda não são peças do jogo.
@@ -181,6 +185,17 @@ func _temp_catalog(text: String) -> RefCounted:
 	return c
 
 
+## Todo personagem com folha animada: id -> [caminho sem extensão, número de quadros]
+func _sheets() -> Dictionary:
+	var out := {}
+	for id in CHARACTERS:
+		out[id] = ["res://assets/sprites/%s/%s" % [id, CHARACTERS[id][0]], CHARACTERS[id][1]]
+	for id in ANIMATED:
+		var folder: String = ANIMATED[id][0]
+		out[id] = ["res://assets/sprites/%s/%s_parado_v3" % [folder, folder], ANIMATED[id][1]]
+	return out
+
+
 func _level(id: String) -> Dictionary:
 	return LevelLoader.load_file(id)
 
@@ -239,7 +254,7 @@ func test_catalogo_tem_o_elenco_inteiro_menos_o_et_com_ids_validos() -> void:
 		var chars: Dictionary = d["personagens"]
 		var ids: Array = chars.keys()
 		ids.sort()
-		var expected: Array = CHARACTERS.keys() + STILLS.keys() + PREVIEW_ONLY.keys()
+		var expected: Array = CHARACTERS.keys() + ANIMATED.keys() + STILLS.keys() + PREVIEW_ONLY.keys()
 		expected.sort()
 		eq(ids, expected, "personagens do catálogo")
 		for id in ids:
@@ -254,17 +269,20 @@ func test_catalogo_personagens_apontam_para_as_folhas_paradas_aprovadas() -> voi
 	var d := _raw()
 	if not d.is_empty():
 		var chars: Dictionary = d["personagens"]
-		for id in CHARACTERS:
+		var sheets := _sheets()
+		for id in sheets:
 			ok(chars.has(id), "falta " + id)
 			if not chars.has(id):
 				continue
 			var e: Dictionary = chars[id]
-			var base: String = "res://assets/sprites/%s/%s" % [id, CHARACTERS[id][0]]
+			var base: String = sheets[id][0]
 			eq(str(e.get("arquivo", "")), base + ".png", id + ": arquivo")
 			eq(str(e.get("spriteframes", "")), base + ".tres", id + ": spriteframes")
 			ok(ResourceLoader.exists(base + ".png"), id + ": png existe")
+			ok(ResourceLoader.exists(base + ".tres"), id + ": tres existe")
 			eq(str(e.get("estilo", "")), "v3", id + ": estilo")
-			eq(str(e.get("pacote", "")), "cap0", id + ": pacote")
+			if CHARACTERS.has(id):
+				eq(str(e.get("pacote", "")), "cap0", id + ": pacote")
 	_end()
 
 
@@ -273,14 +291,15 @@ func test_catalogo_quadro_quadros_fps_e_laco_conferem_com_o_spriteframes() -> vo
 	var d := _raw()
 	if not d.is_empty():
 		var chars: Dictionary = d["personagens"]
-		for id in CHARACTERS:
+		var sheets := _sheets()
+		for id in sheets:
 			var e: Dictionary = chars.get(id, {})
 			var sf_path: String = str(e.get("spriteframes", ""))
 			ok(ResourceLoader.exists(sf_path), id + ": spriteframes existe")
 			if not ResourceLoader.exists(sf_path):
 				continue
 			var sf: SpriteFrames = load(sf_path)
-			var n: int = CHARACTERS[id][1]
+			var n: int = sheets[id][1]
 			eq(int(e.get("quadros", 0)), n, id + ": quadros no catálogo")
 			eq(sf.get_frame_count("default"), n, id + ": quadros no .tres")
 			eq(int(e.get("fps", 0)), 8, id + ": fps")
@@ -351,6 +370,8 @@ func test_tem_arte_so_para_o_que_existe_hoje() -> void:
 	if cat != null:
 		for id in CHARACTERS:
 			eq(cat.call("has_art", id), true, "tem arte: " + id)
+		for id in ANIMATED:
+			eq(cat.call("has_art", id), true, "tem arte: " + id)
 		for id in STILLS:
 			eq(cat.call("has_art", id), true, "tem arte: " + id)
 		for sym in ART_TERRAINS:
@@ -377,10 +398,10 @@ func test_imagem_parada_sem_altura_nao_tem_arte() -> void:
 	var d := _raw()
 	if not d.is_empty():
 		var data: Dictionary = d.duplicate(true)
-		data["personagens"]["drone"]["quadro"] = [512, 0]
+		data["personagens"]["influencer"]["quadro"] = [512, 0]
 		var cat := _temp_catalog(JSON.stringify(data))
 		if cat != null:
-			eq(cat.call("has_art", "drone"), false, "quadro de altura 0")
+			eq(cat.call("has_art", "influencer"), false, "quadro de altura 0")
 			eq(cat.call("has_art", "mula"), true, "as outras seguem com arte")
 	_end()
 
@@ -519,8 +540,9 @@ func test_quadro_atual_avanca_a_8_fps_e_volta_ao_inicio() -> void:
 	_begin()
 	var cat := _catalog()
 	if cat != null:
-		for id in CHARACTERS:
-			var n: int = CHARACTERS[id][1]
+		var sheets := _sheets()
+		for id in sheets:
+			var n: int = sheets[id][1]
 			eq(cat.call("frame_index", id, 0.0), 0, id + ": começo")
 			eq(cat.call("frame_index", id, 0.12), 0, id + ": antes de 1/8 s")
 			eq(cat.call("frame_index", id, 0.13), 1, id + ": depois de 1/8 s")
@@ -535,13 +557,24 @@ func test_regiao_do_quadro_bate_com_a_folha() -> void:
 	_begin()
 	var cat := _catalog()
 	if cat != null:
-		for id in CHARACTERS:
-			var base: String = "res://assets/sprites/%s/%s" % [id, CHARACTERS[id][0]]
+		var sheets := _sheets()
+		for id in sheets:
+			var base: String = sheets[id][0]
 			eq(str(cat.call("texture_path", id)), base + ".png", id + ": folha")
 			var sf: SpriteFrames = load(base + ".tres")
+			var sheet: Texture2D = load(base + ".png")
+			eq(sf.get_frame_count("default"), sheets[id][1], id + ": quadros no .tres")
 			for i in sf.get_frame_count("default"):
 				var tex: AtlasTexture = sf.get_frame_texture("default", i)
+				eq(tex.atlas.resource_path, base + ".png", "%s quadro %d: folha do .tres" % [id, i])
+				ok(Rect2(Vector2.ZERO, sheet.get_size()).encloses(tex.region), "%s quadro %d fora da folha" % [id, i])
 				eq(cat.call("frame_region", id, (i + 0.5) / 8.0), tex.region, "%s quadro %d" % [id, i])
+		# Sem .tscn para comparar o pivô: vale a mesma faixa exigida das imagens paradas.
+		for id in ANIMATED:
+			var size: Vector2 = cat.call("frame_size", id)
+			var pivot: Vector2 = cat.call("pivot", id)
+			ok(size.x > 0 and size.y > 0, id + ": quadro com tamanho")
+			ok(pivot.x > 0.0 and pivot.x < size.x and pivot.y > size.y * 0.5, "%s: pivô %s" % [id, str(pivot)])
 	_end()
 
 

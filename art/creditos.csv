@@ -121,3 +121,10 @@ data,id,comando,creditos,saldo_depois
 2026-12-09,lenhador_afogando_v3,sprite animate,9,624.01
 2026-12-09,grileiro_afogando_v3,sprite animate,9,615.01
 2026-12-09,trator_firme_v3,sprite animate,9,606.01
+2026-12-10,turista_afogando_v3,sprite animate,9,597.01
+2026-12-10,galafuz_parado,sprite animate,9,588.01
+2026-12-10,boto_parado,sprite animate,9,579.01
+2026-12-10,cobra_grande_parado,sprite animate,9,570.01
+2026-12-10,garimpeiro_parado,sprite animate,9,561.01
+2026-12-10,drone_parado,sprite animate,9,552.01
+2026-12-10,fundo_cap2,image create,1.5,550.51

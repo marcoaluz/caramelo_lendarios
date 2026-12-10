@@ -80,39 +80,45 @@
       "estilo": "v3", "pacote": "cap0"
     },
     "curupira": {
-      "arquivo": "res://assets/sprites/curupira/curupira_base_v3.png",
-      "quadro": [219, 512], "quadros": 1,
-      "pivo": [108, 483], "altura": 1.15, "largura": 1.15,
+      "arquivo": "res://assets/sprites/curupira/curupira_parado_v3.png",
+      "spriteframes": "res://assets/sprites/curupira/curupira_parado_v3.tres",
+      "quadro": [278, 760], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [138, 760], "centro": 138, "altura": 1.021, "largura": 1.15,
       "estilo": "v3"
     },
     "batatao": {
-      "arquivo": "res://assets/sprites/batatao/batatao_base_v3.png",
-      "quadro": [512, 459], "quadros": 1,
-      "pivo": [262, 450], "altura": 0.925,
+      "arquivo": "res://assets/sprites/batatao/batatao_parado_v3.png",
+      "spriteframes": "res://assets/sprites/batatao/batatao_parado_v3.tres",
+      "quadro": [458, 395], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [231, 412], "centro": 231, "altura": 0.811,
       "estilo": "v3"
     },
     "boitata": {
-      "arquivo": "res://assets/sprites/boitata/boitata_base_v3.png",
-      "quadro": [512, 459], "quadros": 1,
-      "pivo": [262, 430], "altura": 1.05,
+      "arquivo": "res://assets/sprites/boitata/boitata_parado_v3.png",
+      "spriteframes": "res://assets/sprites/boitata/boitata_parado_v3.tres",
+      "quadro": [463, 390], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [240, 389], "centro": 240, "altura": 0.933,
       "estilo": "v3"
     },
     "boto": {
-      "arquivo": "res://assets/sprites/boto/boto_base_v3.png",
-      "quadro": [469, 512], "quadros": 1,
-      "pivo": [235, 481], "altura": 0.979, "agua": true,
+      "arquivo": "res://assets/sprites/boto/boto_parado_v3.png",
+      "spriteframes": "res://assets/sprites/boto/boto_parado_v3.tres",
+      "quadro": [440, 404], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [238, 379], "centro": 238, "altura": 0.932, "agua": true,
       "estilo": "v3"
     },
     "galafuz": {
-      "arquivo": "res://assets/sprites/galafuz/galafuz_base_v3.png",
-      "quadro": [309, 512], "quadros": 1,
-      "pivo": [155, 450], "altura": 1.153,
+      "arquivo": "res://assets/sprites/galafuz/galafuz_parado_v3.png",
+      "spriteframes": "res://assets/sprites/galafuz/galafuz_parado_v3.tres",
+      "quadro": [374, 562], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [188, 611], "centro": 188, "altura": 0.883,
       "estilo": "v3"
     },
     "cobra": {
-      "arquivo": "res://assets/sprites/cobra_grande/cobra_grande_base_v3.png",
-      "quadro": [512, 341], "quadros": 1,
-      "pivo": [256, 302], "altura": 0.802, "agua": true, "contorno": true,
+      "arquivo": "res://assets/sprites/cobra_grande/cobra_grande_parado_v3.png",
+      "spriteframes": "res://assets/sprites/cobra_grande/cobra_grande_parado_v3.tres",
+      "quadro": [601, 381], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [306, 361], "centro": 306, "altura": 0.696, "agua": true, "contorno": true,
       "estilo": "v3"
     },
     "mula": {
@@ -134,15 +140,17 @@
       "estilo": "v3"
     },
     "garimpeiro": {
-      "arquivo": "res://assets/sprites/garimpeiro/garimpeiro_base_v3.png",
-      "quadro": [491, 512], "quadros": 1,
-      "pivo": [246, 483], "altura": 1.083,
+      "arquivo": "res://assets/sprites/garimpeiro/garimpeiro_parado_v3.png",
+      "spriteframes": "res://assets/sprites/garimpeiro/garimpeiro_parado_v3.tres",
+      "quadro": [386, 392], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [193, 391], "centro": 193, "altura": 0.975,
       "estilo": "v3"
     },
     "drone": {
-      "arquivo": "res://assets/sprites/drone/drone_base_v3.png",
-      "quadro": [512, 215], "quadros": 1,
-      "pivo": [256, 342], "altura": 0.47,
+      "arquivo": "res://assets/sprites/drone/drone_parado_v3.png",
+      "spriteframes": "res://assets/sprites/drone/drone_parado_v3.tres",
+      "quadro": [690, 245], "quadros": 12, "fps": 8, "laco": true,
+      "pivo": [346, 472], "centro": 346, "altura": 0.362,
       "estilo": "v3"
     },
     "influencer": {
@@ -193,7 +201,10 @@
     "pegada": {"arquivo": "res://assets/tiles/overlay/pegada_v3.png"},
     "fogo_chao": {"arquivo": "res://assets/tiles/overlay/fogo_chao_v3.png", "chama": [188, 340, 116, 124]}
   },
-  "fundo": {"arquivo": "res://assets/backgrounds/mata/mata_manha_v3.png"},
+  "fundo": {
+    "arquivo": "res://assets/backgrounds/mata/mata_manha_v3.png",
+    "capitulos": {"2": "res://assets/backgrounds/rio/rio_tarde_v3.png"}
+  },
   "moldura": {
     "arquivo": "res://assets/ui/moldura/moldura_tabuleiro_v3_v1.png",
     "vao": [121, 120, 121, 119],
