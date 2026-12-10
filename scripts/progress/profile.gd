@@ -1,7 +1,7 @@
 class_name Profile
 extends RefCounted
 ## Perfil do jogador (docs/PROGRESSAO.md §5-9). Modelo + arquivo user://perfil.cfg
-## (ConfigFile, versão 4) + migração do progresso.cfg legado ("v0"). Sem Node e sem cena.
+## (ConfigFile, versão 5) + migração do progresso.cfg legado ("v0"). Sem Node e sem cena.
 
 const Econ = preload("res://scripts/progress/economy.gd")
 const GuardianData = preload("res://scripts/data/guardians.gd")
@@ -40,6 +40,11 @@ var inf_seed: int = InfiniteData.SEED
 var inf_current: int = 1
 var inf_best: int = 0
 var inf_stars: Dictionary = {}
+# PROGRESSAO §19.3 (P42): energia do Modo Infinito.
+var energy: int = Energy.ENERGY_MAX
+var energy_anchor: int = 0
+var energy_ad_date: String = ""
+var energy_ad_count: int = 0
 var read_only: bool = false
 
 
@@ -62,6 +67,8 @@ func to_dict() -> Dictionary:
 		"hints": hints, "hints_used": hints_used, "ad_date": ad_date, "ad_count": ad_count,
 		"inf_seed": inf_seed, "inf_current": inf_current, "inf_best": inf_best,
 		"inf_stars": inf_stars.duplicate(),
+		"energy": energy, "energy_anchor": energy_anchor, "energy_ad_date": energy_ad_date,
+		"energy_ad_count": energy_ad_count,
 	}
 
 
@@ -167,6 +174,43 @@ func reward_ad(date_str: String) -> String:
 	return ""
 
 
+# --- Energia (PROGRESSAO §19) ---------------------------------------------------
+
+## §19.5: aplica a recarga, grava no perfil e devolve a energia.
+func energy_now(now: int) -> int:
+	var state := Energy.refresh(energy, energy_anchor, now)
+	energy = state["energy"]
+	energy_anchor = state["anchor"]
+	return energy
+
+
+## §19.5: false sem energia suficiente (só a recarga é aplicada).
+func spend_energy(now: int, cost: int) -> bool:
+	energy_now(now)
+	if cost <= 0:
+		return true
+	if energy < cost:
+		return false
+	energy -= cost
+	return true
+
+
+## §19.6: chamado só depois de o anúncio terminar. "" se ganhou; senão o motivo.
+func reward_energy_ad(date_str: String, now: int) -> String:
+	if energy_now(now) >= Energy.ENERGY_MAX:
+		return "Energia cheia."
+	if not Energy.can_watch_ad(self, date_str, now):
+		return "Anúncios de energia de hoje acabaram."
+	if date_str != energy_ad_date:
+		energy_ad_date = date_str
+		energy_ad_count = 0
+	energy_ad_count += 1
+	energy = mini(Energy.ENERGY_MAX, energy + Energy.ENERGY_PER_AD)
+	if energy == Energy.ENERGY_MAX:  # abaixo do teto a âncora fica
+		energy_anchor = now
+	return ""
+
+
 func _locked_text(gid: String) -> String:
 	return _guardian_text(gid, "%s %s ainda está bloqueado.", "%s %s ainda está bloqueada.")
 
@@ -202,6 +246,7 @@ func save_to(path: String) -> Error:
 	_write_daily(cf)
 	_write_hints(cf)
 	_write_infinite(cf)
+	_write_energy(cf)
 	return cf.save(path)
 
 
@@ -229,6 +274,13 @@ func _write_infinite(cf: ConfigFile) -> void:
 	cf.set_value("infinito", "atual", inf_current)
 	cf.set_value("infinito", "melhor", inf_best)
 	cf.set_value("infinito", "estrelas", inf_stars)
+
+
+func _write_energy(cf: ConfigFile) -> void:
+	cf.set_value("energia", "atual", energy)
+	cf.set_value("energia", "ancora", energy_anchor)
+	cf.set_value("energia", "anuncio_data", energy_ad_date)
+	cf.set_value("energia", "anuncio_qtd", energy_ad_count)
 
 
 ## PROGRESSAO §9.3: só lê. {"ok", "profile" (nunca nulo), "error", "migrated"}.
@@ -266,6 +318,10 @@ static func load_from(path: String, level_ids: Array, legacy_path := LEGACY_PATH
 		_migrate_v3_to_v4(p)
 	else:
 		_read_infinite(cf, p)
+	if int(version) <= 4:
+		_migrate_v4_to_v5(p)
+	else:
+		_read_energy(cf, p)
 	return _result(true, p, "", false)
 
 
@@ -291,6 +347,25 @@ static func _migrate_v3_to_v4(p: Profile) -> void:
 	p.inf_current = 1
 	p.inf_best = 0
 	p.inf_stars = {}
+
+
+## PROGRESSAO §19.10: a v4 não tem [energia]; começa cheia e sem relógio.
+static func _migrate_v4_to_v5(p: Profile) -> void:
+	p.energy = Energy.ENERGY_MAX
+	p.energy_anchor = 0
+	p.energy_ad_date = ""
+	p.energy_ad_count = 0
+
+
+## PROGRESSAO §19.10: lê [energia] saturando valores ruins. Não aplica a recarga.
+static func _read_energy(cf: ConfigFile, p: Profile) -> void:
+	var amount := _int_or(cf.get_value("energia", "atual", Energy.ENERGY_MAX), Energy.ENERGY_MAX)
+	p.energy = clampi(amount, 0, Energy.ENERGY_MAX)
+	p.energy_anchor = maxi(0, _int_or(cf.get_value("energia", "ancora", 0), 0))
+	var date: Variant = cf.get_value("energia", "anuncio_data", "")
+	p.energy_ad_date = str(date) if date is String and Calendar.is_valid(str(date)) else ""
+	var count := _int_or(cf.get_value("energia", "anuncio_qtd", 0), 0)
+	p.energy_ad_count = clampi(count, 0, Energy.ENERGY_ADS_PER_DAY) if p.energy_ad_date != "" else 0
 
 
 ## PROGRESSAO §9.2: lê [infinito] saturando valores ruins (seção ausente = padrões).

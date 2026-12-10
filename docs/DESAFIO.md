@@ -165,6 +165,9 @@ impedir quem mexe no relógio.
 O desafio **não depende do modo** (Progressão/Teste) nem da evolução: sempre `POWER` e
 sempre grava (se o perfil não for `read_only`). Não mexe em `stars`/`gold` da campanha.
 
+**Energia** (MD6, PROGRESSAO §19): o Desafio **nunca gasta** (`ENERGY_COST_DAILY = 0`,
+confirmado pelo Marco em 2026-12-09).
+
 ## 6. Dificuldade (já garantida pelo gerador; aqui só o contrato que os testes conferem)
 
 Mão de 3 distintos; `par` 2 (seg, ter) ou 3 (qua–dom); 1 a 3 soluções em Poder 1 com `par`

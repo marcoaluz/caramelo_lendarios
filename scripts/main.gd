@@ -204,6 +204,7 @@ func _show(name: String) -> void:
 
 
 func open_home() -> void:
+	home.energy_panel.close()
 	home.refresh()
 	_show("home")
 
@@ -243,23 +244,43 @@ func open_daily() -> void:
 
 
 ## PROGRESSAO §16.1: abre a fase atual do Infinito, ou diz na Início por que não.
+## É a entrada do Infinito: só ela gasta energia (§19.7).
 func open_infinite() -> void:
 	var n := profile.inf_current
 	var locked := Infinite.lock_message(profile, n, chapter_last_ids())
 	if locked != "":
 		home.set_msg(locked)
 		return
-	play_infinite(n)
+	var lv := LevelLoader.load_infinite(n)
+	if lv.has("error"):
+		_infinite_unavailable(str(lv["error"]))
+		return
+	if not profile.spend_energy(now(), Energy.ENERGY_COST_INFINITE):
+		home.set_msg("")
+		home.update_energy()
+		home.energy_panel.open()
+		return
+	save()
+	_start_infinite(lv)
 
 
+## Fase `n` dentro da sessão do Infinito ("Próxima"): não gasta nada.
 func play_infinite(n: int) -> void:
 	var lv := LevelLoader.load_infinite(n)
 	if lv.has("error"):
-		push_warning(str(lv["error"]))
-		game.leave()
-		open_home()
-		home.set_msg(INFINITE_UNAVAILABLE)
+		_infinite_unavailable(str(lv["error"]))
 		return
+	_start_infinite(lv)
+
+
+func _infinite_unavailable(error: String) -> void:
+	push_warning(error)
+	game.leave()
+	open_home()
+	home.set_msg(INFINITE_UNAVAILABLE)
+
+
+func _start_infinite(lv: Dictionary) -> void:
 	home.set_msg("")
 	game.start_infinite(lv)
 	_show("game")
@@ -295,7 +316,9 @@ func quit_game() -> void:
 ## Volta uma tela (Voltar da tela, Esc ou botão Voltar do Android).
 func go_back() -> void:
 	match current:
-		"chapters", "guardians", "settings", "about":
+		"home":
+			home.energy_panel.close()
+		"chapters","guardians", "settings", "about":
 			open_home()
 		"levels":
 			open_chapters()
@@ -378,11 +401,16 @@ func set_mode(m: String) -> void:
 	save()
 
 
-## DESAFIO §7: o único lugar que lê o relógio; passa a data local como "AAAA-MM-DD".
+## DESAFIO §7: o único lugar que lê a data; passa a data local como "AAAA-MM-DD".
 func today() -> String:
 	if today_override != "":
 		return today_override
 	return Time.get_date_string_from_system()
+
+
+## PROGRESSAO §19: instante atual em segundos Unix, para a recarga da energia.
+func now() -> int:
+	return int(Time.get_unix_time_from_system())
 
 
 # ------------------------------------------------------------------ tema

@@ -10,6 +10,9 @@ efeitos das estrelas de guardião.
 O Desafio do Dia (P18) está em `docs/DESAFIO.md`; aqui ficam só os campos dele no perfil (§9).
 O Modo Infinito (P26) está em `docs/INFINITO.md`; aqui ficam os campos dele no perfil (§9) e a
 tela (§16). Estrelas como chave de capítulo (P28): §17. Versão de lançamento (P28): §18.
+Energia (MD6, 2026-12-09): §19, a implementar no P42. Nível do herói, ★ da carta e habilidade
+(pedido do Marco, 2026-12-09, sobre a PROPOSTA_EVOLUCAO_COLECAO aprovada): §20, a implementar
+do P43 ao P45; **até lá valem os §2, §3, §6 e §8 como estão**.
 
 Tudo aqui é **determinístico**: nenhuma função usa `randi`, `Time` ou estado global. Mesmo
 perfil + mesmo resultado = mesmo perfil novo.
@@ -709,6 +712,9 @@ ativo. Ao tocar, nesta ordem:
    `Modo Infinito indisponível. Atualize o jogo.` (o `error` vai só para o log) e fica.
 3. Senão abre a tela de jogo na fase `inf_current`.
 
+A partir do P42, entre os passos 2 e 3 entra o gasto de 1 energia por entrada (§19.7); os
+passos 1 e 2 nunca gastam.
+
 ### 16.2 Tela de jogo no Infinito
 
 - Título: `Infinito · Fase N` (N = número da fase aberta).
@@ -872,3 +878,363 @@ atualização. Desligado = tudo igual a hoje.
 | `data/daily/2027_lancamento.json` | `solver-engineer` (DESAFIO §8) |
 | — (Infinito usa `bloco_1.json`, fases 1–200) | nada a gerar; só a conferência da INFINITO §9 |
 | `data/capitulos.json`, `data/cartoes.json` | os mesmos nos dois builds |
+
+## 19. Energia (MD6, Marco 2026-12-09) — especificada, implementar no P42
+
+"Energia de forma correta" aqui quer dizer: um limite leve para **entrar** no Modo Infinito,
+que nunca corta uma partida no meio, nunca toca na campanha e nunca vira venda. Restrição do
+Marco, inegociável: **a campanha e o Treino nunca gastam energia.**
+
+Determinismo: todas as funções são puras. O tempo entra por parâmetro (`now`, segundos Unix,
+inteiro) e a data também (`"AAAA-MM-DD"`, a mesma do Desafio). Só a interface (`main.gd` ou a
+tela) lê `Time.get_unix_time_from_system()` e `Time.get_date_string_from_system()`. Nada de
+energia em `scripts/rules*.gd`, `level_loader.gd`, solucionador, gerador ou validador.
+
+### 19.1 Onde gasta
+
+| Onde | Custo |
+| --- | --- |
+| Campanha (`Jogar`), em qualquer modo (Progressão ou Teste) | **0, nunca** |
+| Treino (Protótipo, P32b) | **0, nunca** |
+| Treino de equipe (P39) e Provas (§20.5) | 0 |
+| Sandbox e Debug | 0 |
+| Desafio do Dia | **0, nunca** (`ENERGY_COST_DAILY`; confirmado pelo Marco em 2026-12-09) |
+| **Modo Infinito** | **1 por entrada** (`ENERGY_COST_INFINITE`), não por fase (§19.7) |
+
+Por que o Desafio fica fora: ele já tem **uma tentativa por data** (DESAFIO §5). Energia ali não
+limita nada; só faria quem gastou a energia no Infinito perder a tentativa do dia, a sequência
+(DESAFIO §4) e o sorteio diário que nasce dela (MD1, opção C).
+
+### 19.2 Constantes (`scripts/progress/energy.gd`, `class_name Energy`)
+
+| Constante | Valor | Uso |
+| --- | --- | --- |
+| `ENERGY_MAX` | 5 | teto; toda soma **satura** em 5 |
+| `ENERGY_REGEN_SECONDS` | 1800 | +1 a cada 30 min |
+| `ENERGY_COST_INFINITE` | 1 | por entrada no Infinito |
+| `ENERGY_COST_DAILY` | 0 | Desafio do Dia (§19.8) |
+| `ENERGY_ADS_PER_DAY` | 2 | anúncios de energia por data |
+| `ENERGY_PER_AD` | 1 | energia por anúncio terminado |
+
+### 19.3 Estado no perfil
+
+| Campo | Tipo | Padrão |
+| --- | --- | --- |
+| `energy` | int 0–5 | 5 |
+| `energy_anchor` | int ≥ 0 (segundos Unix de onde conta a próxima recarga; 0 = ainda sem relógio) | 0 |
+| `energy_ad_date` | String `"AAAA-MM-DD"` ou `""` | `""` |
+| `energy_ad_count` | int 0–2 (anúncios de energia na data `energy_ad_date`) | 0 |
+
+O contador de anúncios de energia é **separado** do das dicas (`ad_date`/`ad_count`, §13.4).
+
+### 19.4 Recarga — `Energy.refresh(energy: int, anchor: int, now: int) -> Dictionary`
+
+Devolve `{"energy": int, "anchor": int}`, nesta ordem (a primeira que valer):
+
+1. `now ≤ 0` (relógio inválido): nada muda.
+2. `energy ≥ 5`: `energy = 5`, `anchor = now`.
+3. `anchor == 0` ou `now < anchor` (sem relógio ainda, ou **relógio voltou**): `anchor = now`,
+   energia igual (nada ganha, nada perde).
+4. `k = (now − anchor) / 1800` (divisão inteira). Se `energy + k ≥ 5`: `energy = 5`,
+   `anchor = now`. Senão `energy += k`, `anchor += k × 1800` (guarda a fração de 30 min já
+   passada).
+
+Propriedades (testadas): nunca diminui a energia; nunca passa de 5; **idempotente**
+(`refresh` duas vezes com o mesmo `now` = uma vez); a ordem das chamadas no meio do caminho não
+muda o resultado final.
+
+`Energy.seconds_to_next(energy, anchor, now) -> int`: aplica `refresh`; com 5 → `0`; senão
+`1800 − (now − anchor)` (de 1 a 1800).
+
+### 19.5 Gastar e ler (`Profile`)
+
+- `Profile.energy_now(now) -> int`: aplica `refresh` e grava no perfil; devolve `energy`.
+- `Profile.spend_energy(now, cost) -> bool`, nesta ordem: (1) `refresh` e grava; (2) `cost ≤ 0`
+  → `true`, nada mais muda; (3) `energy < cost` → `false`, nada mais muda; (4) `energy -= cost`,
+  `true`. Gastar com 5 já começa a contar a recarga a partir de agora (o passo 2 do §19.4 pôs
+  `anchor = now`).
+- A interface salva o perfil logo depois de gastar (no `read_only`, só em memória).
+
+### 19.6 Anúncio com recompensa (só o ponto de entrada falso do P25)
+
+- `Energy.can_watch_ad(profile, date_str, now) -> bool` = verdadeiro **só se** todas valem:
+  (1) `Calendar.is_valid(date_str)`; (2) a energia depois do `refresh` é < 5; (3)
+  `date_str > energy_ad_date` (texto; `""` é menor que qualquer data) **ou** `date_str ==
+  energy_ad_date` e `energy_ad_count < 2`. Data anterior à gravada → falso (relógio voltou:
+  não zera o limite).
+- `Profile.reward_energy_ad(date_str, now) -> String`: aplica `refresh`. Energia 5 →
+  `Energia cheia.`; senão, `can_watch_ad` falso → `Anúncios de energia de hoje acabaram.`; nos
+  dois casos nada muda. Senão: data diferente da gravada → `energy_ad_date = date_str`,
+  `energy_ad_count = 0`; depois `energy_ad_count += 1`, `energy = min(5, energy + 1)`; se chegou
+  a 5, `anchor = now` (senão a âncora fica: a fração já passada não se perde); devolve `""`.
+- A interface só chama depois de `on_done(true)` do `AdProvider`; `on_done(false)` →
+  `Anúncio não terminou: sem energia.` e nada muda. `is_available()` é falso fora do Debug em
+  build de debug (§13.4): **no build de lançamento só existe a recarga natural.**
+
+### 19.7 Interface (sem arte nova)
+
+**Tela Início.** Logo abaixo do botão `Modo Infinito`, uma linha: `Energia N/5` (cheia) ou
+`Energia N/5 · +1 em M min` (M = `ceil(seconds_to_next / 60)`, de 1 a 30). A linha some
+enquanto o Infinito está trancado (`lock_message ≠ ""`). Atualiza ao mostrar a Início e a cada
+30 s (um `Timer` da interface). Texto parado: sem segundos, sem vermelho, sem piscar, sem som,
+sem notificação e sem selo no ícone do app.
+
+**Tocar em `Modo Infinito`** (§16.1), nesta ordem:
+1. `lock_message ≠ ""` → como hoje; **não gasta**.
+2. `load_infinite` com erro → como hoje; **não gasta**.
+3. `spend_energy(now, 1)`: `false` → abre o painel `Sem energia` (não abre o tabuleiro);
+   `true` → salva o perfil e abre a fase `inf_current`. Começa a **sessão do Infinito**.
+
+**Sessão do Infinito** = do passo 3 até a tela de jogo do Infinito voltar para a Início
+(botão `Voltar`, Esc ou Voltar do Android) ou o processo do app acabar. Dentro da sessão nada
+gasta: `Próxima`, `Jogar de novo`, `Tentar de novo`, dica, Ajustes, mandar o app para segundo
+plano e voltar. A sessão não é gravada: fechar o app (ou o sistema matar o app em segundo plano)
+encerra a sessão, e a próxima entrada gasta 1. Derrota não devolve energia; vitória não dá.
+
+**Painel `Sem energia`** (na Início), de cima para baixo:
+1. título `Sem energia`;
+2. `Energia 0/5 · +1 em M min`;
+3. `A campanha e o Desafio do Dia não gastam energia.`;
+4. botão `Ver anúncio: +1 energia`, **só se** `ad_provider.is_available()`; com
+   `can_watch_ad` falso, fica **desativado** com o texto `Anúncios de energia de hoje acabaram`;
+5. botão `Voltar`.
+
+Anúncio que deu certo: salva, **fecha o painel** e mostra `Você ganhou 1 energia. Toque em Modo
+Infinito para jogar.`; **não** entra sozinho. O painel não tem gemas, moedas, preço nem compra.
+
+### 19.8 Variante não adotada (registro)
+
+O Marco confirmou o Desafio sem energia (DECISOES 2026-12-09). **Não implementar** o texto
+abaixo; ele fica só para o caso de a decisão mudar um dia.
+
+`ENERGY_COST_DAILY = 1`, com três regras: (a) gasta no **primeiro toque em RESOLVER** do dia,
+junto do `record_attempt` e salvo antes da animação (abrir e sair sem resolver não gasta); (b)
+**energia 0 não bloqueia**: a tentativa acontece de graça, com a linha `Sem energia: a
+tentativa de hoje é de graça.`; (c) o painel `Sem energia` nunca abre a partir do Desafio. Sem
+(b), a variante quebraria a sequência de quem jogou o Infinito antes; por isso a recomendação
+é 0.
+
+### 19.9 Relógio, offline e casos de borda
+
+| Caso | Regra |
+| --- | --- |
+| Sem rede | nada muda: tudo é local, a recarga conta pelo relógio do aparelho |
+| Relógio adiantado | enche até 5 na hora. **Aceito**: teto 5, nada pago, nada a ganhar além de entrar no Infinito |
+| Relógio atrasado (`now < anchor`) | nada ganha, nada perde; `anchor = now` (quem corrige um relógio que estava adiantado espera no máximo 30 min, nunca dias) |
+| Relógio inválido (`now ≤ 0`) | `refresh` não muda nada; o gasto usa a energia que está gravada |
+| Data do anúncio voltou | não zera o limite (§19.6) |
+| App fechado no meio da sessão | a energia já foi salva no gasto; a sessão acaba (§19.7) |
+| Perfil `read_only` | tudo funciona em memória; `save_to` já recusa |
+| Dois aparelhos | cada um tem a sua energia (§19.10); aceito |
+
+### 19.10 Perfil, migração e conta
+
+- Seção nova `[energia]`: `atual`, `ancora`, `anuncio_data`, `anuncio_qtd`, na **próxima
+  versão livre** do `FORMAT_VERSION` quando o P42 entrar (v5 se vier antes da Coleção, que é o
+  recomendado; DECISOES 2026-12-09).
+- Migração da versão anterior: **silenciosa**, `atual = 5`, `ancora = 0`, `anuncio_data = ""`,
+  `anuncio_qtd = 0`; nenhum outro campo muda (o `to_dict()` do migrado só difere do lido nesses 4).
+- Ao carregar: `atual` não int → 5, satura 0–5; `ancora` não int ou < 0 → 0; `anuncio_data`
+  não String ou data inválida → `""`; `anuncio_qtd` não int → 0, satura 0–2; se `anuncio_data`
+  ficou `""`, `anuncio_qtd = 0`. Carregar **não** aplica `refresh` (a carga continua pura; a
+  primeira leitura da interface aplica).
+- `to_dict()` inclui os 4 campos.
+- Conta (CONTA §4.4): `[energia]` é **"do aparelho"**, fora do `syncable` (não sobe, não junta).
+
+### 19.11 Dinheiro e outras fontes
+
+- **Gemas nunca compram energia** (PLANO_MONETIZACAO §6.4 continua valendo; e gemas só existem
+  na F3b). Recarga com gemas seria "pagar para jogar mais", num jogo de acesso provável por
+  crianças.
+- **Moedas não compram energia.** Passe, sorteio, presente do dia, nível do herói, feitos e
+  compras não dão energia.
+- **Caramelo Apoiador** (F3a, quando houver ordem): o botão vira `Pegar: +1 energia`, sem
+  anúncio, **com o mesmo limite de 2 por data**. Não passa do teto que o jogador grátis alcança
+  vendo anúncio.
+
+### 19.12 Validador e jogador sem gastar
+
+Nada muda: a simulação (§10) não usa o Infinito, e nenhuma fase passa a depender de energia.
+
+### 19.13 Casos de teste mínimos (P42, ≥ 18)
+
+Notação: `(energia, âncora, now) → (energia, âncora)`; `R = 1800`.
+
+1. **Recarga básica**: `(2, 1000, 4600)` → `(4, 4600)`; `(2, 1000, 4599)` → `(3, 2800)`.
+2. **Enche e para**: `(3, 1000, 1000 + 10R)` → `(5, 1000 + 10R)`.
+3. **Cheia reinicia a âncora**: `(5, 50, 9000)` → `(5, 9000)`; gastar 1 → `(4, 9000)`;
+   `now = 10799` → 4; `now = 10800` → 5.
+4. **Relógio atrasado**: `(1, 10000, 5000)` → `(1, 5000)`; depois `now = 6800` → `(2, 6800)`.
+5. **Relógio adiantado**: `(0, 10000, 96400)` → `(5, 96400)`.
+6. **Idempotente**: `refresh(refresh(x, t), t) == refresh(x, t)` para os casos 1–5.
+7. **Âncora 0 (migrado ou editado)**: `(5, 0, 7000)` → `(5, 7000)`; `(3, 0, 7000)` → `(3, 7000)`.
+8. **Relógio inválido**: `(2, 1000, 0)` → `(2, 1000)`.
+9. **Gastar sem energia**: `(0, t − 100)`, `spend_energy(t, 1)` → `false`, energia 0, âncora
+   `t − 100`.
+10. **`seconds_to_next`**: `(3, 1000, 1060)` → 1740 (`Energia 3/5 · +1 em 29 min`); `(3, 1000,
+    2799)` → 1 (`+1 em 1 min`); cheia → 0 (`Energia 5/5`).
+11. **Cinco entradas**: perfil novo, Infinito liberado: 5 entradas abrem a fase; a 6ª abre `Sem
+    energia`; `Próxima`, `Jogar de novo` e `Tentar de novo` na mesma sessão não gastam.
+12. **Campanha, Treino e Desafio nunca gastam**: com energia 0, `Jogar`, a fase do Treino e o
+    `Desafio do Dia` abrem e resolvem normalmente; a energia continua 0.
+13. **Trancado ou com erro não gasta**: A Mata não vencida → mensagem de hoje, energia igual;
+    `load_infinite` com erro → mensagem de hoje, energia igual.
+14. **Anúncio**: energia 0, data D: 1º e 2º anúncios → 1 e 2; o 3º → `Anúncios de energia de
+    hoje acabaram.`; data D − 1 → recusa; data D + 1 → aceita; energia 5 → `Energia cheia.`;
+    anúncio com energia 3 e âncora a 1000 s atrás não mexe na âncora. O limite das dicas
+    (`ad_count`) não muda.
+15. **Migração**: perfil da versão anterior → `[energia]` com `5, 0, "", 0`; `to_dict()` só
+    difere nesses 4; a mesma entrada dá o mesmo perfil.
+16. **Carga com valores ruins**: `atual=9` → 5; `atual="x"` → 5; `ancora=-3` → 0;
+    `anuncio_qtd=7` → 2; `anuncio_data="2027-13-40"` → `""` e `anuncio_qtd = 0`.
+17. **`read_only`**: gastar e ganhar mudam só a memória; o arquivo fica intacto.
+18. **Varredura**: `scripts/progress/energy.gd` não contém `Time`, `randi` nem rede;
+    `scripts/rules*.gd` não contém `energy`/`energia`; nenhum arquivo de compra, gema ou loja
+    chama `spend_energy`, `reward_energy_ad` ou escreve `energy`.
+19. **Lançamento**: com `launch_chapters` ligado e sem provedor de anúncio, o painel mostra só a
+    contagem, a linha da campanha e `Voltar`.
+
+## 20. Nível do herói, ★ da carta e habilidade — especificado, implementar do P43 ao P45
+
+Pedido do Marco (2026-12-09): "ter nivel que hero vai ganhando e tal, upar habilidade tbm".
+Encaixe na `docs/PROPOSTA_EVOLUCAO_COLECAO.md` **aprovada** (C + B2 agora, D depois; M1: o
+Poder sai do nível e vira a "Ajuda: Poder 2"). Esta seção acrescenta o **nível que sobe
+jogando** e a **habilidade que sobe**, sem mudar a resolução. **Até o P43b entrar, valem os §2,
+§3, §6 e §8 como estão.**
+
+Princípios (não mudam):
+1. Nível, ★ da carta e habilidade vêm **só de jogar**. Dinheiro, gemas, moedas, anúncio,
+   passe, sorteio e compra de guardião **nunca** dão fragmento, nível, ★ de carta ou habilidade.
+2. Nada disso muda campanha, Treino, Treino de equipe, Infinito ou Desafio: lá todo guardião
+   posicionado resolve em **Poder 1**, exceto a "Ajuda: Poder 2" do M1 (igual para todos,
+   depois de 2 derrotas, vale no máximo ★). Goldens, as 70 fases, solucionador e validador
+   ficam intocados.
+3. **Nenhuma moeda nova**: o nível é **calculado** dos fragmentos do guardião, que já existem,
+   nunca são gastos e já têm regra de merge (CONTA §4.2).
+
+### 20.1 Experiência = fragmentos
+
+| Fonte (só o que é novo paga) | Fragmentos | Para quem |
+| --- | --- | --- |
+| Estrela nova numa fase da campanha ou do Treino | 1 por estrela nova | cada tipo posicionado (§4, já existe) |
+| Fase nova vencida no Infinito | 1 | cada tipo posicionado (M7, novo) |
+| Feito novo, em qualquer vitória (campanha, Treino, Infinito, Desafio) | bronze 2 · prata 3 · ouro 5 | o guardião do feito (M8, novo; o DESAFIO §5 ganha esta exceção na C1) |
+| Parceria nova do Álbum | 2 + 2 | o Caramelo e o parceiro (PROPOSTA §4.3) |
+
+Rejogar sem nada novo não dá nada. Guardião emprestado (bloqueado ou pago não comprado) ganha
+igual (M4). O desbloqueio por 10 fragmentos (§5.3) não muda.
+
+### 20.2 Nível — `Economy.hero_level(fragments: int) -> int`
+
+Custo para subir do nível `n` ao `n + 1`: **2** (n = 1–4), **3** (n = 5–14), **4** (n = 15–29).
+Acumulado `Economy.fragments_for_level(n)`:
+
+| Nv | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fragmentos | 0 | 2 | 4 | 6 | 8 | 11 | 14 | 17 | 20 | 23 | 26 | 29 | 32 | 35 | 38 |
+
+| Nv | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fragmentos | 42 | 46 | 50 | 54 | 58 | 62 | 66 | 70 | 74 | 78 | 82 | 86 | 90 | 94 | 98 |
+
+`hero_level(f)` = maior `n` de 1 a 30 com `fragments_for_level(n) ≤ f`; `f < 0` → 1; acima de
+98 → 30 (satura). Ritmo: uma fase nova em 3★ dá 3 fragmentos a cada tipo usado ≈ 1 nível no
+começo. A tabela é ponto de partida: a ferramenta da C4 (P43c) calibra para que **todo
+guardião chegue ao Nv 30 sem pagar** na campanha + Infinito (no lançamento, caps. 0–2 + 200
+fases), Curupira emprestado incluído; a mudança de número vai para DECISOES.
+
+### 20.3 Subiu de nível
+
+- Toda função que soma fragmentos (`record_result`, `Infinite.record_win`, feitos, parcerias)
+  compara `hero_level` antes e depois, por guardião, e devolve `level_ups: Array` de
+  `{gid, from, to}` na ordem fixa (§5.4).
+- **`COINS_PER_HERO_LEVEL = 10`**: `coins += 10 × (to − from)` para cada item. Sem moedas
+  retroativas: na migração o nível aparece calculado, sem pagar os níveis que já tinha.
+- Tela de resultado, uma linha por guardião que subiu: `Saci subiu para o Nv 7! +10 moedas`
+  (subiu 2: `Saci subiu para o Nv 9! +20 moedas`). Com ★ de carta nova, linha a mais:
+  `Carta do Saci: ★3! Habilidade 2 aprendida.`
+- Merge (CONTA): moedas pelo livro; o mesmo nível subido em dois aparelhos offline paga duas
+  vezes (a favor do jogador, aceito como o resto da CONTA §4.5).
+
+### 20.4 ★ da carta (substitui os 10/30/60/100 do M8 como ponto de partida)
+
+| ★ | Exige (acumulado) | Desbloqueia (só visual ou som, PROPOSTA §4.3) |
+| --- | --- | --- |
+| 1 | carta existe | golpe base completo |
+| 2 | **Nv 5** | moldura de prata + pose de vitória |
+| 3 | **Nv 10** + feito bronze | golpe caprichado + **Habilidade 2** |
+| 4 | **Nv 20** + feito prata | grito com voz + 2º estilo de cor + **Habilidade 3** |
+| 5 | **Nv 30** + feito ouro | moldura lendária animada + finalizador |
+
+`Economy.card_stars(fragments, feats: Array) -> int` = maior ★ cujas exigências e as de todas
+as ★ abaixo valem. O resultado é gravado no campo `estrelas` do guardião (recalculado ao
+carregar e depois de cada ganho).
+
+### 20.5 Habilidade
+
+- `Economy.ability_level(card_stars) -> int` = 1 (★1–2), 2 (★3), 3 (★4–5).
+- **O que é**: o Poder da RULES 3.3 daquele guardião (dano de guardião = multiplicador ×
+  Habilidade; dano de ambiente continua 1). A resolução não sabe de habilidade: recebe Poder,
+  como hoje.
+- **Onde vale: só nas Provas daquele guardião** (modelo D, PROPOSTA §2). A Prova traz o Poder no
+  JSON (`"power": {"saci": 2}`), igual para todo mundo que entra, e só abre para quem tem a
+  habilidade: Provas 1 e 2 com Habilidade 2 (Poder 2), Prova 3 com Habilidade 3 (Poder 3). As
+  estrelas da Prova comparam com o Poder **da fase** (ajuste da RULES 7 escrito na C6, com
+  "MUDANÇA DE REGRA").
+- **Quando** (Marco, 2026-12-09): piloto com **3 Provas do Caramelo logo depois da tela Coleção**
+  (P45), sem esperar o banco. As Provas dos outros guardiões esperam o relatório do piloto e o
+  banco (M5).
+- **Nunca vale** na campanha, no Treino, no Treino de equipe, no Infinito nem no Desafio.
+- Curupira, ET e Cuca: o Poder não muda nada na regra deles. A carta diz com franqueza `A
+  habilidade do Curupira é a mesma em todo nível.`; as Provas deles são só quebra-cabeças
+  difíceis.
+- Antes das Provas existirem, a carta mostra `Habilidade 2 aprendida.` e a frase do que ela faz;
+  o botão `Provas` só aparece no guardião que tem Provas no jogo.
+
+### 20.6 Perfil
+
+- Nível **não é gravado** (calculado). O campo `nivel` (comprado, §3) sai na migração da
+  Coleção com **reembolso exato** `total_cost(1, nivel)` em moedas (M6); `nivel+` sai do livro
+  da CONTA na mesma migração.
+- `feitos` (Dictionary gid → Array de ids) entra na mesma migração, na próxima versão livre
+  depois da energia (DECISOES 2026-12-09).
+- `evolucao` é descartada (vira a Ajuda do M1, que vive só em memória).
+
+### 20.7 Casos de teste mínimos (P43b, além dos 12 da PROPOSTA §6)
+
+1. **Tabela**: `hero_level` de 0 → 1; 7 → 4; 8 → 5; 22 → 9; 23 → 10; 37 → 14; 38 → 15; 57 →
+   19; 58 → 20; 97 → 29; 98 → 30; 500 → 30; −5 → 1.
+2. **Sobe na campanha**: Saci com 7 fragmentos (Nv 4), primeira vitória 3★ com Saci e Caramelo
+   → Saci 10 (Nv 5): `level_ups` tem `{saci, 4, 5}`; moedas = 30 (estrelas) + 10 = 40 (+10 por
+   nível do Caramelo, se ele também subiu).
+3. **Sobe 2 de uma vez**: Iara com 21 (Nv 9) ganha 3 (estrelas) + 3 (feito prata) = 27 → Nv 11:
+   `Iara subiu para o Nv 11! +20 moedas`.
+4. **Rejogar não sobe**: mesma fase, mesmo resultado → 0 fragmentos, `level_ups = []`, 0 moedas.
+5. **Infinito**: Boto com 57 (Nv 19) vence fase nova do Infinito → 58 (Nv 20): moedas 5 + 10 =
+   15; carta ★4 só se tiver bronze e prata.
+6. **★ e habilidade**: Nv 10 sem bronze → ★2, Habilidade 1; Nv 10 + bronze → ★3, Habilidade 2;
+   Nv 25 + bronze + prata → ★4, Habilidade 3; Nv 30 + bronze + prata, sem ouro → ★4; com ouro →
+   ★5, Habilidade 3.
+7. **Emprestado**: Curupira não comprado ganha fragmentos e nível; `buy_guardian` não muda
+   fragmentos, nível, ★ nem habilidade.
+8. **Campanha continua em Poder 1** (mapa abaixo): Caramelo Nv 30, ★5, Habilidade 3, numa fase
+   da campanha → `Rules.resolve` recebe Poder 1: `act caramelo` · `hit G1 dmg 1` (vida 2 → 1) ·
+   `move G1 (3,2)→(4,2)`; derrota com 1 invasor de pé. Mesmo resultado no Infinito e no
+   Desafio.
+   ```
+       x 0 1 2 3 4 5
+   y 0   . . . . . .
+   y 1   . . . . . .
+   y 2   C . . G . #     C = Caramelo (0,2), dir 1 · G = Grileiro (3,2), vida 2
+   y 3   . . . . . .
+   y 4   . . . . . .
+   y 5   . . . . . .
+   ```
+9. **Prova (C6)**: o mesmo mapa como Prova do Caramelo com `"power": {"caramelo": 2}` →
+   `hit G1 dmg 2` · `defeat G1`; vitória. Jogador com Habilidade 1 não vê a Prova aberta.
+10. **Migração da Coleção**: Caramelo `nivel=12`, 100 moedas, 40 fragmentos → 1.750 moedas
+    (100 + 25 × 66), Nv calculado 15, nenhuma moeda de nível retroativa, `feitos = {}`.
+11. **Fronteira do dinheiro**: nenhum arquivo de `scripts/purchases/`, `scripts/ads/` ou loja
+    escreve `fragments`/`feitos`; anúncio, compra e passe não mudam `hero_level` de ninguém.
+12. **Determinismo**: o mesmo perfil + o mesmo resultado dá o mesmo perfil e os mesmos
+    `level_ups`; `economy.gd` sem `Time` e sem `randi`.

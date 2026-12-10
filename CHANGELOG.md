@@ -1,5 +1,18 @@
 # Changelog
 
+## P42 — Energia no Modo Infinito (2026-12-09)
+- Energia só no Modo Infinito: 1 por entrada (a sessão vale até voltar à Início ou fechar o app); máximo 5, +1 a cada 30 min pelo relógio do aparelho, com a regra pura por parâmetro e sem `Time` em `scripts/rules*.gd`
+- Anúncio com recompensa dá +1, até 2 por data, só pelo `FakeAdProvider`; painel de energia em `scripts/ui/energy_panel.gd` e lógica em `scripts/progress/energy.gd`
+- Perfil v5 com seção `[energia]` e migração silenciosa (cheia); testes de versão 4→5 reescritos em `test_perfil`, `test_dicas_perfil`, `test_infinito` e `test_guardiao_pago`, e dois testes do Infinito passam a tirar o retrato do perfil depois da entrada
+- Campanha, Treino, Provas, Desafio e sandbox não gastam energia; fases e goldens não mudam
+- Gate: `GATE: OK` com 886 testes; playtest completo, 92 fases, 0 falhas em 1080x2400; revisor `APROVADO`
+
+## Docs — Energia, nível do herói e monetização (2026-12-09)
+- Especificação de energia (PROGRESSAO §19), nível do herói, ★ de carta e habilidade (§20), sobre a proposta de Coleção aprovada
+- Decisões de monetização MD6 e MD9 registradas em `docs/DECISOES.md` e `docs/PLANO_MONETIZACAO.md`
+- Fila da Fase I (P42–P45, com P43b e P43c) em `docs/PROMPTS.md` e `docs/STATUS.md`
+- Só documentos: nenhum código, arte ou teste alterado, portanto sem gate
+
 ## P30 — Conta de verdade (design) (2026-12-09)
 - Só design: `docs/CONTA.md` com provedor (Supabase novo em São Paulo, por escolha do Marco), conta opcional só para adulto, perfil local como fonte da verdade e livro de saldos por aparelho com etapa `settle`
 - Id do aparelho em `aparelho.cfg`; merge de dois perfis, sincronização offline-first e proposta de banco em SQL (só texto, não executado)

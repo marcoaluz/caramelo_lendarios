@@ -128,7 +128,7 @@ func test_perfil_novo_comeca_com_3_dicas_e_formato_v3() -> void:
 	eq(campo(p, "ad_date"), "", "nenhum anúncio visto")
 	eq(campo(p, "ad_count"), 0, "contador de anúncio zerado")
 	if E != null:
-		eq(E.get("FORMAT_VERSION"), 4, "Economy.FORMAT_VERSION = 4")
+		eq(E.get("FORMAT_VERSION"), 5, "Economy.FORMAT_VERSION = 5")
 		eq(E.get("ADS_PER_DAY"), 3, "Economy.ADS_PER_DAY = 3")
 
 
@@ -285,7 +285,7 @@ func test_salvar_e_carregar_guarda_dicas_na_secao_dicas() -> void:
 	p.save_to(path)
 	var cf := ConfigFile.new()
 	eq(cf.load(path), OK, "ConfigFile lê")
-	eq(cf.get_value("perfil", "versao", -1), 4, "versao=4")
+	eq(cf.get_value("perfil", "versao", -1), 5, "versao=5")
 	eq(cf.get_value("dicas", "saldo", -1), 7, "[dicas] saldo")
 	eq(cf.get_value("dicas", "usadas", -1), 2, "[dicas] usadas")
 	eq(cf.get_value("dicas", "anuncio_data", ""), DAY, "[dicas] anuncio_data")
@@ -362,16 +362,16 @@ func test_perfil_v4_fica_somente_leitura() -> void:
 	var P = prof()
 	if P == null:
 		return
-	var path := ARQ % "v5"
+	var path := ARQ % "v6"
 	apagar(path)
 	var cf := ConfigFile.new()
-	cf.set_value("perfil", "versao", 5)
+	cf.set_value("perfil", "versao", 6)
 	cf.set_value("perfil", "moedas", 999)
 	cf.save(path)
 	var antes := FileAccess.get_file_as_string(path)
 	var res: Dictionary = P.load_from(path, IDS)
 	eq(res.get("ok"), false, "falhou")
-	eq(res.get("error"), "Perfil de versão mais nova (v5); atualize o jogo. Nada será salvo nesta sessão.", "mensagem exata")
+	eq(res.get("error"), "Perfil de versão mais nova (v6); atualize o jogo. Nada será salvo nesta sessão.", "mensagem exata")
 	var q = res.get("profile")
 	if q != null:
 		eq(q.read_only, true, "somente leitura")

@@ -1723,3 +1723,241 @@ lançamento ou atualização; Coronel; modo de escolha livre, com o Caramelo com
 obrigatório; coleção de soluções; personagens novos da PLANO §1.8: Cuca paga, a partir de
 `docs/PROPOSTA_CUCA.md`; Negrinho do Pastoreio só com as condições do D9; monetização só depois).
 **Depende de:** R2, OK-E7
+
+---
+
+# Fase I — Energia, nível do herói e habilidade (P42–P45)
+
+Origem: resposta do Marco ao `docs/PLANO_MONETIZACAO.md` em 2026-12-09 ("implementar energia de
+um forma correta e ter nivel que hero vai ganhando e tal, upar habilidade tbm"; DECISOES
+2026-12-09: MD6, MD9, nível do herói). Regras em `docs/PROGRESSAO.md` §19 (energia) e §20 (nível,
+★ da carta, habilidade), sobre a `docs/PROPOSTA_EVOLUCAO_COLECAO.md` aprovada (etapas C1–C6, que
+até hoje não estavam na fila: entram aqui).
+
+**Ordem recomendada:**
+P42 (já pode rodar) → … P37 … → P43 → P43b → P43c → P44 → P45.
+Leitura: a energia não depende de nada pendente (Infinito, perfil v4 e `AdProvider` falso já
+existem). O nível do herói segue o M9 aprovado, confirmado pelo Marco em 2026-12-09: depois da
+Etapa 4 (P37), sem passar na frente das fases, da clareza nem do teste humano. O P44 usa o mesmo
+componente de carta do banco (P39b), mas não espera por ele. O piloto das Provas do Caramelo
+(P45) vem **logo depois da Coleção, sem esperar o banco** (Marco, 2026-12-09); as Provas dos
+outros guardiões esperam o relatório do piloto e o banco (M5).
+
+**Paradas do Marco:** nenhuma pendente nesta fase. A OK-P45 (piloto antes do banco) foi dada em
+2026-12-09 (DECISOES); o Desafio sem energia também foi confirmado.
+
+Convenções da Fase I:
+- Valem as da Fase H. Nada de energia, nível, ★ de carta ou habilidade em `scripts/rules*.gd`,
+  `level_loader.gd`, solucionador, gerador ou validador de fases; goldens, as 70 fases e o hash
+  delas não mudam.
+- Tempo e data só por parâmetro (`now`, `date_str`); só a interface lê `Time`.
+- Dinheiro, gemas, moedas, anúncio, passe e sorteio nunca dão energia, fragmento, nível, ★ de
+  carta nem habilidade. Loja, anúncio real e compra com dinheiro continuam fora do escopo.
+- Perfil: cada prompt que muda o formato usa **a próxima versão livre** do `FORMAT_VERSION`, com
+  migração silenciosa em cadeia, e registra em DECISOES a "MUDANÇA DE REGRA (perfil)" com os
+  testes de versão afetados.
+
+---
+
+## P42 — Energia no Modo Infinito (MD6)
+
+**Agentes:** `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` →
+`qa-runner` (Haiku, playtest `infinito` e capturas da Início e do painel) → `revisor` (Opus) →
+`doc-keeper` (Haiku)
+**Depende de:** — (P25 e P26 prontos) · regra já escrita: PROGRESSAO §19
+
+### Objetivo
+Energia "de forma correta": só a **entrada** no Modo Infinito gasta 1; campanha, Treino,
+Treino de equipe, Provas e Desafio do Dia nunca gastam. Máx. 5, +1 a cada 30 min, anúncio falso
++1 (2 por data). Nenhuma regra de tabuleiro muda.
+
+### Tarefas
+1. `scripts/progress/energy.gd` (`class_name Energy`, puro): constantes do §19.2, `refresh`,
+   `seconds_to_next`, `can_watch_ad` (§19.4, §19.6). Sem `Time`, sem `randi`, sem rede.
+2. `profile.gd`: campos do §19.3, `energy_now`, `spend_energy`, `reward_energy_ad` (§19.5–§19.6);
+   seção `[energia]` na próxima versão livre, migração silenciosa, validação na carga, `to_dict()`
+   (§19.10). Registrar a MUDANÇA DE REGRA (perfil) em DECISOES com os testes de versão reescritos
+   (lista na linha MD6 de DECISOES), sem apagar caso.
+3. Tela Início: linha `Energia N/5 · +1 em M min` (some com o Infinito trancado; `Timer` de 30 s
+   só na interface); gasto entre os passos 2 e 3 do §16.1; sessão do Infinito (§19.7); painel
+   `Sem energia` com os textos exatos e o botão de anúncio pelo `ad_provider` já injetado.
+4. Desafio do Dia: `ENERGY_COST_DAILY = 0` (confirmado pelo Marco em 2026-12-09); a variante do
+   §19.8 **não** é implementada.
+5. Playtest `infinito`: entra uma vez e joga as 10 fases na mesma sessão; se a ferramenta
+   precisar de mais entradas, enche a energia direto no perfil de teste (nunca por código de
+   regra nem por botão escondido no jogo).
+
+### Testes exigidos (≥ 19)
+Os 19 casos do PROGRESSAO §19.13, mais: testes de tela que entram no Infinito pela Início
+continuam passando (ajustados só onde entram mais de 5 vezes no mesmo perfil, com registro);
+playtest `infinito` 10/10.
+
+### Não fazer
+Energia na campanha, no Treino, no Desafio ou em qualquer
+`rules*.gd`; compra de energia com moedas, gemas ou R$; notificação, selo vermelho, som,
+contagem em segundos; entrar sozinho no Infinito depois do anúncio; sincronizar `[energia]`.
+
+### Pronto quando
+- [ ] `GATE: OK`; playtest `infinito` e `all` com 0 falhas; capturas da Início (cheia e 3/5) e do painel
+- [ ] DECISOES com a versão do perfil e os testes de versão; revisor `APROVADO`
+
+---
+
+## P43 — Coleção e nível do herói: texto das regras (C1)
+
+**Agentes:** `designer-regras` (Opus) → `revisor` (Opus, leitura) → `doc-keeper` (Haiku)
+**Depende de:** P37 (M9) · base: PROPOSTA_EVOLUCAO_COLECAO §4 e §6, PROGRESSAO §20
+
+### Objetivo
+Pôr em texto de regra o que foi aprovado (M1, M4, M6–M8, M10) com o nível do herói e a
+habilidade (§20), para o P43b implementar sem perguntas.
+
+### Tarefas
+1. PROGRESSAO: MUDANÇA DE REGRA nos §2, §3, §6, §8, §10, §12 (nível comprado e `Evoluir` saem;
+   `Ajuda: Poder 2` depois de 2 derrotas na sessão, no máximo ★, nunca no Desafio); §20 passa de
+   "especificado" a regra em vigor no P43b; lista exata dos feitos (PROPOSTA §4.3) com ids.
+2. INFINITO §7 (1 fragmento por tipo posicionado em fase nova) e §8 (Ajuda); DESAFIO §5 (feito
+   novo dá fragmentos; estrelas do Desafio continuam sem fragmento); RULES 3.3 **só** o texto da
+   origem do Poder (sem mudar a resolução); CARTOES: verso da carta com a frase da habilidade de
+   cada guardião (Curupira, ET e Cuca: "a mesma em todo nível").
+3. DECISOES: MUDANÇA DE REGRA com os testes afetados (PROPOSTA, quadro do topo: `test_economia`,
+   `test_perfil`, `test_guardiao_pago`, `test_infinito`, `test_desafio`, `test_salvar_carregar`).
+
+### Não fazer
+Código, testes, fases; mudar a resolução; habilidade valendo fora das Provas.
+
+### Pronto quando
+- [ ] Textos escritos, casos de teste do §20.7 e da PROPOSTA §6 conferidos; revisor `APROVADO`
+
+---
+
+## P43b — Coleção e nível do herói: regras, perfil e Ajuda (C2 + C3, sem tela nova)
+
+**Agentes:** `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` → `revisor`
+(Opus) → `doc-keeper` (Haiku)
+**Depende de:** P43
+
+### Objetivo
+O herói sobe de nível jogando, a carta ganha ★, a habilidade é calculada, e o Poder sai das
+moedas. Resolução, goldens e as 70 fases iguais.
+
+### Tarefas
+1. `scripts/progress/feats.gd` (puro): feitos de (`level`, `placements`, `events`), só em vitória,
+   trecho de cada guardião (PROPOSTA §4.3); parcerias do Álbum.
+2. `economy.gd`: `hero_level`, `fragments_for_level`, `card_stars`, `ability_level`,
+   `COINS_PER_HERO_LEVEL`, `level_ups` em toda soma de fragmentos (§20.2–§20.5); saem
+   `level_cost`/`evolve` do uso (as funções podem ficar só para o reembolso).
+3. `profile.gd`: próxima versão livre depois da energia; reembolso exato do `nivel` (M6), `feitos`,
+   `estrelas` recalculadas, `evolucao` descartada (§20.6).
+4. Tela de jogo: `Evolução: ligada/desligada` vira `Ajuda: Poder 2` (2 derrotas na sessão; no
+   máximo ★; nunca no Desafio; desliga ao trocar de fase). Tela Guardiões (até o P44): linha
+   `Nv N · F/G · ★S · Habilidade H`, sem `Evoluir`. Resultado: linhas do §20.3.
+5. Reescrever os 6 arquivos de teste da MUDANÇA **sem apagar caso**: cada teste de
+   `evolve`/`power_for_level` vira o equivalente da Ajuda, do nível ou da migração.
+
+### Testes exigidos (≥ 24)
+Os 12 casos da PROPOSTA §6 e os 12 do PROGRESSAO §20.7 (os casos 8 e 9 com os mapas ASCII de lá;
+o 9 só com `Rules.resolve` e Poder em Dictionary, sem fase nova); varredura: `economy.gd`,
+`feats.gd` e `profile.gd` sem `Time`/`randi`; nenhum arquivo de compra, anúncio ou loja escreve
+fragmentos ou feitos; `validate` com as mesmas contagens nas 70 fases.
+
+### Não fazer
+Tela Coleção (P44), enfeites, Provas (P45), fragmento no Desafio por estrela, energia por nível,
+nível ou habilidade mudando o Poder fora da Ajuda.
+
+### Pronto quando
+- [ ] `GATE: OK`; `validate` sem mudança de contagem; playtest `all` 0 falhas
+- [ ] DECISOES com a versão do perfil e os testes reescritos; revisor `APROVADO`
+
+---
+
+## P43c — Calibração do nível e feitos alcançáveis (C4)
+
+**Agentes:** `solver-engineer` (Opus) → `/gate-validacao` → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P43b
+
+### Objetivo
+Garantir com números que **todo guardião chega ao Nv 30 e à ★5 sem pagar** e que todo feito é
+alcançável em Poder 1.
+
+### Tarefas
+1. `tools/`: simulação de quem não gasta com fragmentos de estrela, de Infinito (fases na ordem,
+   com o `meta.example`), de feitos e de parcerias, por guardião; relatório por guardião (Nv final,
+   ★ final, fase em que chega a cada ★), no build completo e no de lançamento.
+2. Ajustar a tabela do §20.2 se algum guardião não chegar ao Nv 30 (ou chegar antes da metade do
+   Infinito); mudança registrada em DECISOES e no §20.2 pelo `designer-regras`.
+3. `validate`: todo feito é alcançável em alguma solução Poder 1 de uma fase do jogo (no
+   lançamento, só caps. 0–2 e Infinito 1–200); feito impossível é trocado, nunca deixado.
+
+### Testes exigidos (≥ 6)
+Simulação determinística (2× = mesmo relatório); feito falso impossível reprova no validador;
+todo guardião visível chega ao Nv 30 nos dois builds; Curupira emprestado incluído; tempo do
+`validate` registrado (teto do P26: 60 s a mais).
+
+### Pronto quando
+- [ ] Relatório no STATUS; `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P44 — Tela Coleção (C5)
+
+**Agentes:** `diretor-arte` (Sonnet, frente e verso, molduras, enfeites contra o estilo) →
+`test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` → `qa-runner` (Haiku,
+capturas e vídeo) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P43b, P37 (golpe base) · o banco (P39b) reaproveita o componente de carta, mas o P44 não espera por ele
+
+### Objetivo
+A carta de cada guardião mostra Nv, ★, habilidade, feitos e o Álbum; subir de nível e ganhar ★
+têm festa curta. Substitui a tela Guardiões (M10).
+
+### Tarefas
+1. Tela `Coleção`: frente (arte, nome, raridade, ★, moldura) e verso (cartão de uma frase,
+   habilidade, 3 feitos, carreira; Álbum só no Caramelo); `Sua`/`Emprestada`.
+2. Enfeites por ★ (por código, ≤ 0,6 s por ação, cortados em 2× e em "Pular", desligáveis em
+   `Enfeites`); estilos de cor com moedas (M2).
+3. Festa de nível (tween ≤ 0,8 s na tela de resultado, sem som novo fora do A1).
+4. Curupira: texto de venda só no build de debug com o provedor falso (§15); no lançamento, só
+   `Emprestada`.
+
+### Testes exigidos (≥ 12)
+Carta mostra os valores do perfil; ★ e habilidade batem com o §20.4–§20.5; Álbum só no Caramelo;
+emprestada joga igual; enfeite desligado não cria tween; tempos ≤ 0,6 s; nenhum preço no build de
+lançamento; textos cabem em 720×1280 e 1080×2400; goldens e hash iguais.
+
+### Pronto quando
+- [ ] `GATE: OK`; vídeo para o Marco; revisor `APROVADO`
+
+---
+
+## P45 — Provas: a habilidade que sobe (C6, piloto do Caramelo)
+
+**Agentes:** `designer-regras` (Opus, RULES 7 e formato da Prova, com "MUDANÇA DE REGRA") →
+`solver-engineer` (Opus, validador com Poder da fase) → `test-writer` (Sonnet) →
+`level-designer` (Sonnet, 3 Provas em `data/levels/provas/caramelo/`) → `dev-gdscript` (Sonnet,
+botão `Provas` na carta) → `/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) →
+`doc-keeper` (Haiku)
+**Depende de:** P44 (piloto antes do banco autorizado pelo Marco em 2026-12-09; as Provas dos outros guardiões seguem o M5)
+
+### Objetivo
+"Agora ele bate 2": a Habilidade 2 e a 3 do Caramelo valem de verdade em 3 fases feitas para
+elas, com o Poder fixado pela fase, igual para todos que entram.
+
+### Tarefas
+1. RULES 7: estrelas comparam com o Poder **da fase** (`"power"` no JSON); RULES 9: campo
+   `power` da Prova; RULES 10: solução com o Poder da fase, nenhuma solução com Poder 1 (senão a
+   Prova não ensina a habilidade).
+2. 3 Provas do Caramelo: 2 com `{"caramelo": 2}` (abrem na Habilidade 2), 1 com `{"caramelo": 3}`
+   (Habilidade 3); fora da campanha, do Infinito, do Desafio e do banco; sem energia; recompensa
+   só de estrela nova (moedas e fragmentos da §4).
+3. Relatório ao Marco antes de Provas de outros guardiões.
+
+### Testes exigidos (≥ 10)
+O caso 9 do PROGRESSAO §20.7 numa Prova real; Prova fechada com Habilidade 1; ★★★ com o Poder da
+fase; nenhuma solução em Poder 1 nas 3; `validate` com as Provas; campanha, Infinito e Desafio
+continuam em Poder 1; goldens e hash das 70 iguais.
+
+### Não fazer
+Prova que só quem paga joga; Prova na campanha; Provas de outros guardiões antes do relatório.
+
+### Pronto quando
+- [ ] `GATE: OK`; playtest das 3 Provas; revisor `APROVADO`; relatório entregue ao Marco

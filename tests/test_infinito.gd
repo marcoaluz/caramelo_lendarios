@@ -413,7 +413,7 @@ func _gravar(path: String, texto: String) -> void:
 # ---------------------------------------------------------------- perfil v4
 
 func test_perfil_novo_comeca_o_infinito_na_fase_1_no_formato_v4() -> void:
-	eq(load(ECON_PATH).get("FORMAT_VERSION"), 4, "FORMAT_VERSION = 4")
+	eq(load(ECON_PATH).get("FORMAT_VERSION"), 5, "FORMAT_VERSION = 5")
 	var p = perfil_v4()
 	if p == null:
 		return
@@ -438,7 +438,7 @@ func test_salvar_e_carregar_guarda_a_secao_infinito() -> void:
 	p.save_to(path)
 	var cf := ConfigFile.new()
 	eq(cf.load(path), OK, "ConfigFile lê")
-	eq(cf.get_value("perfil", "versao", -1), 4, "versao=4")
+	eq(cf.get_value("perfil", "versao", -1), 5, "versao=5")
 	eq(cf.get_value("infinito", "semente", -1), 1, "[infinito] semente")
 	eq(cf.get_value("infinito", "atual", -1), 13, "[infinito] atual")
 	eq(cf.get_value("infinito", "melhor", -1), 12, "[infinito] melhor")
@@ -467,6 +467,8 @@ func test_migracao_v3_para_v4_e_silenciosa_e_so_soma_o_infinito() -> void:
 	cf.load(path)
 	if cf.has_section("infinito"):
 		cf.erase_section("infinito")
+	if cf.has_section("energia"):  # P42: um v3 de verdade também não tem [energia]
+		cf.erase_section("energia")
 	cf.set_value("perfil", "versao", 3)
 	cf.save(path)
 	var antes := FileAccess.get_file_as_string(path)
@@ -476,7 +478,7 @@ func test_migracao_v3_para_v4_e_silenciosa_e_so_soma_o_infinito() -> void:
 	eq(res.get("migrated"), false, "nada a avisar")
 	var q = res.get("profile")
 	eq(q.read_only, false, "gravável")
-	eq(q.to_dict(), p.to_dict(), "só os 4 campos novos, no padrão (nada retroativo)")
+	eq(q.to_dict(), p.to_dict(), "só os campos novos (Infinito e energia), no padrão (nada retroativo)")
 	eq(FileAccess.get_file_as_string(path), antes, "load_from não regrava")
 	apagar(path)
 
@@ -712,6 +714,18 @@ func _abrir(app: Control) -> bool:
 	return app.current == "game"
 
 
+## P42: o perfil esperado logo depois de entrar com a energia cheia: igual ao de antes, com 1
+## de energia gasta e a recarga contando a partir da entrada (`t0` = relógio antes do toque).
+func _depois_de_entrar(app: Control, antes: Dictionary, t0: int) -> Dictionary:
+	var esperado := antes.duplicate(true)
+	var ancora: int = int(app.profile.to_dict().get("energy_anchor", -1))
+	ok(ancora >= t0 and ancora <= int(Time.get_unix_time_from_system()), "âncora = hora da entrada")
+	esperado["energy"] = 4
+	esperado["energy_anchor"] = ancora
+	eq(app.profile.to_dict(), esperado, "entrar só gasta 1 de energia")
+	return esperado
+
+
 func _vencer(app: Control, n: int) -> void:
 	UiDriver.place(app.game, exemplo(n))
 	app.game.resolve()
@@ -773,9 +787,11 @@ func test_vencer_paga_5_moedas_grava_a_proxima_e_nao_toca_na_campanha() -> void:
 		_close(app)
 		return
 	var antes: Dictionary = app.profile.to_dict()
+	var t0 := int(Time.get_unix_time_from_system())
 	if not _abrir(app):
 		_close(app)
 		return
+	var entrou := _depois_de_entrar(app, antes, t0)
 	var game: Control = app.game
 	_vencer(app, 1)
 	ok(game.overlay.visible, "painel de resultado")
@@ -784,7 +800,7 @@ func test_vencer_paga_5_moedas_grava_a_proxima_e_nao_toca_na_campanha() -> void:
 	var botoes := _textos(game.overlay)
 	botoes.sort()
 	eq(botoes, ["Jogar de novo", "Próxima", "Voltar"], "botões da vitória")
-	var esperado := antes.duplicate(true)
+	var esperado := entrou.duplicate(true)
 	esperado["coins"] = int(antes["coins"]) + 5
 	esperado["inf_best"] = 1
 	esperado["inf_current"] = 2
@@ -841,11 +857,17 @@ func test_derrota_nao_muda_o_perfil_e_oferece_tentar_de_novo() -> void:
 		_close(app)
 		return
 	app.save()
-	var antes: Dictionary = app.profile.to_dict()
-	var arquivo := FileAccess.get_file_as_string(NAV_PROFILE)
+	var inicio: Dictionary = app.profile.to_dict()
+	var t0 := int(Time.get_unix_time_from_system())
 	if not _abrir(app):
 		_close(app)
 		return
+	# P42: a entrada gasta e salva; a derrota é comparada com o estado de depois da entrada
+	var antes := _depois_de_entrar(app, inicio, t0)
+	var arquivo := FileAccess.get_file_as_string(NAV_PROFILE)
+	var salvo := ConfigFile.new()
+	eq(salvo.load(NAV_PROFILE), OK, "perfil salvo na entrada")
+	eq(salvo.get_value("energia", "atual", -1), 4, "gasto salvo")
 	var game: Control = app.game
 	var ruim := _jogada_perdedora(game.level)
 	ok(not ruim.is_empty(), "há jogada que perde")
