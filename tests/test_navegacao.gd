@@ -86,7 +86,14 @@ func test_fase_bloqueada_na_progressao_e_liberada_no_teste_e_debug() -> void:
 	var app := _app()
 	app.open_chapters()
 	var cap1: Button = app.chapters.buttons[1]
-	ok(cap1.disabled, "perfil novo: cap1 bloqueado")
+	ok(not cap1.disabled, "perfil novo: cap1 aberto")
+	var cap2: Button = app.chapters.buttons[2]
+	ok(cap2.disabled, "perfil novo: cap2 bloqueado")
+	var locked: int = app.chapter_range(2)[0]
+	app.play_level(locked)
+	_at(app, "chapters", "fase do cap. 2 não abre")
+	app.open_levels(2)
+	ok((app.level_list.buttons[0] as Button).disabled, "c2-01 bloqueada na lista")
 	app.open_levels(0)
 	var first: Button = app.level_list.buttons[0]
 	var second: Button = app.level_list.buttons[1]
@@ -95,10 +102,14 @@ func test_fase_bloqueada_na_progressao_e_liberada_no_teste_e_debug() -> void:
 	app.play_level(1)
 	_at(app, "levels", "fase bloqueada não abre")
 	app.set_mode("teste")
+	app.open_levels(2)
+	ok(not (app.level_list.buttons[0] as Button).disabled, "Teste: c2-01 aberta")
 	app.open_levels(0)
 	ok(not (app.level_list.buttons[1] as Button).disabled, "Teste: tudo aberto")
 	app.set_mode("progressao")
 	app.settings.debug = true
+	app.open_levels(2)
+	ok(not (app.level_list.buttons[0] as Button).disabled, "Debug: c2-01 aberta")
 	app.open_chapters()
 	eq(app.chapters.buttons.size(), 5, "debug mostra o sandbox")
 	app.open_levels(4)

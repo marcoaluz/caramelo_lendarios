@@ -155,7 +155,12 @@ func open_due_chapters() -> Array:
 	var ids: Array = []
 	for b in game_chapter_count():
 		ids.append(chapter_ids(b))
-	return profile.open_chapters(ids, min_stars)
+	var opened: Array = []
+	# PROGRESSAO §21.3: A Mata (book 1) abre sempre, sem chave de estrelas
+	if ids.size() > 1 and not profile.ensure_open(ids[1].slice(0, 1)).is_empty():
+		opened.append(1)
+	opened.append_array(profile.open_chapters(ids, min_stars))
+	return opened
 
 
 func is_sandbox(i: int) -> bool:

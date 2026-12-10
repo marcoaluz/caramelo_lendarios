@@ -588,6 +588,30 @@ func test_ligar_e_desligar_a_arte_vale_na_hora() -> void:
 	_end()
 
 
+## PROGRESSAO §21.2: o Treino vai para depois dos capítulos; `buttons` segue indexado por
+## `book`, e com arte cada botão leva a vinheta do próprio `book`.
+func test_capitulos_poe_o_treino_depois_dos_capitulos_com_e_sem_arte() -> void:
+	_begin()
+	for art in [true, false]:
+		var app := _app(art)
+		app.open_chapters()
+		var shown: Array = app.chapters.list_box.get_children().filter(
+			func(n): return n is Button and not n.is_queued_for_deletion())
+		var b: Array = app.chapters.buttons
+		eq(shown, [b[1], b[2], b[3], b[0]], "arte=%s: ordem na tela" % art)
+		eq((b[0] as Button).text.get_slice("\n", 0), "Treino", "arte=%s: buttons[0] é o Treino" % art)
+		if art:
+			var cat := _catalog()
+			if cat != null:
+				for pair in [[0, "caramelo"], [1, "saci"]]:
+					var actors: Array = _nodes(b[pair[0]]).filter(
+						func(n): return n is TextureRect and n.texture is AtlasTexture) \
+						.map(func(n): return n.texture.atlas.resource_path)
+					eq(actors, [str(cat.call("texture_path", pair[1]))], "vinheta do book %d" % pair[0])
+		_close(app)
+	_end()
+
+
 func test_icones_nos_botoes_com_arte() -> void:
 	_begin()
 	var app := _app(true)

@@ -359,26 +359,27 @@ func test_abrir_capitulos_respeita_o_minimo_e_nunca_tranca() -> void:
 
 func test_minimo_zero_e_igual_a_progressao_de_hoje_pela_interface() -> void:
 	var app := _app()
-	_win_level(app, "p10")
-	ok(app.profile.liberadas.has("c1-01"), "vencer p10 abre A Mata")
-	eq(app.profile.liberadas.back(), "c1-01", "entra logo depois, no fim")
+	_win_level(app, "c1-20")
+	ok(app.profile.liberadas.has("c2-01"), "vencer c1-20 abre O Rio")
+	eq(app.profile.liberadas, ["p01", "c1-01", "c1-20", "c2-01"], "entra logo depois, no fim")
 	ok(not app.game.overlay_text.text.contains("Capítulo aberto"), "sem texto novo com mínimo 0")
 	ok(not app.game.overlay_text.text.contains("para abrir"), "sem aviso de estrelas com mínimo 0")
 	ok("min_stars" in app, "main sem a var min_stars")
 	app.open_chapters()
-	eq((app.chapters.buttons[2] as Button).text, "Cap. 2 · O Rio\nbloqueado", "mínimo 0: texto de hoje")
+	eq((app.chapters.buttons[3] as Button).text, "Cap. 3 · O Interior\nbloqueado", "mínimo 0: texto de hoje")
 	_close(app)
 
 
 func test_perfil_carregado_abre_o_capitulo_devido() -> void:
 	var p := Profile.fresh("p01")
-	p.stars = {"p10": 1}
-	p.liberadas = ["p01", "p10"]
+	p.stars = {"c1-20": 1}
+	p.liberadas = ["p01", "c1-20"]
 	_erase(PROFILE)
 	_erase(SETTINGS)
 	p.save_to(PROFILE)
 	var app := _app(false)
-	ok(app.profile.liberadas.has("c1-01"), "abrir o jogo libera o capítulo já merecido")
+	ok(app.profile.liberadas.has("c2-01"), "abrir o jogo libera o capítulo já merecido")
+	eq(app.profile.liberadas, ["p01", "c1-20", "c1-01", "c2-01"], "A Mata primeiro, depois O Rio")
 	_close(app)
 
 
@@ -388,21 +389,21 @@ func test_chave_de_estrelas_na_tela_e_no_resultado() -> void:
 		ok(false, "main sem a var min_stars")
 		_close(app)
 		return
-	app.set("min_stars", [0, 10, 0, 0])
-	app.profile.stars["p01"] = 2
+	app.set("min_stars", [0, 0, 10, 0])
+	app.profile.stars["c1-01"] = 2
 	app.open_chapters()
-	var cap1: Button = app.chapters.buttons[1]
-	eq(cap1.text, "Cap. 1 · A Mata\n★ 2/10 para abrir", "texto da chave")
-	ok(cap1.disabled, "capítulo fechado")
-	_win_level(app, "p10")
-	ok(not app.profile.liberadas.has("c1-01"), "5 de 10: vencer a última não abre")
-	ok(app.game.overlay_text.text.contains("Faltam 5 ★ em Protótipo para abrir A Mata."),
+	var cap2: Button = app.chapters.buttons[2]
+	eq(cap2.text, "Cap. 2 · O Rio\n★ 2/10 para abrir", "texto da chave")
+	ok(cap2.disabled, "capítulo fechado")
+	_win_level(app, "c1-20")
+	ok(not app.profile.liberadas.has("c2-01"), "5 de 10: vencer a última não abre")
+	ok(app.game.overlay_text.text.contains("Faltam 5 ★ em A Mata para abrir O Rio."),
 		"aviso do que falta: " + app.game.overlay_text.text)
 	for i in range(2, 7):
-		app.profile.stars["p%02d" % i] = 1
-	_win_level(app, "p01")
-	ok(app.profile.liberadas.has("c1-01"), "rejogar até a soma bastar abre")
-	ok(app.game.overlay_text.text.contains("Capítulo aberto: A Mata!"),
+		app.profile.stars["c1-%02d" % i] = 1
+	_win_level(app, "c1-01")
+	ok(app.profile.liberadas.has("c2-01"), "rejogar até a soma bastar abre")
+	ok(app.game.overlay_text.text.contains("Capítulo aberto: O Rio!"),
 		"anúncio do capítulo: " + app.game.overlay_text.text)
 	_close(app)
 
@@ -441,7 +442,7 @@ func _body_content() -> void:
 	var econ := _econ()
 	eq(loader.call("is_launch"), true, "ligado")
 	var chapters: Array = loader.call("game_chapters")
-	eq(chapters.map(func(c): return c["name"]), ["Protótipo", "A Mata", "O Rio"], "sem O Interior")
+	eq(chapters.map(func(c): return c["name"]), ["Treino", "A Mata", "O Rio"], "sem O Interior")
 	var levels := LevelLoader.load_game()
 	eq(levels.size(), 50, "50 fases")
 	ok(levels.all(func(lv): return int(lv["book"]) <= 2), "nenhuma fase do cap. 3")
