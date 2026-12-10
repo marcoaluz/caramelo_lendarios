@@ -274,6 +274,10 @@ Chamada só em vitória (`stars ≥ 1`). Derrota não chama nada e não muda o p
   0 abre `Sem dicas`; a linha 5, "Teste grátis", não vale aqui), com o exemplo de
   `meta.example`. Sem "pular fase" (§13.7).
 - Telemetria (P27): id `inf-NNNN`.
+- **Energia** (MD6, a partir do P42; PROGRESSAO §19): **1 por entrada** pelo botão `Modo
+  Infinito`, nunca por fase; `Próxima`, `Jogar de novo` e `Tentar de novo` não gastam. Fase
+  trancada ou arquivo com erro não gastam. Nada disso entra no gerador, no `--check` nem nas
+  fases.
 
 ## 9. Versão de lançamento (P28, PROGRESSAO §18)
 

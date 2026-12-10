@@ -213,7 +213,11 @@ pode adiantar um limite diário; aceito (igual ao que já acontece hoje sem cont
 Todo campo novo do perfil declara a regra de merge na especificação dele (máximo, união, livro ou
 "do aparelho"); sem regra, o campo **não sobe**. Já previstos:
 
-- `feitos` (v5): união por guardião. `pulada` (§13.7 da PROGRESSAO): união, menos as fases com estrela.
+- `feitos` (versão da Coleção, a próxima livre depois da energia; DECISOES 2026-12-09): união por
+  guardião. `pulada` (§13.7 da PROGRESSAO): união, menos as fases com estrela. O nível do herói
+  (PROGRESSAO §20) não é campo: sai dos fragmentos, que já vão pelo livro.
+- `[energia]` (PROGRESSAO §19.10): **do aparelho**, fora do `syncable`; não sobe nem junta. Cada
+  aparelho tem a sua energia e o seu limite de anúncios de energia (aceito, como o §4.5).
 - `[sorteio]`: `itens` união; `total` e moedas pelo livro; `hoje_data`/`hoje_n` como o anúncio;
   `desde_destaque` máximo (a garantia nunca fica mais longe). Para dois aparelhos offline não
   tirarem o **mesmo** sorteio pagando duas vezes, a semente de cada sorteio precisa incluir o id do

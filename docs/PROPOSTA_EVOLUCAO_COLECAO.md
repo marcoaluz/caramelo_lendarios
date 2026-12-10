@@ -1,5 +1,12 @@
 # Proposta: evolução e coleção de cartas dos guardiões
 
+> **Adendo 2026-12-09 (aprovada; pedido do Marco "nivel que hero vai ganhando ... upar
+> habilidade"):** o nível do herói (1–30, calculado dos fragmentos, +10 moedas por nível) e a
+> habilidade (★3 → 2, ★4 → 3, valendo só nas Provas) estão em `docs/PROGRESSAO.md` §20. Os
+> 10/30/60/100 fragmentos da §4.3 viram **Nv 5 / 10 / 20 / 30** (8/23/58/98 fragmentos). O
+> "perfil v5" da §6 passa a ser "a próxima versão livre depois da energia". Fila: P43–P45 em
+> `docs/PROMPTS.md`.
+
 2026-12-09 · `designer-regras` · **Proposta para aprovação do Marco. Nada aqui foi implementado.**
 `docs/RULES.md`, `docs/PROGRESSAO.md`, `docs/INFINITO.md`, `docs/CARTOES.md`, código, fases e testes
 continuam como estão. Só mudam depois do "aprovado".

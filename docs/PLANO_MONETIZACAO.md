@@ -1,5 +1,12 @@
 # Plano de monetização — Caramelo e os Lendários
 
+> **Decidido pelo Marco em 2026-12-09** (`docs/DECISOES.md`): MD1–MD18 aceitas **como
+> recomendadas**, com duas exceções: **MD6** (haverá energia: só no Modo Infinito, 1 por
+> entrada, §7 e PROGRESSAO §19) e **MD9** (passe premium a **R$ 39,90**, §9 e §12). "Resto ok"
+> **não** libera loja, anúncios reais nem compras com dinheiro: o escopo do `CLAUDE.md`
+> continua, e cada fase do §16 ainda precisa de ordem escrita do Marco. As seções abaixo foram
+> atualizadas só nesses pontos; o resto é o texto proposto, agora decidido.
+
 2026-12-09 · `designer-regras` · **Proposta para aprovação do Marco. Nada aqui foi implementado.**
 Só documento. Código, testes, fases, `docs/RULES.md`, `docs/PROGRESSAO.md` e a economia atual não
 mudam. **Escopo:** o `CLAUDE.md` mantém loja, anúncios reais e compras com dinheiro **fora do escopo
@@ -37,15 +44,21 @@ o advogado antes de agir.
 5. **Preços do pedido estão altos e incoerentes:** Curupira por 600 gemas custa o dobro dele em
    R$ 14,90; skin lendária de 700 gemas passa de R$ 30. Proponho 20 gemas ≈ R$ 1 e itens de
    R$ 4,90 a R$ 19,90 (§5).
-6. **Energia: não recomendo**, nem nos modos extras. Não protege economia nenhuma (não há farm) e
-   só cria um "pague para jogar mais" para um público que inclui crianças.
+6. **Energia: o Marco decidiu que haverá (MD6).** Forma adotada (PROGRESSAO §19): só o Modo
+   Infinito gasta, **1 por entrada** (não por fase); campanha, Treino e Desafio nunca gastam;
+   máx. 5, +1 a cada 30 min, anúncio falso +1 (2/data); **gemas e moedas nunca compram energia**.
+   (Recomendação original, vencida: não ter energia.)
 7. **Anúncios:** só com recompensa, por toque, não personalizados, SDK certificado para Famílias;
    **nenhum intersticial**. Por isso "remover anúncios" vira **"Caramelo Apoiador"** (R$ 14,90).
-8. **Passe (R$ 14,90, 8 semanas, 30 níveis) só depois** de existir produção de arte para encher
-   duas temporadas adiantadas. Assinatura: não no primeiro ano.
-9. **Receita (hipóteses, sem dado real):** cerca de R$ 0,12 a R$ 0,77 líquidos por jogador ativo
-   por mês. Com 1.000 ativos: R$ 115 a R$ 768/mês. **Em 1.000 não sustenta o projeto**; para
-   R$ 5.000/mês líquidos seriam ~6,5 mil (otimista) a ~43 mil (conservador) ativos.
+8. **Passe (R$ 39,90 por decisão do Marco, MD9; 8 semanas, 30 níveis) só depois** de existir
+   produção de arte para encher duas temporadas adiantadas. **Risco do preço**: o premium
+   previsto vale ~1,6× o preço com as 400 gemas decididas pelo Marco (era ~3,5× a R$ 14,90; ~1,3×
+   com as 150 gemas da proposta) e só rende mais que o preço antigo se ≥ 37%
+   dos compradores ficarem (§9.1). Assinatura: não no primeiro ano.
+9. **Receita (hipóteses, sem dado real):** cerca de R$ 0,12 a R$ 0,98 líquidos por jogador ativo
+   por mês, conforme a conversão do passe no preço novo (§12). Com 1.000 ativos: R$ 118 a R$ 980/mês.
+   **Em 1.000 não sustenta o projeto**; para R$ 5.000/mês líquidos seriam ~5 mil (otimista, sem
+   ninguém desistir do passe) a ~42 mil (conservador) ativos.
 10. **Decisões para o Marco:** MD1–MD18 (§18). Portão de tudo: soft launch com retenção medida e
     parecer jurídico antes de qualquer cobrança real.
 
@@ -79,6 +92,9 @@ Três formas de reconciliar, da de **menor** para a de maior risco legal:
 | **C. Sorteio diário grátis (recomendada)** | 1 sorteio por data em que o jogador faz a tentativa do Desafio do Dia, guarda até 7; **não custa nada**: nenhuma moeda, gema, anúncio ou compra compra sorteio; destaque com chance e garantia no 50º; só personagens de temporada, estilos e fragmentos | ainda é recompensa aleatória para público com crianças: **precisa do parecer**; com 1 por dia a chance de 2% fica rara demais (rever na proposta: 4% dá média de ~22 sorteios e 86% de chance de sair antes do 50º) | baixo a médio |
 | A. Sorteio com moedas do jogo (PROPOSTA_SORTEIO) | 20 moedas por sorteio, 10 por dia | obriga cortar do pedido de hoje: moedas por anúncio, moedas no passe (grátis e premium) e qualquer troca gema → moeda; mesmo assim, vender gemas no mesmo jogo pode "contaminar" (pergunta ao advogado) | médio |
 | Proibido em qualquer caso | sorteio pago com gemas, com R$, com anúncio, ou com moeda que venha de algo pago | — | **máximo** (ECA Digital veda caixa de recompensa em jogo de acesso provável por crianças; conferir) |
+
+**Decidido (2026-12-09): opção C.** A `PROPOSTA_SORTEIO.md` precisa da revisão de S3, S4, S5,
+S9 e S13 antes de virar regra.
 
 **Recomendação (MD1): opção C**, com B como saída se o advogado disser que até o sorteio grátis é
 caixa de recompensa. Com a C, o "personagens só consegue assim" vale para os de temporada (como a
@@ -250,7 +266,7 @@ automático. O que conferir na documentação vigente está na §14.
 | 6 | Anúncios recompensados | **sim** | F3a | não personalizados, por toque, com limite diário |
 | 7 | Remoção de anúncios | **muda de forma**: "Caramelo Apoiador" | F3a | sem intersticial não há o que remover (§10) |
 | 8 | Assinatura mensal | **não no 1º ano** | F7 | exige produção mensal garantida; risco com público infantil (§11) |
-| 9 | Energia | **não** | — | não acrescenta ao jogo (§7) |
+| 9 | Energia | **sim, leve** (MD6, decisão do Marco) | P42 (fora das fases F: não é venda) | só no Infinito, 1 por entrada; nunca comprada com gemas ou R$ (§7, PROGRESSAO §19) |
 
 ### 3.2 Regras permanentes da monetização
 
@@ -432,7 +448,7 @@ nunca como "MELHOR OFERTA!" ou "+18% GRÁTIS" piscando.
 | Pacote temático | soma − 25% | degrau mais próximo abaixo | ex.: Arraiá (200 + 100 + 100 = 400) por 300 / R$ 14,90 |
 | **Pacote Curupira** | 200 | **R$ 9,90** | sobe dos R$ 4,90 de exibição de hoje porque passa a incluir estilo e voz |
 | **Pacote Cuca** | 300 | **R$ 14,90** | personagem novo, com fases próprias (abertas a todos) |
-| Passe premium | — | **R$ 14,90** por temporada | só em R$ no começo (menos regra de reembolso cruzado) |
+| Passe premium | — | **R$ 39,90** por temporada (MD9, Marco; proposto R$ 14,90) | só em R$ no começo (menos regra de reembolso cruzado); risco do preço no §9.1 |
 | Caramelo Apoiador | — | **R$ 14,90**, uma vez | §10 |
 
 Com **R$ direto em todo item**, ninguém precisa de gemas para comprar nada: as gemas servem para
@@ -502,7 +518,8 @@ fazendo sentido. Sem gema por sequência de dias, por anúncio ou por login.
 | Estrela de carta, feito, fragmento | **não** (inclusive no passe premium) | M8 |
 | Desbloqueio de guardião de progresso | **não** | PROGRESSAO §5 |
 | Lugar no banco de equipe | **não**; pago nunca entra no banco | ANALISE §6.2.5 |
-| Sorteio, moedas, energia, nível do passe | **não** | este plano |
+| Sorteio, moedas, energia, nível do passe | **não** | este plano; energia: PROGRESSAO §19.11 (o Apoiador só troca o anúncio de energia por um toque, com o mesmo limite de 2 por data) |
+| Nível do herói, ★ da carta, habilidade | **não** (só jogando) | PROGRESSAO §20 |
 
 **Checagens propostas** (quando houver código): o validador do catálogo recusa item com qualquer
 campo de efeito de jogo; um teste estático confirma que `scripts/rules*.gd` não referencia
@@ -517,7 +534,10 @@ para nada: tudo que o anúncio dá (dica, moedas) também vem jogando.
 
 ---
 
-## 7. Energia
+## 7. Energia (MD6: o Marco decidiu que haverá)
+
+As §7.1 e §7.2 são a avaliação original, mantida como registro. A decisão e a forma adotada
+estão na §7.3; a regra exata, na PROGRESSAO §19.
 
 ### 7.1 A proposta do pedido, item por item
 
@@ -540,12 +560,26 @@ mais para explicar (a PROPOSTA_EVOLUCAO §4.6 item 8 já pede "nenhuma moeda nov
 merge novo na CONTA, testes, e a pergunta jurídica de "design que estimula uso compulsivo" em
 serviço de acesso provável por crianças (conferir com o advogado).
 
-### 7.3 Recomendação (MD6)
+### 7.3 Decisão (MD6, 2026-12-09) e forma adotada
 
-**Não implementar energia em modo nenhum.** Não há teste que justifique: sem analytics remoto
-(§15.7), um teste A/B de energia nem seria medível. Se um dia um modo novo gerar conteúdo **caro**
-para servir (ex.: fases com servidor), discutir ali, com dado. A linha "itens que mudam regra,
-vidas/energia, sorteio" já está em "O que não recomendo" do PLANO_EVOLUCAO §4.
+O Marco decidiu: "implementar energia de um forma correta". A recomendação original (não ter
+energia) fica vencida. A forma que respeita as garantias deste plano (PROGRESSAO §19):
+
+| Ponto | Proposta do Marco | Adotado | Por quê |
+| --- | --- | --- | --- |
+| Campanha e Treino | nunca gastam | **nunca gastam** | inegociável |
+| Desafio do Dia | 1 por tentativa | **0** (recomendação do designer, confirmada pelo Marco em 2026-12-09) | já é 1 por data; com energia, quem jogou o Infinito perderia a sequência e o sorteio diário (MD1 C) |
+| Modo Infinito | 1 por entrada/sessão | **1 por entrada**; a sessão vale até voltar à Início ou fechar o app | nunca corta o jogador no meio de uma boa sessão |
+| Máximo e recarga | 5, +1 a cada 30 min | **5, +1 a cada 30 min**, pelo relógio do aparelho passado por parâmetro | relógio adiantado enche (aceito, teto 5); atrasado nunca dá nem tira |
+| Anúncio | 2/dia, só o falso | **+1 por anúncio, 2 por data, só `FakeAdProvider`** | limite próprio; no build de lançamento só a recarga natural |
+| Gemas | recarga com gemas | **nunca** | §6.4 mantido: seria pagar para jogar mais, com público de crianças; gemas nem existem antes da F3b |
+| Moedas | — | **nunca** | não liga energia à economia nem cria farm |
+| Apoiador (F3a) | — | `Pegar: +1 energia`, **mesmo limite de 2 por data** | não passa do teto que o grátis alcança vendo anúncio |
+
+Sem notificação, sem selo vermelho, sem contagem em segundos: a linha `Energia N/5 · +1 em M
+min` é o único relógio, parado e só informativo (a regra 6 da §3.2 continua valendo para venda).
+A pergunta jurídica de "design que estimula uso compulsivo" continua na lista para o advogado
+(§14.3).
 
 ---
 
@@ -557,10 +591,10 @@ vidas/energia, sorteio" já está em "O que não recomendo" do PLANO_EVOLUCAO §
 | --- | --- | --- | --- |
 | Sem dica | depois de perder: +1 dica, 2/dia | **como hoje** (P25): o anúncio só aparece **dentro do painel `Sem dicas`**, que abre quando o jogador toca em `Dica` com saldo 0. Nunca oferecido sozinho depois da derrota | **3** (`ADS_PER_DAY` testado; mudar para 2 é MUDANÇA DE REGRA sem ganho claro) |
 | Depois de vencer | moedas extras, 2/dia | botão secundário `Ver anúncio: +15 moedas` na tela de vitória, **só se a vitória deu recompensa nova** (rejogo não oferece) | 2 |
-| Energia esgotada | +1 energia, 2/dia | **não existe** (§7) | — |
+| Energia esgotada | +1 energia, 2/dia | **como o pedido** (MD6): botão `Ver anúncio: +1 energia` só dentro do painel `Sem energia` do Infinito (PROGRESSAO §19.6–§19.7) | 2 |
 | Recompensa diária | bônus de moedas, 1/dia | `Presente do dia` **grátis** (10 moedas) + opcional `Ver anúncio: dobrar` | 1 |
 
-Máximo: **6 anúncios por data**, todos escolhidos. Sem anúncio: tudo que o jogo tem continua
+Máximo: **8 anúncios por data** (eram 6 antes da energia), todos escolhidos. Sem anúncio: tudo que o jogo tem continua
 alcançável.
 
 ### 8.2 Regras
@@ -617,9 +651,26 @@ anúncio desse gema, o que é proibido (§8.2 item 5).
   com o conteúdo de **duas temporadas prontas e aprovadas**. Uma temporada vazia é pior que nenhuma.
 - **8 semanas** (o pedido diz 6 a 8; 8 dá mais folga a quem joga pouco e menos produção por ano:
   6,5 temporadas/ano em vez de 8,7).
-- Premium: **R$ 14,90** (o pedido diz R$ 19,90). Motivos: o Plano de Melhorias já propunha R$ 14,90;
-  o catálogo e a marca são novos; e o passe precisa competir com o Apoiador (R$ 14,90, permanente).
-  Subir para R$ 19,90 depois de 2 temporadas medidas é mais fácil que baixar.
+- Premium: **R$ 39,90** (MD9, decisão do Marco em 2026-12-09; a proposta era R$ 14,90 e o
+  pedido original, R$ 19,90).
+- **Risco do preço, sem rodeio:**
+  1. **Valor percebido baixo**: com as 150 gemas da proposta, o premium da §9.3 valia ~R$ 50 a
+     preço de loja, ~1,3× o preço (a R$ 14,90 eram ~3,5×); com as 400 gemas (item 5), ~1,6×,
+     ainda bem abaixo do que era. O passe vira o item mais caro da loja, igual ao maior pacote de
+     gemas e mais caro que Curupira + Cuca juntos (R$ 24,80).
+  2. **Conversão**: o preço novo só rende mais que o antigo se pelo menos **37%** (14,90 ÷
+     39,90) de quem compraria a R$ 14,90 comprar a R$ 39,90. Sem dado, ninguém sabe; a §12
+     mostra as duas pontas.
+  3. **Pais e estorno**: R$ 39,90 a cada 8 semanas ≈ **R$ 259/ano** para quem compra todas as
+     temporadas, num jogo de acesso provável por crianças: mais pedido de reembolso, reclamação e
+     nota baixa (risco 13 da §13 piora).
+  4. **Baixar depois é difícil**: o plano proíbe "oferta por tempo limitado" (§3.2 item 6), e
+     baixar o preço na temporada seguinte é injusto com quem pagou. Antes era "subir depois é
+     mais fácil que baixar"; agora vale o contrário.
+  5. **Mitigação adotada (Marco, 2026-12-09), sem produção extra**: as gemas do premium sobem de
+     150 para **400**, o que leva o valor a ~R$ 62 (~1,6×); são gemas compradas, contam como
+     `gemas_pagas` (§6.2). A tela de compra continua mostrando as 30 recompensas antes (§9.4) e a porta dos
+     pais continua obrigatória (§3.5).
 - Compra só em R$ no começo (produto permanente por temporada: um item por temporada na loja).
 
 ### 9.2 Níveis e XP
@@ -653,7 +704,7 @@ nível 24).
 | Trilha | Conteúdo | Valor de referência |
 | --- | --- | --- |
 | **Grátis** (todos) | ~600 moedas espalhadas; **50 gemas** (níveis 10 e 20); 2 estilos de cor novos da temporada; 1 moldura de carta da temporada; fragmentos para guardiões **seus** (30 no total) | dá objetivo e um gostinho da loja |
-| **Premium** (R$ 14,90) | **1 skin lendária** (nível 30); **1 skin especial** (nível 15); **2 efeitos de ataque** (5 e 20); **1 animação de vitória** (25); **150 gemas** espalhadas; ~600 moedas a mais; **moldura animada** de carta da temporada | ~1.050 gemas em itens ≈ R$ 50 pelo preço da loja (§5.2): valor real ~3,5× o preço |
+| **Premium** (R$ 39,90, MD9) | **1 skin lendária** (nível 30); **1 skin especial** (nível 15); **2 efeitos de ataque** (5 e 20); **1 animação de vitória** (25); **400 gemas** espalhadas (eram 150; Marco, 2026-12-09); ~600 moedas a mais; **moldura animada** de carta da temporada | ~1.300 gemas em itens e gemas ≈ R$ 62 pelo preço da loja (§5.2): valor real **~1,6× o preço** (era ~3,5× a R$ 14,90; ~1,3× com 150 gemas) |
 
 Nunca no passe (nenhuma trilha): personagem de qualquer classe, dica, Ajuda, Poder, ★, feito,
 sorteio, energia. **Na trilha premium também não:** fragmentos (fragmento vem de jogar, M8).
@@ -693,14 +744,15 @@ se um dia entrasse intersticial só para dar valor ao produto, o jogo pioraria p
 **Proposta (MD7):** **"Caramelo Apoiador"**, compra única, **R$ 14,90**, permanente e restaurável:
 
 1. **Recompensas dos anúncios sem assistir**, com os **mesmos limites por data** (3 dicas, 2 × 15
-   moedas, 1 presente em dobro). Não é vantagem: é o mesmo teto que o jogador grátis alcança vendo
+   moedas, 1 presente em dobro, 2 energias). Não é vantagem: é o mesmo teto que o jogador grátis alcança vendo
    anúncio; só tira o anúncio do caminho. O botão vira `Pegar: +1 dica`.
 2. **Garantia escrita**: nenhum anúncio de nenhum tipo, mesmo que o jogo mude no futuro.
 3. **Bandana de Apoiador** do Caramelo (skin simples exclusiva) e moldura de carta de Apoiador.
 4. Nome de exibição na tela `Sobre`? **Não** (dado pessoal, sem necessidade).
 
-Preço: R$ 14,90 (faixa do Plano de Melhorias, R$ 14,90 a R$ 19,90). R$ 19,90 cobra mais que um passe
-por algo que o jogador grátis quase não sente. Atenção à dica: o item 1 entrega até 3 dicas por data
+Preço: R$ 14,90 (faixa do Plano de Melhorias, R$ 14,90 a R$ 19,90). R$ 19,90 cobra caro por algo
+que o jogador grátis quase não sente (com o passe a R$ 39,90, o Apoiador fica como a compra
+permanente de entrada). Atenção à dica: o item 1 entrega até 3 dicas por data
 por dinheiro. Isso **é ajuda paga**, ainda que limitada ao mesmo teto do anúncio. Se o Marco quiser
 a regra "dinheiro nunca compra ajuda" sem exceção, o item 1 fica só com as moedas e a dica continua
 exigindo o anúncio (MD7, variante).
@@ -760,8 +812,9 @@ MAU_necessario  = Meta_mensal / Receita_por_MAU
 | --- | --- | --- | --- |
 | `p_av` | 0,5% | 1,0% | 2,0% |
 | `t_av` | R$ 10 | R$ 14 | R$ 20 |
-| `p_pa` (por temporada) | 0,5% | 1,0% | 2,0% |
-| `P_passe` | R$ 14,90 | R$ 14,90 | R$ 14,90 |
+| `p_pa` (por temporada), **A**: mesma conversão da hipótese a R$ 14,90 | 0,5% | 1,0% | 2,0% |
+| `p_pa` (por temporada), **B**: conversão cai para 40% da de R$ 14,90 | 0,2% | 0,4% | 0,8% |
+| `P_passe` | R$ 39,90 (MD9; era R$ 14,90) | R$ 39,90 | R$ 39,90 |
 | `p_ap` (por mês) | 0,2% | 0,4% | 0,8% |
 | `P_apoiador` | R$ 14,90 | R$ 14,90 | R$ 14,90 |
 | `a_v` | 20% | 30% | 40% |
@@ -769,29 +822,38 @@ MAU_necessario  = Meta_mensal / Receita_por_MAU
 | `eCPM` (R$ por mil) | R$ 8 | R$ 15 | R$ 25 |
 | `taxa_loja` | 15% (faixa a confirmar: 15% a 30%) | 15% | 15% |
 
+**Ponto de equilíbrio do preço novo:** 14,90 ÷ 39,90 = **37,3%**. Se a conversão do passe a
+R$ 39,90 ficar acima de 37,3% da que seria a R$ 14,90, a receita do passe sobe; abaixo, cai. A
+hipótese B (40%) fica logo acima do equilíbrio, de propósito: é o cenário "o preço quase não fez
+diferença". Os anúncios de energia (MD6) cabem no `n_a` já suposto (teto de 8 por data, §8.1);
+não foram somados à parte.
+
 ### 12.3 Resultado (R$ por mês, arredondado)
 
-Por 1.000 MAU, linha a linha:
+Por 1.000 MAU, linha a linha (passe a R$ 39,90):
 
-| Linha | Conservador | Intermediário | Otimista |
-| --- | --- | --- | --- |
-| Avulsas `N × p_av × t_av` | 50,00 | 140,00 | 400,00 |
-| Passe `N × p_pa × 14,90 / 2` | 37,25 | 74,50 | 149,00 |
-| Apoiador `N × p_ap × 14,90` | 29,80 | 59,60 | 119,20 |
-| **Compras brutas** | **117,05** | **274,10** | **668,20** |
-| Compras após 15% | 99,49 | 232,99 | 567,97 |
-| Anúncios `N × a_v × n_a × eCPM / 1000` | 16,00 | 67,50 | 200,00 |
-| **Líquido** | **115,49** | **300,49** | **767,97** |
-| Líquido com taxa de 30% | 97,94 | 259,37 | 667,74 |
-| **Receita líquida por MAU** | **R$ 0,115** | **R$ 0,300** | **R$ 0,768** |
+| Linha | Cons. A | Interm. A | Otim. A | Cons. B | Interm. B | Otim. B |
+| --- | --- | --- | --- | --- | --- | --- |
+| Avulsas `N × p_av × t_av` | 50,00 | 140,00 | 400,00 | 50,00 | 140,00 | 400,00 |
+| Passe `N × p_pa × 39,90 / 2` | 99,75 | 199,50 | 399,00 | 39,90 | 79,80 | 159,60 |
+| Apoiador `N × p_ap × 14,90` | 29,80 | 59,60 | 119,20 | 29,80 | 59,60 | 119,20 |
+| **Compras brutas** | **179,55** | **399,10** | **918,20** | **119,70** | **279,40** | **678,80** |
+| Compras após 15% | 152,62 | 339,24 | 780,47 | 101,75 | 237,49 | 576,98 |
+| Anúncios `N × a_v × n_a × eCPM / 1000` | 16,00 | 67,50 | 200,00 | 16,00 | 67,50 | 200,00 |
+| **Líquido** | **168,62** | **406,74** | **980,47** | **117,75** | **304,99** | **776,98** |
+| Líquido com taxa de 30% | 141,69 | 346,87 | 842,74 | 99,79 | 263,08 | 675,16 |
+| **Receita líquida por MAU** | **R$ 0,169** | **R$ 0,407** | **R$ 0,980** | **R$ 0,118** | **R$ 0,305** | **R$ 0,777** |
 
-Por tamanho (o modelo é linear em `N`):
+Referência com o passe a R$ 14,90 (versão proposta): líquido por 1.000 MAU de R$ 115,49 /
+300,49 / 767,97 (R$ 0,115 / 0,300 / 0,768 por MAU).
 
-| MAU | Conservador (bruto compras / anúncios / líquido) | Intermediário | Otimista |
-| --- | --- | --- | --- |
-| 1.000 | 117 / 16 / **115** | 274 / 68 / **300** | 668 / 200 / **768** |
-| 5.000 | 585 / 80 / **577** | 1.371 / 338 / **1.502** | 3.341 / 1.000 / **3.840** |
-| 10.000 | 1.171 / 160 / **1.155** | 2.741 / 675 / **3.005** | 6.682 / 2.000 / **7.680** |
+Por tamanho, só o líquido (o modelo é linear em `N`):
+
+| MAU | Cons. A | Interm. A | Otim. A | Cons. B | Interm. B | Otim. B |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1.000 | **169** | **407** | **980** | **118** | **305** | **777** |
+| 5.000 | **843** | **2.034** | **4.902** | **589** | **1.525** | **3.885** |
+| 10.000 | **1.686** | **4.067** | **9.805** | **1.177** | **3.050** | **7.770** |
 
 **Só a F3a** (Apoiador + Curupira + anúncios, sem skins nem passe), intermediário, por 1.000 MAU:
 Apoiador 59,60 + Curupira (0,3% × R$ 9,90 = 29,70) = 89,30 × 0,85 = 75,91 + anúncios 67,50 ≈
@@ -799,14 +861,21 @@ Apoiador 59,60 + Curupira (0,3% × R$ 9,90 = 29,70) = 89,30 × 0,85 = 75,91 + an
 
 ### 12.4 O modelo sustenta o projeto?
 
-- **Com 1.000 ativos, não.** R$ 115 a R$ 768 por mês, antes de impostos, mal cobrem a
+- **Com 1.000 ativos, não.** R$ 118 a R$ 980 por mês, antes de impostos, mal cobrem a
   infraestrutura já prevista (Supabase Pro, SMTP, créditos de arte, conta Apple) no conservador, e
   não pagam o tempo de ninguém em nenhum cenário. Implementar F2–F5 custa meses de trabalho que, nessa
-  escala, não se pagam.
-- **Meta como hipótese** (o Marco troca pelo número real dele): para **R$ 1.000/mês líquidos**
-  (infra + arte mínimas) seriam ~**8,7 mil** MAU no conservador, ~**3,3 mil** no intermediário e
-  ~**1,3 mil** no otimista. Para **R$ 5.000/mês líquidos** (infra + arte + parte do tempo de
-  desenvolvimento), ~**43 mil**, ~**17 mil** e ~**6,5 mil**.
+  escala, não se pagam. O passe só existe a partir da F5: antes dela, vale o número "só a F3a"
+  (R$ 143/mês por 1.000 MAU), que o preço do passe não muda.
+- **Meta como hipótese** (o Marco troca pelo número real dele), passe a R$ 39,90:
+
+  | Meta líquida | Cons. A | Interm. A | Otim. A | Cons. B | Interm. B | Otim. B | (a R$ 14,90) |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | R$ 1.000/mês (infra + arte mínimas) | ~5,9 mil | ~2,5 mil | ~1,0 mil | ~8,5 mil | ~3,3 mil | ~1,3 mil | 8,7 / 3,3 / 1,3 mil |
+  | R$ 5.000/mês (+ parte do tempo de desenvolvimento) | ~29,7 mil | ~12,3 mil | ~5,1 mil | ~42,5 mil | ~16,4 mil | ~6,4 mil | 43 / 17 / 6,5 mil |
+
+- **O preço novo do passe ajuda pouco ou muito, conforme quem desiste.** Se ninguém desistir
+  (A), o líquido sobe ~28–46%; se 60% desistirem (B), fica praticamente igual ao de R$ 14,90; se
+  desistirem mais de 63%, cai. Nos três casos, com um item caro a mais para os pais aprovarem.
 - **O que mais move o número é o MAU, não o preço.** Dobrar conversão é difícil; um vídeo que
   viraliza (Plano de Melhorias §5) muda a escala. A prioridade continua sendo retenção e aquisição;
   a monetização é para não deixar dinheiro na mesa quando a base existir.
@@ -823,7 +892,8 @@ Apoiador 59,60 + Curupira (0,3% × R$ 9,90 = 29,70) = 89,30 × 0,85 = 75,91 + an
 | Recompensas concedidas (dicas, moedas por anúncio) | servidor não sabe; só local | — (medir no teste humano) |
 | Passe comprado | lojas | conversão do passe |
 | Passe concluído, visualizações da loja, funil da loja | **não medível** sem analytics remoto; medir no teste humano com a telemetria local (§15.7) | ajuste de XP e vitrine |
-| Uso de energia / abandono por energia | não se aplica (§7) | — |
+| Uso de energia / abandono por energia | **não medível** em produção sem analytics remoto; medir no teste humano (vezes que o painel `Sem energia` abriu, entradas no Infinito por sessão) | ajustar máximo, recarga e anúncios de energia (PROGRESSAO §19.2) |
+| Passe a R$ 39,90 × hipóteses A/B da §12.2 | lojas (compras do passe ÷ MAU da temporada) | conferir se a conversão ficou acima do equilíbrio de 37,3%; insumo da F6 |
 
 Primeira revisão de preço e catálogo: **90 dias** depois de abrir a F3a, com pelo menos 3 mil MAU;
 abaixo disso o número é ruído.
@@ -852,6 +922,8 @@ abaixo disso o número é ruído.
 | 16 | Publicidade e apelo ao consumo para crianças | legal | loja e anúncio questionados | sem push, sem selo, sem relógio, ajustes dos pais, não personalizado |
 | 17 | Marca de terceiros em skin (time, personagem de TV) | legal | remoção da loja, processo | só arte original de folclore (ESTILO; DECISOES Arte) |
 | 18 | Arte gerada por IA em produto pago | legal e loja | questão de direitos e de aprovação (Plano de Melhorias §5) | conferir termos da ferramenta de arte; acabamento humano nos itens pagos de maior preço |
+| 19 | Passe a R$ 39,90 (MD9) | comercial e legal | valor ~1,6× o preço (com 400 gemas), conversão abaixo do equilíbrio (37,3%), estorno e reclamação de pais, preço difícil de baixar | 30 recompensas à vista antes da compra; porta dos pais; premium com 400 gemas (§9.1 item 5, adotado pelo Marco); revisão na F6 com o indicador da §12.5 |
+| 20 | Energia (MD6) vista como "pague para jogar" | comercial e legal | avaliação ruim; pergunta de uso compulsivo com crianças | só no Infinito, por entrada, nunca comprada (PROGRESSAO §19.11); campanha e Desafio livres; pergunta ao advogado (§14.3) |
 
 ---
 
@@ -928,7 +1000,7 @@ skin, qual efeito), com o mesmo resultado de jogo.
 | Passe | `data/temporadas/<id>.json` + `scripts/pass/season_pass.gd` | sim | XP, níveis, missões, recompensas, compra tardia |
 | Histórico | servidor (gemas e compras) + `[loja] historico` local (últimas 50 compras, só exibição) | — | auditoria e tela `Minhas compras` |
 | Sincronização | `scripts/cloud/` (P30c) | não | perfil (CONTA) + chamadas de compra |
-| Energia | — | — | não existe (§7) |
+| Energia | `scripts/progress/energy.gd` + campos `[energia]` no perfil | sim (tempo e data por parâmetro) | recarga, gasto por entrada no Infinito, anúncio falso (PROGRESSAO §19); do aparelho, fora do merge |
 
 Todos os provedores seguem o padrão já testado: base que não faz nada, falso para testes e debug,
 real injetado no `main.gd`. Sem rede, o real se comporta como a base (`is_available() = false`).
@@ -1019,7 +1091,7 @@ Nenhuma fase começa sem OK do Marco registrado em `docs/DECISOES.md` e no escop
 | **F5 — Passe** | trilhas, XP, missões semanais, compra tardia, fim de temporada | F4, 2 temporadas de conteúdo prontas | validador confere missões alcançáveis; simulação: quem faz 3 missões + 4 Desafios/semana termina em ≤ 8 semanas |
 | **F6 — Avaliação** | 90 dias de dados; revisar preços, gemas grátis, XP, catálogo | F3a (e F4/F5 se abertos) | relatório com os indicadores da §12.5; decisões de ajuste registradas |
 | **F7 — Assinatura** | só se as 4 condições do §11 valerem | F6 | decisão explícita do Marco |
-| Energia | não entra | — | — |
+| Energia (não é venda) | P42: só no Infinito, 1 por entrada, anúncio falso | nada (P25, P26 prontos) | `GATE: OK`; campanha, Treino e Desafio sem gasto testados |
 
 ---
 
@@ -1032,9 +1104,9 @@ resolução idêntica com e sem itens comprados; `revisor` APROVADO; STATUS e CH
 
 | Fase | Critérios próprios |
 | --- | --- |
-| F1 | cada regra com texto exato e casos de teste; nenhuma referência a energia, sorteio pago ou venda de ajuda; MD1 refletido na PROPOSTA_SORTEIO |
+| F1 | cada regra com texto exato e casos de teste; energia só como na PROGRESSAO §19 (nunca comprada com gemas, R$ ou moedas); nenhum sorteio pago nem venda de ajuda; MD1 (opção C) refletido na PROPOSTA_SORTEIO |
 | F2 | catálogo: id único, preço > 0, arte existente, prévia, **nenhum** campo de efeito de jogo, Negrinho recusado; inventário só cresce e junta por união (comutativo, idempotente); porta dos pais aparece antes de toda compra; `Loja: esconder` some com botão e preços; build sem provedor não mostra preço nenhum |
-| F3a | (1) compra concluída entrega uma vez; (2) app fechado entre entregar e confirmar não duplica nem perde; (3) pendente não entrega; (4) cancelada não muda nada; (5) restaurar após reinstalar devolve tudo; (6) anúncio fechado antes do fim não dá nada; (7) limites por data (3 / 2 / 1) com data que volta; (8) Apoiador dá as recompensas sem anúncio com os mesmos limites; (9) varredura de rede aceita só os arquivos liberados; (10) jogo inteiro jogável com rede desligada |
+| F3a | (1) compra concluída entrega uma vez; (2) app fechado entre entregar e confirmar não duplica nem perde; (3) pendente não entrega; (4) cancelada não muda nada; (5) restaurar após reinstalar devolve tudo; (6) anúncio fechado antes do fim não dá nada; (7) limites por data (3 dicas / 2 moedas / 1 presente / 2 energias) com data que volta; (8) Apoiador dá as recompensas sem anúncio com os mesmos limites; (9) varredura de rede aceita só os arquivos liberados; (10) jogo inteiro jogável com rede desligada |
 | F3b | token repetido → 1 crédito; consumo só depois do crédito; preço do servidor manda; item repetido não debita; estorno debita e trava compras com saldo negativo; gemas ganhas: cada fonte uma vez, merge por união; gemas fora do `settle` |
 | F4 | cada item aprovado pelo Marco (vídeo); efeito ≤ 0,6 s em 1×, cortado em 2× e em "Pular"; com `Enfeites: desligado` some; teste de cinza e de 96 px na skin (ESTILO); FPS dentro do limite do PROPOSTA_IDLE §3 |
 | F5 | 30 níveis × 100 XP; compra tardia entrega todos os níveis alcançados; fim de temporada entrega o não coletado; XP só das fontes da §9.2; nenhuma recompensa proibida (§9.3); missões alcançáveis; nada expira dentro da temporada |
@@ -1052,10 +1124,10 @@ resolução idêntica com e sem itens comprados; `revisor` APROVADO; STATUS e CH
 | **MD3** | Pacotes e preços | 100 / 220 / 480 / 1.000 gemas por R$ 4,90 / 9,90 / 19,90 / 39,90; **sem** o de R$ 79,90; todo item também em R$ direto (§5.2) |
 | **MD4** | Curupira e Cuca | vender como **pacote** (personagem + estilo exclusivo + voz): Curupira **R$ 9,90** ou 200 gemas; Cuca **R$ 14,90** ou 300 gemas; texto sem "forte" (§3.3) |
 | **MD5** | Caminho grátis para os pagos | **Curupira sim**: carta ★5 jogando o deixa seu (MUDANÇA DE REGRA na PROGRESSAO §15.2); Cuca só por compra no lançamento dela, rever em 6 meses |
-| **MD6** | Energia | **Não implementar** em modo nenhum (§7) |
+| **MD6** | Energia | ~~Não implementar~~ → **Decidido (Marco, 2026-12-09): haverá energia.** Só no Infinito, 1 por entrada; campanha, Treino e Desafio sem energia; máx. 5, +1/30 min; anúncio falso +1, 2/data; nunca comprada (§7.3, PROGRESSAO §19) |
 | **MD7** | Intersticiais e "remover anúncios" | **Nenhum intersticial nem banner, nunca.** No lugar de "sem anúncios", **Caramelo Apoiador** R$ 14,90 (recompensas sem assistir com os mesmos limites + garantia + bandana). Variante: sem a dica no Apoiador, se "dinheiro nunca compra ajuda" for absoluto |
 | **MD8** | Anúncios recompensados | dica no painel `Sem dicas` (3/data, como hoje); +15 moedas depois de vitória com recompensa nova (2/data); dobrar o presente do dia (1/data); nunca depois de toda derrota, nunca automático |
-| **MD9** | Passe | **F5**, R$ 14,90, 8 semanas, 30 níveis × 100 XP, 3 missões semanais que não expiram na temporada, compra tardia retroativa; premium sem fragmento, dica ou personagem |
+| **MD9** | Passe | **Decidido (Marco, 2026-12-09): R$ 39,90** no lugar de R$ 14,90 (risco no §9.1), com **400 gemas** no premium (eram 150); o resto como recomendado: **F5**, 8 semanas, 30 níveis × 100 XP, 3 missões semanais que não expiram na temporada, compra tardia retroativa; premium sem fragmento, dica ou personagem |
 | **MD10** | Assinatura | **Não no primeiro ano**; F7 só com as 4 condições do §11 |
 | **MD11** | Gemas sem conta | **Gemas pagas só com conta** (do adulto); gemas ganhas funcionam sem conta (derivadas das fontes); todo item com preço direto em R$ para ninguém ficar bloqueado |
 | **MD12** | Proteção dos pais | porta dos pais antes de toda compra em R$; ajustes `Loja` e `Anúncios com recompensa` |
@@ -1066,6 +1138,7 @@ resolução idêntica com e sem itens comprados; `revisor` APROVADO; STATUS e CH
 | **MD17** | Telemetria | **manter a T8** (nada sobe); sem SDK de análise; contadores locais novos só para teste humano |
 | **MD18** | Primeira vitrine | aprovar a lista da §4.2 (14 itens, ~60–80 créditos + efeitos por código) como alvo da F4; loja só abre com ≥ 12 aprovados |
 
-Depois do "aprovado", o `designer-regras` registra as escolhas em `docs/DECISOES.md` e escreve a F1.
-Até lá, nada muda no jogo.
+**Aprovado em 2026-12-09** ("resto ok"), com as exceções MD6 e MD9; escolhas registradas em
+`docs/DECISOES.md`. A F1 só é escrita quando o Marco der a ordem da F0/F1 (MD14); até lá, da
+monetização, nada muda no jogo. A energia (P42) não é fase de monetização e entra na fila.
 
