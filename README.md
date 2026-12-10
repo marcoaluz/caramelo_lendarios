@@ -124,6 +124,9 @@ bash tools/godot.sh infinite
 
 # Conferir o Desafio do Dia da opção de lançamento (data/daily/2027_lancamento.json)
 bash tools/godot.sh daily --check --lancamento
+
+# Auditar as fases (relatório em reports/auditoria/; fora do gate); --equipes inclui as equipes (~36 s)
+bash tools/godot.sh audit [filtro] [--equipes]
 ```
 
 Opção de lançamento: a chave `caramelo/launch_chapters` (em `project.godot`) tira o capítulo 3, deixa 9 guardiões, usa o Desafio próprio e o Infinito com 200 fases.

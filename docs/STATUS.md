@@ -108,7 +108,14 @@ Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-art
 Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e convenções em `docs/PROMPTS.md` (Fase H).
 **Ordem recomendada (D3):** P27 → P32 → P32b → { R1 ∥ P34 ∥ P33 } → OK-P33 → { P33b ∥ P35 } → P36 → P37 → A1 → P38 → R2 → P39 → OK-P39 → P39b. Etapa 1 em paralelo com o lote A do Cap. 2.
 **Paradas do Marco** (R1, OK-P33, A1, R2, OK-P39, OK-E6, OK-E7): fora da fila; o orquestrador nunca as executa nem marca; só o Marco troca `[ ]` por `[x]`. Prompt que depende delas fica parado.
-- [ ] P32 — Etapa 1: comando `audit` (fora do gate), roteiro do teste com 8 pessoas, fechamento da Etapa 0 · depende: P27
+- [x] P32 — Etapa 1: comando `audit` (fora do gate), roteiro do teste com 8 pessoas, fechamento da Etapa 0 · depende: P27 — concluído 2026-12-10
+  - Etapa 0 fechada: `GATE: OK` no main com 886 testes antes do P32; efeitos de arte ligados (`art_catalog.gd`, `board_art.gd`); voo do derrotado (`game_screen.gd` `defeat_fly`) e pulo de vitória (`_celebrate`) existem.
+  - Depois do P32: `GATE: OK` com 911 testes; gate 365 s; `audit` completo ~8 s, com `--equipes` ~36 s.
+  - Resumo do audit: soma sim 15 / parcial 0 / não 35; 13 avisos de soma; 11 de chute; gulosa A 18, B 19 de 52; empurrão muda outro guardião em 24 de 33 fases não tutoriais (72%, meta 75%).
+  - Diferenças com o relatório antigo: colunas de soma viram "-" nas 17 fases de mão 1; empurrão necessário vira "-" em 36 fases (17 de mão 1 e 19 sem Caramelo); formato novo (4 casas, sim/não); saem `solucoes_distintas`, `pct_sem_interacao`, `resolve_sem_empurrao`; entram `tipo`, `soma`, `empurrao_muda*`, `ev_gold`, `repete`, `avisos`; `metricas.json`, `fases_fracas.txt`, `quase_iguais.json` e `resumo_equipes.txt` não são mais gerados; as demais colunas e as 47 linhas de equipes são idênticas. Os scripts e saídas antigos em `reports/auditoria/` ficam como histórico.
+  - Pendências opcionais do revisor (não bloqueiam): (a) caso 1 do teste devia limpar `a._cache` entre as duas rodadas; (b) falta teste de `--equipes`; (c) `tools/audit_levels.gd:128-134` pode deixar o 1º arquivo gravado se o 2º falhar, contra a §1.
+  - Modelos usados: qa-runner Haiku, designer-regras Opus, test-writer Sonnet, dev-gdscript Sonnet, revisor Opus (APROVADO), doc-keeper Haiku; todos padrão.
+  - R1 continua `[ ]` (parada do Marco).
 - [ ] P32b — Protótipo vira "Treino" opcional; jogador novo começa em c1-01 (D4) · depende: P32
 - [ ] R1 — Rodada 1 do teste humano, 4 pessoas (parada do Marco, fora da fila) · depende: P32, P32b
 - [ ] P34 — Lote A do Cap. 2: c2-05, c2-10, c2-03, c2-09, c2-18, c2-20 com o Caramelo (D1, D5) · depende: P32

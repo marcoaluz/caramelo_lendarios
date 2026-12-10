@@ -1,5 +1,13 @@
 # Changelog
 
+## P32 — Etapa 1: comando audit e fechamento da Etapa 0 (2026-12-10)
+- Novo `bash tools/godot.sh audit [filtro] [--equipes]` (fora do gate) em `tools/audit_levels.gd`, com testes em `tests/test_audit.gd`; gera `reports/auditoria/` (audit.csv, audit_equipes.csv, audit_resumo.txt)
+- Relatório com formato novo: colunas de soma e empurrão viram "-" quando não se aplicam; saem `solucoes_distintas`, `pct_sem_interacao`, `resolve_sem_empurrao`; entram `tipo`, `soma`, `empurrao_muda*`, `ev_gold`, `repete`, `avisos`
+- Resumo: soma sim 15 / não 35; 13 avisos de soma; 11 de chute; gulosa A 18, B 19 de 52; empurrão muda outro guardião em 24 de 33 fases não tutoriais (72%, meta 75%)
+- Roteiro do teste com 8 pessoas (`docs/TESTE_HUMANO.md`) e fechamento da Etapa 0: efeitos de arte ligados, voo do derrotado e pulo de vitória presentes
+- Gate: `GATE: OK` com 911 testes (antes, 886); gate 365 s; audit completo ~8 s, com `--equipes` ~36 s; revisor `APROVADO`
+- Pendências opcionais do revisor: limpar cache entre rodadas do teste, teste de `--equipes`, e gravação parcial se o 2º arquivo falhar em `tools/audit_levels.gd`
+
 ## P42 — Energia no Modo Infinito (2026-12-09)
 - Energia só no Modo Infinito: 1 por entrada (a sessão vale até voltar à Início ou fechar o app); máximo 5, +1 a cada 30 min pelo relógio do aparelho, com a regra pura por parâmetro e sem `Time` em `scripts/rules*.gd`
 - Anúncio com recompensa dá +1, até 2 por data, só pelo `FakeAdProvider`; painel de energia em `scripts/ui/energy_panel.gd` e lógica em `scripts/progress/energy.gd`
