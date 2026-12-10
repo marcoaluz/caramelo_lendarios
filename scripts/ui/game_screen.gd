@@ -425,7 +425,8 @@ func _show_level(lv: Dictionary) -> void:
 
 
 func _show_backdrop() -> void:
-	var path: String = board.art.background_path() if board.uses_art() else ""
+	var chapter: int = level.get("chapter", -1)
+	var path: String = board.art.background_path(chapter) if board.uses_art() else ""
 	backdrop.texture = load(path) if path != "" else null
 	var night: bool = level.get("period", "dia") == "noite"
 	backdrop.modulate = Color(0.24, 0.29, 0.55) if night else Color(0.5, 0.5, 0.52)
