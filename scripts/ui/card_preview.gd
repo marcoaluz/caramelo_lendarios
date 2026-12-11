@@ -1,9 +1,11 @@
 extends Control
-## Prévia da carta do Caramelo (protótipo visual, fora das telas do jogo).
-## Botões ou teclas 1-5 trocam a categoria; mouse/toque inclina a carta.
+## Prévia das cartas de guardião (protótipo visual, fora das telas do jogo).
+## Botões de cima trocam o guardião; botões ou teclas 1-5, a categoria.
+## Mouse/toque inclina a carta.
 
 const Card = preload("res://scripts/ui/guardian_card.gd")
 const Styles = preload("res://scripts/ui/guardian_card_styles.gd")
+const Guardians = preload("res://scripts/ui/guardian_card_guardians.gd")
 
 ## Valores de exemplo, um por categoria. Não vêm das regras.
 const SAMPLES := [
@@ -16,7 +18,9 @@ const SAMPLES := [
 
 var card: Control
 var _buttons: Array[Button] = []
-var _current := -1
+var _current: int = Styles.Category.BRONZE
+var _guardian := "caramelo"
+var _guardian_buttons := {}  # id -> Button
 
 
 func _ready() -> void:
@@ -28,12 +32,7 @@ func _ready() -> void:
 	column.offset_bottom = -36
 	column.add_theme_constant_override("separation", 12)
 	add_child(column)
-	var title := Label.new()
-	title.text = "Carta do Caramelo"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 40)
-	title.add_theme_color_override("font_color", Color(1.0, 0.93, 0.74))
-	column.add_child(title)
+	column.add_child(_build_guardian_buttons())
 	card = Card.new()
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(card)
@@ -47,12 +46,20 @@ func _ready() -> void:
 	show_category(Styles.Category.BRONZE)
 
 
+func show_guardian(id: String) -> void:
+	_guardian = id
+	show_category(_current)
+
+
 func show_category(category: int) -> void:
 	_current = category
 	var data: Dictionary = SAMPLES[category].duplicate(true)
 	data["category"] = category
-	data["name"] = "Caramelo"
+	data["guardian"] = _guardian
 	card.set_card(data)
+	for id in _guardian_buttons:
+		var button: Button = _guardian_buttons[id]
+		button.set_pressed_no_signal(id == _guardian)
 	for i in _buttons.size():
 		_buttons[i].set_pressed_no_signal(i == category)
 
@@ -108,6 +115,28 @@ func _build_buttons() -> Control:
 		row.add_child(button)
 		_buttons.append(button)
 	return margin
+
+
+func _build_guardian_buttons() -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	var tone := Color(1.0, 0.80, 0.40)
+	for id in Guardians.TABLE:
+		var button := Button.new()
+		button.text = Guardians.TABLE[id]["name"]
+		button.toggle_mode = true
+		button.focus_mode = Control.FOCUS_NONE
+		button.custom_minimum_size = Vector2(220, 55)
+		button.add_theme_font_size_override("font_size", 28)
+		button.add_theme_stylebox_override("normal", _box(tone.darkened(0.75), tone.darkened(0.4), 2))
+		button.add_theme_stylebox_override("hover", _box(tone.darkened(0.65), tone, 2))
+		button.add_theme_stylebox_override("pressed", _box(tone.darkened(0.4), tone.lightened(0.4), 4))
+		button.add_theme_stylebox_override("hover_pressed", _box(tone.darkened(0.4), tone.lightened(0.4), 4))
+		button.pressed.connect(show_guardian.bind(id))
+		row.add_child(button)
+		_guardian_buttons[id] = button
+	return row
 
 
 func _box(fill: Color, edge: Color, width: int) -> StyleBoxFlat:

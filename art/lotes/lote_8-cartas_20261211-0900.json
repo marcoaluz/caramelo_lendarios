@@ -1,0 +1,37 @@
+{
+  "lote": "lote_8-cartas_20261211-0900",
+  "onda": "8 (cartas dos guardiões: Iara, sublote A)",
+  "criado_em": "2026-12-11",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "plano": "docs/CARTAS_GUARDIOES.md",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 511.01,
+  "credito_estimado_total": 9,
+  "credito_maximo_total": 10,
+  "autorizacao": "Abaixo de 80 créditos: não exige aprovação de orçamento. O Marco aprovou as cartas do Caramelo e do Saci e pediu a da Iara.",
+  "observacoes_runner": [
+    "Antes: 'ludo account --json', 'ludo image create --help' e 'ludo image edit --help'; usar os nomes de flag que o --help mostrar.",
+    "Gerar somente os itens de 'itens'. Os de 'planejado_sublote_B' continuam pendentes no manifesto, mas NÃO devem ser gerados.",
+    "Copiar o campo 'prompt' do manifesto sem alterar.",
+    "image create: passar --art-style Hand-Painted e a imagem de estilo se o comando aceitar; se não aceitar, seguir sem ela e anotar.",
+    "Poses: image edit sobre assets/sprites/iara/iara_base_v3.png, --image-type sprite.",
+    "Moldura: image edit sobre assets/ui/cartas/caramelo/moldura.png, --image-type ui_asset, mantendo a proporção 3:4.",
+    "PNG. Conferir o alfa de cada arquivo (na moldura, também dentro da janela em arco) e anotar os que vierem opacos. Não rodar remove-background antes de o Marco escolher a variação (0,5 por arquivo, fora do estimado).",
+    "Uma tentativa por item, com o max_credits do item. Se a moderação recusar uma pose da Iara, não repetir: anotar o erro e seguir com os outros itens.",
+    "Saída em art/raw/<id>/. Nada vai para assets/ sem aprovação do Marco.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv."
+  ],
+  "itens": [
+    { "sublote": "A", "id": "carta_iara_cenario", "comando": "image create", "tipo_imagem": "background", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "saida": "art/raw/carta_iara_cenario/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Em pé, sem personagem, sem texto; pedra vazia no centro." },
+    { "sublote": "A", "id": "carta_iara_primeiro_plano", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "saida": "art/raw/carta_iara_primeiro_plano/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Vertical 3:4; água e lírios só embaixo; resto transparente." },
+    { "sublote": "A", "id": "carta_iara_pose", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "assets/sprites/iara/iara_base_v3.png", "saida": "art/raw/carta_iara_pose/", "credito_estimado": 2, "max_credits": 2, "atencao": "Cauda única, sem pernas; roupa igual à base; 2D, nunca 3D." },
+    { "sublote": "A", "id": "carta_iara_pose_ultimate", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "assets/sprites/iara/iara_base_v3.png", "saida": "art/raw/carta_iara_pose_ultimate/", "credito_estimado": 2, "max_credits": 2, "atencao": "Cauda única e inteira; roupa igual à base; sem água, asas ou aura." },
+    { "sublote": "A", "id": "carta_iara_moldura", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 4, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_iara_moldura/", "credito_estimado": 2, "max_credits": 2, "atencao": "Janela em arco 191,165-450,466, placa e pergaminho no mesmo lugar; brasão só com concha entalhada." }
+  ],
+  "planejado_sublote_B": {
+    "condicao": "Só depois que o Marco escolher a moldura e ela for copiada para assets/ui/cartas/iara/moldura.png.",
+    "credito_estimado": 6,
+    "ids": ["carta_iara_ornamento_epico", "carta_iara_prata_motivo", "carta_iara_ouro_flora", "carta_iara_platina_cristais"]
+  }
+}

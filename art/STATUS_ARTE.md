@@ -24,3 +24,7 @@ Legenda do manifesto: `pendente` → `gerado` → `aprovado` (só o Marco) · `r
 11 peças aprovadas pelo Marco em `assets/ui/cartas/`: pose, pose Ultimate, moldura, primeiro plano, ornamento Ultimate, camadas Prata/Ouro/Platina, borda de metal e folhas de metal e madeira (folhas ainda por recortar). Cenário reaproveitado (`mata_manha_v3`). Gasto: 18,5 créditos; saldo 532,01.
 
 Pendente na integração: a bandana da camada Prata invade a janela (subir ou reduzir a camada); ordem das camadas: moldura, Ouro, Platina, Prata.
+
+## Carta do Saci (2026-12-10)
+
+Carta do Saci: 9 peças aprovadas em `assets/ui/cartas/saci/`. Créditos gastos no Saci: 19 (soma das linhas `carta_saci_*` de `art/creditos.csv`).

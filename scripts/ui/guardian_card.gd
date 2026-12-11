@@ -1,28 +1,24 @@
 extends Control
 ## Carta de guardião em camadas (protótipo visual, CARTAS_GUARDIOES.md).
 ## Uso: var card := GuardianCard.new(); card.size = ...; add_child(card); card.set_card({...})
-## Chaves: category (Styles.Category), name, level, stars, power, reach,
-## fragments, fragments_needed.
+## Chaves: guardian (id de Guardians.TABLE, padrão "caramelo"), category (Styles.Category),
+## name, level, stars, power, reach, fragments, fragments_needed.
 ## Tudo é montado nas coordenadas da moldura (640x864) e escalado para caber no Control.
 
 const Styles = preload("res://scripts/ui/guardian_card_styles.gd")
 const Face = preload("res://scripts/ui/guardian_card_face.gd")
+const Guardians = preload("res://scripts/ui/guardian_card_guardians.gd")
 
-const DIR := "res://assets/ui/cartas/caramelo/"
 const COMMON := "res://assets/ui/cartas/comum/"
-const BACKGROUND := "res://assets/backgrounds/mata/mata_manha_v3.png"
 const SH := "res://shaders/card/"
 
 const CANVAS := Vector2(640, 864)
-const WINDOW := Rect2(191, 165, 259, 303)
 const WINDOW_SEED := Vector2i(320, 288)
-const FRAME_RECT := Rect2(100, 46, 439, 770)
 const BORDER_USED := Rect2(104, 55, 432, 759)
 const WING_LEFT := Rect2(17, 16, 355, 419)
 const WING_RIGHT := Rect2(396, 16, 355, 424)
 const MEDAL := Rect2(16, 447, 299, 304)
 const GEM := Rect2(336, 454, 201, 294)
-const SIDE_MEDALS := [Rect2(46, 96, 168, 164), Rect2(428, 96, 166, 164)]
 const PARALLAX := 16.0
 
 ## Inclinação de -1 a 1 em cada eixo. Com follow_pointer desligado, fica no valor atribuído.
@@ -30,6 +26,7 @@ var tilt := Vector2.ZERO
 var follow_pointer := true
 
 var _data := {}
+var _guardian := {}
 var _stage: Node2D
 var _layers: Array = []  # [{node, base, depth}]
 var _holo: ShaderMaterial
@@ -38,7 +35,9 @@ var _category := 0
 var _time := 0.0
 var _pointer_idle := 99.0
 var _pointer := Vector2.ZERO
-static var _mask_cache: ImageTexture
+static var _mask_cache := {}  # pasta -> ImageTexture
+static var _used_cache := {}  # caminho -> Rect2
+static var _round_cache := {}  # caminho + região -> ImageTexture
 
 
 func _init() -> void:
@@ -49,6 +48,10 @@ func _init() -> void:
 func set_card(data: Dictionary) -> void:
 	_data = data.duplicate(true)
 	_category = int(_data.get("category", Styles.Category.BRONZE))
+	var id: String = _data.get("guardian", "caramelo")
+	_guardian = Guardians.TABLE[id]
+	if not _data.has("name"):
+		_data["name"] = _guardian["name"]
 	_rebuild()
 
 
@@ -119,11 +122,11 @@ func _rebuild() -> void:
 	_build_backing(card, style)
 	_build_border(card, style)
 	_build_window(card, style)
-	if _category >= Styles.Category.OURO:
+	if _guardian["wings"] and _category >= Styles.Category.OURO:
 		_build_wings(card, style)
 	_build_frame(card, style)
 	_build_ornaments(card, style)
-	if ultimate:
+	if ultimate and _guardian["halo"]:
 		_build_halo(card)
 	var face: Node2D = Face.new()
 	face.data = _data
@@ -162,6 +165,10 @@ func _sprite(parent: Node, texture: Texture2D, rect: Rect2, region := Rect2()) -
 	return s
 
 
+func _art(file: String) -> Texture2D:
+	return load(String(_guardian["dir"]) + file)
+
+
 func _material(shader_name: String, params: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load(SH + shader_name + ".gdshader")
@@ -185,7 +192,7 @@ func _build_epic_back() -> void:
 	aura.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aura.material = _material("aura", {})
 	_group(_stage, -1.2).add_child(aura)
-	var ornament: Texture2D = load(DIR + "ornamento_epico.png")
+	var ornament := _art("ornamento_epico.png")
 	var grown := CANVAS * 1.08
 	var rect := Rect2((CANVAS - grown) * 0.5 + Vector2(0, -22), grown)
 	var layer := _group(_stage, -0.7)
@@ -229,9 +236,10 @@ func _build_halo(card: Node2D) -> void:
 
 ## Fundo escuro atrás da moldura, para não vazar a tela entre ela e a borda de metal.
 func _build_backing(card: Node2D, style: Dictionary) -> void:
+	var area: Rect2 = _guardian["backing"]
 	var panel := Panel.new()
-	panel.position = Vector2(121, 72)
-	panel.size = Vector2(398, 724)
+	panel.position = area.position
+	panel.size = area.size
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box := StyleBoxFlat.new()
 	var metal: Color = style["metal"]
@@ -245,9 +253,12 @@ func _build_backing(card: Node2D, style: Dictionary) -> void:
 
 
 func _build_border(card: Node2D, style: Dictionary) -> void:
+	var frame: Rect2 = _guardian["border"]
+	if not frame.has_area():
+		return
 	var texture: Texture2D = load(COMMON + "borda_metal.png")
-	var k := FRAME_RECT.size / BORDER_USED.size
-	var rect := Rect2(FRAME_RECT.position - BORDER_USED.position * k, CANVAS * k)
+	var k := frame.size / BORDER_USED.size
+	var rect := Rect2(frame.position - BORDER_USED.position * k, CANVAS * k)
 	_sprite(card, texture, rect).material = _metal(style, 1.55)
 
 
@@ -256,28 +267,31 @@ func _build_window(card: Node2D, style: Dictionary) -> void:
 	clip.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
 	# A máscara está em escala 1, então os filhos usam as coordenadas da moldura.
 	_build_scenery(clip, style)
+	var window: Rect2 = _guardian["window"]
 	if float(style["rays"]) > 0.0:
 		var rays := ColorRect.new()
-		rays.position = WINDOW.position - Vector2(8, 8)
-		rays.size = WINDOW.size + Vector2(16, 16)
+		rays.position = window.position - Vector2(8, 8)
+		rays.size = window.size + Vector2(16, 16)
 		rays.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rays.material = _material("rays", {
 			"strength": style["rays"], "ray_color": style["ray_color"],
 		})
 		clip.add_child(rays)
 	if int(style["particles"]) > 0:
-		var area := Rect2(WINDOW.position, WINDOW.size)
-		_particles(_group(clip, 0.0), area, int(style["particles"]) / 2, style, 0.7)
+		_particles(_group(clip, 0.0), window, int(style["particles"]) / 2, style, 0.7)
 	_build_pose(clip, style)
-	_build_fern(clip, style)
+	_build_foreground(clip, style)
 
 
 func _build_scenery(clip: Node2D, style: Dictionary) -> void:
-	var texture: Texture2D = load(BACKGROUND)
+	var window: Rect2 = _guardian["window"]
+	var texture: Texture2D = load(_guardian["scenery"])
 	var source := texture.get_size()
-	var k := maxf(WINDOW.size.x / source.x, WINDOW.size.y / source.y) * 1.18
+	var zoom: float = _guardian["scenery_zoom"]
+	var anchor: Vector2 = _guardian["scenery_anchor"]
+	var k := maxf(window.size.x / source.x, window.size.y / source.y) * zoom
 	var drawn := source * k
-	var at := WINDOW.get_center() - drawn * Vector2(0.5, 0.52)
+	var at := window.get_center() - drawn * anchor
 	var layer := _group(clip, -0.55)
 	_sprite(layer, texture, Rect2(at, drawn)).material = _material("scene_light", {
 		"saturation": style["saturation"], "brightness": style["brightness"],
@@ -289,13 +303,16 @@ func _build_scenery(clip: Node2D, style: Dictionary) -> void:
 
 func _build_pose(clip: Node2D, style: Dictionary) -> void:
 	var file := "pose_ultimate.png" if _category == Styles.Category.ULTIMATE else "pose_carta.png"
-	var texture: Texture2D = load(DIR + file)
-	var used := Rect2(texture.get_image().get_used_rect())
-	var box := WINDOW.size * Vector2(0.90, 0.76)
+	var window: Rect2 = _guardian["window"]
+	var texture := _art(file)
+	var used := _used_rect(texture, int(_guardian["pose_alpha"]))
+	var box_ratio: Vector2 = _guardian["pose_box"]
+	var box := window.size * box_ratio
 	var k := minf(box.x / used.size.x, box.y / used.size.y)
 	var drawn := used.size * k
-	var bottom := WINDOW.end.y - WINDOW.size.y * 0.06
-	var rect := Rect2(Vector2(WINDOW.get_center().x - drawn.x * 0.5, bottom - drawn.y), drawn)
+	var margin: float = _guardian["pose_margin"]
+	var bottom := window.end.y - window.size.y * margin
+	var rect := Rect2(Vector2(window.get_center().x - drawn.x * 0.5, bottom - drawn.y), drawn)
 	var layer := _group(clip, 0.28)
 	var shadow := _sprite(layer, _dot_texture(), Rect2(
 			Vector2(rect.get_center().x - drawn.x * 0.48, bottom - 17), Vector2(drawn.x * 0.96, 30)))
@@ -308,20 +325,43 @@ func _build_pose(clip: Node2D, style: Dictionary) -> void:
 	_sprite(layer, texture, rect, used).modulate = style["pose_tint"]
 
 
-func _build_fern(clip: Node2D, style: Dictionary) -> void:
-	var texture: Texture2D = load(DIR + "primeiro_plano.png")
-	var region := Rect2(0, 466, 640, 398)
-	var width := WINDOW.size.x * 1.14
+## Retângulo dos pixels com alfa acima de min_alpha (0 = qualquer pixel visível).
+func _used_rect(texture: Texture2D, min_alpha: int) -> Rect2:
+	var key := "%s:%d" % [texture.resource_path, min_alpha]
+	if _used_cache.has(key):
+		return _used_cache[key]
+	var image := texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	if min_alpha > 0:
+		image.convert(Image.FORMAT_RGBA8)
+		var bytes := image.get_data()
+		for i in range(3, bytes.size(), 4):
+			if bytes[i] <= min_alpha:
+				bytes[i] = 0
+		image = Image.create_from_data(
+				image.get_width(), image.get_height(), image.has_mipmaps(), Image.FORMAT_RGBA8, bytes)
+	_used_cache[key] = Rect2(image.get_used_rect())
+	return _used_cache[key]
+
+
+func _build_foreground(clip: Node2D, style: Dictionary) -> void:
+	var window: Rect2 = _guardian["window"]
+	var texture := _art("primeiro_plano.png")
+	var region: Rect2 = _guardian["front_region"]
+	var width_ratio: float = _guardian["front_width"]
+	var inside: float = _guardian["front_inside"]
+	var width := window.size.x * width_ratio
 	var drawn := Vector2(width, width * region.size.y / region.size.x)
-	var at := Vector2(WINDOW.get_center().x - width * 0.5, WINDOW.end.y - drawn.y * 0.70)
-	var fern := _sprite(_group(clip, 0.65), texture, Rect2(at, drawn), region)
+	var at := Vector2(window.get_center().x - width * 0.5, window.end.y - drawn.y * inside)
+	var front := _sprite(_group(clip, 0.65), texture, Rect2(at, drawn), region)
 	var light: Color = style["tint_bottom"]
-	fern.modulate = Color.WHITE.lerp(light, 0.65)
+	front.modulate = Color.WHITE.lerp(light, 0.65)
 
 
 ## Ordem de baixo para cima: moldura, Ouro, Platina, Prata (níveis cumulativos).
 func _build_frame(card: Node2D, style: Dictionary) -> void:
-	var frame: Texture2D = load(DIR + "moldura.png")
+	var frame := _art("moldura.png")
 	var full := Rect2(Vector2.ZERO, CANVAS)
 	_sprite(card, frame, full)
 	if float(style["holo"]) > 0.0:
@@ -330,21 +370,55 @@ func _build_frame(card: Node2D, style: Dictionary) -> void:
 		})
 		_sprite(card, frame, full).material = _holo
 	if _category >= Styles.Category.OURO:
-		_sprite(card, load(DIR + "ouro_flora.png"), full)
+		_sprite(card, _art("ouro_flora.png"), full)
 	if _category >= Styles.Category.PLATINA:
-		_sprite(card, load(DIR + "platina_cristais.png"), full)
+		_build_pieces(card, _art("platina_cristais.png"), _guardian["platinum"])
 	if _category >= Styles.Category.PRATA:
-		var silver: Texture2D = load(DIR + "prata_motivo.png")
-		for medal in SIDE_MEDALS:
-			var r: Rect2 = medal
-			_sprite(card, silver, r, r)
+		_build_pieces(card, _art("prata_motivo.png"), _guardian["silver"])
+
+
+func _build_pieces(card: Node2D, texture: Texture2D, pieces: Array) -> void:
+	for entry in pieces:
+		var piece: Dictionary = entry
+		var region: Rect2 = piece.get("region", Rect2(Vector2.ZERO, CANVAS))
+		var offset: Vector2 = piece.get("offset", Vector2.ZERO)
+		var at: Vector2 = piece.get("at", region.position + offset)
+		var rect := Rect2(at, region.size)
+		if piece.get("round", false):
+			_sprite(card, _round_crop(texture, region), rect)
+		else:
+			_sprite(card, texture, rect, region)
+
+
+## Recorte circular (com borda suave) de uma região da textura.
+func _round_crop(texture: Texture2D, region: Rect2) -> ImageTexture:
+	var key := "%s:%s" % [texture.resource_path, region]
+	if _round_cache.has(key):
+		return _round_cache[key]
+	var source := texture.get_image()
+	if source.is_compressed():
+		source.decompress()
+	source.convert(Image.FORMAT_RGBA8)
+	var image := source.get_region(Rect2i(region))
+	image.clear_mipmaps()
+	var center := Vector2(image.get_size()) * 0.5
+	var radius := minf(center.x, center.y)
+	for y in image.get_height():
+		for x in image.get_width():
+			var color := image.get_pixel(x, y)
+			color.a *= clampf(radius - (Vector2(x, y) + Vector2(0.5, 0.5)).distance_to(center), 0.0, 1.0)
+			image.set_pixel(x, y, color)
+	image.generate_mipmaps()
+	_round_cache[key] = ImageTexture.create_from_image(image)
+	return _round_cache[key]
 
 
 func _build_ornaments(card: Node2D, style: Dictionary) -> void:
 	var sheet: Texture2D = load(COMMON + "folha_metal.png")
 	var lit: bool = style["gem_lit"]
 	var gem_color: Color = style["gem"]
-	for x in [158.0, 483.0]:
+	var gem_columns: Array = [158.0, 483.0] if _guardian["side_gems"] else []
+	for x in gem_columns:
 		var center := Vector2(x, 362)
 		if lit:
 			var glow := _sprite(card, _dot_texture(), Rect2(center - Vector2(36, 42), Vector2(72, 84)))
@@ -357,7 +431,8 @@ func _build_ornaments(card: Node2D, style: Dictionary) -> void:
 			"shine": 0.5 if lit else 0.0, "iridescence": 0.0,
 		})
 	# Medalhões de baixo: da Platina em diante os cristais ocupam esses cantos.
-	if _category == Styles.Category.PRATA or _category == Styles.Category.OURO:
+	var medal_tier := _category == Styles.Category.PRATA or _category == Styles.Category.OURO
+	if _guardian["corner_medals"] and medal_tier:
 		for x in [142.0, 498.0]:
 			var rect := Rect2(Vector2(x - 27, 757), Vector2(54, 55))
 			_sprite(card, sheet, rect, MEDAL).material = _metal(style, 1.4)
@@ -436,9 +511,10 @@ func _spark_texture() -> ImageTexture:
 
 ## Máscara do arco: flood fill no alfa da moldura, alargada 3 px para entrar sob a madeira.
 func _window_mask() -> ImageTexture:
-	if _mask_cache:
-		return _mask_cache
-	var frame: Texture2D = load(DIR + "moldura.png")
+	var key: String = _guardian["dir"]
+	if _mask_cache.has(key):
+		return _mask_cache[key]
+	var frame := _art("moldura.png")
 	var source := frame.get_image()
 	if source.is_compressed():
 		source.decompress()
@@ -463,5 +539,5 @@ func _window_mask() -> ImageTexture:
 		for x in w:
 			if inside[y * w + x] == 1:
 				mask.fill_rect(Rect2i(x - 3, y - 3, 7, 7), Color.WHITE)
-	_mask_cache = ImageTexture.create_from_image(mask)
-	return _mask_cache
+	_mask_cache[key] = ImageTexture.create_from_image(mask)
+	return _mask_cache[key]
