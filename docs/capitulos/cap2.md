@@ -37,9 +37,9 @@ suja): quanto N passa de Sol. Nv1 é o número de jogadas que só o rio sujo faz
 | c2-12 | Bola no ar | Ricochete até o drone: a bola gira na pedra e alcança o que voa | caramelo, batatao, iara | drone 2, grileiro 2, lenhador 1 | rio 4, 3 pedras | 3 | não | ricochet (acerta drone), hit no drone, drown, bump | 3 | 1 | 5 (par 3) | 20 |
 | c2-13 | Drone na lama | Drone e rio sujo: o latido ajusta o garimpeiro, o Saci acerta dois e a Iara afoga o resto | saci, caramelo, iara | drone 1, garimpeiro 1, grileiro 1, turista 1 | rio 4, 2 pedras | 3 | não | hit no drone, dirty_hit, drown, move_then_hit (rio limpo 256) | 3 | 2 | 15 (par 3) | 20 |
 | c2-14 | A Cobra acordou | A Cobra puxa quem está na margem e aperta todo o rio dela | cobra | lenhador 3 | rio 4 | 1 | sim | pull_hit, splash | 2 | 1 | 1 (par 1) | 25 |
-| c2-15 | Puxa e queima | A Cobra puxa para a água; a diagonal e o fogo no rio terminam quem tem 2 de vida | cobra, saci, galafuz | grileiro 2, turista 1, lenhador 2 | rio 8 | 3 | não | pull_hit, Saci fere, Galafuz fere | 3 | 3 | 7 (par 3) | 20 |
+| c2-15 | Puxa e queima | A Cobra puxa para a água; a diagonal e o fogo no rio terminam quem tem 2 de vida | cobra, saci, galafuz, caramelo (a mais) | grileiro 2, turista 1, lenhador 2 | rio 8 | 3 | não | pull_hit, Saci fere, Galafuz fere | 3 | 3 | 522 (par 2) | 20 |
 | c2-16 | Abraço apertado | Ordem das ações: o latido limpa a margem, a Cobra puxa e a Iara afoga | caramelo, cobra, iara | grileiro 2, turista 1, lenhador 2 | rio 5 | 3 | não | pull_hit, push_drown, drown, bump | 4 | 1 | 1 (par 3) | 20 |
-| c2-17 | Rio sem lei | Cobra puxa e aperta, Saci derruba o drone e a Iara lida com água limpa e suja | cobra, saci, iara | garimpeiro 1, drone 1, grileiro 2, lenhador 1 | rio 5 | 3 | não | pull_hit, dirty_hit, hit no drone, drown (rio limpo 2) | 4 | 1 | 4 (par 2) | 20 |
+| c2-17 | Rio sem lei | Cobra puxa e aperta, Saci derruba o drone e a Iara lida com água limpa e suja | cobra, saci, iara, caramelo (a mais) | garimpeiro 1, drone 1, grileiro 2, lenhador 1 | rio 5 | 3 | não | pull_hit, dirty_hit, hit no drone, drown (rio limpo 2) | 4 | 1 | 242 (par 2) | 20 |
 | c2-18 | Boto, brasa e Cobra | O puxão monta o encanto: a Cobra põe alguém colado no encantado, e o latido leva outro à brasa | caramelo, cobra, boto, boitata | grileiro 2, turista 1, lenhador 2 | rio 3, 3 de trilha, 4 pedras | 4 | não | pull_hit, charm_hit, blaze, bump | 4 | 3 | 13 (par 3) | 5 |
 | c2-19 | Mata ciliar | Quatro guardiões: pegada, latido, fogo no rio e canto contra a lama | curupira, caramelo, galafuz, iara | garimpeiro 1, turista 1, grileiro 1, lenhador 2 | rio 5, 3 pedras | 4 | não | tonto, dirty_hit, drown, bump (rio limpo 5) | 4 | 2 | 29 (par 3) | 25 |
 | c2-20 | Prova do Rio | Prova final: o latido joga um na água para a Iara afogar; a Cobra puxa outro para o Saci | caramelo, cobra, saci, iara | garimpeiro 1, drone 1, turista 1, grileiro 1, lenhador 2 | rio 6 | 4 | não | push_drown, pull_hit, dirty_hit, hit no drone (rio limpo 24) | 5 | 1 | 4 (par 4) | 25 |
@@ -130,6 +130,22 @@ Três direções do plano não existem nas regras atuais:
 
 Com o Caramelo evoluído (Poder 2 ou 3, os outros em Poder 1) as seis continuam com vitória. A
 c2-10 foi ajustada na revisão para isso (a primeira versão não tinha solução).
+
+## P33b — Caramelo na mão (c2-15, c2-17)
+
+As duas fases do Rio que não tinham o Caramelo ganham ele **a mais**, no fim da mão (RULES
+2.8 e 10.7; `docs/PROPOSTA_CARAMELO_NA_MAO.md`). Mapa, invasores, dica, nome e `par` (3) não
+mudam; as duas declaram `lesson: "cobra"` (âncora 10.8: nenhuma solução de 3 vence sem a Cobra).
+
+- **c2-15 "Puxa e queima"**: mão cobra, saci, galafuz, **caramelo**. As 3 soluções de Poder 1
+  com 3 guardiões são as mesmas, sem o Caramelo. Em Poder 2 vence com 2 guardiões (522
+  vitórias, antes 7); `boost_power` 1 → 2. Ganha o aviso `soma` do `audit` (aceito, Marco-2) e
+  empurrão `parcial`.
+- **c2-17 "Rio sem lei"**: mão cobra, saci, iara, **caramelo**. A solução única de Poder 1 não
+  usa o Caramelo; Poder 2: 242 vitórias (antes 4), par 2; `boost_power` 1 → 2. Empurrão `não`.
+- **Estrelas**: nenhuma solução de 3★ usa o Caramelo. Posicionar o Caramelo sem precisar vence
+  com ★★ (4 guardiões, par 3); são as duas únicas fases em que ★★ aparece.
+- O `audit` marca `par diferente da mão` nas duas (mão 4, par 3), como esperado.
 
 ## Especificação para o gerador
 

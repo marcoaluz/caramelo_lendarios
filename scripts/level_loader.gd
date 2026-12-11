@@ -277,6 +277,9 @@ static func validate(d: Dictionary) -> String:
 		return "par %d fora do intervalo 1 a %d (tamanho da mão)." % [int(d["par"]), hand.size()]
 	if d.has("margin_cap") and (not _is_number(d["margin_cap"]) or float(d["margin_cap"]) <= 0.0):
 		return "'margin_cap' precisa ser um número maior que zero."
+	# RULES 9/10: lesson opcional; se existir, é um guardião da mão que não é o Caramelo.
+	if d.has("lesson") and (not d["lesson"] is String or not hand.has(d["lesson"]) or d["lesson"] == "caramelo"):
+		return "'lesson' precisa ser um guardião da mão, sem ser o Caramelo."
 	return ""
 
 

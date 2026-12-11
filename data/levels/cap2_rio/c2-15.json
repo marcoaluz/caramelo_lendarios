@@ -42,14 +42,16 @@
   "hand": [
     "cobra",
     "saci",
-    "galafuz"
+    "galafuz",
+    "caramelo"
   ],
+  "lesson": "cobra",
   "par": 3,
   "margin_cap": 20,
   "meta": {
     "solutions_nv1": 3,
-    "wins_nv2": 7,
-    "par_nv2": 3,
+    "wins_nv2": 522,
+    "par_nv2": 2,
     "events": [
       "defeat",
       "hit",
@@ -60,6 +62,6 @@
     "difficulty": 3,
     "teaches": "A Cobra puxa para a água; a diagonal e o fogo no rio terminam quem tem 2 de vida",
     "recommended_power": 1,
-    "boost_power": 1
+    "boost_power": 2
   }
 }

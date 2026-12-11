@@ -1,5 +1,14 @@
 # Changelog
 
+## P33b — Caramelo na mão em vigor (2026-12-11)
+- RULES 1.12 em vigor; validador 10.7/10.8 (level_tags, caramelo_tags, âncora, 11 tutoriais adiados); carregador aceita `lesson`
+- Tela de resultado ganha ★★ com a frase "Solução pura. Dá para vencer com N guardiões."
+- c2-15 e c2-17 ganham Caramelo a mais (lesson cobra, par 3); hash do determinism novo registrado em `docs/DECISOES.md`; teste do audit ajustado (soluções de tamanho par)
+- Audit: empurrão muda outro guardião em 73% das fases (Rio 68%); aviso de soma sobe de 8 para 9
+- Gate: `GATE: OK` com 978 testes (428 s); playtest all 92 fases com 0 falhas; revisor `APROVADO` na 1ª volta (interrompido pelo limite de uso e retomado)
+- Modelos: designer-regras Opus (padrão); test-writer Sonnet (padrão; 2 chamadas: testes C1–C12 e ajuste do test_audit); solver-engineer Opus (padrão, validador); dev-gdscript Sonnet (padrão); level-designer Sonnet (padrão); qa-runner Haiku (padrão, gate e playtest); revisor Opus (padrão, APROVADO; interrompido pelo limite de uso e retomado); doc-keeper Haiku (desceu: mecânico)
+- Pendências não bloqueantes: 10.7.4 só testada em c2-15 e c2-17 (falta teste geral nas 70); `reports/ultimo_gate.md` cortado
+
 ## P33 — Caramelo na mão: especificação (2026-12-10)
 - Proposta em `docs/PROPOSTA_CARAMELO_NA_MAO.md` com o texto exato da mudança de regra RULES 1.11→1.12 (2.4, 2.8, 7.5–7.6, 9, 10.2–10.8), exceção D2 para 11 tutoriais solo, âncora, ★★ do D11 e tabela das 70 fases
 - Medições: c2-15 e c2-17 entram (pior solve 253 ms); c2-08 adiada pela âncora

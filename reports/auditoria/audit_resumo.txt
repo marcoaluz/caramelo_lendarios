@@ -2,15 +2,16 @@ Caramelo e os Lendários · audit
 formato: 1
 filtro: todas
 fases: 70 (tutoriais: 18)
-aviso soma: 8 (p08 c1-12 c1-15 c1-17 c1-20 c2-11 c2-12 c3-03)
+aviso soma: 9 (p08 c1-12 c1-15 c1-17 c1-20 c2-11 c2-12 c2-15 c3-03)
 aviso chute: 7 (c1-03 c2-07 c2-15 c2-17 c3-04 c3-16 c3-17)
-soma: sim 10, parcial 0, não 40 (mão >= 2, não tutorial)
-empurrão muda outro guardião: sim 30, parcial 0, não 9 (76% sim; meta 75%)
-empurrão parcial: -
-empurrão não: p08 p10 c1-12 c1-15 c1-17 c1-20 c2-07 c2-11 c2-12
+soma: sim 10, parcial 1, não 39 (mão >= 2, não tutorial)
+empurrão muda outro guardião: sim 30, parcial 1, não 10 (73% sim; meta 75%)
+empurrão parcial: c2-15
+empurrão não: p08 p10 c1-12 c1-15 c1-17 c1-20 c2-07 c2-11 c2-12 c2-17
 gulosa vence: A 15, B 17 (de 52 não tutoriais)
 capítulo 0: fases 10, soluções (mediana) 1.0, chute (mediana) 0.5225%, aviso soma 1, aviso chute 0, empurrão sim 3 de 5
 capítulo 1: fases 20, soluções (mediana) 3.5, chute (mediana) 0.0397%, aviso soma 4, aviso chute 1, empurrão sim 9 de 13
-capítulo 2: fases 20, soluções (mediana) 2.0, chute (mediana) 0.2950%, aviso soma 2, aviso chute 3, empurrão sim 11 de 14
+capítulo 2: fases 20, soluções (mediana) 2.0, chute (mediana) 0.2950%, aviso soma 3, aviso chute 3, empurrão sim 11 de 16
 capítulo 3: fases 20, soluções (mediana) 2.0, chute (mediana) 0.3236%, aviso soma 1, aviso chute 3, empurrão sim 7 de 7
+equipes: 44 fases, 1364 equipes, 0 estouradas
 fim

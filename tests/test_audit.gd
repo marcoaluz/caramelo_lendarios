@@ -269,8 +269,30 @@ func test_contagem_de_solucoes_bate_com_o_meta_nas_70_fases() -> void:
 	for i in entries.size():
 		var lv: Dictionary = entries[i]["level"]
 		eq(entries[i]["index"], i, "%s: índice global" % lv["id"])
-		eq(Rules.solutions(lv, 1).size(), int(lv["meta"]["solutions_nv1"]), "%s: soluções = meta.solutions_nv1" % lv["id"])
+		# RULES 10 (v1.12): par pode ser menor que a mão (Caramelo a mais); meta.solutions_nv1
+		# conta só as soluções de tamanho par. Rules.solutions usa a mão inteira, então soma as
+		# soluções de cada subconjunto de `par` guardiões da mão (como Rules.solve conta). Com
+		# mão = par o único subconjunto é a mão inteira: a mesma conta de antes.
+		eq(_solucoes_de_tamanho_par(lv), int(lv["meta"]["solutions_nv1"]), "%s: soluções de tamanho par = meta.solutions_nv1" % lv["id"])
 	_fim()
+
+
+func _solucoes_de_tamanho_par(lv: Dictionary) -> int:
+	var hand: Array = lv["hand"]
+	var par: int = int(lv["par"])
+	var n := hand.size()
+	var total := 0
+	for mask in range(1, 1 << n):
+		var subset: Array = []
+		for i in n:
+			if mask & (1 << i):
+				subset.append(hand[i])
+		if subset.size() != par:
+			continue
+		var sub := lv.duplicate()
+		sub["hand"] = subset
+		total += Rules.solutions(sub, 1).size()
+	return total
 
 
 # 7
