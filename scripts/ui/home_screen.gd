@@ -52,6 +52,7 @@ func _build_title(col: VBoxContainer) -> void:
 	col.add_child(logo)
 	var title := Kit.label("Caramelo\ne os Lendários", 56, Kit.GOLD)
 	title.set_meta("plain_only", true)
+	Kit.text_style(title, "title")
 	title.visible = not Kit.art_on()
 	col.add_child(title)
 

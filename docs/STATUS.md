@@ -190,7 +190,14 @@ Origem: `docs/CARTAS_GUARDIOES.md` e protótipo versão 2. Detalhes em `docs/PRO
 
 ## Fase K — Apresentação (PLANO_PRODUTO, 2026-12-10)
 Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver liberado.
-- [ ] P50 — Tipografia e textos do jogo · depende: P29
+- [x] P50 — Tipografia e textos do jogo · depende: P29 — concluído 2026-12-11
+  - Tipografia: Baloo 2 (800/700/500) e Nunito (700/400) por FontVariation das versões variáveis (OFL, google/fonts); DejaVu Sans Bold de reserva para ★ ☆ ✓ ↶; estilos nomeados em `scripts/ui/text_styles.gd` (ESTILO_ARTE §15); contorno sépia #3A2A20
+  - Título com degradê dourado (shader `title_gradient`) no nome da fase, Vitória/Derrota, título das telas e nome do guardião na carta, só com arte; flutuantes na cor do guardião da vez, tamanho por dano, entrada 0,30 s; plaquinha de madeira com o nome do guardião na mão (com arte). Nenhum texto mudou
+  - Gate: `GATE: OK` com 1055 testes (test_tipografia 28)
+  - Playtest: all 92 fases com 0 falhas (720x1280); cap1 20 fases com 0 falhas (1080x2400)
+  - Capturas antes/depois em `reports/p50/` (fora do git)
+  - Revisor APROVADO na 2ª volta (1ª: degradê faltando em 3 lugares, título desalinhado ao trocar de modo, fonte da plaquinha sem cache)
+  - Pendências não bloqueantes: (1) "4 ObjectDB instances leaked" ao fim de `test tipografia` (test-writer investigar); (2) "Cadeia!" cobre "Fuuu!" no tabuleiro (já era antes do P50; olhar no P53); (3) flutuante rasteriza vários tamanhos na entrada, conferir engasgo no aparelho
 - [ ] A4 — Arte de placas, mapa, nós e ícones do objetivo pelo /gerar-arte (parada do Marco, fora da fila) · depende: —
 - [ ] P51 — Tela inicial nova · depende: P50, P48
 - [ ] P52 — Mapa de capítulos em trilha · depende: P51, P32b

@@ -157,3 +157,6 @@ data,id,comando,creditos,saldo_depois
 2026-12-11,carta_iara_pose,image edit,2,506.01
 2026-12-11,carta_iara_pose_ultimate,image edit,2,504.01
 2026-12-11,carta_iara_moldura,image edit,2,502.01
+2026-12-11,fonte_baloo2,"Baloo 2 (OFL, Ek Type; google/fonts)",0,502.01
+2026-12-11,fonte_nunito,"Nunito (OFL, Vernon Adams; google/fonts)",0,502.01
+2026-12-11,fonte_dejavu,"DejaVu Sans Bold (licença livre DejaVu; dejavu-fonts 2.37)",0,502.01

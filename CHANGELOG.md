@@ -1,5 +1,13 @@
 # Changelog
 
+## P50 — Tipografia e textos do jogo (2026-12-11)
+- Fontes: Baloo 2 (800/700/500) e Nunito (700/400) por FontVariation das versões variáveis (OFL); DejaVu Sans Bold de reserva para ★ ☆ ✓ ↶; estilos nomeados em `scripts/ui/text_styles.gd` (ESTILO_ARTE §15); contorno sépia #3A2A20
+- Título com degradê dourado (shader `title_gradient`) no nome da fase, Vitória/Derrota, títulos das telas e nome do guardião na carta, só com arte; flutuantes na cor do guardião da vez, tamanho por dano, entrada 0,30 s; plaquinha de madeira com o nome do guardião na mão (com arte). Nenhum texto mudou
+- Gate: `GATE: OK` com 1055 testes (test_tipografia 28); playtest all 92 fases com 0 falhas (720x1280) e cap1 20 fases com 0 falhas (1080x2400); capturas antes/depois em `reports/p50/` (fora do git)
+- Revisor APROVADO na 2ª volta (1ª: degradê faltando em 3 lugares, título desalinhado ao trocar de modo, fonte da plaquinha sem cache)
+- Pendências: "4 ObjectDB instances leaked" em `test tipografia`; "Cadeia!" cobre "Fuuu!" no tabuleiro (já era antes; olhar no P53); flutuante rasteriza vários tamanhos na entrada (conferir no aparelho)
+- Modelos: diretor-arte Sonnet (padrão; baixou fontes com curl e aplicou correção de 1 linha em sync_gradient, orquestrador); test-writer Sonnet (padrão; 3 chamadas: testes, correção de 2 testes, testes da revisão); dev-gdscript Sonnet (padrão; 2 chamadas: código e correções); qa-runner Haiku (padrão); revisor Opus (padrão; 2 voltas: REPROVADO e APROVADO); doc-keeper Haiku (desceu: mecânico)
+
 ## P46 — Estrelas do guardião: especificação (2026-12-11)
 - PROGRESSAO §22 (só design, não está em vigor): subir estrela gasta fragmentos e substitui a §20 onde conflita; fragmentos também no Desafio e no Infinito; reconciliação em 22.10; efeito nos P43–P45 em 22.11; 18 casos de teste para o P46b
 - CARTOES §6: textos das estrelas

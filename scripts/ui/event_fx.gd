@@ -2,6 +2,8 @@ extends RefCounted
 ## Texto flutuante e cor de cada `kind` de evento (RULES 8). Só dados da interface.
 ## `text` pode ter um %d (dano do evento). `act` usa o grito do guardião no lugar do texto.
 
+const Guardians = preload("res://scripts/data/guardians.gd")
+
 const FX := {
 	"pegadas": {"text": "Pegadas!", "color": Color(0.95, 0.75, 0.55), "size": 30},
 	"dirty": {"text": "Sujou!", "color": Color(0.72, 0.66, 0.45), "size": 26},
@@ -52,6 +54,10 @@ const SOUND_BY_ACT := {
 const COMBO_KINDS := ["hit", "drown", "bump", "tonto", "burn"]
 const ENV_DAMAGE_KINDS := ["bump", "tonto", "burn"]  # dano de ambiente: sempre Cadeia (CARTOES §5.5)
 const MOVE_KINDS := ["move", "pull", "drop"]  # marcam o invasor como movido (CARTOES §5.5)
+
+## ESTILO_ARTE §15.4: flutuante na cor do guardião da vez, clareada; tamanho por faixa de dano.
+const FLOATER_LIGHTEN := 0.35
+const FLOATER_SIZES := {"hit": [34, 42, 50], "drown": [30, 36, 42], "bump": [30], "tonto": [30], "burn": [30]}
 
 const UNKNOWN := {"text": "?", "color": Color(1, 1, 1), "size": 24}
 
@@ -126,3 +132,20 @@ static func turns(events: Array) -> Array:
 			gid = str(ev["guardian"])
 		out.append(gid)
 	return out
+
+
+## §15.4: cor do guardião da vez (`gid`, de `turns`) clareada; sem vez, a cor do evento.
+static func floater_color(kind: String, gid: String) -> Color:
+	if gid != "" and Guardians.GUARDIANS.has(gid):
+		var base: Color = Guardians.GUARDIANS[gid]["color"]
+		return base.lightened(FLOATER_LIGHTEN)
+	var c: Color = of(kind)["color"]
+	return c
+
+
+## §15.4: tamanho do flutuante pela faixa de dano (1, 2, 3 ou mais); os demais como hoje.
+static func floater_size(kind: String, dmg: int) -> int:
+	if FLOATER_SIZES.has(kind):
+		var sizes: Array = FLOATER_SIZES[kind]
+		return int(sizes[clampi(dmg, 1, sizes.size()) - 1])
+	return int(of(kind)["size"])

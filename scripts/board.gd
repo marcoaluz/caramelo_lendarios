@@ -17,7 +17,16 @@ const Actions = preload("res://scripts/rules/actions.gd")
 const ArtCatalog = preload("res://scripts/ui/art_catalog.gd")
 const BoardArt = preload("res://scripts/ui/board_art.gd")
 const Signatures = preload("res://scripts/ui/signatures.gd")
+const Fonts = preload("res://scripts/ui/fonts.gd")
 
+## ESTILO_ARTE §15.4: entrada do texto flutuante (cresce e salta) e contorno sépia.
+const FLOATER_ENTER := 0.30     # entrada, em 1x; teto 0,4
+const FLOATER_LIFE := 1.1       # vida total
+const FLOATER_POP_FROM := 0.5   # escala inicial
+const FLOATER_HOP := 0.12       # salto, em fração da casa
+const FLOATER_OUTLINE := 8
+const TEXT_OUTLINE := Color("#3A2A20")
+const CHAIN_OUTLINE := 10
 const FRAME_PAD := 0.12  # casas reservadas de cada lado para a moldura (o resto sai na margem)
 const FRAME_WOOD := 0.2  # espessura da madeira, em casas
 
@@ -85,7 +94,7 @@ var _font: Font
 
 
 func _ready() -> void:
-	_font = ThemeDB.fallback_font
+	_font = Fonts.title_font()
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
@@ -417,7 +426,7 @@ func _process(delta: float) -> void:
 	for f in floaters:
 		f["t"] += delta
 		dirty = true
-	floaters = floaters.filter(func(f): return f["t"] < 1.1)
+	floaters = floaters.filter(func(f): return f["t"] < FLOATER_LIFE)
 	if shake > 0.0:
 		shake = max(0.0, shake - delta * 3.0)
 		dirty = true
@@ -641,15 +650,7 @@ func _draw() -> void:
 		draw_rect(Rect2(o + Vector2(error_cell) * cs, Vector2(cs, cs)).grow(-3), Color(1, 0.2, 0.2), false, 5.0)
 	# textos flutuantes
 	for f in floaters:
-		var a: float = clamp(1.4 - f["t"] * 1.3, 0.0, 1.0)
-		var col: Color = f["color"]
-		col.a = a
-		# centralizado na casa, mas sem sair do tabuleiro (texto cortado na borda)
-		var w: float = _font.get_string_size(f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, f["size"]).x
-		var x: float = clamp(f["pos"].x - w / 2.0, 4.0, max(4.0, size.x - w - 4.0))
-		var pos := Vector2(x, f["pos"].y - f["t"] * cs * 0.6)
-		draw_string_outline(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, f["size"], 6, Color(0, 0, 0, a * 0.8))
-		draw_string(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, f["size"], col)
+		_draw_floater(f, cs)
 	if not step_arrow.is_empty():
 		_draw_step_arrow(o, cs)
 	# "Cadeia!" (CARTOES §5.5)
@@ -658,8 +659,35 @@ func _draw() -> void:
 		var grow: float = 1.0 + max(0.0, 0.25 - combo_t) * 1.2
 		var fs := int(cs * 0.55 * grow)
 		var cpos := o + Vector2(0, cs * Rules.SIZE * 0.5 + fs * 0.35)
-		draw_string_outline(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, 10, Color(0, 0, 0, ca * 0.85))
+		draw_string_outline(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, CHAIN_OUTLINE, Color(TEXT_OUTLINE, ca))
 		draw_string(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, Color(1, 0.88, 0.3, ca))
+
+
+## §15.4: escala da entrada do flutuante (0,5 -> 1,0 com o passo do BACK, pico ~1,05).
+static func floater_scale(t: float) -> float:
+	var e := minf(t, FLOATER_ENTER)
+	return float(Tween.interpolate_value(FLOATER_POP_FROM, 1.0 - FLOATER_POP_FROM, e, FLOATER_ENTER,
+		Tween.TRANS_BACK, Tween.EASE_OUT))
+
+
+## §15.4: escala pelo tamanho da fonte (texto nítido), salto na entrada, sobe e some.
+func _draw_floater(f: Dictionary, cs: float) -> void:
+	var t: float = f["t"]
+	var a: float = clamp(1.4 - t * 1.3, 0.0, 1.0)
+	var col: Color = f["color"]
+	col.a = a
+	var s := floater_scale(t)
+	var fs := int(round(float(f["size"]) * s))
+	var outline := int(round(FLOATER_OUTLINE * s))
+	# centralizado na casa, mas sem sair do tabuleiro (texto cortado na borda)
+	var w: float = _font.get_string_size(f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var x: float = clamp(f["pos"].x - w / 2.0, 4.0, max(4.0, size.x - w - 4.0))
+	var y: float = f["pos"].y - t * cs * 0.6
+	if t < FLOATER_ENTER:
+		y -= FLOATER_HOP * cs * sin(PI * t / FLOATER_ENTER)
+	var pos := Vector2(x, y)
+	draw_string_outline(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, outline, Color(TEXT_OUTLINE, a))
+	draw_string(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
 ## Passo a passo: seta de `from` até `to` na cor do flutuante do evento (CARTOES §5.3).

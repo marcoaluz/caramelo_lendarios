@@ -305,7 +305,7 @@ computador).
 - **Fonte** (escolha fora da Ludo, livre para uso comercial): corpo e números em fonte
   arredondada muito legível (Baloo 2 ou Nunito); títulos podem usar uma fonte com cara de
   letra pintada, desde que legível a 32 px. Títulos com contorno sépia-escuro. Decisão
-  final do Marco (MIGRACAO, perguntas).
+  final do Marco (MIGRACAO, perguntas). **Fechado no P50: ver §15** (Baloo 2 + Nunito).
 - **Logotipo**: o nome do jogo é letreiro desenhado/montado fora da IA (nunca gerar texto).
 
 ## 9. Proibido nos prompts
@@ -764,3 +764,277 @@ evento **começa** na ordem da lista, um depois do outro; só os **finais** se s
 As outras fases de 4 caem na mesma proporção (~43 %); o test-writer remede todas depois do
 P37. Se alguma passar de 5,0 s, a alavanca seguinte é `STEP` (0,15 → 0,13), nunca cortar
 assinatura nem encurtar `_slide`.
+
+## 15. Tipografia (P50)
+
+Tabela fechada para o `test-writer` e o `dev-gdscript` (PROMPTS P50, PLANO_PRODUTO §2).
+**Só estilo**: nenhum texto muda (CARTOES §5.7 continua valendo), nenhuma arte nova, nenhuma
+regra. Esta seção substitui a linha "Fonte" da §8 (a decisão do Marco fica: Baloo 2 + Nunito).
+
+### 15.1 Fontes e arquivos
+
+Todas livres para uso comercial. Arquivos em `assets/fonts/`, com a licença ao lado e uma linha
+cada em `art/creditos.csv` (nome, autor, licença, origem).
+
+| Arquivo (nome exato) | Família / peso | Licença | Usado em |
+| --- | --- | --- | --- |
+| `Baloo2-ExtraBold.ttf` | Baloo 2, 800 | OFL 1.1 (`OFL-Baloo2.txt`) | títulos, flutuantes, "Cadeia!", letras das fichas |
+| `Baloo2-Bold.ttf` | Baloo 2, 700 | OFL 1.1 | botões, plaquinhas, textos sobre o fundo |
+| `Baloo2-Medium.ttf` | Baloo 2, 500 | OFL 1.1 | legendas sobre o fundo (`caption`) |
+| `Nunito-Regular.ttf` | Nunito, 400 | OFL 1.1 (`OFL-Nunito.txt`) | notas no pergaminho |
+| `Nunito-Bold.ttf` | Nunito, 700 | OFL 1.1 | corpo dos painéis e cartões |
+| `DejaVuSans-Bold.ttf` | DejaVu Sans, Bold | licença Bitstream Vera/DejaVu, livre (`LICENSE-DejaVu.txt`) | **só fallback** de símbolos |
+
+**Origem dos estáticos**: o repositório `google/fonts` (`ofl/baloo2/`, `ofl/nunito/`) hoje só
+tem a versão **variável** (`Baloo2[wght].ttf`, pesos 400–800; `Nunito[wght].ttf`, 200–1000).
+Os `.ttf` estáticos com os nomes acima vêm na pasta `static/` do zip de download do Google Fonts
+(mesmos arquivos, mesma licença). **Se só houver a variável**: copiar como
+`Baloo2-Variable.ttf` e `Nunito-Variable.ttf` (sem colchetes no `res://`) e criar cada peso
+com `FontVariation`:
+
+```gdscript
+var fv := FontVariation.new()
+fv.base_font = load("res://assets/fonts/Baloo2-Variable.ttf")
+fv.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 800}
+```
+
+O carregador (`scripts/ui/fonts.gd`, `extends RefCounted`, só `static`) tenta o estático
+primeiro e cai na variável; os ids de peso são `title_font` (Baloo 800), `bold_font` (Baloo
+700), `medium_font` (Baloo 500), `body_font` (Nunito 700), `note_font` (Nunito 400). **Some o
+`variation_embolden` sobre `ThemeDB.fallback_font`** (ui_theme.gd, token.gd,
+guardian_card_face.gd) e o `_font` de `board.gd` passa a ser `title_font`.
+
+Importação (`.import` de cada `.ttf`): antialiasing cinza, hinting `light`, subpixel `auto`,
+**MSDF desligado** (contornos grossos de 8–10 px ficam limpos no raster normal), mipmaps
+desligados, `allow_system_fallback = true`.
+
+**Símbolos ★ ☆ ✓ ↶ (pendência P18/P19)**: nenhuma garantia de que Baloo 2 e Nunito tenham os
+quatro. Cadeia de fallback, montada **no `FontFile` base** (vale para toda `FontVariation` que o
+usa): `fallbacks = [DejaVuSans-Bold.ttf]`; depois dela, `ThemeDB.fallback_font` (a fonte padrão
+do Godot, que **não** tem ★, por isso não basta) e, por último, a fonte do aparelho
+(`allow_system_fallback`: Segoe UI Symbol no Windows, Noto no Android). A DejaVu Sans cobre
+U+2605 ★, U+2606 ☆, U+2713 ✓ e U+21B6 ↶; o teste confere com `has_char` na cadeia e largura
+> 0 em `get_string_size`. As estrelas grandes do resultado continuam sendo as imagens do kit
+(`Kit.set_stars`); o fallback é para o texto ("12 de 30 ★", "1 ✓").
+
+Acentos: Baloo 2 e Nunito têm o latim estendido (á à â ã é ê í ó ô õ ú ç); o teste mede
+"Mãe-de-Ouro", "Batatão", "Caçador", "Iara: Lá-lá-lá!" com largura > 0 e `has_char` em cada
+letra.
+
+### 15.2 Estilos nomeados
+
+Os estilos vivem em `scripts/ui/text_styles.gd` (`extends RefCounted`, `const STYLES := {id:
+{...}}` + `static func apply(control, id)`), e o `ui_theme.gd` monta as variações do tema a
+partir deles. **Sem `LabelSettings`**: ele passa por cima do tema e quebraria
+`get_theme_font_size` (tests/test_derrota_clara.gd 663 espera 40). Tudo é override de tema
+(`font`, `font_color`, `font_outline_color`, `outline_size`, `font_shadow_color`,
+`shadow_offset_x/y`, `shadow_outline_size`).
+
+**Tamanho**: cada tela continua passando o tamanho que já passa (`Kit.label(text, N, ...)`);
+a coluna "Tamanho" é a faixa em 720×1280 e só vale para quem ainda não tem. O contorno é o
+`#3A2A20` da §3 (a constante `OUTLINE` de `ui_theme.gd`, hoje `#211208`, passa a ser
+`Color("#3A2A20")`).
+
+| id | Variações do tema (sem renomear) | Fonte | Tamanho | Cor (com arte) | Contorno | Sombra | Onde |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `title` | `TitleLabel`, `GoldLabel`; e por código (`apply`) no `overlay_title` e no nome do guardião | Baloo 2 ExtraBold | 24–56 (fase 24, painel 40/52, menu 56) | degradê dourado 15.3 (fallback `GOLD`) | 8 px (6 px abaixo de 32) | `#3A2A20` alfa 0,55, offset (0, 4), `shadow_outline_size` = contorno | nome da fase (na plaquinha do topo), "Vitória!", título da derrota, nome do jogo no menu, nome do guardião (tela Guardiões e pré-visualização da carta) |
+| `heading` | `PanelTitle`, `CardTitle` (os que não são nome de guardião) | Baloo 2 ExtraBold | 28–44 | `INK` `#331C0A` | 0 | nenhuma | títulos dentro do pergaminho: "Créditos", "Sem energia", "Sem dicas", seções dos Ajustes, "x de y fases vencidas" |
+| `button` | `Button`, `ChoiceButton`, `PrimaryButton` (`Kit.PRIMARY`), `DangerButton` (`Kit.DANGER`), `RoundButton` | Baloo 2 Bold | 22–32 | as de hoje (`CREAM` no verde/vermelho, `INK` no dourado) | as de hoje: 4 px no claro sobre escuro, 0 no escuro sobre dourado | nenhuma | todos os botões |
+| `plaque` | `SlotButton` (nome) e o `Label` da plaquinha 15.5 | Baloo 2 Bold | 22 | `CREAM` `#FFF7E3` | 5 px | nenhuma | nome do guardião na mão |
+| `caption` | `Label`, `MsgLabel`, `SoftLabel`, `WarnLabel` | Baloo 2 Medium | 18–26 | as de hoje (`CREAM`, `SoftLabel`, `WarnLabel`) | 6 px | nenhuma | textos soltos sobre o fundo pintado: dica da fase, "Agora: 1 · Caramelo", passo a passo, Poder, modo |
+| `body` | `PanelText`, `CardText` | Nunito Bold | 20–28 | `INK` `#331C0A` | 0 | nenhuma | corpo dos painéis (resultado, derrota, energia, dicas, Sobre) e dos cartões |
+| `body_warn` | `PanelWarn` | Nunito Bold | 24 | `INK_WARN` `#991A0F` | 0 | nenhuma | erros dentro do pergaminho ("sem moedas") |
+| `note` | `CardNote` | Nunito Regular | 22 | `INK_SOFT` `#54361A` | 0 | nenhuma | notas dos Ajustes, estatísticas dos cartões |
+| `badge` | `Label` "Ordem" do selo da ficha | Baloo 2 ExtraBold | 20 | `INK` | 0 | nenhuma | número de ordem na mão |
+| `floater` | (desenhado em `board.gd`) | Baloo 2 ExtraBold | 15.4 | 15.4 | 8 px `#3A2A20`, alfa acompanha | nenhuma | −1, Afogou!, Tonto!, Bateu!, grito do guardião |
+| `chain` | (desenhado em `board.gd`) | Baloo 2 ExtraBold | `cs × 0,55 × crescimento` (P36, sem mudança) | `Color(1, 0.88, 0.3)` (P36, sem mudança) | 10 px `#3A2A20` (era preto 0,85) | nenhuma | "Cadeia!" |
+
+Observações:
+- O título da derrota continua com `theme_type_variation = "PanelWarn"` (teste da linha 662) e
+  tamanho 40; o `apply(overlay_title, "title")` só põe fonte, cor, material, contorno e sombra
+  por override. No `_set_title` da vitória e da derrota, **sempre** chamar `apply` (o painel
+  troca de título sem recriar o nó; override de uma vez não pode vazar para a outra).
+- O vermelho da derrota fica no corpo (`body_warn` não entra aqui) e no som; o título é
+  dourado como pede o P50.
+- **Sem arte** (`Kit.art_on()` falso): as fontes valem igual (identidade), mas as cores,
+  contornos e a falta de sombra são as de hoje (`LABELS[..][0]`); sem degradê.
+- Baloo 2 tem linha mais alta que a fonte padrão. Se algum texto passar da altura (painel da
+  derrota em 1280, CARTOES §5.7), primeiro `line_spacing = -6` no `title` e `-4` no `body`;
+  só depois baixar até **2 px** o tamanho daquele rótulo (nunca abaixo do mínimo de 15.6),
+  registrando em DECISOES se algum teste de tamanho mudar.
+
+### 15.3 Degradê dourado do título
+
+Paradas (de cima para baixo, em cada linha do texto):
+
+| Posição | Cor | Nome (§3) |
+| --- | --- | --- |
+| 0,0 | `#FFF3C4` | luz-mágica |
+| 0,5 | `#E8B64A` | amarelo-dourado |
+| 1,0 | `#C98A4B` | caramelo |
+
+**Técnica**: `ShaderMaterial` com shader `canvas_item` em
+`assets/shaders/title_gradient.gdshader`, posto em `Label.material`, e `font_color` = branco
+puro. O contorno (`#3A2A20`) e a sombra são desenhados pelo mesmo material, então o shader só
+pinta o que veio branco do vértice:
+
+```glsl
+shader_type canvas_item;
+uniform vec4 top : source_color = vec4(1.0, 0.953, 0.769, 1.0);     // #FFF3C4
+uniform vec4 mid : source_color = vec4(0.910, 0.714, 0.290, 1.0);   // #E8B64A
+uniform vec4 bottom : source_color = vec4(0.788, 0.541, 0.294, 1.0); // #C98A4B
+uniform float line_px = 52.0;  // altura de uma linha (Label.get_line_height() + line_spacing)
+uniform float top_px = 0.0;    // y local do topo da 1ª linha
+varying vec4 v_color;
+varying float v_y;
+void vertex() { v_color = COLOR; v_y = VERTEX.y; }
+void fragment() {
+	float fill = step(0.95, v_color.r) * step(0.95, v_color.g) * step(0.95, v_color.b);
+	float t = clamp(fract((v_y - top_px) / line_px), 0.0, 1.0);
+	vec3 g = t < 0.5 ? mix(top.rgb, mid.rgb, t * 2.0) : mix(mid.rgb, bottom.rgb, (t - 0.5) * 2.0);
+	COLOR.rgb = mix(COLOR.rgb, g, fill);
+}
+```
+
+`TextStyles.sync_gradient(label)` acerta `line_px` e `top_px` (pela `vertical_alignment`, pelo
+`get_line_count()` e pela margem do stylebox) sempre que o texto, o tamanho ou o `size` do
+rótulo mudam (`resized` e depois de trocar `text`). Um material por rótulo
+(`duplicate()`), porque os uniforms são por rótulo.
+
+**Sem shader (fallback)**: com arte, se o shader não carrega ou `TextStyles.GRADIENT_ON` está
+em `false`: `material = null`, `font_color = GOLD` (`Color(1.0, 0.86, 0.30)`, cor chapada de
+hoje), mesmo contorno e sombra. **Sem arte** (`Kit.art_on()` falso) vale a §15.2: `material =
+null`, a cor de hoje da variação (`LABELS[..][0]`), sem contorno nem sombra; só a fonte muda.
+O teste confere os caminhos (com material: `font_color` branco e `material` com o shader; sem
+degradê com arte: `GOLD` e `material == null`; sem arte: `material == null` e cor que não é o
+branco do shader).
+
+### 15.4 Textos flutuantes (`board.add_floater`)
+
+A assinatura de `add_floater(text, cell, color, fsize)` não muda; muda quem escolhe a cor e o
+tamanho (funções puras em `EventFx`, testáveis sem nó) e o desenho em `board.gd`.
+
+**Cor = cor do guardião que causou**: `EventFx.floater_color(kind, gid) -> Color`.
+- `gid` = `EventFx.turns(events)[i]` (CARTOES §5.4), o guardião da vez. Dano de ambiente
+  (Bateu, Tonto, Queimou) fica com a cor de quem empurrou/puxou naquela vez.
+- `gid != ""` → `Guardians.GUARDIANS[gid]["color"].lightened(FLOATER_LIGHTEN)`, com
+  `FLOATER_LIGHTEN := 0.35`. Com o contorno `#3A2A20` todas passam de 4,5:1 (a pior é Saci,
+  4,7:1).
+- `gid == ""` (fase 0: `dirty`, `shield`; os "x de vida" dos sobreviventes no fim) → a cor de
+  hoje, `EventFx.of(kind)["color"]`.
+- Ficam como hoje: o grito do `act` (`_gcolor(gid).lightened(0.5)`, 34) e os dois "Ninguém
+  perto!" (cor de `charm`/`abduct`, 26).
+- A seta do passo a passo (`step_arrow_color`, CARTOES §5.3) continua com
+  `EventFx.of(kind)["color"]`: mudar a seta é com o designer.
+
+| gid | Cor no código (`guardians.gd`) | Flutuante (`lightened(0.35)`) |
+| --- | --- | --- |
+| `curupira` | (0.80, 0.30, 0.10) | `#DE8B6A` |
+| `mula` | (0.90, 0.40, 0.10) | `#EE9C6A` |
+| `caramelo` | (0.85, 0.55, 0.20) | `#E6B47A` |
+| `cobra` | (0.10, 0.55, 0.35) | `#6AB493` |
+| `et_varginha` | (0.65, 0.95, 0.20) | `#C5F77A` |
+| `boto` | (1.00, 0.78, 0.88) | `#FFDAEB` |
+| `saci` | (0.85, 0.18, 0.18) | `#E67777` |
+| `batatao` | (1.00, 0.45, 0.10) | `#FFA46A` |
+| `boitata` | (1.00, 0.65, 0.10) | `#FFC56A` |
+| `galafuz` | (0.45, 0.80, 0.95) | `#A4DEF7` |
+| `iara` | (0.15, 0.75, 0.75) | `#72D6D6` |
+| `lobisomem` | (0.45, 0.35, 0.55) | `#A493B4` |
+| `mae_de_ouro` | (0.95, 0.80, 0.20) | `#F7DE7A` |
+
+(Os hex são arredondados; o teste compara com `lightened(0.35)` e tolerância 0,01.)
+
+**Tamanho por faixa de dano**: `EventFx.floater_size(kind, dmg) -> int`, em 720×1280.
+
+| kind | dmg 1 | dmg 2 | dmg ≥ 3 |
+| --- | --- | --- | --- |
+| `hit` ("−N") | 34 | 42 | 50 |
+| `drown` ("Afogou! −N") | 30 | 36 | 42 |
+| `bump`, `tonto`, `burn` (sempre 1, DECISOES 2026-10-21) | 30 | — | — |
+| demais | `EventFx.of(kind)["size"]` (sem mudança) | | |
+
+O maior caso ("Afogou! −3" a 42) mede ~260 px: cabe na largura do tabuleiro; o
+`clamp` horizontal de hoje continua.
+
+**Desenho e tempo** (constantes em `board.gd`):
+
+```gdscript
+const FLOATER_ENTER := 0.30     # entrada (cresce e salta), em 1x; teto 0,4
+const FLOATER_LIFE := 1.1       # vida total (como hoje)
+const FLOATER_POP_FROM := 0.5   # escala inicial
+const FLOATER_HOP := 0.12       # salto, em fração da casa
+const FLOATER_OUTLINE := 8      # contorno #3A2A20
+```
+
+- Escala `s(t)` = `Tween.interpolate_value(0.5, 0.5, min(t, ENTER), ENTER, TRANS_BACK,
+  EASE_OUT)`: vai de 0,5 a 1,0 com o passo do BACK do Godot (pico ≈ 1,05, dentro do teto de
+  10 % da §14.1). Proibido `ELASTIC`/`BOUNCE`.
+- Salto: `y -= FLOATER_HOP · cs · sin(π · t / ENTER)` enquanto `t < ENTER`; a subida de hoje
+  (`t · cs · 0,6`) e o alfa (`clamp(1,4 − 1,3·t)`) continuam.
+- Escalar pelo **tamanho da fonte**, não por `draw_set_transform`: `fs = round(size · s)` e
+  contorno `round(FLOATER_OUTLINE · s)`, largura medida de novo para centrar (texto nítido).
+- Contorno `Color("#3A2A20", a)` (era preto 0,8), cor de preenchimento com o mesmo alfa.
+- 1× = estes tempos; 2× vem da `Engine.time_scale` (14.4), o código não divide.
+- **"Pular" e `instant`**: nenhum flutuante é criado (`_floater` já sai com `skipping`) e
+  `board.floaters` fica vazio no fim (como hoje). O teste: `FLOATER_ENTER ≤ 0,4`; com
+  `skipping`, `board.floaters.size() == 0` depois de `_animate`.
+- **"Cadeia!"** segue o P36 (CARTOES §5.5: lugar, cor, crescimento e 1,6 s); só troca a fonte
+  para `title_font` e o contorno para `#3A2A20`, 10 px.
+
+### 15.5 Plaquinha do nome na mão (sem arte nova)
+
+Só com arte (`SlotButton`). Um `PanelContainer` filho do botão, nome `Placa`, com um `Label`
+filho `Nome` (estilo `plaque`, centralizado). O botão fica com `text = ""` com arte (o
+`Label` da placa mostra o nome; `_hand_text` escreve nele); sem arte, o texto do botão continua
+como hoje ("1 ✓\nnome").
+
+| Propriedade | Valor |
+| --- | --- |
+| `StyleBoxFlat.bg_color` | `#7E5536` (barro/madeira escura, §3) |
+| `border_color` / largura | `#3A2A20` / 2 px |
+| `corner_radius` | 10 (todos) |
+| `shadow_color` / `shadow_size` / `shadow_offset` | `#1E2A1E` alfa 0,30 / 3 / (0, 2) |
+| `content_margin` | 8 nas laterais, 1 em cima e embaixo |
+| Posição e tamanho | x 6, y 84, 128 × 30 (dentro da ficha de 140 × 118, abaixo do medalhão de 76) |
+| `mouse_filter` | `IGNORE` (o toque continua indo para o botão) |
+| Apertado / desativado | sem mudança na placa / `modulate` (0,6; 0,6; 0,6) |
+
+Contraste: `CREAM` sobre `#7E5536` ≈ 6:1, mais o contorno de 5 px. O nome mais longo da mão
+(`_short_name`) tem de caber em uma linha a 22; se não couber, `fit` por
+`get_string_size` baixa até 18, nunca menos.
+
+### 15.6 Regras de leitura
+
+- **Tamanho mínimo** em 720×1280 (lógico): corpo e botões 20 px (`preview_label` 18, como
+  hoje, é a única exceção); títulos 24; flutuantes 22; plaquinha 18.
+- **Contraste**: texto no pergaminho ≥ 4,5:1 sem contorno (`INK`, `INK_SOFT`, `INK_WARN` sobre
+  `#F2E3C9`/`#F6EBD3` passam); texto sobre fundo pintado ou tabuleiro **sempre** com contorno
+  `#3A2A20` ≥ 5 px (≥ 4 px nos botões), e preenchimento × contorno ≥ 4,5:1 (vale para o
+  degradê: a parada mais escura `#C98A4B` dá 4,7:1).
+- **Telas**: 720×1280 e 1080×2400 (lógico 720×1600, CARTOES §5.7). A largura é sempre 720,
+  então os limites de caracteres e linhas da §5.7 são os mesmos; a Baloo 2 é mais larga que a
+  fonte padrão, por isso o teste mede tudo de novo nas duas alturas (`get_line_count()` ≤
+  máximo e `get_visible_line_count() == get_line_count()`), mais os botões da mão e da
+  resolução sem corte.
+- **Nenhum texto muda**: nem palavra, nem pontuação, nem símbolo. Nada de `clip_text` nem
+  reticências.
+- Sem piscar de texto, sem tremor de texto; a única animação de texto é a entrada do
+  flutuante e o "Cadeia!" do P36.
+
+### 15.7 O que o test-writer cobre (≥ 8, PROMPTS P50)
+
+1. `Fonts.title_font` carrega e não é `ThemeDB.fallback_font` (nem `FontVariation` sobre ela);
+   idem `body_font`.
+2. Todas as variações da 15.2 existem no tema e apontam para a fonte da tabela.
+3. Acentos e ★ ☆ ✓ ↶: `has_char` na cadeia e largura > 0.
+4. `apply(label, "title")` com arte: material com o shader, `font_color` branco, contorno 8,
+   sombra; com arte e sem degradê (`GRADIENT_ON` falso): `GOLD` e `material == null`; sem
+   arte: `material == null` e a cor de hoje (§15.2). `overlay_title` da derrota segue
+   `PanelWarn` e 40.
+5. `EventFx.floater_color`: cor do guardião da vez (tabela 15.4) e fallback com `gid == ""`.
+6. `EventFx.floater_size`: 34/42/50 no `hit`, 30/36/42 no `drown`, 30 no ambiente.
+7. `FLOATER_ENTER ≤ 0,4`; escala em `t = 0` é 0,5 e em `t ≥ ENTER` é 1,0; pico ≤ 1,10.
+8. Com `skipping`: nenhum flutuante criado e lista vazia no fim.
+9. Textos cabem em 720×1280 e 720×1600 (CARTOES §5.7), inclusive a plaquinha.
+10. `Rules.resolve`, goldens e hash inalterados.

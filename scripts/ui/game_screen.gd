@@ -18,6 +18,7 @@ const Cards = preload("res://scripts/ui/cards.gd")
 const Token = preload("res://scripts/ui/token.gd")
 const DefeatText = preload("res://scripts/ui/defeat_text.gd")
 const Signatures = preload("res://scripts/ui/signatures.gd")
+const TextStyles = preload("res://scripts/ui/text_styles.gd")
 
 const STEP := Signatures.STEP  # ESTILO_ARTE 14.7 (era 0,32)
 const SLIDE_TIME := 0.14
@@ -29,6 +30,11 @@ const ET_WAIT_TEXT := "Toque numa casa para o ET soltar."
 const DIR_NAMES := ["cima", "a direita", "baixo", "a esquerda"]
 const PREVIEW_TEXT := "Sozinho, faria isto."
 const POWER_WARN_TEXT := "Com evoluído: vale no máximo ★."  # CARTOES §5.6
+## ESTILO_ARTE §15.5: plaquinha do nome na ficha da mão (com arte).
+const PLATE_RECT := Rect2(6, 84, 128, 30)
+const PLATE_WOOD := Color("#7E5536")
+const PLATE_SIZE := 22
+const PLATE_MIN_SIZE := 18
 const DEFEAT_TITLE_SIZE := 40  # CARTOES §5.1: só na derrota da campanha
 const ENEMY_PLURALS := {
 	"lenhador": "Lenhadores", "grileiro": "Grileiros", "turista": "Turistas", "trator": "Tratorzões",
@@ -388,6 +394,7 @@ func start_level(i: int) -> void:
 		app.telemetry.open_level(str(level["id"]))
 	var info: Dictionary = app.chapter_info(int(level["book"]))
 	title_label.text = "%s · Fase %d\n%s" % [info["name"], int(level["number"]), level["name"]]
+	TextStyles.sync_gradient(title_label)  # §15.3: o número de linhas mudou
 
 
 func start_infinite(lv: Dictionary) -> void:
@@ -397,6 +404,7 @@ func start_infinite(lv: Dictionary) -> void:
 	_show_level(lv)
 	app.telemetry.open_level("inf-%04d" % int(lv["n"]))
 	title_label.text = "Infinito · Fase %d" % int(lv["n"])
+	TextStyles.sync_gradient(title_label)
 
 
 func start_daily(date_str: String, lv: Dictionary) -> void:
@@ -442,6 +450,7 @@ func _daily_saved_text(entry: Dictionary) -> String:
 func _daily_title(lv: Dictionary) -> void:
 	var wd: String = DailyCalendar.WEEKDAY_NAMES[int(lv["weekday"])]
 	title_label.text = "Desafio do Dia · #%d\n%s %s" % [int(lv["n"]), wd, Daily.br_date(daily_date)]
+	TextStyles.sync_gradient(title_label)
 
 
 func leave() -> void:
@@ -471,6 +480,7 @@ func _show_level(lv: Dictionary) -> void:
 	selected = ""
 	_set_aiming("")
 	hint_label.text = level["hint"]
+	TextStyles.apply(title_label, "title")  # §15.3: a arte pode ter mudado
 	card_label.text = ""
 	speed = app.settings.speed
 	_set_msg(enemy_summary(level["enemies"]))
@@ -564,6 +574,7 @@ func _rebuild_hand() -> void:
 			b.theme_type_variation = "SlotButton"
 			_add_slot_portrait(b, gid)
 			_add_slot_marks(b)
+			_add_slot_plate(b)
 		hand_buttons[gid] = b
 		hand_box.add_child(b)
 	if hand.size() > 0:
@@ -586,6 +597,7 @@ func _add_slot_marks(b: Button) -> void:
 	badge.size = Vector2(36, 36)
 	var number := Kit.label("", 20, "CardText", false)
 	number.name = "Ordem"
+	TextStyles.apply(number, "badge")
 	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	number.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	badge.add_child(number)
@@ -597,14 +609,56 @@ func _add_slot_marks(b: Button) -> void:
 	b.add_child(check)
 
 
-## Sem arte: "1 ✓" e o nome no texto do botão. Com arte: número no selo e o check ao lado.
+## §15.5: plaquinha de madeira com o nome, abaixo do medalhão; não pega o toque.
+func _add_slot_plate(b: Button) -> void:
+	var plate := PanelContainer.new()
+	plate.name = "Placa"
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = PLATE_WOOD
+	sb.border_color = TextStyles.SEPIA
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(10)
+	sb.shadow_color = Color(Color("#1E2A1E"), 0.30)
+	sb.shadow_size = 3
+	sb.shadow_offset = Vector2(0, 2)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
+	plate.add_theme_stylebox_override("panel", sb)
+	var name_label := Kit.label("", PLATE_SIZE, "", false)
+	name_label.name = "Nome"
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	TextStyles.apply(name_label, "plaque")
+	plate.add_child(name_label)
+	b.add_child(plate)
+	plate.position = PLATE_RECT.position
+	plate.size = PLATE_RECT.size
+
+
+## §15.5: o nome cabe em uma linha a 22; se não couber, desce até 18.
+func _fit_plate_name(l: Label, text: String) -> void:
+	l.text = text
+	var font := l.get_theme_font("font")
+	var room := PLATE_RECT.size.x - 16.0
+	var fs := PLATE_SIZE
+	while fs > PLATE_MIN_SIZE and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 1
+	l.add_theme_font_size_override("font_size", fs)
+
+
+## Sem arte: "1 ✓" e o nome no texto do botão. Com arte: número no selo, o check ao lado e o
+## nome na plaquinha (§15.5).
 func _hand_text(b: Button, gtype: String) -> void:
 	var order := str(Rules.relative_order(level["hand"], gtype))
 	var placed := placement_index(gtype) >= 0
 	if b.theme_type_variation != "SlotButton":
 		b.text = "%s%s\n%s" % [order, " ✓" if placed else "", _short_name(gtype)]
 		return
-	b.text = _short_name(gtype)
+	b.text = ""
+	_fit_plate_name(b.get_node("Placa/Nome") as Label, _short_name(gtype))
 	(b.get_node("Selo/Ordem") as Label).text = order
 	(b.get_node("Posto") as CanvasItem).visible = placed
 
@@ -1223,7 +1277,7 @@ func _animate(events: Array) -> void:
 					_play_sounds(["combo"])
 				var e: Dictionary = board.enemy(ev["id"])
 				e["hp"] = ev["hp"]
-				_floater(EventFx.text_for(ev), e["vis"], kind)
+				_floater(EventFx.text_for(ev), e["vis"], kind, str(turns[i]), int(ev.get("dmg", 0)))
 				board.shake = maxf(board.shake, shake_for(kind))
 				if i in chain and not skipping:
 					board.show_chain()
@@ -1236,7 +1290,7 @@ func _animate(events: Array) -> void:
 			"move", "pull":
 				_play_sounds(EventFx.sound_of(ev))
 				var e: Dictionary = board.enemy(ev["id"])
-				_floater(EventFx.text_for(ev), Vector2(ev["to"]), kind)
+				_floater(EventFx.text_for(ev), Vector2(ev["to"]), kind, str(turns[i]), int(ev.get("dmg", 0)))
 				if not skipping:
 					board.art_react(kind, ev["id"])
 				if kind == "pull" and board.uses_art():
@@ -1251,12 +1305,12 @@ func _animate(events: Array) -> void:
 						board.dirty_cells[c] = true
 					elif kind == "fire_trail":  # RULES 4.12 item 13: fogo até o fim da resolução
 						board.fire_cells[c] = true
-					_floater(EventFx.text_for(ev), Vector2(c), kind)
+					_floater(EventFx.text_for(ev), Vector2(c), kind, str(turns[i]), int(ev.get("dmg", 0)))
 				await _pace(STEP * (0.6 if kind == "dirty" else 1.0))
 			"pegadas":
 				board.active_cell = ev["cell"]
 				var none := (ev["cells"] as Array).is_empty()
-				_floater("Sem pegadas!" if none else EventFx.text_for(ev), Vector2(ev["cell"]), kind)
+				_floater("Sem pegadas!" if none else EventFx.text_for(ev), Vector2(ev["cell"]), kind, str(turns[i]), int(ev.get("dmg", 0)))
 				if not skipping:
 					board.art_pegadas(ev["cell"], ev["cells"])
 				_sig_end = _chain_t + Signatures.duration("curupira", 1)
@@ -1265,31 +1319,31 @@ func _animate(events: Array) -> void:
 				_play_sounds(EventFx.sound_of(ev))
 				board.beam_cells = [ev["pos"]]
 				board.beam_color = EventFx.of("abduct")["color"]
-				_floater(EventFx.text_for(ev), _event_pos(ev), kind)
+				_floater(EventFx.text_for(ev), _event_pos(ev), kind, str(turns[i]), int(ev.get("dmg", 0)))
 				await _pace(STEP)
 			"drop":
 				var e: Dictionary = board.enemy(ev["id"])
-				_floater(EventFx.text_for(ev), Vector2(ev["to"]), kind)
+				_floater(EventFx.text_for(ev), Vector2(ev["to"]), kind, str(turns[i]), int(ev.get("dmg", 0)))
 				if not skipping:
 					board.art_react(kind, ev["id"])
 				await _slide_wait(e, Vector2(ev["from"]), Vector2(ev["to"]))
 				await _pace(STEP * 0.6)
 			"ricochet":
-				_floater(EventFx.text_for(ev), Vector2(ev["cell"]), kind)
+				_floater(EventFx.text_for(ev), Vector2(ev["cell"]), kind, str(turns[i]), int(ev.get("dmg", 0)))
 				await _pace(STEP)
 			"defeat":
 				var e: Dictionary = board.enemy(ev["id"])
 				e["alive"] = false
 				_play_sounds(EventFx.sound_of(ev))
 				board.shake = maxf(board.shake, shake_for(kind))
-				_floater(EventFx.text_for(ev), e["vis"] + Vector2(0, 0.35), kind)
+				_floater(EventFx.text_for(ev), e["vis"] + Vector2(0, 0.35), kind, str(turns[i]), int(ev.get("dmg", 0)))
 				if not skipping:
 					board.art_cut(ev["id"])  # 14.7 item 5: o voo sai de onde a reação deixou
 				_fly(e)  # em paralelo (14.7)
 				await _pace(Signatures.DEFEAT_WAIT)
 			_:  # charm, shield, shield_block, shield_lost, splash, firm, gold e qualquer novo
 				_play_sounds(EventFx.sound_of(ev))
-				_floater(EventFx.text_for(ev), _event_pos(ev), kind)
+				_floater(EventFx.text_for(ev), _event_pos(ev), kind, str(turns[i]), int(ev.get("dmg", 0)))
 				if not skipping:
 					board.art_effect(kind, _event_pos(ev))
 					if ev.has("id"):
@@ -1431,11 +1485,13 @@ func _event_pos(ev: Dictionary) -> Vector2:
 	return Vector2(ev.get("cell", Vector2i.ZERO))
 
 
-func _floater(text: String, cell: Vector2, kind: String) -> void:
+## ESTILO_ARTE §15.4: cor do guardião da vez (`gid`) e tamanho pela faixa de dano (`dmg`);
+## sem dano informado, o tamanho de hoje.
+func _floater(text: String, cell: Vector2, kind: String, gid := "", dmg := 0) -> void:
 	if skipping:
 		return
-	var fx := EventFx.of(kind)
-	board.add_floater(text, cell, fx["color"], int(fx["size"]))
+	var fsize: int = EventFx.floater_size(kind, dmg) if dmg > 0 else int(EventFx.of(kind)["size"])
+	board.add_floater(text, cell, EventFx.floater_color(kind, gid), fsize)
 	board.queue_redraw()
 
 
@@ -1597,6 +1653,7 @@ func _fill_result(result: Dictionary, s: int) -> void:
 func _set_title(text: String, variation := "PanelTitle") -> void:
 	overlay_title.text = text
 	overlay_title.theme_type_variation = variation
+	TextStyles.apply(overlay_title, "title")  # §15.2: sempre, para não vazar da outra tela
 	var stars := Kit.art_on() and text.replace("★", "").replace("☆", "") == ""
 	if stars:
 		Kit.set_stars(overlay_stars, text.count("★"))
