@@ -180,12 +180,13 @@ Origem: `docs/CARTAS_GUARDIOES.md` e protótipo versão 2. Detalhes em `docs/PRO
   - Gate: `GATE: OK` com 1027 testes. Revisor: APROVADO (ajustes menores aplicados). Ferramenta `stars` fora do gate (--selftest 106 ok).
   - Recomendação de custo: 10/30/80/200 (cumpre as 3 metas nos dois builds; Caramelo Ultimate no dia 96). Com 10/25/50/100 ninguém chega a Ultimate antes do dia 90 falha a meta (Caramelo no dia 19).
   - Achado para o level-designer: Boto preso em Prata e Curupira quase sem fragmentos (o exemplo do solucionador quase não usa os dois no Desafio/Infinito).
-- [ ] OK-P46 — Marco aprova a PROGRESSAO §22, o que sai da §20 e a simulação (parada do Marco, fora da fila) · depende: P46
+- [x] OK-P46 — Marco aprova a PROGRESSAO §22, o que sai da §20 e a simulação (parada do Marco, fora da fila) · depende: P46 — aprovado pelo Marco em 2026-12-11
 - [ ] P46b — Estrelas do guardião: implementação · depende: P46, OK-P46
 - [ ] P47 — Carta animada: componente (protótipo com o Caramelo) · depende: P46b
-- [ ] A2 — Arte da carta do Caramelo e peças comuns pelo /gerar-arte (parada do Marco, fora da fila) · depende: —
+- [x] A2 — Arte da carta do Caramelo e peças comuns pelo /gerar-arte (parada do Marco, fora da fila) · depende: — — concluído 2026-12-11: arte aprovada pelo Marco e carta montada na prévia (`scenes/preview/card_preview.tscn`); bandana retirada do brasão a pedido dele
 - [ ] P48 — Galeria de Guardiões · depende: P47
 - [ ] A3 — Arte das cartas do elenco em lotes de 3, Saci e Iara primeiro (parada do Marco, fora da fila) · depende: A2
+  - Em andamento: cartas do Saci e da Iara aprovadas pelo Marco e montadas na prévia (2026-12-11). Faltam os outros guardiões, em lotes de 3.
 - [ ] P49 — Cartas do resto do elenco, por lote · depende: P48, A3
 
 ## Fase K — Apresentação (PLANO_PRODUTO, 2026-12-10)
