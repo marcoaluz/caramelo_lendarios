@@ -21,6 +21,8 @@ const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const SANDBOX_DIR := "res://data/levels/sandbox"
 const SANDBOX_INFO := {"name": "Sandbox", "win": "Sandbox vencido!"}
 const INFINITE_UNAVAILABLE := "Modo Infinito indisponível. Atualize o jogo."
+const TRANSITION_TIME := 0.2  # P54: fade entre telas (só visual; a troca é imediata)
+const FADE_COLOR := Color(0.0, 0.0, 0.0, 0.45)
 
 var levels: Array = []      # fases do jogo (cap0..cap3) e, no fim, o sandbox
 var game_count := 0         # fases do jogo em `levels`
@@ -50,6 +52,10 @@ var game: Control
 var guardians_screen: Control
 var settings_screen: Control
 var about_screen: Control
+## P54: camada por cima de todas as telas que some em TRANSITION_TIME; nunca pega toque.
+var fade: ColorRect
+var transition_running := false
+var _transition_t := 0.0
 
 
 func _ready() -> void:
@@ -199,13 +205,57 @@ func _build_screens() -> void:
 	guardians_screen.closed.connect(go_back)
 	add_child(guardians_screen)
 	screens["guardians"] = guardians_screen
+	_build_fade()
 
 
+func _build_fade() -> void:
+	fade = ColorRect.new()
+	fade.name = "Fade"
+	fade.color = FADE_COLOR
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.visible = false
+	add_child(fade)
+
+
+func _process(delta: float) -> void:
+	if transition_running:
+		advance_transition(delta)
+
+
+## A tela nova aparece na hora; o fade só cobre e some por cima dela.
 func _show(name: String) -> void:
 	for k in screens:
 		var scr: Control = screens[k]
 		scr.visible = k == name
 	current = name
+	_start_transition()
+
+
+func _start_transition() -> void:
+	if fade == null:
+		return
+	move_child(fade, get_child_count() - 1)
+	_transition_t = 0.0
+	transition_running = true
+	fade.modulate.a = 1.0
+	fade.visible = true
+	set_process(true)
+
+
+## Avança o fade em `dt` segundos reais; em TRANSITION_TIME ele some e para.
+func advance_transition(dt: float) -> void:
+	if not transition_running:
+		return
+	_transition_t += dt
+	var left := 1.0 - _transition_t / TRANSITION_TIME
+	if left <= 0.0:
+		fade.modulate.a = 0.0
+		fade.visible = false
+		transition_running = false
+		set_process(false)
+		return
+	fade.modulate.a = left
 
 
 func open_home() -> void:

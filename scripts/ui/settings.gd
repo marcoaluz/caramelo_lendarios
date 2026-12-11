@@ -15,6 +15,7 @@ var volume: int = 80        # P24: 0..100 em passos de VOLUME_STEP
 var mudo: bool = false      # P24: padrão = som ligado
 var arte: bool = true       # P-ARTE: sprites e pisos pintados (fases com o pacote completo)
 var telemetria: bool = true # P27: registrar dados do teste (só no aparelho)
+var vibrar: bool = true     # P54: vibração curta nos acertos e na vitória
 
 
 static func load_from(path: String) -> RefCounted:
@@ -49,6 +50,9 @@ static func load_from(path: String) -> RefCounted:
 	var tel: Variant = cf.get_value("ajustes", "telemetria", true)
 	if tel is bool:
 		s.telemetria = tel
+	var vib: Variant = cf.get_value("ajustes", "vibrar", true)
+	if vib is bool:
+		s.vibrar = vib
 	return s
 
 
@@ -63,4 +67,5 @@ func save_to(path: String) -> Error:
 	cf.set_value("ajustes", "mudo", mudo)
 	cf.set_value("ajustes", "arte", arte)
 	cf.set_value("ajustes", "telemetria", telemetria)
+	cf.set_value("ajustes", "vibrar", vibrar)
 	return cf.save(path)

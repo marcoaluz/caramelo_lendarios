@@ -1,5 +1,12 @@
 # Changelog
 
+## P54 — Sensação: vibração, transições e partículas (2026-12-11)
+- Vibração curta: 30 ms no Bateu, 45 ms na derrota de invasor, 100 ms na vitória; nunca com Pular/instant nem na derrota do jogador. Ajuste "Vibração: ligada/desligada" nos Ajustes, ligada por padrão
+- Transição de 0,2 s entre telas (fade só visual; a troca é imediata)
+- Partículas de vitória (CPUParticles2D, 48, uma vez) com a cor do capítulo: verde na Mata/Treino, azul no Rio, terra no Interior, dourado no Infinito/Desafio. Só com arte ligada
+- Gate: `GATE: OK` com 1140 testes (test_sensacao 18). FPS PC cap1 ~74 média, pior quadro ~90–100 ms. Revisor APROVADO (2 rodadas)
+- Modelos: test-writer Sonnet (padrão); dev-gdscript Sonnet (padrão); revisor Opus (padrão; APROVADO); doc-keeper Haiku (desceu: mecânico). Sem designer (contrato no cabeçalho do teste)
+
 ## P53 — Tabuleiro com menos texto e resultado animado (2026-12-11)
 - Faixa do objetivo em ícones; texto completo no balão do objetivo, que abre sozinho ao entrar na fase e encolhe até a faixa. Dica e "Sozinho, faria isto." e cartão de regra num balão do guardião ao tocar
 - Tabuleiro maior: casa 90→109 px com arte, 104→114 sem arte, em 720×1280

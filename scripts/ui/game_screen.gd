@@ -21,6 +21,8 @@ const Signatures = preload("res://scripts/ui/signatures.gd")
 const TextStyles = preload("res://scripts/ui/text_styles.gd")
 const GoalStrip = preload("res://scripts/ui/goal_strip.gd")
 const ResultFx = preload("res://scripts/ui/result_fx.gd")
+const Haptics = preload("res://scripts/ui/haptics.gd")
+const Terrain = preload("res://scripts/data/terrain.gd")
 
 const STEP := Signatures.STEP  # ESTILO_ARTE 14.7 (era 0,32)
 const SLIDE_TIME := 0.14
@@ -43,6 +45,11 @@ const GOAL_GAP := 6.0     # CARTOES §7.2: entre a faixa e o balão do objetivo
 const GOAL_SHRINK := 0.2  # CARTOES §7.2: encolher até a faixa
 const STRIP_FONT := 20
 const SEPIA := Color("#3A2A20")
+## P54: partículas da vitória. Cor por capítulo (índice = book): piso do capítulo; o resto, dourado.
+const CHAPTER_TILES := [".", ".", "~", "="]
+const DEFAULT_GOLD := Color(1.0, 0.80, 0.22)  # barra de estrelas (chapter_art)
+const WIN_PARTICLES := 48
+const WIN_PARTICLES_LIFE := 1.0
 const ENEMY_PLURALS := {
 	"lenhador": "Lenhadores", "grileiro": "Grileiros", "turista": "Turistas", "trator": "Tratorzões",
 	"garimpeiro": "Garimpeiros", "drone": "Caçadores de Drone", "influencer": "Influencers",
@@ -154,6 +161,7 @@ var _fx_pieces: Array = []     # [estrelas, moedas, fragmentos] que voam no resu
 var _fx_mini_labels: Dictionary = {}  # gid -> Label "+k"
 var _fx_minis: Dictionary = {}        # gid -> coluna da miniatura
 var _was_skipping := false     # "Pular animação" (ou instant) valia nesta resolução
+var win_particles: CPUParticles2D  # P54: estouro de confete da vitória (só com arte)
 
 
 func setup(main: Control) -> void:
@@ -556,6 +564,7 @@ func leave() -> void:
 	board.blink_ids = []  # CARTOES §5.1: ao sair, nada pisca
 	if result_anim_running:  # CARTOES §7.5: nada fica no ar e as estrelas que faltavam não tocam
 		_finish_result_fx()
+	_free_win_particles()
 	_close_balloons()
 	overlay.visible = false
 	hint_panel.close()
@@ -1623,6 +1632,12 @@ func shake_for(kind: String) -> float:
 	return float(EventFx.SHAKE_BY_KIND.get(kind, 0.0))
 
 
+## P54: vibração do evento (só `bump` e `defeat` estão na tabela); nada pulando ou em `instant`.
+func _pulse(kind: String) -> void:
+	if not skipping and not instant:
+		Haptics.pulse(kind, app.settings)
+
+
 ## ESTILO_ARTE 14.7: cada evento começa depois da espera do anterior; o resto da animação
 ## dele (assentar, rastro, reação, voo) segue em paralelo, sem `await`.
 func _animate(events: Array) -> void:
@@ -1653,6 +1668,7 @@ func _animate(events: Array) -> void:
 				e["hp"] = ev["hp"]
 				_floater(EventFx.text_for(ev), e["vis"], kind, str(turns[i]), int(ev.get("dmg", 0)))
 				board.shake = maxf(board.shake, shake_for(kind))
+				_pulse(kind)
 				if i in chain and not skipping:
 					board.show_chain()
 				var pause := Signatures.impact_pause(kind, 1)
@@ -1710,6 +1726,7 @@ func _animate(events: Array) -> void:
 				e["alive"] = false
 				_play_sounds(EventFx.sound_of(ev))
 				board.shake = maxf(board.shake, shake_for(kind))
+				_pulse(kind)
 				_floater(EventFx.text_for(ev), e["vis"] + Vector2(0, 0.35), kind, str(turns[i]), int(ev.get("dmg", 0)))
 				if not skipping:
 					board.art_cut(ev["id"])  # 14.7 item 5: o voo sai de onde a reação deixou
@@ -2429,6 +2446,10 @@ func _start_result_fx(win: bool, s: int, coins: int, frags: Dictionary, anim: bo
 	_clear_result_fx()
 	if not win:
 		return
+	if not instant and not _was_skipping:
+		Haptics.pulse("win", app.settings)
+	if anim:
+		_spawn_win_particles()
 	var art := Kit.art_on()
 	_fx_stars = s
 	_fx_amount = maxi(0, coins)
@@ -2494,6 +2515,7 @@ func _finish_result_fx() -> void:
 
 ## Painel sem nada da animação (derrota, já jogado, abrir fase, tentar de novo).
 func _clear_result_fx() -> void:
+	_free_win_particles()
 	result_anim_running = false
 	set_process(false)
 	result_anim_t = 0.0
@@ -2513,6 +2535,51 @@ func _clear_result_fx() -> void:
 	_fx_amount = 0
 	_fx_frags = {}
 	result_frags_shown = {}
+
+
+## P54: cor das partículas da vitória pelo capítulo (`book`; -1 = Infinito e Desafio).
+static func chapter_color(book: int) -> Color:
+	if book < 0 or book >= CHAPTER_TILES.size():
+		return DEFAULT_GOLD
+	var c: Color = Terrain.TERRAIN[CHAPTER_TILES[book]]["color"]
+	return c
+
+
+## P54: um estouro só (one_shot) por cima do painel, saindo das estrelas; não cria espera.
+func _spawn_win_particles() -> void:
+	_free_win_particles()
+	var p := CPUParticles2D.new()
+	p.name = "WinParticles"
+	p.one_shot = true
+	p.amount = WIN_PARTICLES
+	p.lifetime = WIN_PARTICLES_LIFE
+	p.explosiveness = 0.9
+	p.direction = Vector2.UP
+	p.spread = 70.0
+	p.gravity = Vector2(0, 900)
+	p.initial_velocity_min = 380.0
+	p.initial_velocity_max = 620.0
+	p.scale_amount_min = 6.0
+	p.scale_amount_max = 12.0
+	p.color = chapter_color(int(level.get("book", -1)))
+	var ramp := Gradient.new()  # some no fim em vez de sumir de repente
+	ramp.set_color(0, Color.WHITE)
+	ramp.set_color(1, Color(1, 1, 1, 0))
+	p.color_ramp = ramp
+	result_fx.add_child(p)
+	p.position = overlay_stars.get_global_rect().get_center() - result_fx.get_global_rect().position
+	p.finished.connect(p.queue_free)  # liberada sozinha quando o estouro acaba
+	p.emitting = true
+	win_particles = p
+
+
+func _free_win_particles() -> void:
+	if win_particles != null and is_instance_valid(win_particles):
+		win_particles.emitting = false
+		if win_particles.get_parent() != null:
+			win_particles.get_parent().remove_child(win_particles)
+		win_particles.queue_free()
+	win_particles = null
 
 
 func _build_minis() -> void:
