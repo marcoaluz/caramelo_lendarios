@@ -63,3 +63,6 @@ Passo a passo para gerar o APK de debug:
 
 - A primeira tentativa retornou rc=124 no teto padrão de 1800 s do wrapper (`GT:-1800`, `tools/godot.sh:32`). Não era travamento: o teto era baixo para essa janela.
 - Resolvido com `GT=5400 bash tools/godot.sh playtest all <pasta> tamanho 1080x2400`.
+
+## P37 — FPS em celular não medido (2026-12-11, não bloqueante)
+Sem aparelho disponível. No PC: ~74 FPS no cap1 (pior quadro 85,6 ms). Pergunta para o Marco: medir num celular real antes da R2.

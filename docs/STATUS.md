@@ -141,7 +141,13 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
   - Capturas em `reports/p36/720x1280` e `reports/p36/1080x2400` sem texto cortado
   - Revisor `APROVADO` na 1ª volta
   - Pendências não bloqueantes: (1) pisca-pisca de 0,8 s conta "Pular animação" como pulo na telemetria (`game_screen.gd:1117`; ligar `_celebrating` ou flag própria) — dev-gdscript, no P37; (2) `_set_turn` não limpa `msg_label` quando os 1ºs eventos são da fase 0 (`:1276`) — dev-gdscript, no P37; (3) faltam capturas do passo a passo aberto, do aviso de Poder e do painel com 4 sobreviventes — qa-runner, no P37; (4) passo a passo não posiciona a bola do Batatão no `ricochet` (cosmético) — P37; (5) dois sobreviventes do mesmo tipo com diagnósticos diferentes ficam ambíguos (agrupar ou indicar a casa) — designer-regras, depois
-- [ ] P37 — Etapa 4a: animações por código (vídeos para o Marco aprovar) · depende: P36
+- [x] P37 — Etapa 4a: animações por código (vídeos para o Marco aprovar) · depende: P36 — concluído 2026-12-11
+  - Gate: `GATE: OK` com 1027 testes; playtest all 92 fases com 0 falhas.
+  - Tempos: c2-20 (4 guardiões) 4,58 s em 1×, teto 5 s; em 2× é a metade. 2× e Pular cortam tudo.
+  - FPS no PC ~74 (cap1, pior quadro 85,6 ms). Celular não medido (sem aparelho); não bloqueante.
+  - Vídeos em `reports/p37/videos/` (cap1_mata.avi, cap2_rio.avi, cap3_interior.avi, ~30 s, fora do git). **Aprovação dos vídeos pelo Marco PENDENTE — bloqueia a R2.**
+  - Revisor: APROVADO. Ajustes já aplicados: `_flying` zerado em `_begin_anim`, limpeza da telemetria da demo, `override.cfg` e `reports/p36`–`p69` no `.gitignore`, §14.2 Boto `charm.pos`, exceção do `burn` na §14.1.
+  - Pendências não bloqueantes: (1) falta teste da bola no ricochet do passo a passo; (2) faltam testes diretos da trava entre assinaturas e do Resultado sem arte com voo no ar (14.7 itens 3 e 6); (3) aproximações visuais (pegadas do Curupira crescem, rastro da Mula aparece de uma vez + clarão, tonto sem giro, BACK ~10%) — dívida para o diretor-arte se o Marco reprovar nos vídeos.
 - [ ] A1 — Sessão de escuta + sons, música e um ambiente por capítulo gerados na ElevenLabs e aprovados (parada do Marco, fora da fila) · depende: —
 - [ ] P38 — Etapa 4b: áudio (sons próprios, música, ambiente por capítulo, volumes separados) · depende: P37, A1
 - [ ] R2 — Rodada 2 do teste humano, 4 pessoas: portão para ampliar escopo (parada do Marco, fora da fila) · depende: P35, P36, P37 (vídeos aprovados), P38

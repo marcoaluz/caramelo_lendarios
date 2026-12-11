@@ -532,3 +532,235 @@ custo e risco de o personagem mudar).
 
 Animação é o item caro (~9 créditos cada). A migração completa passa de um mês de créditos
 do plano Pro; o plano por ondas e o modo "enxuto" (12.3) estão em `docs/MIGRACAO_ARTE.md`.
+
+## 14. Assinaturas por código (P37)
+
+Tabela fechada para o `test-writer` e o `dev-gdscript` (PLANO_EVOLUCAO §6, Etapa 4, itens 1
+a 3). Tudo é **animação por código sobre o que já existe**: o sprite de `acao`/`comemora`/
+`assustado` (data/arte.json, commit 7d793e1) continua tocando; a assinatura é a
+**transformação** (posição, escala, rotação, modulate) por cima dele, mais o "rastro" nas
+casas do evento. Nenhuma arte nova, nenhum som (P38), nenhuma regra muda.
+
+**Restrição de implementação (P37, 2026-12-11)**: "tween" nas tabelas abaixo quer dizer a
+**curva** (duração + easing), não um nó `Tween` do Godot. A assinatura do guardião e a reação
+do invasor (inclusive o **pisca branco** do `hit`) são feitas **dentro do mecanismo de
+`punches` de `board_art.gd`**: `punch(key, kind, ...)` continua gravando
+`punches[key] = {"kind": "act" | "hit" | ..., "t": 0.0, ...}`, o tempo avança só por
+`advance(dt)` e a pose é calculada no desenho a partir de `t` (easing por fórmula ou
+`Tween.interpolate_value`, que é função estática, sem criar tween). O `kind` do guardião da
+vez continua `"act"` e o do invasor golpeado continua `"hit"` (tests/test_arte.gd 769–781
+exige isso; os dados da assinatura/reação vão em campos extras do mesmo dicionário, ex.
+`gid`, `sig`). Rastros entram em `effects` (também avançam por `advance(dt)`). `art_clear()`
+continua zerando `punches` e `effects`. Os únicos tweens de nó que ficam são os que já
+existem em `game_screen.gd` (`_slide`, `defeat_fly`, `_roll_ball`).
+
+### 14.1 Regras gerais
+
+- **Substitui o golpe genérico, não soma**: a assinatura toma o lugar do `punch("act")`
+  de `board_art.gd` (avanço 0,14 casa + salto 0,10 em 0,35 s) para o guardião da vez; a
+  reação 14.3 toma o lugar do `punch("hit")` (tremor + avermelhar, 0,3 s). Sem arte
+  (tokens), a mesma transformação vale para a peça desenhada.
+- **Unidades**: deslocamento em **fração da casa** (`cs`); rotação em graus; "frente" = a
+  seta (`Rules.DIRS[dir]`) dos direcionais, e +x (direita) para os demais.
+- **Easing** (Godot `Tween.TransitionType` / `EaseType`): só `SINE`, `QUAD`, `CUBIC` e
+  `BACK` com **overshoot ≤ 10 %**. Proibido `ELASTIC` e `BOUNCE` (molejo de borracha não é
+  o nosso traço). Antecipação → ação → assentar (12.1) em toda assinatura.
+- **Sem câmera**: nenhum zoom, nenhum movimento do tabuleiro além do tremor que já existe
+  (P23, `shake_for`, respeita o ajuste "tremor"). Nenhuma assinatura cria tremor novo.
+- **Luz sem piscar**: nenhuma variação de brilho acima de 3 Hz; o modulate fica entre
+  0,7 e 1,4 por canal (exceto o clarão branco do `hit`, 1 vez, e o escurecido da fumaça do `burn` na §14.3, 0,75/0,65/0,6).
+- **Duração total em 1× ≤ 0,6 s** (corpo + rastro). A cadeia espera só `ACT_WAIT` = 0,24 s
+  depois do `act` (14.7): a **antecipação e o golpe** do corpo cabem nesses 0,24 s; o
+  assentar e o rastro continuam **em paralelo** com as consequências (dano, empurrão,
+  derrota), sem `await` próprio. A única espera extra é a trava 14.7 item 3 (duas
+  assinaturas nunca se sobrepõem).
+- **Rastro**: desenhado pelo Godot (círculos, arcos, retângulos com alfa, cores da seção 3)
+  ou com o efeito que já existe em `EFFECT_LOOK` (latido, redemoinho, splash, afogar,
+  impacto, tonto). "Escalonado" = cada casa começa `stagger` segundos depois da anterior,
+  na ordem de `ev["cells"]`; com muitas casas, `stagger = min(stagger, (tempo − vida) / n)`
+  para caber no total.
+
+### 14.2 Guardiões da campanha (12; ET de Varginha fica de fora, é de temporada)
+
+| gid | Corpo (tween) | Rastro | Easing | 1× | O que distingue |
+| --- | --- | --- | --- | --- | --- |
+| `caramelo` | recua 0,04 (0,08 s) → **peito à frente**: posição +0,14 na frente e escala (1,10; 0,95) (0,14 s) → assenta (0,16 s) | o `latido` anda **casa a casa pela linha** da seta, stagger 0,05, vida 0,25 | QUAD out / BACK out 8 % | 0,50 | único que estufa o peito para a frente; onda reta na direção da seta |
+| `saci` | salto 0,12 para cima + **rotação 360°** no lugar (0,36 s) → assenta | `redemoinho` em cada casa das **diagonais**, stagger 0,05, vida 0,25 | SINE in_out | 0,55 | giro completo; rastro em X |
+| `iara` | **ondula**: rotação ±6° em 2 meias-ondas + sobe 0,04 (0,40 s) | "água sobe" nas casas de rio de `cells`: retângulo turquesa `#2BB3B1` com alfa 0→0,35→0 e escala y 0,6→1, stagger 0,06, vida 0,3 | SINE in_out | 0,55 | onda lenta do corpo; água sobe **uma casa de cada vez** |
+| `galafuz` | **pulsa** 1 vez: escala 1→1,10→1 e modulate (1,2; 1,3; 1,4) → branco (0,35 s); flutua 0,03 | **todas as casas de rio do mapa** brilham juntas em ciano-fogo `#5FD9F5`, alfa 0→0,3→0 (0,4 s, sem stagger) | SINE in_out | 0,50 | brilho azul **simultâneo** no rio todo (a Iara é escalonada e turquesa) |
+| `cobra` | inclina para trás: rotação −8° e posição −0,06 (0,15 s) → volta com BACK 8 % (0,2 s) | o `pull` do invasor faz **curva**: o `_slide` de 0,14 s ganha desvio perpendicular de 0,2 casa em arco (`sin(πt)`), mesmo tempo | QUAD out / BACK out | 0,45 | puxão em curva, não em linha |
+| `boto` | **salto em arco**: sobe 0,15 com rotação +10° → desce −10° → assenta (0,40 s) | 3 corações rosa-encanto `#F2A7C3` (forma do Godot, 0,12 casa) saem da casa do Boto até a casa encantada (`charm.pos`; `charm.cell` é a casa do Boto), stagger 0,08, viagem 0,3. Sem `charm`: nenhum coração | SINE in_out | 0,60 | corações viajando até o encantado |
+| `batatao` | **rola e quica**: amassa (1,12; 0,88) 0,06 s → rotação +360° no sentido da seta (0,3 s) → assenta (0,08 s) | a bola de `_roll_ball` (0,07 s/casa, já existe) mais **estouro de faíscas** na casa de `ricochet`: 5 pontos amarelo-fogo `#FFD05A` saindo em raio 0,3, vida 0,2 | QUAD out / BACK out 10 % | 0,45 (+ bola, que já existe) | fogo **redondo e elástico**: gira, quica e solta faísca só no ricochete |
+| `boitata` | **serpenteia**: posição y = 0,05·sin, 2 ondas, sem rotação nem escala (0,40 s); modulate quente (1,2; 1,1; 0,9) | **fogo corre a trilha** (`blaze.cells`): chama Godot laranja-fogo `#FF7A2E` com miolo `#FFD05A` acende casa a casa, stagger 0,04, vida 0,25 (não fica no chão) | SINE in_out | 0,55 | fogo **contínuo e ondulado**, correndo como cobra pelas casas; some depois |
+| `mula` | **investida reta**: recua 0,08 (0,08 s) → dispara +0,22 na frente (0,12 s) → volta (0,2 s); 2 batidas de casco: y −0,04 em 0,05 s cada | **rastro de fogo** varre as casas de `fire_trail` atrás dela de uma vez (alfa 0→1 em 0,15 s, sem stagger) e **fica no chão** (`fire_cells`, RULES 4.12 item 13) | CUBIC out | 0,45 | fogo **reto, rápido e que fica**; sem rotação |
+| `lobisomem` | ergue o focinho: rotação −8° (0,12 s) → segura (0,1 s) → volta (0,18 s) | **tela escurece**: camada azul-noite `#22325A` alfa 0→0,25 (0,05 s), **segura 100 ms**, volta (0,15 s). Uma vez, sem piscar | SINE out | 0,45 | único que mexe na luz da tela inteira (o uivo é som, P38) |
+| `mae_de_ouro` | flutua 0,06 para cima com modulate dourado (1,3; 1,2; 0,9) (0,3 s) → desce (0,2 s) | **no evento `gold`**: 3 moedas amarelo-dourado `#E8B64A` (círculo 0,08 casa) saem do derrotado em arco para cima (0,3 casa), stagger 0,06, vida 0,35 | SINE in_out | 0,50 (moedas: 0,47) | moedas saindo do derrotado |
+| `curupira` | passo **para trás** (pés virados): posição −0,06 na frente e volta, rotação ±4° (0,3 s) | **pegadas uma a uma** (`pegadas.cells`): marca `pegada` (ou forma Godot) com alfa 0→1 e escala 0,6→1, stagger 0,06, vida 0,15, ficam | QUAD out | 0,50 | pegadas aparecendo em sequência; recua em vez de avançar |
+
+**Os três de fogo** (Batatão, Boitatá, Mula) se separam por **forma de movimento** e por
+**destino do fogo**, não só pela cor:
+
+| | Batatão | Boitatá | Mula |
+| --- | --- | --- | --- |
+| Corpo | gira 360° e quica (rotação + escala) | ondula em S (só posição y), sem girar | investida reta (só posição na frente) |
+| Fogo | faíscas pontuais, só no ricochete | chama que **corre** casa a casa e **some** | rastro que aparece de uma vez e **fica** |
+| Ritmo | elástico (BACK) | contínuo (SINE) | seco e rápido (CUBIC out) |
+
+### 14.3 Reações do invasor (por evento de `scripts/rules*`)
+
+| Evento | Reação (tween) | 1× | Observação |
+| --- | --- | --- | --- |
+| `hit` | **pisca branco** 1 vez (modulate 1,8 → 1 em 0,06 s) e **recua** +0,08 casa para a direita (para trás; invasor olha para a esquerda) em 0,12 s, volta em 0,12 s | 0,30 | substitui o avermelhar do `punch("hit")` |
+| `firm` | **treme** no lugar: x ±0,03 casa, 4 oscilações, amplitude caindo a zero; sem sair da casa | 0,30 | Tratorzão |
+| `shield` | anel do escudo (Godot) nasce: escala 0→1, BACK out 8 % | 0,25 | ganhou escudo |
+| `shield_block` | anel pulsa: escala 1→1,1→1, alfa 1→0,6→1 | 0,20 | segurou 1 |
+| `shield_lost` | **escudo estoura**: anel escala 1→1,35 e alfa 1→0, QUAD out, + 4 lascas em raio 0,25 | 0,25 | |
+| `drown` | **afunda**: posição y +0,20 e alfa 1→0,6 (0,25 s, QUAD in) → volta (0,15 s, QUAD out) | 0,40 | se morrer, a reação é cortada e o voo do `defeat` começa da posição atual (14.7 item 5) |
+| `tonto` | efeito `tonto` girando 1 volta sobre a cabeça (raio 0,2) + corpo balança ±6° | 0,50 | pegada do Curupira |
+| `burn` | **fumaça**: 3 baforadas cinza `#8F8A80` alfa 0,5→0, sobem 0,3 casa, escala 0,6→1,2, stagger 0,08; corpo escurece (0,75; 0,65; 0,6) e volta | 0,50 | fogo no chão |
+| `bump` | **pausa de impacto** `IMPACT_PAUSE` = 0,07 s (peça congelada) e depois a reação `hit` | 0,07 + 0,30 | **único** evento com pausa |
+| `defeat` | voo de `defeat_fly` (0,5 s, sem mudança no desenho) | 0,50 | P24; a cadeia só espera `DEFEAT_WAIT` 0,08 s, o voo segue em paralelo (14.7) |
+
+As reações rodam **em paralelo** com a cadeia: a espera do evento é a de 14.7 (`STEP` etc.),
+não a duração da reação; a reação continua até o fim (ou é cortada pelo voo do `defeat`).
+
+### 14.4 Tetos e velocidade
+
+| Momento | Teto em 1× | Como medir |
+| --- | --- | --- |
+| Uma assinatura (14.2) | 0,6 s | `Signatures.duration(gid, 1)` |
+| Vitória | **1,2 s** | do fim de `_animate` até `_show_result` (`CHEER_WAIT` 0,45 s) e o pulo `CHEER_TIME` (1,0 s) |
+| Derrota | **1,0 s** | do fim de `_animate` até `_show_result` (susto 0,5 s **junto** com o piscar 0,8 s = 0,8 s) |
+| Fase com 4 guardiões | **5,0 s** | do RESOLVER até `_show_result`, em 1× |
+
+- **2×** divide todos os tempos por 2. Atenção: `_begin_anim` já põe
+  `Engine.time_scale = speed`, e os timers, tweens e o `delta` que chega a `advance(dt)`
+  seguem a escala. Então o código **usa a duração de 1×**; `duration(gid, speed)` só informa
+  o tempo real (para teste e relatório). Dividir no código **e** usar a escala daria 4×.
+- **"Pular animação"** (`skipping`) e o modo `instant`: **nenhum `punch`, efeito ou tween é
+  criado**; quem já estava rodando morre em `art_clear()` (voos em andamento somem na hora,
+  como hoje) e o estado visual vai direto ao final (igual a `Rules.resolve`).
+
+### 14.5 Nomes fixos para o código
+
+`scripts/ui/signatures.gd` (`extends RefCounted`, só dados e funções puras, sem nó):
+
+```gdscript
+const SIGNATURE_MAX := 0.6
+const VICTORY_MAX := 1.2
+const DEFEAT_MAX := 1.0
+const PHASE4_MAX := 5.0
+const IMPACT_PAUSE := 0.07
+const IMPACT_KINDS := ["bump"]
+## Ritmo da resolução (14.7), em segundos de 1x. `game_screen.gd` usa estes valores.
+const STEP := 0.15          # dano (hit, drown, bump, tonto, burn), pegadas, abduct, ricochet, fire_trail, blaze, e o "_" com fator 1,0
+const ACT_WAIT := 0.24      # espera da cadeia depois do `act`
+const DEFEAT_WAIT := 0.08   # espera da cadeia no `defeat`; o voo (0,5 s) segue em paralelo
+const END_WAIT := 0.15      # fim de `_animate` (era 0,3)
+const CHEER_WAIT := 0.45    # `_celebrate` na vitória (era 0,7)
+## gid -> {"time": float (1x), "body": {...}, "trail": {...}, "trans": int, "ease": int}
+const SIGNATURES := {"caramelo": {...}, ...}   # as 12 linhas de 14.2
+## kind -> {"time": float (1x), ...}
+const REACTIONS := {"hit": {...}, "firm": {...}, "shield": {...}, "shield_block": {...},
+	"shield_lost": {...}, "drown": {...}, "tonto": {...}, "burn": {...}, "bump": {...}}
+static func duration(gid: String, speed: int) -> float        # SIGNATURES[gid].time / speed
+static func reaction_duration(kind: String, speed: int) -> float  # inclui IMPACT_PAUSE no bump
+static func impact_pause(kind: String, speed: int) -> float   # IMPACT_PAUSE / speed só no bump; 0 nos demais
+static func should_animate(skipping: bool, instant: bool) -> bool
+```
+
+Os números de `SIGNATURES` e `REACTIONS` são os das tabelas 14.2 e 14.3; mudou a tabela,
+muda aqui primeiro.
+
+### 14.6 Conflitos com o código de hoje (resolver no P37)
+
+1. **Derrota passa do teto**: `_celebrate` (susto `SCARE_TIME` 0,5 s) e depois
+   `_blink_survivors` (`BLINK_TIME` 0,8 s) em sequência = 1,3 s. **Decidido**: o susto e o
+   piscar começam **juntos** no fim de `_animate`; a espera é uma só, `BLINK_TIME` 0,8 s
+   (o susto de 0,5 s cabe dentro). `SCARE_TIME` e `BLINK_TIME` não mudam (CARTOES §5.1).
+   Derrota = 0,8 s ≤ 1,0 s. Sem arte (sem susto): só o piscar, 0,8 s, como hoje.
+2. **Pulo da vitória**: **decidido** `CHEER_TIME` = **1,0 s** (era 1,6) em `board_art.gd`,
+   e a espera de `_celebrate` na vitória = `CHEER_WAIT` **0,45 s** (era 0,7). O pulo começa
+   no fim de `_animate`, o Resultado entra aos 0,45 s e o pulo termina aos 1,0 s por baixo
+   dele: vitória ≤ 1,2 s.
+3. **`punch("hit")` avermelha**; o PLANO pede pisca **branco** (14.3). A reação nova
+   substitui o avermelhar, **dentro de `punches`** (kind continua `"hit"`; ver o início
+   da seção 14).
+4. **Fase de 4 guardiões em 5 s**: medido no P37 (test-writer, relógio simulado em 1×,
+   tests/test_assinaturas.gd): c1-19 7,22 s; c1-20 8,16; c2-18 9,30; c2-19 7,92;
+   **c2-20 10,58**; c3-19 9,08; c3-20 7,98. Todas passam do teto. **Resolvido em 14.7**
+   (ritmo novo); nenhuma assinatura foi cortada.
+5. **`id` da Cobra Grande é `cobra`** em `guardians.gd` (o `cobra_grande` é só da arte).
+
+### 14.7 Ritmo da resolução (P37, 2026-12-11)
+
+Valores exatos em 1× (2× = metade pela `Engine.time_scale`, 14.4). "Espera" = o que a
+cadeia de `_animate` aguarda antes do próximo evento; o resto da animação daquele evento
+continua **em paralelo**, sem `await`.
+
+| Evento | Espera antes (hoje) | Espera nova | O que continua em paralelo |
+| --- | --- | --- | --- |
+| `act` | `STEP*1.4` = 0,448 | `ACT_WAIT` **0,24** (+ trava do item 3) | assentar do corpo e rastro da assinatura (até 0,6 s no total) |
+| `act` do Batatão com caminho | 0,448 + bola 0,07/casa | 0,24 + bola **0,07/casa** (sem mudança) | a bola é esperada (é o golpe dele) |
+| dano: `hit`, `drown`, `tonto`, `burn` | `STEP` 0,32 | `STEP` **0,15** | reação 14.3 (0,30–0,50 s), flutuante |
+| `bump` | 0,32 | `IMPACT_PAUSE` 0,07 + `STEP` 0,15 = **0,22** | reação `hit` depois da pausa |
+| `defeat` | voo 0,5 (esperado) | `DEFEAT_WAIT` **0,08** | o voo inteiro (0,5 s) |
+| `move`, `drop` | `_slide` 0,14 (+0,6·STEP no `drop`) | `_slide` **0,14** (+0,6·STEP = **0,09** no `drop`) | — |
+| `pull` | `_slide` 0,14 + 0,6·STEP = 0,332 | `_slide` 0,14 + **0,09** = **0,23** (curva da Cobra no mesmo 0,14) | — |
+| `splash`, `gold`, `dirty` | 0,6·STEP = 0,192 | 0,6·STEP = **0,09** | efeito, moedas |
+| `shield*` | 0,4·STEP = 0,128 | 0,4·STEP = **0,06** | anel |
+| demais (`charm`, `firm`, `pegadas`, `abduct`, `ricochet`, `fire_trail`, `blaze`...) | `STEP` 0,32 | `STEP` **0,15** | efeito, rastro |
+| fim de `_animate` | 0,3 | `END_WAIT` **0,15** | voos que ainda estão no ar |
+| vitória (`_celebrate`) | 0,7 | `CHEER_WAIT` **0,45**; `CHEER_TIME` **1,0** | pulo até 1,0 s, por baixo do Resultado |
+| derrota | susto 0,5 **e depois** piscar 0,8 | susto **junto** com piscar: **0,8** | — |
+
+Regras de paralelismo (a ordem dos eventos de RULES 3.2 e seção 8 continua legível: cada
+evento **começa** na ordem da lista, um depois do outro; só os **finais** se sobrepõem):
+
+1. **Podem correr em paralelo**: o assentar e o rastro da assinatura com as consequências
+   desse mesmo guardião; a reação de um invasor (14.3) com os eventos seguintes; o voo do
+   `defeat` com os eventos seguintes, com o fim de `_animate` e com a vitória/derrota;
+   flutuantes (já são independentes); o pulo da vitória com o Resultado; o susto com o piscar.
+2. **Nunca em paralelo** (sempre esperados, em ordem): o **início** de cada evento (nenhum
+   evento começa antes da espera do anterior); `_slide` de `move`/`pull`/`drop` (a casa de
+   destino tem de estar ocupada antes do próximo evento, ex.: `splash` na casa nova, Bateu de
+   quem vem atrás); a bola do Batatão (`ricochet` e danos dela vêm depois); a pausa de
+   impacto do `bump`.
+3. **Duas assinaturas nunca se sobrepõem**: antes de cada `act`, a cadeia espera o que
+   falta da assinatura anterior (`max(0, fim_da_anterior − agora)`). Como `ACT_WAIT` é 0,24
+   e a assinatura vai até 0,6, a trava custa no máximo 0,36 s, e só quando o guardião
+   anterior teve poucas consequências. É também o que mantém o "Agora: n · Guardião"
+   (CARTOES §5.4) casado com quem está se mexendo.
+4. **Reação e evento do mesmo invasor**: um evento novo no mesmo invasor reinicia o
+   `punch` dele (comportamento atual de `punch()`): o último evento manda.
+5. **`defeat` corta a reação**: o voo começa da posição atual (`e["vis"]`), e o `punch` do
+   invasor é apagado. O derrotado não volta para a casa antes de voar.
+6. **Nenhum Resultado com voo no ar**: antes de `_show_result`, se ainda há voo em andamento
+   (sem arte, `_celebrate` não espera), a cadeia espera o que falta. Com arte não acontece:
+   `END_WAIT` + `CHEER_WAIT` = 0,60 s ≥ 0,5 − 0,08 = 0,42 s (o que sobra do último voo), e
+   na derrota 0,15 + 0,8.
+7. **Pular** (`skipping`) e `instant`: nenhuma espera desta tabela (como hoje).
+
+**Conta da c2-20** (pior fase medida, 10,58 s). Exemplo da Dica: Caramelo (5,5) ←, Cobra
+(2,4), Saci (1,2), Iara (4,0); 6 invasores, vitória. Eventos: `dirty` (fase 0); Caramelo:
+`act`, `hit` Turista, `move` p/ rio, `splash`, `hit` Garimpeiro, `move`; Cobra: `act`,
+`pull` Grileiro, `splash`, `pull` Garimpeiro, `dirty`, `splash`, `hit` Grileiro, `hit` +
+`defeat` Garimpeiro; Saci: `act`, 3 × (`hit` + `defeat`) (Lenhador, Drone, Grileiro); Iara:
+`act`, `drown` + `defeat` Turista, `hit` + `defeat` Lenhador. Total: 4 `act`, 9 danos,
+6 `defeat`, 2 `move`, 2 `pull`, 3 `splash`, 2 `dirty`.
+
+| Parcela | Hoje | Novo |
+| --- | --- | --- |
+| 4 `act` | 1,792 | 0,96 (trava do item 3 = 0: cada guardião tem ≥ 0,64 s de consequências) |
+| 9 danos | 2,88 | 1,35 |
+| 6 `defeat` | 3,00 | 0,48 |
+| 2 `move` | 0,28 | 0,28 |
+| 2 `pull` | 0,664 | 0,46 |
+| 3 `splash` + 2 `dirty` | 0,96 | 0,45 |
+| fim de `_animate` | 0,30 | 0,15 |
+| vitória | 0,70 | 0,45 |
+| **Total** | **10,58** (bate com a medida) | **≈ 4,58 s** (teto 5,0) |
+
+As outras fases de 4 caem na mesma proporção (~43 %); o test-writer remede todas depois do
+P37. Se alguma passar de 5,0 s, a alavanca seguinte é `STEP` (0,15 → 0,13), nunca cortar
+assinatura nem encurtar `_slide`.

@@ -17,8 +17,12 @@ const HintPanel = preload("res://scripts/ui/hint_panel.gd")
 const Cards = preload("res://scripts/ui/cards.gd")
 const Token = preload("res://scripts/ui/token.gd")
 const DefeatText = preload("res://scripts/ui/defeat_text.gd")
+const Signatures = preload("res://scripts/ui/signatures.gd")
 
-const STEP := 0.32
+const STEP := Signatures.STEP  # ESTILO_ARTE 14.7 (era 0,32)
+const SLIDE_TIME := 0.14
+const BALL_STEP := 0.07  # bola do Batatão, por casa
+const NOWHERE := Vector2i(-9, -9)
 const SCARE_TIME := 0.5  # derrota: o susto aparece antes de o Resultado escurecer a tela
 const EVOLVED_TEXT := "Venceu com guardião evoluído. Desligue a evolução para mais estrelas."
 const ET_WAIT_TEXT := "Toque numa casa para o ET soltar."
@@ -83,7 +87,13 @@ var action_row: HBoxContainer
 var anim_row: HBoxContainer
 var steps_row: HBoxContainer  # CARTOES §5.3: Próximo e Ver resultado no lugar das ações
 var step_next_btn: Button
-var _celebrating := false
+var _events_done := false     # a cadeia já passou dos eventos: pular não conta (P27)
+var _flying := 0              # voos de `defeat` no ar (14.7: correm em paralelo)
+var _chain_t := 0.0           # relógio da cadeia em segundos de 1× (soma das esperas)
+var _sig_end := 0.0           # fim da última assinatura no relógio da cadeia (14.7 item 3)
+var _bend := 0.0              # desvio do próximo `_slide` (puxão em curva da Cobra, 14.2)
+
+signal flights_landed
 var back_btn: Button
 var clear_btn: Button
 var hint_btn: Button
@@ -1113,9 +1123,7 @@ func resolve() -> void:
 	var result := Rules.resolve(level, board.placements, pw)
 	board.reset_enemies()
 	await _animate(result["events"])
-	await _celebrate(result["win"])
-	if not result["win"]:
-		await _blink_survivors(result)
+	await _finale(result["win"], result)
 	var used: int = board.placements.size()
 	# RULES 7: estrelas só com o Poder dos posicionados (PROGRESSAO §8)
 	var s := Rules.stars(result["win"], Econ.power_in_use(pw, board.placements), used, level["par"])
@@ -1138,6 +1146,11 @@ func _records() -> bool:
 func _begin_anim() -> void:
 	busy = true
 	skipping = instant
+	_events_done = false
+	_chain_t = 0.0
+	_flying = 0
+	_sig_end = 0.0
+	_bend = 0.0
 	_cancel_hand_drag()
 	board.hint = {}
 	board.preview = {}
@@ -1164,7 +1177,7 @@ func toggle_speed() -> void:
 
 func skip_animation() -> void:
 	if busy:
-		if not _celebrating:  # os eventos já passaram: não conta como "pulou" (P27)
+		if not _events_done:  # os eventos já passaram (inclui o pisca-pisca): não conta (P27)
 			app.telemetry.on_skip()
 		skipping = true
 		board.shake = 0.0
@@ -1182,18 +1195,27 @@ func shake_for(kind: String) -> float:
 	return float(EventFx.SHAKE_BY_KIND.get(kind, 0.0))
 
 
+## ESTILO_ARTE 14.7: cada evento começa depois da espera do anterior; o resto da animação
+## dele (assentar, rastro, reação, voo) segue em paralelo, sem `await`.
 func _animate(events: Array) -> void:
 	var combo := 0
 	var chain: Array = EventFx.chain_indices(events)
 	var turns: Array = EventFx.turns(events)
+	turn_gid = ""
+	_set_msg("")  # fase 0 (escudo/sujeira) começa sem mensagem velha nem guardião da vez
 	for i in events.size():
 		var ev: Dictionary = events[i]
 		var kind: String = ev["kind"]
+		if kind in ["act", "pegadas"]:
+			await _signature_lock()
 		_set_turn(str(turns[i]))
+		if not skipping and kind != "act" and kind != "pegadas":
+			_event_trail(str(turns[i]), ev)
 		match kind:
 			"act":
 				_play_sounds(EventFx.sound_of(ev))
-				await _on_act(ev, i + 1 < events.size() and events[i + 1]["kind"] in ["charm", "abduct"])
+				var next: Dictionary = events[i + 1] if i + 1 < events.size() else {}
+				await _on_act(ev, str(next.get("kind", "")) in ["charm", "abduct"], next)
 			"hit", "drown", "bump", "tonto", "burn":
 				combo += 1
 				_play_sounds(EventFx.sound_of(ev))
@@ -1202,21 +1224,26 @@ func _animate(events: Array) -> void:
 				var e: Dictionary = board.enemy(ev["id"])
 				e["hp"] = ev["hp"]
 				_floater(EventFx.text_for(ev), e["vis"], kind)
-				if not skipping:
-					board.art_hit(kind, ev["id"])
 				board.shake = maxf(board.shake, shake_for(kind))
 				if i in chain and not skipping:
 					board.show_chain()
-				await _step(STEP)
+				var pause := Signatures.impact_pause(kind, 1)
+				if pause > 0.0:  # 14.3: peça congelada antes da reação, só no Bateu
+					await _pace(pause)
+				if not skipping:
+					board.art_hit(kind, ev["id"])
+				await _pace(STEP)
 			"move", "pull":
 				_play_sounds(EventFx.sound_of(ev))
 				var e: Dictionary = board.enemy(ev["id"])
 				_floater(EventFx.text_for(ev), Vector2(ev["to"]), kind)
 				if not skipping:
 					board.art_react(kind, ev["id"])
-				await _slide(e, Vector2(ev["from"]), Vector2(ev["to"]))
+				if kind == "pull" and board.uses_art():
+					_bend = float(Signatures.trail(str(turns[i])).get("bend", 0.0))
+				await _slide_wait(e, Vector2(ev["from"]), Vector2(ev["to"]))
 				if kind == "pull":
-					await _step(STEP * 0.6)  # o "Puxou!" sobe antes do "Splash!" na mesma casa
+					await _pace(STEP * 0.6)  # o "Puxou!" sobe antes do "Splash!" na mesma casa
 			"dirty", "fire_trail", "blaze":
 				_play_sounds(EventFx.sound_of(ev))
 				for c in ev["cells"]:
@@ -1225,35 +1252,41 @@ func _animate(events: Array) -> void:
 					elif kind == "fire_trail":  # RULES 4.12 item 13: fogo até o fim da resolução
 						board.fire_cells[c] = true
 					_floater(EventFx.text_for(ev), Vector2(c), kind)
-				await _step(STEP * (0.6 if kind == "dirty" else 1.0))
+				await _pace(STEP * (0.6 if kind == "dirty" else 1.0))
 			"pegadas":
 				board.active_cell = ev["cell"]
 				var none := (ev["cells"] as Array).is_empty()
 				_floater("Sem pegadas!" if none else EventFx.text_for(ev), Vector2(ev["cell"]), kind)
-				await _step(STEP)
+				if not skipping:
+					board.art_pegadas(ev["cell"], ev["cells"])
+				_sig_end = _chain_t + Signatures.duration("curupira", 1)
+				await _pace(STEP)
 			"abduct":  # RULES 4.13.12: raio sobre o abduzido (a peça só anda no `drop`)
 				_play_sounds(EventFx.sound_of(ev))
 				board.beam_cells = [ev["pos"]]
 				board.beam_color = EventFx.of("abduct")["color"]
 				_floater(EventFx.text_for(ev), _event_pos(ev), kind)
-				await _step(STEP)
+				await _pace(STEP)
 			"drop":
 				var e: Dictionary = board.enemy(ev["id"])
 				_floater(EventFx.text_for(ev), Vector2(ev["to"]), kind)
 				if not skipping:
 					board.art_react(kind, ev["id"])
-				await _slide(e, Vector2(ev["from"]), Vector2(ev["to"]))
-				await _step(STEP * 0.6)
+				await _slide_wait(e, Vector2(ev["from"]), Vector2(ev["to"]))
+				await _pace(STEP * 0.6)
 			"ricochet":
 				_floater(EventFx.text_for(ev), Vector2(ev["cell"]), kind)
-				await _step(STEP)
+				await _pace(STEP)
 			"defeat":
 				var e: Dictionary = board.enemy(ev["id"])
 				e["alive"] = false
 				_play_sounds(EventFx.sound_of(ev))
 				board.shake = maxf(board.shake, shake_for(kind))
 				_floater(EventFx.text_for(ev), e["vis"] + Vector2(0, 0.35), kind)
-				await defeat_fly(e)
+				if not skipping:
+					board.art_cut(ev["id"])  # 14.7 item 5: o voo sai de onde a reação deixou
+				_fly(e)  # em paralelo (14.7)
+				await _pace(Signatures.DEFEAT_WAIT)
 			_:  # charm, shield, shield_block, shield_lost, splash, firm, gold e qualquer novo
 				_play_sounds(EventFx.sound_of(ev))
 				_floater(EventFx.text_for(ev), _event_pos(ev), kind)
@@ -1261,7 +1294,8 @@ func _animate(events: Array) -> void:
 					board.art_effect(kind, _event_pos(ev))
 					if ev.has("id"):
 						board.art_react(kind, ev["id"])
-				await _step(STEP * (0.4 if kind.begins_with("shield") else 0.6 if kind in ["splash", "gold"] else 1.0))
+				await _pace(STEP * (0.4 if kind.begins_with("shield") else 0.6 if kind in ["splash", "gold"] else 1.0))
+	_events_done = true
 	board.beam_cells = []
 	board.active_cell = Vector2i(-1, -1)
 	_set_turn("")
@@ -1270,7 +1304,47 @@ func _animate(events: Array) -> void:
 		board.combo_text = ""
 		board.shake = 0.0
 	board.queue_redraw()
-	await _step(0.3)
+	await _pace(Signatures.END_WAIT)
+
+
+## Espera da cadeia (sempre por `_step`), somada ao relógio da cadeia.
+func _pace(t: float) -> void:
+	_chain_t += t
+	await _step(t)
+
+
+func _slide_wait(e: Dictionary, from: Vector2, to: Vector2) -> void:
+	_chain_t += SLIDE_TIME
+	await _slide(e, from, to)
+
+
+## 14.7 item 3: duas assinaturas nunca se sobrepõem (só com arte, que é quem as desenha).
+func _signature_lock() -> void:
+	var left := _sig_end - _chain_t
+	if left > 0.0001 and not skipping and board.uses_art():
+		await _pace(left)
+
+
+## Rastro disparado por um evento do guardião da vez (`ricochet`, `gold`, `fire_trail`).
+func _event_trail(gid: String, ev: Dictionary) -> void:
+	var tr := Signatures.trail(gid)
+	if tr.get("on", "") == ev["kind"] and not bool(tr.get("peek", false)):
+		board.art_trail(gid, NOWHERE, ev)
+
+
+## Voo do `defeat` em paralelo com a cadeia; `_land_flights` espera os que estão no ar.
+func _fly(e: Dictionary) -> void:
+	_flying += 1
+	await defeat_fly(e)
+	_flying = maxi(0, _flying - 1)
+	if _flying == 0:
+		flights_landed.emit()
+
+
+## 14.7 item 6: nenhum Resultado com voo no ar.
+func _land_flights() -> void:
+	while _flying > 0:
+		await flights_landed
 
 
 ## CARTOES §5.4: guardião da vez; a mensagem diz "Agora: <n> · <Guardião>" quando muda.
@@ -1288,8 +1362,8 @@ func _turn_text(gid: String) -> String:
 	return "Agora: %s · %s" % [Rules.relative_order(level["hand"], gid), _gname(gid)]
 
 
-## CARTOES §5.1: sobreviventes piscam (0,8 s em 1×; pular e `instant` não esperam) com o
-## flutuante "<vida> de vida" em cima; `blink_ids` fica até o tabuleiro ser reiniciado.
+## CARTOES §5.1: sobreviventes piscam (0,8 s em 1×) com o flutuante "<vida> de vida" em
+## cima; `blink_ids` fica até o tabuleiro ser reiniciado. Quem espera é `_finale`.
 func _blink_survivors(result: Dictionary) -> void:
 	var left := DefeatText.survivors(result)
 	var ids: Array = []
@@ -1299,11 +1373,11 @@ func _blink_survivors(result: Dictionary) -> void:
 		if not piece.is_empty():
 			_floater("%d de vida" % int(e["hp"]), piece["vis"] + Vector2(0, -0.3), "hit")
 	board.blink(ids)
-	await _step(BoardScript.BLINK_TIME)
 
 
-## `charmed`: veio `charm` (Boto) ou `abduct` (ET) logo depois do `act`.
-func _on_act(ev: Dictionary, charmed: bool) -> void:
+## `charmed`: veio `charm` (Boto) ou `abduct` (ET) logo depois do `act`. `next`: o evento
+## seguinte; o rastro do Boto e do Boitatá sai dele (ESTILO_ARTE 14.2).
+func _on_act(ev: Dictionary, charmed: bool, next: Dictionary = {}) -> void:
 	var gid: String = ev["guardian"]
 	board.beam_cells = ev["cells"]
 	board.beam_color = _gcolor(gid)
@@ -1313,30 +1387,38 @@ func _on_act(ev: Dictionary, charmed: bool) -> void:
 	if gid == "boitata":
 		shout = "Sem trilha!" if (ev["cells"] as Array).is_empty() else shout
 	if not skipping:
-		board.art_act(gid, ev["cell"], ev["cells"])
+		board.art_act(gid, ev["cell"], ev["cells"], next)
 		board.add_floater(shout, Vector2(ev["cell"]), _gcolor(gid).lightened(0.5), 34)
 		if gid == "boto" and not charmed:
 			board.add_floater("Ninguém perto!", Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of("charm")["color"], 26)  # RULES 4.7 item 8
 		if gid == "et_varginha" and not charmed:
 			board.add_floater("Ninguém perto!", Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of("abduct")["color"], 26)  # RULES 4.13.12
 	board.queue_redraw()
-	await _step(STEP * 1.4)
+	_sig_end = _chain_t + Signatures.duration(gid, 1)
+	await _pace(Signatures.ACT_WAIT)
 	if gid == "batatao" and not (ev["cells"] as Array).is_empty():
+		_chain_t += BALL_STEP * (ev["cells"] as Array).size()
 		await _roll_ball(ev["cell"], ev["cells"])
 
 
-## P-ARTE: pulo curto (vitória) ou susto (derrota) dos guardiões antes do Resultado
-## (só com arte; pulando não espera; sem ninguém para se assustar, a derrota não espera).
-func _celebrate(win: bool) -> void:
-	if skipping or not board.uses_art():
-		return
-	_celebrating = true
-	if win:
-		board.art_cheer()
-		await _step(0.7)
-	elif board.art_scare():
-		await _step(SCARE_TIME)
-	_celebrating = false
+## P-ARTE + ESTILO_ARTE 14.6: no fim da cadeia, o pulo (vitória) ou o susto (derrota) dos
+## guardiões começa junto com o pisca-pisca dos sobreviventes (`blink_from`, só campanha);
+## uma espera só: CHEER_WAIT na vitória (o pulo segue por baixo do Resultado), BLINK_TIME
+## na derrota com pisca, SCARE_TIME no susto sem pisca. Depois, nenhum voo no ar.
+func _finale(win: bool, blink_from: Dictionary = {}) -> void:
+	var t := 0.0
+	if not skipping and board.uses_art():
+		if win:
+			board.art_cheer()
+			t = Signatures.CHEER_WAIT
+		elif board.art_scare():
+			t = SCARE_TIME
+	if not win and not blink_from.is_empty():
+		_blink_survivors(blink_from)
+		t = maxf(t, BoardScript.BLINK_TIME)
+	if t > 0.0:
+		await _step(t)
+	await _land_flights()
 
 
 func _event_pos(ev: Dictionary) -> Vector2:
@@ -1364,11 +1446,13 @@ func _step(t: float) -> void:
 
 
 func _slide(e: Dictionary, from: Vector2, to: Vector2) -> void:
+	var side := (to - from).normalized().orthogonal() * _bend  # Cobra: puxão em curva (14.2)
+	_bend = 0.0
 	if skipping:
 		e["vis"] = to
 		return
 	var tw := create_tween()
-	tw.tween_method(func(v: Vector2): e["vis"] = v; board.queue_redraw(), from, to, 0.14)
+	tw.tween_method(func(v: float): e["vis"] = from.lerp(to, v) + side * sin(PI * v); board.queue_redraw(), 0.0, 1.0, SLIDE_TIME)
 	await tw.finished
 	if skipping:
 		e["vis"] = to
@@ -1448,7 +1532,7 @@ func _roll_ball(start: Vector2i, cells: Array) -> void:
 		if skipping:
 			break
 		var tw := create_tween()
-		tw.tween_method(func(v: Vector2): board.ball_pos = v; board.queue_redraw(), board.ball_pos, Vector2(c), 0.07)
+		tw.tween_method(func(v: Vector2): board.ball_pos = v; board.queue_redraw(), board.ball_pos, Vector2(c), BALL_STEP)
 		await tw.finished
 	board.ball_pos = Vector2(-9, -9)
 	board.queue_redraw()
@@ -1705,6 +1789,7 @@ func _stop_steps() -> void:
 	board.clear_chain()
 	board.beam_cells = []
 	board.active_cell = Vector2i(-1, -1)
+	board.ball_pos = Vector2(NOWHERE)
 
 
 func _blink_ids(result: Dictionary) -> Array:
@@ -1723,6 +1808,9 @@ func _apply_step_event(ev: Dictionary) -> void:
 			board.active_cell = ev["cell"]
 			board.beam_cells = ev["cells"]
 			board.beam_color = _gcolor(str(ev["guardian"]))
+			board.ball_pos = Vector2(NOWHERE)
+		"ricochet":  # a bola do Batatão fica na casa onde girou (RULES 4.4)
+			board.ball_pos = Vector2(ev["cell"])
 		"pegadas":
 			board.active_cell = ev["cell"]
 			board.beam_cells = []
@@ -1757,7 +1845,7 @@ func _resolve_daily() -> void:
 	app.save()
 	board.reset_enemies()
 	await _animate(result["events"])
-	await _celebrate(result["win"])
+	await _finale(result["win"])
 	_end_anim()
 	app.telemetry.on_result(bool(result["win"]), int(result["stars"]) if result["win"] else 0, result["enemies"])
 	_show_daily_result(result)
@@ -1810,7 +1898,7 @@ func _resolve_infinite() -> void:
 		app.save()
 	board.reset_enemies()
 	await _animate(result["events"])
-	await _celebrate(result["win"])
+	await _finale(result["win"])
 	_end_anim()
 	app.telemetry.on_result(bool(result["win"]), s if result["win"] else 0, result["enemies"])
 	_show_infinite_result(result, s)
