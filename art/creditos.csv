@@ -135,3 +135,5 @@ data,id,comando,creditos,saldo_depois
 2026-12-10,carta_comum_folha_metal,image create,1.5,541.51
 2026-12-10,carta_comum_folha_madeira,image create,1.5,540.01
 2026-12-10,carta_comum_folha_metal,image remove-background,0.5,539.51
+2026-12-10,carta_caramelo_ornamento_epico,image edit,1.5,538.01
+2026-12-10,carta_comum_borda_metal,image edit,1.5,536.51

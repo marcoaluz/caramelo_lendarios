@@ -10,7 +10,7 @@
   "credito_estimado_total": 13.5,
   "creditos_por_sublote": { "A": 10.5, "B": 3 },
   "autorizacao": "Abaixo de 80 créditos: não exige aprovação de orçamento.",
-  "condicao_sublote_B": "Rodar só depois de o Marco escolher a variação de carta_caramelo_moldura.",
+  "condicao_sublote_B": "Liberado: o Marco aprovou a moldura createImage-2dd4524e-v1. Os dois itens usam image edit sobre assets/ui/cartas/caramelo/moldura.png.",
   "sem_geracao": [
     { "id": "carta_caramelo_cenario", "credito_estimado": 0, "reaproveita": "assets/backgrounds/mata/mata_manha_v3.png" }
   ],
@@ -31,7 +31,7 @@
     { "sublote": "A", "id": "carta_caramelo_primeiro_plano", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "saida": "art/raw/carta_caramelo_primeiro_plano/", "credito_estimado": 1.5, "max_credits": 2 },
     { "sublote": "A", "id": "carta_comum_folha_metal", "comando": "image create", "tipo_imagem": "icon", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/carta_comum_folha_metal/", "credito_estimado": 1.5, "max_credits": 2 },
     { "sublote": "A", "id": "carta_comum_folha_madeira", "comando": "image create", "tipo_imagem": "ui_asset", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/carta_comum_folha_madeira/", "credito_estimado": 1.5, "max_credits": 2 },
-    { "sublote": "B", "id": "carta_caramelo_ornamento_epico", "comando": "image create", "tipo_imagem": "ui_asset", "n": 3, "imagem_estilo": "variação da moldura escolhida pelo Marco", "saida": "art/raw/carta_caramelo_ornamento_epico/", "credito_estimado": 1.5, "max_credits": 2 },
-    { "sublote": "B", "id": "carta_comum_borda_metal", "comando": "image create", "tipo_imagem": "ui_asset", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/carta_comum_borda_metal/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Mesma proporção da moldura escolhida." }
+    { "sublote": "B", "id": "carta_caramelo_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_caramelo_ornamento_epico/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Só o ornamento: a moldura deve sumir, centro transparente, sem texto." },
+    { "sublote": "B", "id": "carta_comum_borda_metal", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_comum_borda_metal/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Só a borda prata, com a largura e a altura externas da moldura v1; centro transparente." }
   ]
 }
