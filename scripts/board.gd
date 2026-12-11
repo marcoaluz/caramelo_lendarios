@@ -31,6 +31,11 @@ const DIRTY_TINT := Color(1.3, 1.05, 0.75)   # lama mais quente: não se confund
 const TRAIL_TINT := Color(0.88, 0.76, 0.60)  # terra batida: não parece casa realçada
 
 
+const CHAIN_TEXT := "Cadeia!"
+const BLINK_TIME := 0.8
+const BLINK_PERIOD := 0.2
+const BLINK_LOW := 0.35
+
 var level: Dictionary = {}
 var placements: Array = []
 ## Estado visual dos invasores: {id, type, hp, max_hp, alive, vis: Vector2, alpha}
@@ -47,6 +52,11 @@ var ball_pos := Vector2(-9, -9)  # bola do Batatão em casas (x < -5 = escondida
 var shake := 0.0
 var combo_text := ""
 var combo_t := 0.0
+var combo_hold := false    # passo a passo: o "Cadeia!" fica parado até o próximo toque (CARTOES §5.3)
+var blink_ids: Array = []  # sobreviventes da derrota em ordem de leitura (CARTOES §5.1)
+var blink_left := 0.0      # segundos de pisca-pisca que faltam (0 = parado)
+var step_arrow: Dictionary = {}  # passo a passo: {from, to} do move/pull/drop (CARTOES §5.3)
+var step_arrow_color := Color.WHITE
 var hint: Dictionary = {}  # {type, cell, dir}: casa de um guardião da solução (botão Dica)
 var resolving := false     # resolução em andamento (ligado/desligado pela tela Jogo)
 var resolved := false      # invasores na posição final: a pré-visualização não vale mais
@@ -111,6 +121,10 @@ func reset_enemies() -> void:
 	floaters = []
 	resolved = false
 	combo_text = ""  # não carrega o combo de uma resolução/fase para a próxima
+	combo_hold = false
+	blink_ids = []
+	blink_left = 0.0
+	step_arrow = {}
 	shake = 0.0
 	ball_pos = Vector2(-9, -9)
 	painter.reset()
@@ -174,10 +188,35 @@ func add_floater(text: String, cell: Vector2, color := Color.WHITE, fsize := 30)
 	floaters.append({"text": text, "pos": pos, "t": 0.0, "color": color, "size": fsize})
 
 
-func show_combo(n: int) -> void:
-	combo_text = "COMBO x%d" % n
+## CARTOES §5.5: "Cadeia!" no lugar do antigo contador; `hold` = parado (passo a passo).
+func show_chain(hold := false) -> void:
+	combo_text = CHAIN_TEXT
 	combo_t = 0.0
+	combo_hold = hold
 	queue_redraw()
+
+
+func clear_chain() -> void:
+	combo_text = ""
+	combo_hold = false
+	queue_redraw()
+
+
+## CARTOES §5.1: sobreviventes piscam 1,0 <-> 0,35 a cada 0,2 s por 0,8 s (tempo de jogo:
+## o 2× divide pelo time_scale). `ids` ficam em `blink_ids` até o tabuleiro ser reiniciado.
+func blink(ids: Array) -> void:
+	blink_ids = ids.duplicate()
+	blink_left = BLINK_TIME
+	queue_redraw()
+
+
+func _advance_blink(delta: float) -> void:
+	blink_left = maxf(0.0, blink_left - delta)
+	var on := blink_left <= 0.0 or int((BLINK_TIME - blink_left) / BLINK_PERIOD) % 2 == 0
+	for id in blink_ids:
+		var e := enemy(int(id))
+		if not e.is_empty() and e["alive"]:
+			e["alpha"] = 1.0 if on else BLINK_LOW
 
 
 # ------------------------------------------------------------------ animação da arte
@@ -271,11 +310,14 @@ func _process(delta: float) -> void:
 	if shake > 0.0:
 		shake = max(0.0, shake - delta * 3.0)
 		dirty = true
-	if combo_text != "":
+	if combo_text != "" and not combo_hold:
 		combo_t += delta
 		dirty = true
 		if combo_t > 1.6:
 			combo_text = ""
+	if blink_left > 0.0:
+		_advance_blink(delta)
+		dirty = true
 	if _art_on and is_visible_in_tree() and painter.advance(delta):
 		dirty = true
 	if dirty or not hint.is_empty():
@@ -497,7 +539,9 @@ func _draw() -> void:
 		var pos := Vector2(x, f["pos"].y - f["t"] * cs * 0.6)
 		draw_string_outline(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, f["size"], 6, Color(0, 0, 0, a * 0.8))
 		draw_string(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, f["size"], col)
-	# contador de combo
+	if not step_arrow.is_empty():
+		_draw_step_arrow(o, cs)
+	# "Cadeia!" (CARTOES §5.5)
 	if combo_text != "":
 		var ca: float = clamp(2.0 - combo_t * 1.25, 0.0, 1.0)
 		var grow: float = 1.0 + max(0.0, 0.25 - combo_t) * 1.2
@@ -505,6 +549,22 @@ func _draw() -> void:
 		var cpos := o + Vector2(0, cs * Rules.SIZE * 0.5 + fs * 0.35)
 		draw_string_outline(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, 10, Color(0, 0, 0, ca * 0.85))
 		draw_string(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, Color(1, 0.88, 0.3, ca))
+
+
+## Passo a passo: seta de `from` até `to` na cor do flutuante do evento (CARTOES §5.3).
+func _draw_step_arrow(o: Vector2, cs: float) -> void:
+	var a: Vector2 = o + (Vector2(step_arrow["from"]) + Vector2(0.5, 0.5)) * cs
+	var b: Vector2 = o + (Vector2(step_arrow["to"]) + Vector2(0.5, 0.5)) * cs
+	var d := (b - a).normalized()
+	if d == Vector2.ZERO:
+		return
+	var tip := b - d * cs * 0.18
+	var side := Vector2(-d.y, d.x) * cs * 0.16
+	var back := tip - d * cs * 0.26
+	var shaft := PackedVector2Array([a, back])
+	draw_polyline(shaft, Color(0, 0, 0, 0.7), 12.0, true)
+	draw_polyline(shaft, step_arrow_color, 6.0, true)
+	draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]), step_arrow_color)
 
 
 ## P23: prévia em tinta fraca (sem animação, som nem combo).
