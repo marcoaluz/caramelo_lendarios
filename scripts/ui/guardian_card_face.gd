@@ -1,6 +1,8 @@
 extends Node2D
 ## Texto e estrelas da carta, desenhados pelo Godot em coordenadas da moldura (640x864).
 
+const Fonts = preload("res://scripts/ui/fonts.gd")
+const TextStyles = preload("res://scripts/ui/text_styles.gd")
 const SHEET_WOOD := preload("res://assets/ui/cartas/comum/folha_madeira.png")
 const LEVEL_REGION := Rect2(46, 227, 217, 220)
 
@@ -17,30 +19,66 @@ var data := {}
 var category_name := ""
 var accent := Color.WHITE
 
-var _bold: FontVariation
+var _bold: Font
+## §15.2/15.3: o nome vai numa camada filha com o shader do degradê (o material vale para o
+## nó inteiro; o resto da face fica sem ele). null = sem shader: nome em CREAM como antes.
+var _name_layer: Node2D
 
 
 func _init() -> void:
-	_bold = FontVariation.new()
-	_bold.base_font = ThemeDB.fallback_font
-	_bold.variation_embolden = 0.8
+	_bold = Fonts.title_font()  # ESTILO_ARTE §15.1
+	var shader := TextStyles.gradient_shader() if TextStyles.GRADIENT_ON else null
+	if shader != null:
+		_name_layer = Node2D.new()
+		_name_layer.name = "Nome"
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		_name_layer.material = mat
+		_name_layer.draw.connect(_draw_gradient_name)
+		add_child(_name_layer)
 
 
 func _draw() -> void:
 	if data.is_empty():
 		return
-	_draw_name()
+	if _name_layer == null:
+		_draw_name()
+	else:
+		_name_layer.queue_redraw()
 	_draw_panel()
 	_draw_stars(int(data.get("stars", 0)))
 	_draw_level(int(data.get("level", 1)))
 
 
-func _draw_name() -> void:
-	var text: String = data.get("name", "")
+func _name_size(text: String) -> int:
 	var size := 38
 	while size > 20 and _width(text, size) > 270.0:
 		size -= 2
-	_outlined(text, NAME_CENTER, size, CREAM, 9)
+	return size
+
+
+func _draw_name() -> void:
+	var text: String = data.get("name", "")
+	_outlined(text, NAME_CENTER, _name_size(text), CREAM, 9)
+
+
+## Nome com o degradê dourado: preenchimento branco (o shader pinta), contorno e sombra sépia.
+func _draw_gradient_name() -> void:
+	if data.is_empty():
+		return
+	var text: String = data.get("name", "")
+	var size := _name_size(text)
+	var at := _baseline(NAME_CENTER, text, size)
+	var mat: ShaderMaterial = _name_layer.material
+	mat.set_shader_parameter("line_px", _bold.get_height(size))
+	mat.set_shader_parameter("top_px", at.y - _bold.get_ascent(size))
+	var shadow := Color(TextStyles.SEPIA, TextStyles.SHADOW_ALPHA)
+	var off := Vector2(0, TextStyles.SHADOW_Y)
+	var outline := TextStyles.TITLE_OUTLINE
+	_name_layer.draw_string_outline(_bold, at + off, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, outline, shadow)
+	_name_layer.draw_string(_bold, at + off, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, shadow)
+	_name_layer.draw_string_outline(_bold, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, outline, TextStyles.SEPIA)
+	_name_layer.draw_string(_bold, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color.WHITE)
 
 
 func _draw_panel() -> void:

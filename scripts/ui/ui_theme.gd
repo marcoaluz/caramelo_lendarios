@@ -5,12 +5,14 @@ extends RefCounted
 ## escuro no botão verde e vermelho (escurecidos) e sobre o fundo.
 
 const Kit = preload("res://scripts/ui/ui_kit.gd")
+const Fonts = preload("res://scripts/ui/fonts.gd")
+const TextStyles = preload("res://scripts/ui/text_styles.gd")
 
 const CREAM := Color(1.0, 0.97, 0.89)
 const INK := Color(0.20, 0.11, 0.04)
 const INK_SOFT := Color(0.33, 0.21, 0.10)
 const INK_WARN := Color(0.60, 0.10, 0.06)
-const OUTLINE := Color(0.13, 0.07, 0.03)
+const OUTLINE := Color("#3A2A20")  # ESTILO_ARTE §3 / §15.2
 const GOLD := Color(1.0, 0.86, 0.30)
 const ACCENT := Color(0.85, 0.55, 0.20)
 const FONT_COLORS := ["font_color", "font_hover_color", "font_focus_color"]
@@ -41,11 +43,9 @@ static func build() -> Theme:
 	th.default_font_size = 28
 	var art := Kit.art_on()
 	_labels(th, art)
+	_fonts(th)
 	if art:
-		var bold := FontVariation.new()
-		bold.base_font = ThemeDB.fallback_font
-		bold.variation_embolden = 0.55
-		th.default_font = bold
+		_title_shadow(th)
 		_art_buttons(th)
 		_art_panels(th)
 	else:
@@ -63,6 +63,27 @@ static func _labels(th: Theme, art: bool) -> void:
 		if art:
 			th.set_color("font_outline_color", type, OUTLINE)
 			th.set_constant("outline_size", type, row[2])
+
+
+## ESTILO_ARTE §15.2: a fonte de cada variação vem do estilo (com e sem arte).
+static func _fonts(th: Theme) -> void:
+	th.default_font = Fonts.medium_font()
+	for id in TextStyles.STYLES:
+		var st: Dictionary = TextStyles.STYLES[id]
+		var types: Array = st["variations"]
+		for type in types:
+			th.set_font("font", type, Fonts.get_font(str(st["font"])))
+
+
+## §15.2: sombra sépia do título (as variações `title` do tema).
+static func _title_shadow(th: Theme) -> void:
+	var types: Array = TextStyles.STYLES["title"]["variations"]
+	for type in types:
+		var row: Array = LABELS[type]
+		th.set_color("font_shadow_color", type, Color(OUTLINE, TextStyles.SHADOW_ALPHA))
+		th.set_constant("shadow_offset_x", type, 0)
+		th.set_constant("shadow_offset_y", type, TextStyles.SHADOW_Y)
+		th.set_constant("shadow_outline_size", type, row[2])
 
 
 # ------------------------------------------------------------------ sem arte

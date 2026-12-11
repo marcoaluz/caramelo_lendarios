@@ -5,6 +5,7 @@ extends RefCounted
 
 const Guardians = preload("res://scripts/data/guardians.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
+const Fonts = preload("res://scripts/ui/fonts.gd")
 
 const INK := Color(0.13, 0.07, 0.03)
 const CREAM := Color(1.0, 0.97, 0.89)
@@ -17,16 +18,11 @@ const PARCHMENT := Color(0.97, 0.91, 0.78)
 ## Nomes que não cabem numa casa; os demais usam a primeira palavra.
 const SHORT_NAMES := {"drone": "Drone", "mae_de_ouro": "Mãe-Ouro"}
 
-static var _bold: FontVariation
 static var _plate := StyleBoxFlat.new()  # reaproveitada: a ficha é redesenhada a cada quadro
 
 
 static func font() -> Font:
-	if _bold == null:
-		_bold = FontVariation.new()
-		_bold.base_font = ThemeDB.fallback_font
-		_bold.variation_embolden = 0.7
-	return _bold
+	return Fonts.title_font()  # ESTILO_ARTE §15.1: letras das fichas
 
 
 static func is_enemy(id: String) -> bool:

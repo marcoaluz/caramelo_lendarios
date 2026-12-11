@@ -151,8 +151,17 @@ static func apply_art(root: Node) -> void:
 		(root as CanvasItem).visible = art_on()
 	if root.has_meta("plain_only"):
 		(root as CanvasItem).visible = not art_on()
+	if root.has_meta("text_style"):
+		text_style(root as Control, str(root.get_meta("text_style")))
 	for c in root.get_children():
 		apply_art(c)
+
+
+## ESTILO_ARTE §15.2: estilo de texto nomeado, refeito quando a arte liga ou desliga.
+## (load em vez de preload: text_styles.gd já carrega este arquivo.)
+static func text_style(c: Control, id: String) -> void:
+	c.set_meta("text_style", id)
+	load("res://scripts/ui/text_styles.gd").apply(c, id)
 
 
 # ------------------------------------------------------------------ peças
@@ -236,6 +245,7 @@ static func header(col: VBoxContainer, title: String, back_cb: Callable, right: 
 	var plate := panel("HeaderPlate")
 	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var t := label(title, 32, "TitleLabel")
+	text_style(t, "title")
 	plate.add_child(t)
 	row.add_child(plate)
 	if right == null:
