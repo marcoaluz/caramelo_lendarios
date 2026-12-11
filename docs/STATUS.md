@@ -136,7 +136,11 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
   - Pendência não bloqueante (1): 10.7.4 (Caramelo a mais por último) só testada em c2-15 e c2-17; falta teste geral nas 70
   - Pendência não bloqueante (2): `reports/ultimo_gate.md` cortado (sem contagem de testes e playtest)
 - [ ] P35 — Lote A do Cap. 1: c1-12, c1-15, c1-17, c1-20 com os dados da R1 (absorve o P31) · depende: P32, R1
-- [ ] P36 — Etapa 3: clareza da derrota (só interface) · depende: P34
+- [x] P36 — Etapa 3: clareza da derrota (só interface) · depende: P34 — concluído 2026-12-11
+  - Gate `GATE: OK` com 1010 testes; playtest all 92 fases com 0 falhas
+  - Capturas em `reports/p36/720x1280` e `reports/p36/1080x2400` sem texto cortado
+  - Revisor `APROVADO` na 1ª volta
+  - Pendências não bloqueantes: (1) pisca-pisca de 0,8 s conta "Pular animação" como pulo na telemetria (`game_screen.gd:1117`; ligar `_celebrating` ou flag própria) — dev-gdscript, no P37; (2) `_set_turn` não limpa `msg_label` quando os 1ºs eventos são da fase 0 (`:1276`) — dev-gdscript, no P37; (3) faltam capturas do passo a passo aberto, do aviso de Poder e do painel com 4 sobreviventes — qa-runner, no P37; (4) passo a passo não posiciona a bola do Batatão no `ricochet` (cosmético) — P37; (5) dois sobreviventes do mesmo tipo com diagnósticos diferentes ficam ambíguos (agrupar ou indicar a casa) — designer-regras, depois
 - [ ] P37 — Etapa 4a: animações por código (vídeos para o Marco aprovar) · depende: P36
 - [ ] A1 — Sessão de escuta + sons, música e um ambiente por capítulo gerados na ElevenLabs e aprovados (parada do Marco, fora da fila) · depende: —
 - [ ] P38 — Etapa 4b: áudio (sons próprios, música, ambiente por capítulo, volumes separados) · depende: P37, A1

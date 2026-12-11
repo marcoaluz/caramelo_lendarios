@@ -16,6 +16,7 @@ const HintExamples = preload("res://scripts/ui/hint_examples.gd")
 const HintPanel = preload("res://scripts/ui/hint_panel.gd")
 const Cards = preload("res://scripts/ui/cards.gd")
 const Token = preload("res://scripts/ui/token.gd")
+const DefeatText = preload("res://scripts/ui/defeat_text.gd")
 
 const STEP := 0.32
 const SCARE_TIME := 0.5  # derrota: o susto aparece antes de o Resultado escurecer a tela
@@ -23,6 +24,8 @@ const EVOLVED_TEXT := "Venceu com guardião evoluído. Desligue a evolução par
 const ET_WAIT_TEXT := "Toque numa casa para o ET soltar."
 const DIR_NAMES := ["cima", "a direita", "baixo", "a esquerda"]
 const PREVIEW_TEXT := "Sozinho, faria isto."
+const POWER_WARN_TEXT := "Com evoluído: vale no máximo ★."  # CARTOES §5.6
+const DEFEAT_TITLE_SIZE := 40  # CARTOES §5.1: só na derrota da campanha
 const ENEMY_PLURALS := {
 	"lenhador": "Lenhadores", "grileiro": "Grileiros", "turista": "Turistas", "trator": "Tratorzões",
 	"garimpeiro": "Garimpeiros", "drone": "Caçadores de Drone", "influencer": "Influencers",
@@ -47,6 +50,15 @@ var daily_saved := false     # painel "já jogado hoje" aberto
 var daily_date := ""
 var daily_attempt: Dictionary = {}
 var infinite_mode := false   # Modo Infinito (PROGRESSAO §16)
+var turn_gid := ""           # guardião da vez na resolução e no passo a passo (CARTOES §5.4)
+var stepping := false        # modo "Ver passo a passo" (CARTOES §5.3)
+var step_index := 0
+var _step_events: Array = []
+var _step_names: Dictionary = {}
+var _step_chain: Array = []
+var _step_turns: Array = []
+var _last_result: Dictionary = {}  # resultado da derrota mostrada (para o passo a passo)
+var _last_stars := 0
 
 var board: Control
 var backdrop: TextureRect    # P-ARTE: fundo pintado, só quando a fase usa arte
@@ -66,8 +78,11 @@ var power_buttons: Array = []
 var evo_row: HBoxContainer
 var evo_btn: Button
 var hand_power_label: Label
+var power_warn_label: Label   # CARTOES §5.6
 var action_row: HBoxContainer
 var anim_row: HBoxContainer
+var steps_row: HBoxContainer  # CARTOES §5.3: Próximo e Ver resultado no lugar das ações
+var step_next_btn: Button
 var _celebrating := false
 var back_btn: Button
 var clear_btn: Button
@@ -79,6 +94,7 @@ var overlay: Control
 var overlay_title: Label
 var overlay_text: Label
 var retry_btn: Button
+var steps_btn: Button         # CARTOES §5.1: "Ver passo a passo" (só na derrota da campanha)
 var overlay_stars: HBoxContainer  # P29: estrelas do kit no lugar do texto "★★☆"
 var copy_btn: Button
 var overlay_next: Button
@@ -219,10 +235,17 @@ func _build_power_rows(col: VBoxContainer) -> void:
 	evo_row.add_theme_constant_override("separation", 12)
 	evo_btn = Kit.button("", _toggle_evolution, 22, 280)
 	evo_row.add_child(evo_btn)
+	var lines := VBoxContainer.new()  # Poder e, embaixo, o aviso em linha própria
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.add_theme_constant_override("separation", 0)
 	hand_power_label = Kit.label("", 21, Kit.SOFT)
 	hand_power_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hand_power_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	evo_row.add_child(hand_power_label)
+	lines.add_child(hand_power_label)
+	power_warn_label = Kit.label("", 20, Kit.WARN, false)
+	power_warn_label.custom_minimum_size = Vector2(0, 26)  # mesma altura com e sem aviso
+	lines.add_child(power_warn_label)
+	evo_row.add_child(lines)
 	col.add_child(evo_row)
 
 
@@ -259,6 +282,19 @@ func _build_actions(col: VBoxContainer) -> void:
 	anim_row.custom_minimum_size = Vector2(0, 88)
 	anim_row.visible = false
 	col.add_child(anim_row)
+	steps_row = HBoxContainer.new()
+	steps_row.add_theme_constant_override("separation", 12)
+	step_next_btn = Kit.button("Próximo", next_step, 26)
+	step_next_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	step_next_btn.size_flags_stretch_ratio = 1.4
+	step_next_btn.theme_type_variation = Kit.PRIMARY
+	var see := Kit.button("Ver resultado", show_step_result, 26)
+	see.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	steps_row.add_child(step_next_btn)
+	steps_row.add_child(see)
+	steps_row.custom_minimum_size = Vector2(0, 88)
+	steps_row.visible = false
+	col.add_child(steps_row)
 
 
 ## Painel de Resultado (sobre o tabuleiro).
@@ -297,7 +333,11 @@ func _build_overlay() -> void:
 	Kit.icon(retry_btn, "icone_tentar_de_novo")
 	overlay_next = Kit.button("Próxima fase", next_level, 26)
 	overlay_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	steps_btn = Kit.button("Ver passo a passo", start_steps, 26)
+	steps_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	steps_btn.visible = false
 	row.add_child(retry_btn)
+	row.add_child(steps_btn)
 	row.add_child(overlay_next)
 	campaign_box.add_child(row)
 	list_btn = Kit.button("Lista de fases", func(): app.go_back(), 26)
@@ -397,6 +437,8 @@ func _daily_title(lv: Dictionary) -> void:
 func leave() -> void:
 	app.telemetry.leave()
 	_cancel_hand_drag()
+	_stop_steps()
+	board.blink_ids = []  # CARTOES §5.1: ao sair, nada pisca
 	overlay.visible = false
 	hint_panel.close()
 	daily_mode = false
@@ -408,6 +450,7 @@ func leave() -> void:
 func _show_level(lv: Dictionary) -> void:
 	level = lv
 	overlay.visible = false
+	_stop_steps()
 	hint_panel.close()
 	_cancel_hand_drag()
 	board.art_enabled = app.settings.arte
@@ -572,20 +615,22 @@ func _refresh() -> void:
 	for gtype in hand_buttons:
 		var b: Button = hand_buttons[gtype]
 		_hand_text(b, gtype)
-		b.set_pressed_no_signal(gtype == selected)
-		b.disabled = busy
+		b.disabled = _locked()
+	_mark_hand()
 	board.drag_enabled = app.settings.arrastar
-	action_row.visible = not busy
+	action_row.visible = not busy and not stepping
 	anim_row.visible = busy
+	steps_row.visible = stepping
+	step_next_btn.disabled = step_index >= _step_events.size()
 	var et_wait := _et_pending()
 	resolve_btn.disabled = busy or et_wait
 	resolve_btn.text = ET_WAIT_TEXT if et_wait else "RESOLVER"  # RESOLVER bloqueado sem alvo (RULES 4.13.12)
 	resolve_btn.add_theme_font_size_override("font_size", 22 if et_wait else 32)
 	clear_btn.disabled = busy
 	back_btn.disabled = busy
-	evo_btn.disabled = busy
+	evo_btn.disabled = _locked()
 	for pb in power_buttons:
-		(pb as Button).disabled = busy
+		(pb as Button).disabled = _locked()
 	speed_btn.text = "Velocidade %d×" % speed
 	if _testing():
 		hint_btn.text = "Dica (grátis)"
@@ -593,8 +638,36 @@ func _refresh() -> void:
 		hint_btn.text = "Dica (%d)" % app.profile.hints
 	coins_label.text = str(app.profile.coins) if Kit.art_on() else "Moedas\n%d" % app.profile.coins
 	hand_power_label.text = _hand_power_text()
+	power_warn_label.text = POWER_WARN_TEXT if _power_warn() else ""
 	preview_label.text = PREVIEW_TEXT if board.previewing() and not board.preview.is_empty() else ""
 	board.queue_redraw()
+
+
+## Mão e tabuleiro travados: resolvendo ou no passo a passo (CARTOES §5.3).
+func _locked() -> bool:
+	return busy or stepping
+
+
+## Ficha marcada na mão: a da vez enquanto resolve ou no passo a passo; senão a selecionada
+## (CARTOES §5.4).
+func _mark_hand() -> void:
+	var marked := turn_gid if busy or stepping else selected
+	for gtype in hand_buttons:
+		(hand_buttons[gtype] as Button).set_pressed_no_signal(gtype == marked)
+
+
+## CARTOES §5.6: linha de Evolução à vista e algum posicionado com Poder > 1 (mesma conta
+## das estrelas).
+func _power_warn() -> bool:
+	if not evo_row.visible or level.is_empty():
+		return false
+	var used: Variant = Econ.power_in_use(_resolve_power(), board.placements)
+	if used is Dictionary:
+		for v in (used as Dictionary).values():
+			if int(v) > 1:
+				return true
+		return false
+	return int(used) > 1 and not board.placements.is_empty()
 
 
 func _set_msg(t: String, warn := false) -> void:
@@ -618,7 +691,7 @@ func _set_power(lvl: int) -> void:
 
 
 func _toggle_evolution() -> void:
-	if busy:
+	if _locked():
 		return
 	app.profile.evolution = not app.profile.evolution
 	board.preview = {}
@@ -667,7 +740,7 @@ func _placement_at(c: Vector2i) -> int:
 
 
 func select(gtype: String) -> void:
-	if busy:
+	if _locked():
 		return
 	selected = gtype
 	_show_card(gtype)
@@ -676,7 +749,7 @@ func select(gtype: String) -> void:
 
 
 func tap_cell(c: Vector2i) -> void:
-	if busy or overlay.visible:
+	if _locked() or overlay.visible:
 		return
 	var here := _placement_at(c)
 	if here >= 0:
@@ -778,7 +851,7 @@ func _show_preview(p: Dictionary) -> void:
 ## Pressionar o guardião da mão e soltar em `to` (fora do grid cancela). Mesmo caminho do
 ## toque-toque: mesmo placement_error e mesmas mensagens. Sem efeito com o ajuste desligado.
 func drag_from_hand(gtype: String, to: Vector2i) -> void:
-	if not app.settings.arrastar or busy or overlay.visible or not hand_buttons.has(gtype):
+	if not app.settings.arrastar or _locked() or overlay.visible or not hand_buttons.has(gtype):
 		return
 	if not Rules.inside(to):
 		return
@@ -799,7 +872,7 @@ func drag_from_hand(gtype: String, to: Vector2i) -> void:
 
 ## Arrastar um guardião já posicionado. Casa inválida ou fora do grid: continua onde estava.
 func drag_placed(from: Vector2i, to: Vector2i) -> void:
-	if not app.settings.arrastar or busy or overlay.visible:
+	if not app.settings.arrastar or _locked() or overlay.visible:
 		return
 	var i := _placement_at(from)
 	if i < 0 or to == from or not Rules.inside(to):
@@ -826,7 +899,7 @@ func drag_placed(from: Vector2i, to: Vector2i) -> void:
 
 ## Fichas da mão: apertar começa um possível arrasto (só vale se o ajuste estiver ligado).
 func _hand_down(gid: String) -> void:
-	if app.settings.arrastar and not busy:
+	if app.settings.arrastar and not _locked():
 		_hand_drag = gid
 		_hand_drag_start = get_global_mouse_position()
 
@@ -917,7 +990,7 @@ func _best_dir(c: Vector2i, gtype: String) -> int:
 
 
 func _on_clear() -> void:
-	if busy:
+	if _locked():
 		return
 	board.placements = []
 	board.preview = {}
@@ -935,7 +1008,7 @@ func _on_clear() -> void:
 ## Mostra a casa de 1 guardião de uma solução (Rules.solve). Na Progressão gasta 1 dica do
 ## perfil; no Teste é grátis (PROGRESSAO §13.5).
 func use_hint() -> void:
-	if busy or overlay.visible or hint_panel.visible or _daily_any():
+	if _locked() or overlay.visible or hint_panel.visible or _daily_any():
 		return
 	var id: String = level["id"]
 	var example := _hint_example(id)
@@ -1020,7 +1093,7 @@ func _hint_blocker(example: Array, target: Dictionary) -> String:
 # ------------------------------------------------------------------ resolver
 
 func resolve() -> void:
-	if busy:
+	if _locked():
 		return
 	if board.placements.is_empty():
 		_set_msg("Posicione pelo menos um guardião.", true)
@@ -1041,6 +1114,8 @@ func resolve() -> void:
 	board.reset_enemies()
 	await _animate(result["events"])
 	await _celebrate(result["win"])
+	if not result["win"]:
+		await _blink_survivors(result)
 	var used: int = board.placements.size()
 	# RULES 7: estrelas só com o Poder dos posicionados (PROGRESSAO §8)
 	var s := Rules.stars(result["win"], Econ.power_in_use(pw, board.placements), used, level["par"])
@@ -1109,9 +1184,12 @@ func shake_for(kind: String) -> float:
 
 func _animate(events: Array) -> void:
 	var combo := 0
+	var chain: Array = EventFx.chain_indices(events)
+	var turns: Array = EventFx.turns(events)
 	for i in events.size():
 		var ev: Dictionary = events[i]
 		var kind: String = ev["kind"]
+		_set_turn(str(turns[i]))
 		match kind:
 			"act":
 				_play_sounds(EventFx.sound_of(ev))
@@ -1127,8 +1205,8 @@ func _animate(events: Array) -> void:
 				if not skipping:
 					board.art_hit(kind, ev["id"])
 				board.shake = maxf(board.shake, shake_for(kind))
-				if combo >= 2 and not skipping:
-					board.show_combo(combo)
+				if i in chain and not skipping:
+					board.show_chain()
 				await _step(STEP)
 			"move", "pull":
 				_play_sounds(EventFx.sound_of(ev))
@@ -1149,6 +1227,7 @@ func _animate(events: Array) -> void:
 					_floater(EventFx.text_for(ev), Vector2(c), kind)
 				await _step(STEP * (0.6 if kind == "dirty" else 1.0))
 			"pegadas":
+				board.active_cell = ev["cell"]
 				var none := (ev["cells"] as Array).is_empty()
 				_floater("Sem pegadas!" if none else EventFx.text_for(ev), Vector2(ev["cell"]), kind)
 				await _step(STEP)
@@ -1185,12 +1264,42 @@ func _animate(events: Array) -> void:
 				await _step(STEP * (0.4 if kind.begins_with("shield") else 0.6 if kind in ["splash", "gold"] else 1.0))
 	board.beam_cells = []
 	board.active_cell = Vector2i(-1, -1)
+	_set_turn("")
 	if skipping:
 		board.floaters = []
 		board.combo_text = ""
 		board.shake = 0.0
 	board.queue_redraw()
 	await _step(0.3)
+
+
+## CARTOES §5.4: guardião da vez; a mensagem diz "Agora: <n> · <Guardião>" quando muda.
+func _set_turn(gid: String) -> void:
+	if gid == turn_gid:
+		return
+	turn_gid = gid
+	_set_msg(_turn_text(gid))
+	_mark_hand()
+
+
+func _turn_text(gid: String) -> String:
+	if gid == "":
+		return ""
+	return "Agora: %s · %s" % [Rules.relative_order(level["hand"], gid), _gname(gid)]
+
+
+## CARTOES §5.1: sobreviventes piscam (0,8 s em 1×; pular e `instant` não esperam) com o
+## flutuante "<vida> de vida" em cima; `blink_ids` fica até o tabuleiro ser reiniciado.
+func _blink_survivors(result: Dictionary) -> void:
+	var left := DefeatText.survivors(result)
+	var ids: Array = []
+	for e: Dictionary in left:
+		ids.append(int(e["id"]))
+		var piece: Dictionary = board.enemy(int(e["id"]))
+		if not piece.is_empty():
+			_floater("%d de vida" % int(e["hp"]), piece["vis"] + Vector2(0, -0.3), "hit")
+	board.blink(ids)
+	await _step(BoardScript.BLINK_TIME)
 
 
 ## `charmed`: veio `charm` (Boto) ou `abduct` (ET) logo depois do `act`.
@@ -1360,6 +1469,13 @@ static func result_why_text(stars: int, par: int) -> String:
 
 func _show_result(result: Dictionary, s: int) -> void:
 	_play_result_sounds(result["win"], s)
+	_fill_result(result, s)
+
+
+## Painel de Resultado da campanha, do Treino e do sandbox (sem som; o passo a passo reabre).
+func _fill_result(result: Dictionary, s: int) -> void:
+	_last_result = result
+	_last_stars = s
 	_set_overlay_daily(false)
 	_set_overlay_buttons("Tentar de novo", "Próxima fase", "Lista de fases")
 	overlay.visible = true
@@ -1385,9 +1501,11 @@ func _show_result(result: Dictionary, s: int) -> void:
 			for line in _chapter_lines(last_reward.get("opened", [])):
 				overlay_text.text += "\n" + line
 	else:
-		_set_title("Invadiram a vila!", "PanelWarn")
-		overlay_text.text = "Sobrou %d invasor(es) de pé.\nMude a posição ou a ordem do combo." % _alive_count(result)
+		_set_title(DefeatText.title(result), "PanelWarn")  # CARTOES §5.1
+		overlay_title.add_theme_font_size_override("font_size", DEFEAT_TITLE_SIZE)
+		overlay_text.text = DefeatText.body(result)
 		overlay_next.visible = false
+		steps_btn.visible = true
 	_mark_main_choice()
 
 
@@ -1437,6 +1555,7 @@ func next_level() -> void:
 func retry() -> void:
 	app.telemetry.on_retry()
 	overlay.visible = false
+	_stop_steps()
 	board.reset_enemies()
 	_set_msg(enemy_summary(level["enemies"]))
 	_refresh()
@@ -1451,6 +1570,7 @@ func _set_overlay_buttons(again: String, next: String, back: String) -> void:
 ## Alterna os botões do painel entre campanha e desafio (e o tamanho do título).
 func _set_overlay_daily(on: bool) -> void:
 	campaign_box.visible = not on
+	steps_btn.visible = false
 	daily_row.visible = on
 	overlay_title.add_theme_font_size_override("font_size", 38 if on else 48)
 
@@ -1521,6 +1641,110 @@ func _reward_text(r: Dictionary) -> String:
 		var row: Dictionary = Guardians.GUARDIANS[gid]
 		lines.append("%s %s!" % [row["name"], "desbloqueada" if row["article"] == "a" else "desbloqueado"])
 	return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ passo a passo
+
+## CARTOES §5.3: fecha o painel, volta o tabuleiro ao início e mostra a MESMA lista de
+## eventos da derrota, um por toque. Não resolve de novo nem grava nada.
+func start_steps() -> void:
+	if _last_result.is_empty() or busy:
+		return
+	overlay.visible = false
+	_step_events = _last_result["events"]
+	_step_names = DefeatText.enemy_names(level)
+	_step_chain = EventFx.chain_indices(_step_events)
+	_step_turns = EventFx.turns(_step_events)
+	step_index = 0
+	stepping = true
+	turn_gid = ""
+	board.reset_enemies()
+	board.resolving = true  # sem prévia nem arrasto; pegadas como na resolução
+	_set_msg("0/%d · Antes de resolver." % _step_events.size())
+	_refresh()
+
+
+## Aplica um evento, sem tween, som nem tremor.
+func next_step() -> void:
+	if not stepping or step_index >= _step_events.size():
+		return
+	var ev: Dictionary = _step_events[step_index]
+	board.step_arrow = {}
+	board.clear_chain()
+	_apply_step_event(ev)
+	if step_index in _step_chain:
+		board.show_chain(true)
+	turn_gid = str(_step_turns[step_index])
+	step_index += 1
+	_set_msg("%d/%d · %s" % [step_index, _step_events.size(), DefeatText.step_text(ev, _step_names)])
+	_refresh()
+
+
+## Reabre o mesmo painel de derrota (sem som e sem telemetria), com o tabuleiro no fim.
+func show_step_result() -> void:
+	if not stepping:
+		return
+	while step_index < _step_events.size():
+		_apply_step_event(_step_events[step_index])
+		step_index += 1
+	_stop_steps()
+	board.resolved = true
+	board.blink(_blink_ids(_last_result))
+	_fill_result(_last_result, _last_stars)
+	overlay.visible = true
+	_refresh()
+
+
+func _stop_steps() -> void:
+	if not stepping:
+		return
+	stepping = false
+	turn_gid = ""
+	board.resolving = false
+	board.step_arrow = {}
+	board.clear_chain()
+	board.beam_cells = []
+	board.active_cell = Vector2i(-1, -1)
+
+
+func _blink_ids(result: Dictionary) -> Array:
+	var ids: Array = []
+	for e: Dictionary in DefeatText.survivors(result):
+		ids.append(int(e["id"]))
+	return ids
+
+
+## Estado que a animação deixaria depois de `ev` (vida, casa, derrota, rio sujo, fogo, vez).
+func _apply_step_event(ev: Dictionary) -> void:
+	var kind := str(ev["kind"])
+	var e: Dictionary = board.enemy(int(ev["id"])) if ev.has("id") else {}
+	match kind:
+		"act":
+			board.active_cell = ev["cell"]
+			board.beam_cells = ev["cells"]
+			board.beam_color = _gcolor(str(ev["guardian"]))
+		"pegadas":
+			board.active_cell = ev["cell"]
+			board.beam_cells = []
+		"hit", "drown", "bump", "tonto", "burn":
+			e["hp"] = ev["hp"]
+		"move", "pull", "drop":
+			e["vis"] = Vector2(ev["to"])
+			board.step_arrow = {"from": ev["from"], "to": ev["to"]}
+			board.step_arrow_color = EventFx.of(kind)["color"]
+		"dirty":
+			for c in ev["cells"]:
+				board.dirty_cells[c] = true
+		"fire_trail":
+			for c in ev["cells"]:
+				board.fire_cells[c] = true
+		"abduct":
+			board.beam_cells = [ev["pos"]]
+			board.beam_color = EventFx.of("abduct")["color"]
+		"defeat":
+			e["alive"] = false
+			e["alpha"] = 0.0
+	board.queue_redraw()
 
 
 # ------------------------------------------------------------------ desafio do dia

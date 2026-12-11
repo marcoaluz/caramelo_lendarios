@@ -50,6 +50,8 @@ const SOUND_BY_ACT := {
 }
 
 const COMBO_KINDS := ["hit", "drown", "bump", "tonto", "burn"]
+const ENV_DAMAGE_KINDS := ["bump", "tonto", "burn"]  # dano de ambiente: sempre Cadeia (CARTOES §5.5)
+const MOVE_KINDS := ["move", "pull", "drop"]  # marcam o invasor como movido (CARTOES §5.5)
 
 const UNKNOWN := {"text": "?", "color": Color(1, 1, 1), "size": 24}
 
@@ -93,3 +95,34 @@ static func sound_of(ev: Dictionary) -> Array:
 	else:
 		id = str(SOUND_BY_KIND.get(kind, ""))
 	return [] if id == "" else [id]
+
+
+## CARTOES §5.5: índices (crescentes) dos eventos que mostram "Cadeia!". Bateu/Tonto/Queimou
+## sempre; `hit`/`drown` só em invasor movido, puxado ou solto antes, nesta resolução.
+static func chain_indices(events: Array) -> Array:
+	var out: Array = []
+	var moved := {}
+	for i in events.size():
+		var ev: Dictionary = events[i]
+		var kind := str(ev["kind"])
+		if kind in MOVE_KINDS:
+			moved[int(ev["id"])] = true
+		elif kind in ENV_DAMAGE_KINDS:
+			out.append(i)
+		elif kind in ["hit", "drown"] and moved.has(int(ev["id"])):
+			out.append(i)
+	return out
+
+
+## CARTOES §5.4: gid "da vez" em cada índice de `events` ("" antes do primeiro pegadas/act).
+static func turns(events: Array) -> Array:
+	var out: Array = []
+	var gid := ""
+	for ev: Dictionary in events:
+		var kind := str(ev["kind"])
+		if kind == "pegadas":
+			gid = "curupira"
+		elif kind == "act":
+			gid = str(ev["guardian"])
+		out.append(gid)
+	return out

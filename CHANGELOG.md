@@ -1,5 +1,14 @@
 # Changelog
 
+## P36 — Clareza da derrota (2026-12-11)
+- Painel de derrota mostra "Faltou derrubar: <invasor> (N de vida)" e "Faltou T de vida no total."
+- Diagnóstico por sobrevivente (ninguém acertou / o escudo segurou / levou D de V); sobreviventes piscam 0,8 s
+- "Ver passo a passo" reproduz os mesmos eventos, um por toque, com seta; guardião da vez mostra "Agora: n · Nome"
+- "COMBO xN" vira "Cadeia!" (Combo: N golpes, mesmo som); aviso de Poder antes do RESOLVER; Infinito e Desafio mantêm o painel antigo. Nenhuma regra mudou
+- Gate: `GATE: OK` com 1010 testes; playtest all 92 fases com 0 falhas; capturas em `reports/p36/720x1280` e `reports/p36/1080x2400` sem texto cortado; revisor `APROVADO` na 1ª volta
+- Pendências não bloqueantes: pisca-pisca conta "Pular animação" na telemetria (`game_screen.gd:1117`); `_set_turn` não limpa `msg_label` (`:1276`) — dev-gdscript, P37; faltam capturas do passo a passo aberto, do aviso de Poder e do painel com 4 sobreviventes — qa-runner, P37; passo a passo não posiciona a bola do Batatão no `ricochet` — P37; sobreviventes do mesmo tipo com diagnósticos diferentes ficam ambíguos — designer-regras, depois
+- Modelos: designer-regras Opus (padrão); designer-regras Sonnet (desceu: ajustes já especificados nas tabelas e na assinatura de step_text); test-writer Sonnet (padrão); dev-gdscript Sonnet (padrão); qa-runner Haiku (padrão); revisor Opus (padrão, APROVADO); doc-keeper Haiku (desceu: mecânico)
+
 ## P33b — Caramelo na mão em vigor (2026-12-11)
 - RULES 1.12 em vigor; validador 10.7/10.8 (level_tags, caramelo_tags, âncora, 11 tutoriais adiados); carregador aceita `lesson`
 - Tela de resultado ganha ★★ com a frase "Solução pura. Dá para vencer com N guardiões."
