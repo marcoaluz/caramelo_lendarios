@@ -2,6 +2,8 @@
 
 Legenda: `[!]` bloqueado (ver item). Itens marcados como **NÃO bloqueante do gate** não reprovam o `check_all.sh`.
 
+## P54 — vibração no Android depende da permissão VIBRATE no export (sem preset ainda), não bloqueante
+
 ## Conta — perguntas em aberto (P30) — NÃO bloqueante do gate
 
 **Estado:** abertas (2026-12-09). Desenho em `docs/CONTA.md`; decisões provisórias em `docs/DECISOES.md`.

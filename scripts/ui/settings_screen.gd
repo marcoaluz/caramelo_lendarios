@@ -13,6 +13,7 @@ var reach_btn: Button
 var debug_btn: Button
 var drag_btn: Button
 var shake_btn: Button
+var vibrate_btn: Button
 var volume_label: Label
 var mute_btn: Button
 var art_btn: Button
@@ -85,6 +86,7 @@ func _build_comfort_cards(list: VBoxContainer) -> void:
 	drag_btn = _switch(box, _on_drag)
 	box.add_child(Kit.label("Ligado: arraste o guardião até a casa. O toque continua valendo.", 22, "CardNote"))
 	shake_btn = _switch(box, _on_shake)
+	vibrate_btn = _switch(box, _on_vibrate)
 
 	_build_telemetry_card(list)
 
@@ -169,13 +171,15 @@ func refresh() -> void:
 	debug_btn.text = "Debug: " + ("ligado" if app.settings.debug else "desligado")
 	drag_btn.text = "Arrastar para posicionar: " + ("ligado" if app.settings.arrastar else "desligado")
 	shake_btn.text = "Tremor da tela: " + ("ligado" if app.settings.tremor else "desligado")
+	vibrate_btn.text = "Vibração: " + ("ligada" if app.settings.vibrar else "desligada")
 	volume_label.text = "Volume: %d%%" % app.settings.volume
 	mute_btn.text = "Som: " + ("mudo" if app.settings.mudo else "ligado")
 	art_btn.text = "Arte: " + ("ligada" if app.settings.arte else "desligada")
 	telemetry_btn.text = "Registrar dados do teste: " + ("ligado" if app.settings.telemetria else "desligado")
 	# Com arte, o que está ligado ganha o "check".
 	for pair in [[reach_btn, app.settings.show_reach], [debug_btn, app.settings.debug],
-			[drag_btn, app.settings.arrastar], [shake_btn, app.settings.tremor], [art_btn, app.settings.arte]]:
+			[drag_btn, app.settings.arrastar], [shake_btn, app.settings.tremor],
+			[vibrate_btn, app.settings.vibrar], [art_btn, app.settings.arte]]:
 		Kit.icon(pair[0], "icone_check" if pair[1] else "icone_fechar")
 	Kit.icon(mute_btn, "icone_som")
 
@@ -213,6 +217,12 @@ func _on_drag() -> void:
 
 func _on_shake() -> void:
 	app.settings.tremor = not app.settings.tremor
+	app.save_settings()
+	refresh()
+
+
+func _on_vibrate() -> void:
+	app.settings.vibrar = not app.settings.vibrar
 	app.save_settings()
 	refresh()
 
