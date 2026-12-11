@@ -440,3 +440,38 @@ Para as 70 fases, `Rules.solve(lv, 1)["example"]` e o posicionamento errado do p
 dá o mesmo hash (`82e0d953…8c39`) e os goldens não mudam. Nenhum arquivo de `scripts/` contém
 `ordem do combo` nem `COMBO x`. Limites de 5.7 conferidos em 720×1280 e 720×1600 com o caso
 P36-02 (título), P36-05 (painel mais alto) e P36-13 (`Agora: 1 · Mula sem Cabeça`).
+
+## 6. Estrelas do guardião (P46) — proposta, vale no P46b depois do OK-P46
+
+Regra em `docs/PROGRESSAO.md` §22. Só interface: nenhuma regra do tabuleiro muda. `<Nome>` =
+`Guardians.GUARDIANS[gid]["name"]`; `<Art>` = `article` com maiúscula (`O`/`A`); gênero pelo
+`article` (`"a"` → feminino), como na PROGRESSAO §6. `<Categoria>` = `Economy.tier_name(stars)`:
+`Bronze`, `Prata`, `Ouro`, `Platina`, `Ultimate`. Nenhum texto fala de dinheiro (vale no build de
+lançamento). Nenhuma linha desta seção começa com pipe + espaço + crase (o `test_clareza` lê
+só as 13 da §2).
+
+| Situação | Texto exato | Exemplo |
+| --- | --- | --- |
+| Linha da categoria (tela Guardiões, todo guardião visível) | `<S>★ <Categoria>` | `2★ Prata` |
+| Botão do dono com menos de 5★ (ativo na Progressão) | `Subir estrela (<C>)`, C = `star_cost(stars)` | `Subir estrela (25)` |
+| Botão do dono em 5★ (desativado) | `Ultimate` | `Ultimate` |
+| Subiu (mensagem) | `<Nome> agora é <Categoria> (<S>★)!` | `Saci agora é Prata (2★)!` |
+| Falta 1 fragmento (erro) | `Falta 1 fragmento.` | `Falta 1 fragmento.` |
+| Faltam 2 ou mais (erro) | `Faltam <N> fragmentos.` | `Faltam 22 fragmentos.` |
+| Bloqueado (erro, texto do §6 da PROGRESSAO) | `<Art> <Nome> ainda está bloqueado.` / `bloqueada.` | `A Iara ainda está bloqueada.` |
+| Pago não comprado (erro) | `<Art> <Nome> está emprestado: só sobe de estrela quando for seu.` (feminino: `emprestada` … `sua`) | `O Curupira está emprestado: só sobe de estrela quando for seu.` |
+| Já em 5★ (erro) | `Já é Ultimate.` | `Já é Ultimate.` |
+| Id desconhecido ou escondido no lançamento (erro; a tela não chega a mostrar) | `Guardião desconhecido.` | `Guardião desconhecido.` |
+| Resultado: pode subir (uma linha por guardião, só quando cruza o custo) | `<Nome> pode subir para <Categoria>!` | `Saci pode subir para Prata!` |
+| Resultado do Desafio: recompensa | `+<M> moedas · +<K> fragmentos (<nomes>)`; K = 1 → `fragmento` | `+30 moedas · +3 fragmentos (Iara, Saci)` |
+| Resultado do Infinito: recompensa | `+5 moedas · +1 fragmento (<nomes>)` | `+5 moedas · +1 fragmento (Caramelo, Saci)` |
+| Resultado do Desafio e do Infinito: desbloqueio | `<Nome> desbloqueado!` / `desbloqueada!` (como na campanha) | `Mula sem Cabeça desbloqueada!` |
+
+- `<nomes>`: mesma ordem e mesma forma da linha de fragmentos da campanha (PROGRESSAO §12).
+- Modo Teste: os botões ficam desativados com o mesmo texto; a linha `Modo Teste: evoluir só na
+  Progressão.` não muda.
+- Bloqueado e pago não comprado não têm o botão `Subir estrela` na tela Guardiões (o botão de hoje
+  fica); os textos de erro deles servem à função e à carta grande do P48.
+- Maiores casos: `Mula sem Cabeça agora é Platina (4★)!` (37), `O Curupira está emprestado: só
+  sobe de estrela quando for seu.` (62, até 2 linhas no `msg_label`), `Mula sem Cabeça pode subir
+  para Platina!` (40). Conferir em 720×1280 e 720×1600 como na §5.7.

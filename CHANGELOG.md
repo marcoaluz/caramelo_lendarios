@@ -1,5 +1,14 @@
 # Changelog
 
+## P46 — Estrelas do guardião: especificação (2026-12-11)
+- PROGRESSAO §22 (só design, não está em vigor): subir estrela gasta fragmentos e substitui a §20 onde conflita; fragmentos também no Desafio e no Infinito; reconciliação em 22.10; efeito nos P43–P45 em 22.11; 18 casos de teste para o P46b
+- CARTOES §6: textos das estrelas
+- Ferramenta nova: `bash tools/godot.sh stars` (simulação determinística, fora do gate; `--selftest` 106 ok)
+- Simulação: 10/25/50/100 falha a meta "ninguém Ultimate antes do dia 90" (Caramelo no dia 19); 10/30/80/200 cumpre as 3 metas nos dois builds (Caramelo Ultimate no dia 96). Recomendação: 10/30/80/200
+- Achado: Boto preso em Prata e Curupira quase sem fragmentos (conteúdo: o exemplo do solucionador quase não usa os dois no Desafio/Infinito). Para o level-designer
+- Gate: `GATE: OK` com 1027 testes. Revisor APROVADO (ajustes menores aplicados). Parada OK-P46 aberta para o Marco (D1–D6)
+- Modelos: designer-regras Opus (padrão, especificação) + Sonnet (desceu, ajustes de texto); solver-engineer Sonnet (desceu: ferramenta de simulação com spec pronta); revisor Opus (padrão, APROVADO); doc-keeper Haiku (desceu)
+
 ## P37 — Animações por código (2026-12-11)
 - Assinatura por guardião (12 animações, até 0,6 s, dentro dos `punches` do board_art); reações do invasor (pisca branco, firme, escudo, afunda, tonto, fumaça); pausa de impacto de 0,07 s só no Bateu
 - Ritmo novo: STEP 0,32→0,15 s; voo da derrota em paralelo; vitória ≤ 1,2 s (CHEER_TIME 1,0); derrota ≤ 1,0 s. Fase de 4 guardiões c2-20 de 10,58 s para 4,58 s

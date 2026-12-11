@@ -6,6 +6,12 @@
 > 10/30/60/100 fragmentos da §4.3 viram **Nv 5 / 10 / 20 / 30** (8/23/58/98 fragmentos). O
 > "perfil v5" da §6 passa a ser "a próxima versão livre depois da energia". Fila: P43–P45 em
 > `docs/PROMPTS.md`.
+>
+> **Adendo 2026-12-11 (P46, proposta que aguarda o OK-P46; Fase J, decisão do Marco de
+> 2026-12-10):** subir estrela da carta **gasta fragmentos**. Se aprovado, caem aqui: "os
+> fragmentos continuam não sendo gastos" (§4.3), a ★ calculada por 10/30/60/100 (§4.3, M8) e o
+> `card_stars` (§6, C3); a ★ das cartas pagas deixa de subir emprestada (M4); o M1 (Ajuda) vai a
+> decisão do Marco. Lista completa em `docs/PROGRESSAO.md` §22.10–§22.12.
 
 2026-12-09 · `designer-regras` · **Proposta para aprovação do Marco. Nada aqui foi implementado.**
 `docs/RULES.md`, `docs/PROGRESSAO.md`, `docs/INFINITO.md`, `docs/CARTOES.md`, código, fases e testes
