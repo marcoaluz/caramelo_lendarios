@@ -3,17 +3,17 @@ extends Control
 ## Botões de cima trocam o guardião; botões ou teclas 1-5, a categoria.
 ## Mouse/toque inclina a carta.
 
-const Card = preload("res://scripts/ui/guardian_card.gd")
+const CardScene = preload("res://scenes/ui/guardian_card.tscn")
 const Styles = preload("res://scripts/ui/guardian_card_styles.gd")
 const Guardians = preload("res://scripts/ui/guardian_card_guardians.gd")
 
-## Valores de exemplo, um por categoria. Não vêm das regras.
+## Valores de exemplo, um por categoria. Não vêm do perfil.
 const SAMPLES := [
-	{"level": 3, "stars": 1, "power": 1, "reach": "1 casa", "fragments": 4, "fragments_needed": 10},
-	{"level": 10, "stars": 2, "power": 2, "reach": "1 casa", "fragments": 12, "fragments_needed": 20},
-	{"level": 20, "stars": 3, "power": 2, "reach": "2 casas", "fragments": 25, "fragments_needed": 40},
-	{"level": 35, "stars": 4, "power": 3, "reach": "2 casas", "fragments": 58, "fragments_needed": 80},
-	{"level": 50, "stars": 5, "power": 3, "reach": "3 casas", "fragments": 150, "fragments_needed": 150},
+	{"level": 3, "stars": 1, "power": 1, "fragments": 4, "fragments_needed": 10},
+	{"level": 10, "stars": 2, "power": 2, "fragments": 12, "fragments_needed": 20},
+	{"level": 20, "stars": 3, "power": 2, "fragments": 25, "fragments_needed": 40},
+	{"level": 35, "stars": 4, "power": 3, "fragments": 58, "fragments_needed": 80},
+	{"level": 50, "stars": 5, "power": 3, "fragments": 150, "fragments_needed": 150},
 ]
 
 var card: Control
@@ -33,7 +33,7 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 12)
 	add_child(column)
 	column.add_child(_build_guardian_buttons())
-	card = Card.new()
+	card = CardScene.instantiate()
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(card)
 	column.add_child(_build_buttons())

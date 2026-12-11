@@ -184,7 +184,7 @@ Origem: `docs/CARTAS_GUARDIOES.md` e protótipo versão 2. Detalhes em `docs/PRO
 - [x] P46b — Estrelas do guardião: implementação · depende: P46, OK-P46 — concluído 2026-12-11
   - Custos 10/30/80/200 (escolhidos pelo Marco); categorias Bronze a Ultimate; botão "Subir estrela" na tela Guardiões; Desafio do Dia e Modo Infinito dão fragmentos. Revisor: APROVADO. `test_estrelas` 25 ok. Gate completo: resultado a registrar.
   - Pendências não bloqueantes: (1) `tools/simulate_stars.gd` `_can_raise` e `_star_cost` duplicam `raise_star` de propósito, para comparar custos; (2) `infinite.gd` só chama `apply_unlocks` quando há fragmentos, diferente do texto da §22.5; (3) `_star_ready_lines` em `game_screen.gd` usa o perfil do momento em que o painel aparece.
-- [ ] P47 — Carta animada: componente (protótipo com o Caramelo) · depende: P46b
+- [x] P47 — Carta animada: componente (protótipo com o Caramelo) · depende: P46b — concluído 2026-12-11
 - [x] A2 — Arte da carta do Caramelo e peças comuns pelo /gerar-arte (parada do Marco, fora da fila) · depende: — — concluído 2026-12-11: arte aprovada pelo Marco e carta montada na prévia (`scenes/preview/card_preview.tscn`); bandana retirada do brasão a pedido dele
 - [ ] P48 — Galeria de Guardiões · depende: P47
 - [ ] A3 — Arte das cartas do elenco em lotes de 3, Saci e Iara primeiro (parada do Marco, fora da fila) · depende: A2

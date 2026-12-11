@@ -68,3 +68,6 @@ Passo a passo para gerar o APK de debug:
 
 ## P37 — FPS em celular não medido (2026-12-11, não bloqueante)
 Sem aparelho disponível. No PC: ~74 FPS no cap1 (pior quadro 85,6 ms). Pergunta para o Marco: medir num celular real antes da R2.
+
+## P47 tarefa 8 — FPS em celular não medido (2026-12-11, não bloqueante)
+Sem aparelho celular disponível. No PC, com a carta grande (card_preview, 5 categorias, 20 s): ~74 FPS médio, mediana de quadro ~13 ms, pior quadro 40–75 ms (medição de scratch, fora do gate). Medir num celular real antes da R2.

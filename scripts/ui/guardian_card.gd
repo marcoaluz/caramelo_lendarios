@@ -1,13 +1,18 @@
 extends Control
-## Carta de guardião em camadas (protótipo visual, CARTAS_GUARDIOES.md).
-## Uso: var card := GuardianCard.new(); card.size = ...; add_child(card); card.set_card({...})
-## Chaves: guardian (id de Guardians.TABLE, padrão "caramelo"), category (Styles.Category),
-## name, level, stars, power, reach, fragments, fragments_needed.
+## Carta de guardião em camadas (P47, CARTAS_GUARDIOES §1). Cena: scenes/ui/guardian_card.tscn.
+## Uso: var card = SCENE.instantiate(); add_child(card); card.set_card(Data.from_profile(p, id))
+## Chaves: as de guardian_card_data.from_profile; opcionais "category" (padrão: estrelas - 1) e
+## "layers" (substitui a entrada de data/cartas.json).
 ## Tudo é montado nas coordenadas da moldura (640x864) e escalado para caber no Control.
+## Carta grande: desenhada num SubViewport e inclinada por um shader de perspectiva.
+## Miniatura (miniature = true antes de set_card): parada, sem shader e sem partículas.
 
 const Styles = preload("res://scripts/ui/guardian_card_styles.gd")
 const Face = preload("res://scripts/ui/guardian_card_face.gd")
 const Guardians = preload("res://scripts/ui/guardian_card_guardians.gd")
+const Data = preload("res://scripts/ui/guardian_card_data.gd")
+const CodeFrame = preload("res://scripts/ui/guardian_card_frame.gd")
+const Econ = preload("res://scripts/progress/economy.gd")
 
 const COMMON := "res://assets/ui/cartas/comum/"
 const SH := "res://shaders/card/"
@@ -20,14 +25,29 @@ const WING_RIGHT := Rect2(396, 16, 355, 424)
 const MEDAL := Rect2(16, 447, 299, 304)
 const GEM := Rect2(336, 454, 201, 294)
 const PARALLAX := 16.0
+## Área desenhada pela carta grande, com a folga do ornamento épico e das partículas.
+const BLEED := Rect2(-130, -90, 900, 1040)
+## Acelerômetro: m/s² para a inclinação máxima, e o mínimo que conta como movimento.
+const ACCEL_RANGE := 2.5
+const ACCEL_DEAD := 0.12
 
+var miniature := false
 ## Inclinação de -1 a 1 em cada eixo. Com follow_pointer desligado, fica no valor atribuído.
 var tilt := Vector2.ZERO
 var follow_pointer := true
 
-var _data := {}
-var _guardian := {}
+var _guardian := {}  # geometria
+var _paths := {}  # camada -> res://
+var _texts := {}
+var _face_data := {}
+var _nodes := {}  # nome da camada -> CanvasItem
+var _sources := {}  # nome da camada -> res://
+var _roots: Array[Node] = []
+var _back: Node2D  # aura: atrás da carta, fora da perspectiva
 var _stage: Node2D
+var _view: SubViewport
+var _screen: TextureRect
+var _perspective: ShaderMaterial
 var _layers: Array = []  # [{node, base, depth}]
 var _holo: ShaderMaterial
 var _glows: Array = []
@@ -35,7 +55,8 @@ var _category := 0
 var _time := 0.0
 var _pointer_idle := 99.0
 var _pointer := Vector2.ZERO
-static var _mask_cache := {}  # pasta -> ImageTexture
+var _accel_rest := Vector3.ZERO
+static var _mask_cache := {}  # moldura -> ImageTexture
 static var _used_cache := {}  # caminho -> Rect2
 static var _round_cache := {}  # caminho + região -> ImageTexture
 
@@ -45,19 +66,83 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
 
+func _ready() -> void:
+	_set_moving()
+
+
 func set_card(data: Dictionary) -> void:
-	_data = data.duplicate(true)
-	_category = int(_data.get("category", Styles.Category.BRONZE))
-	var id: String = _data.get("guardian", "caramelo")
-	_guardian = Guardians.TABLE[id]
-	if not _data.has("name"):
-		_data["name"] = _guardian["name"]
+	var gid: String = data.get("guardian", "caramelo")
+	var stars := int(data.get("stars", int(data.get("category", 0)) + 1))
+	_category = clampi(int(data.get("category", stars - 1)), 0, Styles.NAMES.size() - 1)
+	_guardian = Guardians.geometry(gid)
+	var entry: Dictionary = data["layers"] if data.has("layers") else Data.entry_of(gid)
+	_paths = Data.resolve_layers(gid, entry)
+	_make_texts(data, gid, stars)
+	if miniature:
+		custom_minimum_size = Vector2(160, 216)
 	_rebuild()
+	_set_moving()
+
+
+func category() -> int:
+	return _category
+
+
+## O que é desenhado: name, level, power, fragments, category (Strings) e stars (cheias).
+func texts() -> Dictionary:
+	return _texts.duplicate()
+
+
+func reach_offsets() -> Array:
+	var reach: Dictionary = _face_data.get("reach", {})
+	var offsets: Array = reach.get("offsets", [])
+	return offsets.duplicate()
+
+
+## Nó de uma camada ("Aura", "Cenario", "Personagem", ...) ou null se a carta não a tem.
+func layer(layer_name: String) -> CanvasItem:
+	return _nodes.get(layer_name)
+
+
+## Textura da camada; "" = desenhada em código ou ausente.
+func layer_source(layer_name: String) -> String:
+	return _sources.get(layer_name, "")
+
+
+func _make_texts(data: Dictionary, gid: String, stars: int) -> void:
+	var filled := clampi(stars, Econ.GUARDIAN_STARS_MIN, Econ.GUARDIAN_STARS_MAX)
+	var have := int(data.get("fragments", 0))
+	var need := int(data.get("fragments_needed", maxi(0, Econ.star_cost(filled))))
+	_texts = {
+		"name": str(data.get("name", Data.name_of(gid))),
+		"level": str(int(data.get("level", 1))),
+		"power": str(int(data.get("power", 1))),
+		"fragments": "%d/%d" % [have, need] if need > 0 else str(have),
+		"category": str(Econ.TIER_NAMES[_category]).to_upper(),
+		"stars": filled,
+	}
+	var progress := 0.0
+	if need > 0:
+		progress = clampf(float(have) / float(need), 0.0, 1.0)
+	elif filled == Econ.GUARDIAN_STARS_MAX:
+		progress = 1.0
+	_face_data = _texts.duplicate()
+	_face_data["progress"] = progress
+	_face_data["reach"] = Data.reach_of(gid)
+
+
+## Só a carta grande se mexe e ouve o ponteiro.
+func _set_moving() -> void:
+	set_process(not miniature)
+	set_process_input(not miniature)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
 		_fit()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and _view:
+		_view.render_target_update_mode = (SubViewport.UPDATE_ALWAYS if is_visible_in_tree()
+				else SubViewport.UPDATE_DISABLED)
 
 
 func _input(event: InputEvent) -> void:
@@ -73,12 +158,32 @@ func _process(delta: float) -> void:
 	_time += delta
 	_pointer_idle += delta
 	if follow_pointer:
-		# Sem toque há um tempo, a carta balança sozinha para mostrar a profundidade.
-		var idle := Vector2(sin(_time * 0.9) * 0.55, sin(_time * 0.6) * 0.3)
-		var target := _pointer if _pointer_idle < 2.5 else idle
-		tilt = tilt.lerp(target, minf(1.0, delta * 6.0))
+		tilt = tilt.lerp(_tilt_target(delta), minf(1.0, delta * 6.0))
 	_apply_tilt()
 	_pulse()
+
+
+## Arrastar tem prioridade; depois o celular inclinado; parada, a carta balança sozinha para
+## mostrar a profundidade.
+func _tilt_target(delta: float) -> Vector2:
+	var leaning := _accelerometer_tilt(delta)
+	if _pointer_idle < 2.5:
+		return _pointer
+	if leaning.length() > ACCEL_DEAD:
+		return leaning
+	return Vector2(sin(_time * 0.9) * 0.55, sin(_time * 0.6) * 0.3)
+
+
+## Diferença para a posição em que o celular vem sendo segurado (zero sem sensor).
+func _accelerometer_tilt(delta: float) -> Vector2:
+	var reading := Input.get_accelerometer()
+	if reading.is_zero_approx():
+		return Vector2.ZERO
+	if _accel_rest.is_zero_approx():
+		_accel_rest = reading
+	_accel_rest = _accel_rest.lerp(reading, minf(1.0, delta * 0.5))
+	var off := reading - _accel_rest
+	return (Vector2(off.x, -off.y) / ACCEL_RANGE).clampf(-1.0, 1.0)
 
 
 func _apply_tilt() -> void:
@@ -89,6 +194,8 @@ func _apply_tilt() -> void:
 		node.position = base + tilt * depth * PARALLAX
 	if _holo:
 		_holo.set_shader_parameter("tilt", tilt)
+	if _perspective:
+		_perspective.set_shader_parameter("tilt", tilt)
 
 
 func _pulse() -> void:
@@ -102,22 +209,49 @@ func _fit() -> void:
 	if _stage == null:
 		return
 	var k := minf(size.x / CANVAS.x, size.y / CANVAS.y)
-	_stage.scale = Vector2(k, k)
-	_stage.position = (size - CANVAS * k) * 0.5
+	var origin := (size - CANVAS * k) * 0.5
+	if _back:
+		_back.scale = Vector2(k, k)
+		_back.position = origin
+	if _view == null:
+		_stage.scale = Vector2(k, k)
+		_stage.position = origin
+		return
+	# O SubViewport tem a resolução da tela e cai em pixels inteiros, para não borrar.
+	var density := 1.0
+	if is_inside_tree():
+		density = clampf(get_viewport().get_final_transform().get_scale().x, 0.5, 2.0)
+	var corner := ((origin + BLEED.position * k) * density).floor() / density
+	var pixels := Vector2i((BLEED.size * k * density).ceil()).max(Vector2i(2, 2))
+	_view.size = pixels
+	_stage.scale = Vector2(k, k) * density
+	_stage.position = (origin - corner) * density
+	_screen.position = corner
+	_screen.size = Vector2(pixels) / density
+	_perspective.set_shader_parameter("rect_size", _screen.size)
 
 
 func _rebuild() -> void:
-	if _stage:
-		_stage.queue_free()
+	for node in _roots:
+		remove_child(node)
+		node.queue_free()
+	_roots.clear()
+	_nodes.clear()
+	_sources.clear()
 	_layers.clear()
 	_glows.clear()
 	_holo = null
-	_stage = Node2D.new()
-	add_child(_stage)
+	_back = null
+	_view = null
+	_screen = null
+	_perspective = null
 	var style: Dictionary = Styles.TABLE[_category]
 	var ultimate := _category == Styles.Category.ULTIMATE
 	if ultimate:
-		_build_epic_back()
+		_build_aura()
+	_build_stage()
+	if ultimate:
+		_build_epic_ornament()
 	var card := _group(_stage, 0.0)
 	_build_backing(card, style)
 	_build_border(card, style)
@@ -128,16 +262,48 @@ func _rebuild() -> void:
 	_build_ornaments(card, style)
 	if ultimate and _guardian["halo"]:
 		_build_halo(card)
-	var face: Node2D = Face.new()
-	face.data = _data
-	face.category_name = Styles.NAMES[_category]
-	face.accent = style["gem"] if style["gem_lit"] else style["metal"]
-	face.z_index = 1  # as faíscas passam por trás do texto
-	card.add_child(face)
-	if int(style["particles"]) > 0:
+	_build_face(card, style)
+	if int(style["particles"]) > 0 and not miniature:
 		_build_front_particles(style)
 	_fit()
 	_apply_tilt()
+
+
+func _add_root(node: Node) -> void:
+	add_child(node)
+	_roots.append(node)
+
+
+## Miniatura: desenha direto. Carta grande: SubViewport + TextureRect com a perspectiva.
+func _build_stage() -> void:
+	_stage = Node2D.new()
+	if miniature:
+		_add_root(_stage)
+		return
+	_view = SubViewport.new()
+	_view.transparent_bg = true
+	_view.disable_3d = true
+	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_view.add_child(_stage)
+	_add_root(_view)
+	_screen = TextureRect.new()
+	_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_screen.texture = _view.get_texture()
+	_perspective = _material("perspective", {})
+	_screen.material = _perspective
+	_add_root(_screen)
+
+
+func _build_face(card: Node2D, style: Dictionary) -> void:
+	var face: Node2D = Face.new()
+	if miniature:
+		face.use_flat_name()
+	face.data = _face_data
+	face.accent = style["gem"] if style["gem_lit"] else style["metal"]
+	face.z_index = 1  # as faíscas passam por trás do texto
+	card.add_child(face)
+	_nodes["Textos"] = face
 
 
 func _group(parent: Node, depth: float, base := Vector2.ZERO) -> Node2D:
@@ -165,8 +331,16 @@ func _sprite(parent: Node, texture: Texture2D, rect: Rect2, region := Rect2()) -
 	return s
 
 
-func _art(file: String) -> Texture2D:
-	return load(String(_guardian["dir"]) + file)
+## Textura da camada, ou null se o guardião não tem essa peça.
+func _art(key: String) -> Texture2D:
+	var path: String = _paths[key]
+	return load(path) if path != "" else null
+
+
+func _register(layer_name: String, node: CanvasItem, key := "") -> void:
+	_nodes[layer_name] = node
+	if key != "":
+		_sources[layer_name] = _paths[key]
 
 
 func _material(shader_name: String, params: Dictionary) -> ShaderMaterial:
@@ -177,28 +351,51 @@ func _material(shader_name: String, params: Dictionary) -> ShaderMaterial:
 	return m
 
 
-func _metal(style: Dictionary, gain := 1.35) -> ShaderMaterial:
-	return _material("metal_tint", {
-		"metal": style["metal"], "gain": gain,
-		"iridescence": style["iridescence"], "shine": style["shine"],
+## Tinge uma peça neutra com o metal; na miniatura (sem shader) é só um modulate.
+func _tint(item: CanvasItem, metal: Color, gain: float, iridescence: float, shine: float) -> void:
+	if miniature:
+		item.self_modulate = metal.lightened(0.25)
+		return
+	item.material = _material("metal_tint", {
+		"metal": metal, "gain": gain, "iridescence": iridescence, "shine": shine,
 	})
 
 
-## Aura girando e ornamento épico: ficam atrás de tudo (só Ultimate).
-func _build_epic_back() -> void:
+func _metal(item: CanvasItem, style: Dictionary, gain := 1.35) -> void:
+	_tint(item, style["metal"], gain, style["iridescence"], style["shine"])
+
+
+## Aura girando atrás de tudo (só Ultimate); parada na miniatura.
+func _build_aura() -> void:
+	_back = Node2D.new()
+	_add_root(_back)
+	var area := Rect2(CANVAS * 0.5 - Vector2(450, 520), Vector2(900, 1040))
+	var group := _group(_back, -1.2)
+	if miniature:
+		var glow := _sprite(group, _dot_texture(), area)
+		glow.self_modulate = Color(0.95, 0.70, 1.0, 0.7)
+		_register("Aura", glow)
+		return
 	var aura := ColorRect.new()
-	aura.size = Vector2(900, 1040)
-	aura.position = CANVAS * 0.5 - aura.size * 0.5
+	aura.size = area.size
+	aura.position = area.position
 	aura.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aura.material = _material("aura", {})
-	_group(_stage, -1.2).add_child(aura)
-	var ornament := _art("ornamento_epico.png")
+	group.add_child(aura)
+	_register("Aura", aura)
+
+
+## Ornamento épico: atrás da carta (só Ultimate).
+func _build_epic_ornament() -> void:
+	var ornament := _art("ornamento_epico")
+	if ornament == null:
+		return
 	var grown := CANVAS * 1.08
 	var stretched := Rect2((CANVAS - grown) * 0.5 + Vector2(0, -22), grown)
 	var rect: Rect2 = _guardian.get("epic_rect", stretched)
-	var layer := _group(_stage, -0.7)
-	_sprite(layer, ornament, rect)
-	var glow := _sprite(layer, ornament, rect)
+	var group := _group(_stage, -0.7)
+	_register("Ornamento", _sprite(group, ornament, rect), "ornamento_epico")
+	var glow := _sprite(group, ornament, rect)
 	glow.material = _additive()
 	glow.self_modulate = Color(1.0, 0.85, 0.55, 0.35)
 	_glows.append(glow)
@@ -216,7 +413,7 @@ func _build_wings(card: Node2D, style: Dictionary) -> void:
 	var right := _sprite(card, sheet, Rect2(348, 4, 142, 170), WING_RIGHT)
 	for wing in [left, right]:
 		var s: Sprite2D = wing
-		s.material = _metal(style, 1.4)
+		_metal(s, style, 1.4)
 
 
 ## Auréola sobre o brasão (o ornamento épico fica escondido atrás da carta nessa altura).
@@ -260,7 +457,7 @@ func _build_border(card: Node2D, style: Dictionary) -> void:
 	var texture: Texture2D = load(COMMON + "borda_metal.png")
 	var k := frame.size / BORDER_USED.size
 	var rect := Rect2(frame.position - BORDER_USED.position * k, CANVAS * k)
-	_sprite(card, texture, rect).material = _metal(style, 1.55)
+	_metal(_sprite(card, texture, rect), style, 1.55)
 
 
 func _build_window(card: Node2D, style: Dictionary) -> void:
@@ -269,7 +466,7 @@ func _build_window(card: Node2D, style: Dictionary) -> void:
 	# A máscara está em escala 1, então os filhos usam as coordenadas da moldura.
 	_build_scenery(clip, style)
 	var window: Rect2 = _guardian["window"]
-	if float(style["rays"]) > 0.0:
+	if float(style["rays"]) > 0.0 and not miniature:
 		var rays := ColorRect.new()
 		rays.position = window.position - Vector2(8, 8)
 		rays.size = window.size + Vector2(16, 16)
@@ -278,7 +475,7 @@ func _build_window(card: Node2D, style: Dictionary) -> void:
 			"strength": style["rays"], "ray_color": style["ray_color"],
 		})
 		clip.add_child(rays)
-	if int(style["particles"]) > 0:
+	if int(style["particles"]) > 0 and not miniature:
 		_particles(_group(clip, 0.0), window, int(style["particles"]) / 2, style, 0.7)
 	_build_pose(clip, style)
 	_build_foreground(clip, style)
@@ -286,15 +483,21 @@ func _build_window(card: Node2D, style: Dictionary) -> void:
 
 func _build_scenery(clip: Node2D, style: Dictionary) -> void:
 	var window: Rect2 = _guardian["window"]
-	var texture: Texture2D = load(_guardian["scenery"])
+	var texture := _art("cenario")
 	var source := texture.get_size()
 	var zoom: float = _guardian["scenery_zoom"]
 	var anchor: Vector2 = _guardian["scenery_anchor"]
 	var k := maxf(window.size.x / source.x, window.size.y / source.y) * zoom
 	var drawn := source * k
 	var at := window.get_center() - drawn * anchor
-	var layer := _group(clip, -0.55)
-	_sprite(layer, texture, Rect2(at, drawn)).material = _material("scene_light", {
+	var scenery := _sprite(_group(clip, -0.55), texture, Rect2(at, drawn))
+	_register("Cenario", scenery, "cenario")
+	if miniature:
+		var top: Color = style["tint_top"]
+		var light := top.lerp(style["tint_bottom"], 0.5) * float(style["brightness"])
+		scenery.modulate = Color(light, 1.0)
+		return
+	scenery.material = _material("scene_light", {
 		"saturation": style["saturation"], "brightness": style["brightness"],
 		"tint_top": style["tint_top"], "tint_bottom": style["tint_bottom"],
 		"fog_color": style["fog_color"], "fog": style["fog"],
@@ -303,9 +506,11 @@ func _build_scenery(clip: Node2D, style: Dictionary) -> void:
 
 
 func _build_pose(clip: Node2D, style: Dictionary) -> void:
-	var file := "pose_ultimate.png" if _category == Styles.Category.ULTIMATE else "pose_carta.png"
+	var key := "pose_ultimate" if _category == Styles.Category.ULTIMATE else "pose_carta"
 	var window: Rect2 = _guardian["window"]
-	var texture := _art(file)
+	var texture := _art(key)
+	if texture == null:
+		return
 	var used := _used_rect(texture, int(_guardian["pose_alpha"]))
 	var box_ratio: Vector2 = _guardian["pose_box"]
 	var box := window.size * box_ratio
@@ -314,16 +519,18 @@ func _build_pose(clip: Node2D, style: Dictionary) -> void:
 	var margin: float = _guardian["pose_margin"]
 	var bottom := window.end.y - window.size.y * margin
 	var rect := Rect2(Vector2(window.get_center().x - drawn.x * 0.5, bottom - drawn.y), drawn)
-	var layer := _group(clip, 0.28)
-	var shadow := _sprite(layer, _dot_texture(), Rect2(
+	var group := _group(clip, 0.28)
+	var shadow := _sprite(group, _dot_texture(), Rect2(
 			Vector2(rect.get_center().x - drawn.x * 0.48, bottom - 17), Vector2(drawn.x * 0.96, 30)))
 	shadow.modulate = Color(0.05, 0.04, 0.0, 0.6)
 	if _category == Styles.Category.ULTIMATE:
-		var halo := _sprite(layer, _dot_texture(), rect.grow(34))
+		var halo := _sprite(group, _dot_texture(), rect.grow(34))
 		halo.material = _additive()
 		halo.self_modulate = Color(1.0, 0.80, 0.45)
 		_glows.append(halo)
-	_sprite(layer, texture, rect, used).modulate = style["pose_tint"]
+	var pose := _sprite(group, texture, rect, used)
+	pose.modulate = style["pose_tint"]
+	_register("Personagem", pose, key)
 
 
 ## Retângulo dos pixels com alfa acima de min_alpha (0 = qualquer pixel visível).
@@ -332,6 +539,8 @@ func _used_rect(texture: Texture2D, min_alpha: int) -> Rect2:
 	if _used_cache.has(key):
 		return _used_cache[key]
 	var image := texture.get_image()
+	if image == null:
+		return Rect2(Vector2.ZERO, texture.get_size())
 	if image.is_compressed():
 		image.decompress()
 	if min_alpha > 0:
@@ -348,7 +557,9 @@ func _used_rect(texture: Texture2D, min_alpha: int) -> Rect2:
 
 func _build_foreground(clip: Node2D, style: Dictionary) -> void:
 	var window: Rect2 = _guardian["window"]
-	var texture := _art("primeiro_plano.png")
+	var texture := _art("primeiro_plano")
+	if texture == null:
+		return
 	var region: Rect2 = _guardian["front_region"]
 	var width_ratio: float = _guardian["front_width"]
 	var inside: float = _guardian["front_inside"]
@@ -358,27 +569,40 @@ func _build_foreground(clip: Node2D, style: Dictionary) -> void:
 	var front := _sprite(_group(clip, 0.65), texture, Rect2(at, drawn), region)
 	var light: Color = style["tint_bottom"]
 	front.modulate = Color.WHITE.lerp(light, 0.65)
+	_register("PrimeiroPlano", front, "primeiro_plano")
 
 
 ## Ordem de baixo para cima: moldura, Ouro, Platina, Prata (níveis cumulativos).
 func _build_frame(card: Node2D, style: Dictionary) -> void:
-	var frame := _art("moldura.png")
+	var frame := _frame_texture()
 	var full := Rect2(Vector2.ZERO, CANVAS)
-	_sprite(card, frame, full)
-	if float(style["holo"]) > 0.0:
+	_register("Moldura", _sprite(card, frame, full), "moldura")
+	if float(style["holo"]) > 0.0 and not miniature:
 		_holo = _material("holo", {
 			"strength": style["holo"], "colorful": style["holo_colorful"],
 		})
-		_sprite(card, frame, full).material = _holo
-	if _category >= Styles.Category.OURO:
-		_sprite(card, _art("ouro_flora.png"), full)
-	if _category >= Styles.Category.PLATINA:
-		_build_pieces(card, _art("platina_cristais.png"), _guardian["platinum"])
-	if _category >= Styles.Category.PRATA:
-		_build_pieces(card, _art("prata_motivo.png"), _guardian["silver"])
+		var shine := _sprite(card, frame, full)
+		shine.material = _holo
+		_register("Brilho", shine)
+	var flora := _art("ouro_flora")
+	if _category >= Styles.Category.OURO and flora:
+		_register("OuroFlora", _sprite(card, flora, full), "ouro_flora")
+	var crystals := _art("platina_cristais")
+	if _category >= Styles.Category.PLATINA and crystals:
+		_register("PlatinaCristais", _build_pieces(card, crystals, _guardian["platinum"]))
+	var motif := _art("prata_motivo")
+	if _category >= Styles.Category.PRATA and motif:
+		_register("PrataMotivo", _build_pieces(card, motif, _guardian["silver"]))
 
 
-func _build_pieces(card: Node2D, texture: Texture2D, pieces: Array) -> void:
+func _frame_texture() -> Texture2D:
+	var art := _art("moldura")
+	return art if art else CodeFrame.texture(_guardian["window"])
+
+
+func _build_pieces(card: Node2D, texture: Texture2D, pieces: Array) -> Node2D:
+	var group := Node2D.new()
+	card.add_child(group)
 	for entry in pieces:
 		var piece: Dictionary = entry
 		var region: Rect2 = piece.get("region", Rect2(Vector2.ZERO, CANVAS))
@@ -387,9 +611,10 @@ func _build_pieces(card: Node2D, texture: Texture2D, pieces: Array) -> void:
 		var drawn: Vector2 = piece.get("size", region.size)
 		var rect := Rect2(at, drawn)
 		if piece.get("round", false):
-			_sprite(card, _round_crop(texture, region), rect)
+			_sprite(group, _round_crop(texture, region), rect)
 		else:
-			_sprite(card, texture, rect, region)
+			_sprite(group, texture, rect, region)
+	return group
 
 
 ## Recorte circular (com borda suave) de uma região da textura.
@@ -428,16 +653,13 @@ func _build_ornaments(card: Node2D, style: Dictionary) -> void:
 			glow.self_modulate = gem_color
 			_glows.append(glow)
 		var gem := _sprite(card, sheet, Rect2(center - Vector2(15, 22), Vector2(30, 44)), GEM)
-		gem.material = _material("metal_tint", {
-			"metal": gem_color, "gain": 1.45 if lit else 0.9,
-			"shine": 0.5 if lit else 0.0, "iridescence": 0.0,
-		})
+		_tint(gem, gem_color, 1.45 if lit else 0.9, 0.0, 0.5 if lit else 0.0)
 	# Medalhões de baixo: da Platina em diante os cristais ocupam esses cantos.
 	var medal_tier := _category == Styles.Category.PRATA or _category == Styles.Category.OURO
 	if _guardian["corner_medals"] and medal_tier:
 		for x in [142.0, 498.0]:
 			var rect := Rect2(Vector2(x - 27, 757), Vector2(54, 55))
-			_sprite(card, sheet, rect, MEDAL).material = _metal(style, 1.4)
+			_metal(_sprite(card, sheet, rect, MEDAL), style, 1.4)
 
 
 func _build_front_particles(style: Dictionary) -> void:
@@ -513,10 +735,10 @@ func _spark_texture() -> ImageTexture:
 
 ## Máscara do arco: flood fill no alfa da moldura, alargada 3 px para entrar sob a madeira.
 func _window_mask() -> ImageTexture:
-	var key: String = _guardian["dir"]
+	var frame := _frame_texture()
+	var key := "%s:%s" % [_paths["moldura"], _guardian["window"]]
 	if _mask_cache.has(key):
 		return _mask_cache[key]
-	var frame := _art("moldura.png")
 	var source := frame.get_image()
 	if source.is_compressed():
 		source.decompress()

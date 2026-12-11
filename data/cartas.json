@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "guardians": {
+    "caramelo": {
+      "layers": {
+        "cenario": "res://assets/backgrounds/mata/mata_manha_v3.png",
+        "pose_carta": "res://assets/ui/cartas/caramelo/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/caramelo/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/caramelo/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/caramelo/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/caramelo/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/caramelo/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/caramelo/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/caramelo/platina_cristais.png"
+      }
+    },
+    "saci": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/saci/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/saci/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/saci/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/saci/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/saci/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/saci/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/saci/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/saci/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/saci/platina_cristais.png"
+      }
+    },
+    "iara": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/iara/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/iara/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/iara/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/iara/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/iara/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/iara/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/iara/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/iara/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/iara/platina_cristais.png"
+      }
+    }
+  }
+}

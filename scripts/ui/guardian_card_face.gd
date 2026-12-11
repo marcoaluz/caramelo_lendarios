@@ -10,13 +10,18 @@ const INK := Color(0.27, 0.15, 0.07)
 const INK_SOFT := Color(0.47, 0.31, 0.17)
 const CREAM := Color(1.0, 0.95, 0.80)
 const OUTLINE := Color(0.20, 0.10, 0.04)
+const REACH_HIT := Color(0.93, 0.45, 0.08)
+
+## Mini grade do alcance: no lugar do valor da linha "Alcance" (mapa 6x6, casas de 5 px).
+const REACH_AT := Vector2(414, 656)
+const REACH_CELL := 5.0
 
 const NAME_CENTER := Vector2(322, 523)
 const STARS_CENTER := Vector2(321, 584)
 const LEVEL_CENTER := Vector2(183, 455)
 
+## guardian_card.texts() mais "progress" (0..1 da barra) e "reach" (guardian_card_data.reach_of).
 var data := {}
-var category_name := ""
 var accent := Color.WHITE
 
 var _bold: Font
@@ -38,6 +43,13 @@ func _init() -> void:
 		add_child(_name_layer)
 
 
+## Miniatura: nome em cor lisa, sem o shader do degradê.
+func use_flat_name() -> void:
+	if _name_layer:
+		_name_layer.free()
+		_name_layer = null
+
+
 func _draw() -> void:
 	if data.is_empty():
 		return
@@ -47,7 +59,7 @@ func _draw() -> void:
 		_name_layer.queue_redraw()
 	_draw_panel()
 	_draw_stars(int(data.get("stars", 0)))
-	_draw_level(int(data.get("level", 1)))
+	_draw_level(str(data.get("level", "1")))
 
 
 func _name_size(text: String) -> int:
@@ -82,16 +94,15 @@ func _draw_gradient_name() -> void:
 
 
 func _draw_panel() -> void:
-	_centered(category_name.to_upper(), Vector2(321, 613), 17, INK_SOFT)
-	_row("Poder", str(data.get("power", 0)), 640.0)
-	_row("Alcance", str(data.get("reach", "")), 671.0)
-	var have := int(data.get("fragments", 0))
-	var need := maxi(1, int(data.get("fragments_needed", 1)))
-	_row("Fragmentos", "%d/%d" % [have, need], 702.0)
+	_centered(str(data.get("category", "")), Vector2(321, 613), 17, INK_SOFT)
+	_row("Poder", str(data.get("power", "")), 640.0)
+	_row("Alcance", "", 671.0)
+	_draw_reach(data.get("reach", {}))
+	_row("Fragmentos", str(data.get("fragments", "")), 702.0)
 	var bar := Rect2(205, 729, 232, 10)
 	_pill(bar.grow(2), INK)
 	_pill(bar, Color(0.80, 0.68, 0.48))
-	var ratio := clampf(float(have) / float(need), 0.0, 1.0)
+	var ratio: float = data.get("progress", 0.0)
 	if ratio > 0.0:
 		_pill(Rect2(bar.position, Vector2(maxf(10.0, bar.size.x * ratio), bar.size.y)), accent)
 
@@ -101,6 +112,27 @@ func _row(label: String, value: String, y: float) -> void:
 	var w := _width(value, 25)
 	draw_string(_bold, Vector2(445 - w, y + 9), value, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, INK)
 	draw_line(Vector2(197, y + 16), Vector2(445, y + 16), Color(INK_SOFT, 0.25), 1.0, true)
+
+
+## Casa escura = o guardião; laranja = onde o golpe alcança.
+func _draw_reach(reach: Dictionary) -> void:
+	if reach.is_empty():
+		return
+	var map: Array = reach["map"]
+	var cell: Vector2i = reach["cell"]
+	var offsets: Array = reach["offsets"]
+	var side := map.size()
+	draw_rect(Rect2(REACH_AT, Vector2.ONE * (side * REACH_CELL + 1.0)), INK_SOFT)
+	for y in side:
+		for x in side:
+			var at := Vector2i(x, y)
+			var color := Color(0.94, 0.86, 0.68)
+			if at == cell:
+				color = INK
+			elif offsets.has(at - cell):
+				color = REACH_HIT
+			var corner := REACH_AT + Vector2.ONE + Vector2(at) * REACH_CELL
+			draw_rect(Rect2(corner, Vector2.ONE * (REACH_CELL - 1.0)), color)
 
 
 func _pill(rect: Rect2, color: Color) -> void:
@@ -142,14 +174,14 @@ func _star(center: Vector2, radius: float, lit: bool) -> void:
 		draw_circle(center + Vector2(-radius * 0.18, -radius * 0.25), radius * 0.11, Color.WHITE)
 
 
-func _draw_level(level: int) -> void:
+func _draw_level(level: String) -> void:
 	var size := Vector2(78, 79)
 	var rect := Rect2(LEVEL_CENTER - size * 0.5, size)
 	draw_circle(LEVEL_CENTER + Vector2(0, 4), 39.0, Color(0, 0, 0, 0.35))
 	draw_texture_rect_region(SHEET_WOOD, rect, LEVEL_REGION)
 	draw_arc(LEVEL_CENTER, 39.0, 0.0, TAU, 48, accent, 3.0, true)
 	_outlined("NÍVEL", LEVEL_CENTER + Vector2(0, -15), 13, CREAM, 5)
-	_outlined(str(level), LEVEL_CENTER + Vector2(0, 11), 33, CREAM, 8)
+	_outlined(level, LEVEL_CENTER + Vector2(0, 11), 33, CREAM, 8)
 
 
 func _width(text: String, size: int) -> float:

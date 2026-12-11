@@ -1,19 +1,16 @@
 extends RefCounted
-## Montagem da carta de cada guardião: arte, cenário e posições dos recortes.
+## Montagem da carta de cada guardião: geometria e posições dos recortes.
+## Os arquivos de cada camada ficam em data/cartas.json (guardian_card_data.gd).
 ## Coordenadas da moldura (640x864). Só aparência, nenhuma regra.
 ## Camadas "silver" e "platinum": recortes {region} desenhados em region.position + offset;
 ## sem "region", a peça inteira. "round" recorta a região em círculo, "at" fixa o destino
 ## e "size" redimensiona o recorte.
 ## "epic_rect" (opcional): onde o ornamento épico da Ultimate é desenhado.
 
-const ROOT := "res://assets/ui/cartas/"
-
 const TABLE := {
 	"caramelo": {
 		"name": "Caramelo",
-		"dir": ROOT + "caramelo/",
 		"window": Rect2(191, 165, 259, 303),
-		"scenery": "res://assets/backgrounds/mata/mata_manha_v3.png",
 		"scenery_zoom": 1.18,
 		"scenery_anchor": Vector2(0.5, 0.52),
 		"pose_box": Vector2(0.90, 0.76),
@@ -36,9 +33,7 @@ const TABLE := {
 	},
 	"saci": {
 		"name": "Saci",
-		"dir": ROOT + "saci/",
 		"window": Rect2(191, 165, 259, 301),
-		"scenery": ROOT + "saci/cenario.png",
 		"scenery_zoom": 1.08,  # sobra para o parallax não mostrar a beirada
 		"scenery_anchor": Vector2(0.5, 0.5),
 		"pose_box": Vector2(0.92, 0.86),
@@ -67,9 +62,7 @@ const TABLE := {
 	},
 	"iara": {
 		"name": "Iara",
-		"dir": ROOT + "iara/",
 		"window": Rect2(191, 165, 258, 302),
-		"scenery": ROOT + "iara/cenario.png",
 		"scenery_zoom": 1.08,
 		"scenery_anchor": Vector2(0.5, 0.5),
 		"pose_box": Vector2(0.92, 0.84),
@@ -99,3 +92,29 @@ const TABLE := {
 		"corner_medals": false,
 	},
 }
+
+
+## Quem ainda não tem arte própria (e usa o sprite base com a moldura desenhada em código).
+const DEFAULT := {
+	"window": Rect2(191, 165, 259, 303),
+	"scenery_zoom": 1.18,
+	"scenery_anchor": Vector2(0.5, 0.52),
+	"pose_box": Vector2(0.90, 0.76),
+	"pose_margin": 0.06,
+	"pose_alpha": 40,
+	"front_region": Rect2(0, 466, 640, 398),
+	"front_width": 1.14,
+	"front_inside": 0.70,
+	"silver": [{}],
+	"platinum": [{}],
+	"backing": Rect2(121, 72, 398, 724),
+	"border": Rect2(100, 46, 439, 770),
+	"wings": true,
+	"halo": true,
+	"side_gems": true,
+	"corner_medals": true,
+}
+
+
+static func geometry(id: String) -> Dictionary:
+	return TABLE.get(id, DEFAULT)

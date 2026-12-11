@@ -1,5 +1,13 @@
 # Changelog
 
+## P47 — Carta animada: componente (2026-12-11)
+- Carta animada como componente em `scenes/ui/guardian_card.tscn`, com dados em `data/cartas.json`
+- Arte própria para Caramelo, Saci e Iara; os outros 9 guardiões usam fallback
+- Mini grade de alcance; inclinação 2.5D com luz por categoria; miniatura sem shader
+- Gate: `GATE: OK`; `test_carta_animada` 16 ok. Revisor APROVADO
+- FPS no PC ~74 (pior quadro 40–75 ms); celular não medido (registrado em BLOQUEIOS, não bloqueante). Vídeo em `reports/p47/carta_5_categorias.avi`
+- Pendências para o P48: `_fit` só recalcula densidade em RESIZED; SubViewport nasce UPDATE_ALWAYS; `entry_of` relê JSON inválido sem aviso; teste do alcance sem forma esperada para Cobra, Batatão e Boitatá; mini grade pequena na miniatura
+
 ## P54 — Sensação: vibração, transições e partículas (2026-12-11)
 - Vibração curta: 30 ms no Bateu, 45 ms na derrota de invasor, 100 ms na vitória; nunca com Pular/instant nem na derrota do jogador. Ajuste "Vibração: ligada/desligada" nos Ajustes, ligada por padrão
 - Transição de 0,2 s entre telas (fade só visual; a troca é imediata)
