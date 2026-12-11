@@ -28,3 +28,7 @@ Pendente na integração: a bandana da camada Prata invade a janela (subir ou re
 ## Carta do Saci (2026-12-10)
 
 Carta do Saci: 9 peças aprovadas em `assets/ui/cartas/saci/`. Créditos gastos no Saci: 19 (soma das linhas `carta_saci_*` de `art/creditos.csv`).
+
+## Carta da Iara (2026-12-11)
+
+Carta da Iara: 9 peças aprovadas pelo Marco em `assets/ui/cartas/iara/`. Créditos gastos na Iara: 15; saldo 496,01.

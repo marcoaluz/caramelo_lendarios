@@ -194,7 +194,8 @@ func _build_epic_back() -> void:
 	_group(_stage, -1.2).add_child(aura)
 	var ornament := _art("ornamento_epico.png")
 	var grown := CANVAS * 1.08
-	var rect := Rect2((CANVAS - grown) * 0.5 + Vector2(0, -22), grown)
+	var stretched := Rect2((CANVAS - grown) * 0.5 + Vector2(0, -22), grown)
+	var rect: Rect2 = _guardian.get("epic_rect", stretched)
 	var layer := _group(_stage, -0.7)
 	_sprite(layer, ornament, rect)
 	var glow := _sprite(layer, ornament, rect)
@@ -383,7 +384,8 @@ func _build_pieces(card: Node2D, texture: Texture2D, pieces: Array) -> void:
 		var region: Rect2 = piece.get("region", Rect2(Vector2.ZERO, CANVAS))
 		var offset: Vector2 = piece.get("offset", Vector2.ZERO)
 		var at: Vector2 = piece.get("at", region.position + offset)
-		var rect := Rect2(at, region.size)
+		var drawn: Vector2 = piece.get("size", region.size)
+		var rect := Rect2(at, drawn)
 		if piece.get("round", false):
 			_sprite(card, _round_crop(texture, region), rect)
 		else:
