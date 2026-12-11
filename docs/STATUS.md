@@ -201,7 +201,10 @@ Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver libe
 - [ ] A4 — Arte de placas, mapa, nós e ícones do objetivo pelo /gerar-arte (parada do Marco, fora da fila) · depende: —
 - [ ] P51 — Tela inicial nova · depende: P50, P48
 - [ ] P52 — Mapa de capítulos em trilha · depende: P51, P32b
-- [ ] P53 — Tabuleiro com menos texto e resultado animado · depende: P36, P50
+- [x] P53 — Tabuleiro com menos texto e resultado animado · depende: P36, P50 — concluído 2026-12-11
+  - Gate: `GATE: OK` com 1097 testes (test_tabuleiro_limpo 42); playtest all 92 fases com 0 falhas (720x1280); cap1 em 1080x2400 sem erro; capturas antes/depois em `reports/p53/` (fora do git)
+  - Revisor APROVADO na 2ª volta (1ª: toque contado duas vezes no Android fechava o balão do guardião, corrigido com teste de regressão; sons das estrelas ao sair, corrigido)
+  - Pendências para o Marco (não bloqueiam): (1) balão do guardião "abaixo da casa" nas linhas 0–2 cobre a linha seguinte com invasores e a prévia; opções: abrir colado na mão ou por cima da faixa do topo (decisão do designer/Marco); (2) aro do objetivo (◯×N) parece moeda dourada; aro só com contorno ou silhueta de guardião (diretor-arte); (3) extrair o resultado animado de `game_screen.gd` (2669 linhas) num prompt de refatoração futuro
 - [ ] P54 — Sensação: vibração, transições e partículas · depende: P53, P37
 
 ## Fase L — Monetização e retenção (só depois da R2)

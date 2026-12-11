@@ -19,6 +19,8 @@ const Token = preload("res://scripts/ui/token.gd")
 const DefeatText = preload("res://scripts/ui/defeat_text.gd")
 const Signatures = preload("res://scripts/ui/signatures.gd")
 const TextStyles = preload("res://scripts/ui/text_styles.gd")
+const GoalStrip = preload("res://scripts/ui/goal_strip.gd")
+const ResultFx = preload("res://scripts/ui/result_fx.gd")
 
 const STEP := Signatures.STEP  # ESTILO_ARTE 14.7 (era 0,32)
 const SLIDE_TIME := 0.14
@@ -36,6 +38,11 @@ const PLATE_WOOD := Color("#7E5536")
 const PLATE_SIZE := 22
 const PLATE_MIN_SIZE := 18
 const DEFEAT_TITLE_SIZE := 40  # CARTOES §5.1: só na derrota da campanha
+const BALLOON_GAP := 8.0  # CARTOES §7.3: entre o balão do guardião e o que ele não pode cobrir
+const GOAL_GAP := 6.0     # CARTOES §7.2: entre a faixa e o balão do objetivo
+const GOAL_SHRINK := 0.2  # CARTOES §7.2: encolher até a faixa
+const STRIP_FONT := 20
+const SEPIA := Color("#3A2A20")
 const ENEMY_PLURALS := {
 	"lenhador": "Lenhadores", "grileiro": "Grileiros", "turista": "Turistas", "trator": "Tratorzões",
 	"garimpeiro": "Garimpeiros", "drone": "Caçadores de Drone", "influencer": "Influencers",
@@ -74,7 +81,18 @@ var board: Control
 var backdrop: TextureRect    # P-ARTE: fundo pintado, só quando a fase usa arte
 var title_label: Label
 var coins_label: Label
-var band: PanelContainer
+var band: PanelContainer      # CARTOES §7.1: faixa de ícones do objetivo
+var band_strip: HBoxContainer
+var goal_parts: Array = []    # último GoalStrip.parts desenhado
+var _strip_key := ""
+var goal_popup: PanelContainer  # CARTOES §7.2: texto completo do objetivo
+var _goal_auto := false        # aberto sozinho ao abrir a fase (fecha encolhendo até a faixa)
+var card_bubble: PanelContainer  # CARTOES §7.3: cartão e prévia do guardião tocado
+var card_bubble_side := ""     # "hand", "below", "above"; "" fechado
+var _card_cell := Vector2i(-1, -1)
+var _placing := false          # _place_balloons em andamento (resized dispara de novo)
+var coins_chip: PanelContainer
+var hand_bar: PanelContainer
 var band_label: Label
 var hint_label: Label
 var msg_label: Label
@@ -118,6 +136,24 @@ var list_btn: Button
 var campaign_box: VBoxContainer
 var daily_row: HBoxContainer
 var hint_panel: HintPanel
+## CARTOES §7.5: Resultado animado da vitória.
+var result_fx: Control
+var result_anim_running := false
+var result_anim_t := 0.0
+var result_stars_landed := 0
+var result_coins_label: Label
+var result_coins_shown := 0
+var reward_minis: HBoxContainer
+var result_frags_shown: Dictionary = {}
+var _result_chip: PanelContainer
+var _fx_stars := 0
+var _fx_amount := 0
+var _fx_frags: Dictionary = {}
+var _fx_line: Dictionary = {}
+var _fx_pieces: Array = []     # [estrelas, moedas, fragmentos] que voam no result_fx
+var _fx_mini_labels: Dictionary = {}  # gid -> Label "+k"
+var _fx_minis: Dictionary = {}        # gid -> coluna da miniatura
+var _was_skipping := false     # "Pular animação" (ou instant) valia nesta resolução
 
 
 func setup(main: Control) -> void:
@@ -126,12 +162,6 @@ func setup(main: Control) -> void:
 	_build_backdrop()
 	_build_top(col)
 	_build_band(col)
-	var hint_plate := Kit.panel("Plate")
-	hint_label = Kit.label("", 22, Kit.SOFT)
-	hint_label.custom_minimum_size = Vector2(0, 56)
-	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hint_plate.add_child(hint_label)
-	col.add_child(hint_plate)
 	board = BoardScript.new()
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	board.custom_minimum_size = Vector2(440, 440)
@@ -142,26 +172,56 @@ func setup(main: Control) -> void:
 	_build_hand(col)
 	_build_power_rows(col)
 	_build_actions(col)
+	_build_balloons()
 	_build_overlay()
 	_build_hint_panel()
+	band.item_rect_changed.connect(_place_balloons)
+	board.item_rect_changed.connect(_place_balloons)
+	hand_bar.item_rect_changed.connect(_place_balloons)
 
 
-## Mensagem da jogada e cartão do guardião, juntos embaixo do tabuleiro.
+## Mensagem da jogada embaixo do tabuleiro (CARTOES §7.3: o cartão e a prévia vão ao balão).
 func _build_texts(col: VBoxContainer) -> void:
 	var plate := Kit.panel("Plate")
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 0)
-	plate.add_child(box)
-	preview_label = Kit.label("", 18, Kit.SOFT)
-	preview_label.custom_minimum_size = Vector2(0, 24)  # reservado: o tabuleiro não pula
-	box.add_child(preview_label)
 	msg_label = Kit.label("", 24, "MsgLabel")
 	msg_label.custom_minimum_size = Vector2(0, 34)
-	box.add_child(msg_label)
-	card_label = Kit.label("", 22, Kit.SOFT)
-	card_label.custom_minimum_size = Vector2(0, 56)  # 2 linhas: o tabuleiro não pula
-	box.add_child(card_label)
+	plate.add_child(msg_label)
 	col.add_child(plate)
+
+
+## CARTOES §7.2/§7.3: os dois balões, fora da coluna (não empurram o tabuleiro) e sem pegar
+## o toque (ele passa para o que está embaixo).
+func _build_balloons() -> void:
+	goal_popup = _balloon()
+	band_label = Kit.label("", 20, "CardText")
+	hint_label = Kit.label("", 22, "CardText")
+	_balloon_box(goal_popup, [band_label, hint_label])
+	card_bubble = _balloon()
+	preview_label = Kit.label("", 18, "CardNote")
+	card_label = Kit.label("", 22, "CardText")
+	_balloon_box(card_bubble, [preview_label, card_label])
+
+
+func _balloon() -> PanelContainer:
+	var p := PanelContainer.new()
+	p.visible = false
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.resized.connect(_place_balloons)
+	p.minimum_size_changed.connect(_refit_balloons)
+	add_child(p)
+	return p
+
+
+func _balloon_box(p: PanelContainer, labels: Array) -> void:
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 4)
+	for l in labels:
+		var label: Label = l
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.resized.connect(_refit_balloons)  # largura nova = altura nova
+		box.add_child(label)
+	p.add_child(box)
 
 
 ## Logo acima do fundo liso de Kit.frame, escurecido para o tabuleiro e os textos lerem.
@@ -190,14 +250,15 @@ func _build_top(col: VBoxContainer) -> void:
 	plate.add_child(title_label)
 	top.add_child(plate)
 	var box := Kit.coins_box(22)
-	var chip: PanelContainer = box[0]
+	coins_chip = box[0]
 	coins_label = box[1]
-	chip.custom_minimum_size = Vector2(124, 0)
-	top.add_child(chip)
+	coins_chip.custom_minimum_size = Vector2(124, 0)
+	top.add_child(coins_chip)
 	col.add_child(top)
 
 
-## RULES 6.3: faixa do período (Dia/Noite) com o recorde da fase.
+## RULES 6.3 + CARTOES §7.1: faixa do período (Dia/Noite) com os ícones do objetivo; o toque
+## abre o balão do objetivo.
 func _build_band(col: VBoxContainer) -> void:
 	band = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
@@ -209,8 +270,14 @@ func _build_band(col: VBoxContainer) -> void:
 	sb.border_color = Color(1, 1, 1, 0.25)
 	sb.set_border_width_all(2)
 	band.add_theme_stylebox_override("panel", sb)
-	band_label = Kit.label("", 20)
-	band.add_child(band_label)
+	band.custom_minimum_size = Vector2(0, 38)
+	band.mouse_filter = Control.MOUSE_FILTER_STOP
+	band.gui_input.connect(_on_band_input)
+	band_strip = HBoxContainer.new()
+	band_strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	band_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band_strip.add_theme_constant_override("separation", 10)
+	band.add_child(band_strip)
 	col.add_child(band)
 
 
@@ -220,9 +287,9 @@ func _build_hand(col: VBoxContainer) -> void:
 	hand_scroll = ScrollContainer.new()
 	hand_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	hand_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	var bar := Kit.panel("HandBar")
-	bar.add_child(hand_scroll)
-	col.add_child(bar)
+	hand_bar = Kit.panel("HandBar")
+	hand_bar.add_child(hand_scroll)
+	col.add_child(hand_bar)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -340,6 +407,12 @@ func _build_overlay() -> void:
 	box.add_child(overlay_stars)
 	overlay_text = Kit.label("", 26, "PanelText")
 	box.add_child(overlay_text)
+	reward_minis = HBoxContainer.new()  # CARTOES §7.5: uma miniatura por guardião com fragmento
+	reward_minis.alignment = BoxContainer.ALIGNMENT_CENTER
+	reward_minis.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reward_minis.add_theme_constant_override("separation", 24)
+	reward_minis.visible = false
+	box.add_child(reward_minis)
 	campaign_box = VBoxContainer.new()
 	campaign_box.add_theme_constant_override("separation", 12)
 	var row := HBoxContainer.new()
@@ -373,6 +446,25 @@ func _build_overlay() -> void:
 	daily_row.add_child(back)
 	daily_row.visible = false
 	box.add_child(daily_row)
+	_build_result_fx()
+
+
+## CARTOES §7.5: camada por cima do painel, onde voam as peças; engole o toque só enquanto anima.
+## Irmã logo acima do overlay (o painel só tem painéis com textura) e visível junto com ele.
+func _build_result_fx() -> void:
+	result_fx = Control.new()
+	result_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	result_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	result_fx.visible = false
+	result_fx.gui_input.connect(_on_result_fx_input)
+	add_child(result_fx)
+	overlay.visibility_changed.connect(func(): result_fx.visible = overlay.visible)
+	var chip_box := Kit.coins_box(22)
+	_result_chip = chip_box[0]
+	result_coins_label = chip_box[1]
+	_result_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_result_chip.visible = false
+	result_fx.add_child(_result_chip)
 
 
 func _build_hint_panel() -> void:
@@ -395,6 +487,7 @@ func start_level(i: int) -> void:
 	var info: Dictionary = app.chapter_info(int(level["book"]))
 	title_label.text = "%s · Fase %d\n%s" % [info["name"], int(level["number"]), level["name"]]
 	TextStyles.sync_gradient(title_label)  # §15.3: o número de linhas mudou
+	_auto_open_goal()
 
 
 func start_infinite(lv: Dictionary) -> void:
@@ -405,6 +498,7 @@ func start_infinite(lv: Dictionary) -> void:
 	app.telemetry.open_level("inf-%04d" % int(lv["n"]))
 	title_label.text = "Infinito · Fase %d" % int(lv["n"])
 	TextStyles.sync_gradient(title_label)
+	_auto_open_goal()
 
 
 func start_daily(date_str: String, lv: Dictionary) -> void:
@@ -416,6 +510,7 @@ func start_daily(date_str: String, lv: Dictionary) -> void:
 	_show_level(lv)
 	app.telemetry.open_level(date_str)
 	_daily_title(lv)
+	_auto_open_goal()
 
 
 ## Painel do dia já jogado: texto salvo, Copiar resultado e Voltar (sem jogada nova).
@@ -428,6 +523,7 @@ func show_daily_saved(date_str: String, lv: Dictionary) -> void:
 	_daily_title(lv)
 	var entry: Dictionary = app.profile.daily[date_str]
 	_set_overlay_daily(true)
+	_clear_result_fx()
 	_set_title("Desafio #%d · já jogado hoje" % DailyCalendar.challenge_number(date_str))
 	overlay_text.text = _daily_saved_text(entry)
 	overlay.visible = true
@@ -458,6 +554,9 @@ func leave() -> void:
 	_cancel_hand_drag()
 	_stop_steps()
 	board.blink_ids = []  # CARTOES §5.1: ao sair, nada pisca
+	if result_anim_running:  # CARTOES §7.5: nada fica no ar e as estrelas que faltavam não tocam
+		_finish_result_fx()
+	_close_balloons()
 	overlay.visible = false
 	hint_panel.close()
 	daily_mode = false
@@ -468,6 +567,8 @@ func leave() -> void:
 ## Parte comum a campanha, desafio e Infinito: tabuleiro, dica, faixa do período, mão.
 func _show_level(lv: Dictionary) -> void:
 	level = lv
+	_clear_result_fx()
+	_close_balloons()
 	overlay.visible = false
 	_stop_steps()
 	hint_panel.close()
@@ -480,6 +581,7 @@ func _show_level(lv: Dictionary) -> void:
 	selected = ""
 	_set_aiming("")
 	hint_label.text = level["hint"]
+	hint_label.visible = hint_label.text != ""  # CARTOES §7.2: sem dica, só a linha 1
 	TextStyles.apply(title_label, "title")  # §15.3: a arte pode ter mudado
 	card_label.text = ""
 	speed = app.settings.speed
@@ -670,12 +772,16 @@ func _refresh() -> void:
 	sb.bg_color = Color(0.16, 0.18, 0.36) if night else Color(0.45, 0.36, 0.10)
 	var par := int(level["par"])
 	var goal := "Para 3★: vença com %d %s" % [par, "guardião" if par == 1 else "guardiões"]
+	var s := 0
+	var mode := GoalStrip.MODE_DAILY
 	if _daily_any():
 		band_label.text = "%s · Poder 1 para todos · uma tentativa · %s" % [period, goal]
 	else:
 		var records: Dictionary = app.profile.inf_stars if infinite_mode else app.profile.stars
-		var s: int = int(records.get(level["id"], 0))
+		s = int(records.get(level["id"], 0))
 		band_label.text = "%s · Recorde %s · %s no Poder 1" % [period, Kit.stars_text(s), goal]
+		mode = GoalStrip.MODE_INFINITE if infinite_mode else GoalStrip.MODE_CAMPAIGN
+	_draw_strip(GoalStrip.parts(period, par, mode, s))
 	for gtype in hand_buttons:
 		var b: Button = hand_buttons[gtype]
 		_hand_text(b, gtype)
@@ -704,7 +810,249 @@ func _refresh() -> void:
 	hand_power_label.text = _hand_power_text()
 	power_warn_label.text = POWER_WARN_TEXT if _power_warn() else ""
 	preview_label.text = PREVIEW_TEXT if board.previewing() and not board.preview.is_empty() else ""
+	preview_label.visible = preview_label.text != ""
 	board.queue_redraw()
+
+
+# ------------------------------------------------------------------ faixa e balões (CARTOES §7)
+
+## Redesenha a faixa só quando os itens (ou a arte) mudam.
+func _draw_strip(parts: Array) -> void:
+	goal_parts = parts
+	var key := "%s|%s" % [str(parts), Kit.art_on()]
+	if key == _strip_key:
+		return
+	_strip_key = key
+	for c in band_strip.get_children():
+		band_strip.remove_child(c)
+		c.queue_free()
+	for i in parts.size():
+		var part: Dictionary = parts[i]
+		var kind := str(part["kind"])
+		if i > 0 and GoalStrip.dot_before(kind):
+			band_strip.add_child(_strip_text("·"))
+		band_strip.add_child(_strip_item(part))
+
+
+func _strip_item(part: Dictionary) -> Control:
+	match str(part["kind"]):
+		"record":
+			if not Kit.art_on():
+				return _strip_text(Kit.stars_text(int(part["stars"])))
+			var row := Kit.stars_row(24, 2)
+			Kit.set_stars(row, int(part["stars"]))
+			return row
+		"guardians":
+			var box := HBoxContainer.new()
+			box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			box.add_theme_constant_override("separation", 2)
+			box.add_child(_ring_icon(28))
+			box.add_child(_strip_text(str(part["text"])))
+			return box
+		"more":
+			return _more_icon(26, str(part["text"]))
+	return _strip_text(str(part["text"]))
+
+
+func _strip_text(t: String) -> Label:
+	var l := Kit.label(t, STRIP_FONT, "", false)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+## Aro de guardião sem sigla, desenhado por código (CARTOES §7.1).
+func _ring_icon(side: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(side, side)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var center := Vector2(side, side) / 2.0 + Vector2(0, side * 0.08)
+	var r := side * 0.36
+	c.draw.connect(func():
+		Token.ring(c, center, r, false, Token.PARCHMENT)
+		Token.leaves(c, center, r))
+	return c
+
+
+## Círculo creme com "?": diz "toque aqui".
+func _more_icon(side: float, t: String) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(side, side)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var center := Vector2(side, side) / 2.0
+	c.draw.connect(func():
+		c.draw_circle(center, side / 2.0, SEPIA)
+		c.draw_circle(center, side / 2.0 - 2.0, Token.CREAM))
+	var l := Kit.label(t, STRIP_FONT, "", false)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_color_override("font_color", SEPIA)
+	l.add_theme_constant_override("outline_size", 0)
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH  # a linha da fonte passa de 26: cresce por igual
+	l.grow_vertical = Control.GROW_DIRECTION_BOTH
+	c.add_child(l)
+	return c
+
+
+func _on_band_input(event: InputEvent) -> void:
+	var press: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
+			or (event is InputEventScreenTouch and event.pressed)
+	if press:
+		open_goal()
+		band.accept_event()
+
+
+## Pergaminho com arte; sem arte, o painel liso do tema.
+func _balloon_style(p: PanelContainer) -> void:
+	p.theme_type_variation = &"CardPanel" if Kit.art_on() else &""
+
+
+func _auto_open_goal() -> void:
+	open_goal()
+	_goal_auto = goal_popup.visible
+
+
+## CARTOES §7.2: abre o texto completo do objetivo (fora da resolução e do passo a passo).
+func open_goal() -> void:
+	if _locked() or overlay.visible:
+		return
+	close_card()
+	_goal_auto = false
+	_balloon_style(goal_popup)
+	goal_popup.visible = true
+	_fit_balloon(goal_popup)
+
+
+## Fecha o balão do objetivo; o aberto sozinho encolhe até a faixa (só visual).
+func close_goal(animate := true) -> void:
+	if not goal_popup.visible:
+		return
+	goal_popup.visible = false
+	if animate and _goal_auto and is_inside_tree() and not instant:
+		_shrink_ghost()
+	_goal_auto = false
+
+
+func _shrink_ghost() -> void:
+	var ghost: Control = goal_popup.duplicate()
+	ghost.visible = true
+	add_child(ghost)
+	ghost.position = goal_popup.position
+	ghost.size = goal_popup.size
+	ghost.pivot_offset = ghost.size / 2.0
+	var band_center := band.get_global_rect().get_center() - get_global_rect().position
+	var to := band_center - ghost.size / 2.0
+	var tw := ghost.create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(ghost, "scale", Vector2(0.3, 0.3), GOAL_SHRINK)
+	tw.tween_property(ghost, "modulate:a", 0.0, GOAL_SHRINK)
+	tw.tween_property(ghost, "position", to, GOAL_SHRINK)
+	tw.chain().tween_callback(ghost.queue_free)
+
+
+## CARTOES §7.3: cartão (e prévia) do guardião do toque, colado nele.
+func open_card(gid: String) -> void:
+	if _locked() or overlay.visible or gid == "":
+		return
+	card_label.text = Cards.text_of(gid)
+	preview_label.visible = preview_label.text != ""
+	if card_label.text == "" and preview_label.text == "":
+		return
+	close_goal()
+	var i := placement_index(gid)
+	_card_cell = board.placements[i]["cell"] if i >= 0 else Vector2i(-1, -1)
+	if i < 0:
+		card_bubble_side = "hand"
+	else:
+		card_bubble_side = "below" if _card_cell.y <= 2 else "above"
+	_balloon_style(card_bubble)
+	card_bubble.visible = true
+	_fit_balloon(card_bubble)
+
+
+## Só esconde: o texto do último cartão fica (CARTOES §4).
+func close_card() -> void:
+	card_bubble.visible = false
+	card_bubble_side = ""
+
+
+func _close_balloons() -> void:
+	close_goal(false)
+	close_card()
+
+
+## Largura e altura do balão a partir do conteúdo. A Label com quebra só sabe a altura depois
+## de ter a largura, por isso a largura vai direto nela (a tela pode ainda não ter layout).
+func _fit_balloon(p: PanelContainer) -> void:
+	var w := _balloon_width()
+	p.custom_minimum_size = Vector2(w, 0)
+	var inner := w - p.get_theme_stylebox("panel").get_minimum_size().x
+	for l in _balloon_labels(p):
+		var label: Label = l
+		label.size = Vector2(inner, 0)
+		label.size = Vector2(inner, 0)  # 2ª vez: altura mínima já na largura nova
+	_refit_balloons()
+
+
+func _balloon_width() -> float:
+	return get_viewport_rect().size.x - 2.0 * Kit.MARGIN
+
+
+func _balloon_labels(p: PanelContainer) -> Array:
+	return p.get_child(0).get_children() if p.get_child_count() > 0 else []
+
+
+## Encolhe/estica cada balão aberto até o tamanho do conteúdo e recoloca.
+func _refit_balloons() -> void:
+	if _placing or goal_popup == null or card_bubble == null:
+		return
+	_placing = true
+	for b in [goal_popup, card_bubble]:
+		var p: PanelContainer = b
+		if p.visible and p.size != p.get_combined_minimum_size():
+			p.reset_size()
+	_placing = false
+	_place_balloons()
+
+
+## CARTOES §7.2: objetivo logo abaixo da faixa. §7.3: guardião acima da mão, abaixo da casa
+## (y <= 2) ou acima dela (y >= 3), sempre a BALLOON_GAP.
+func _place_balloons() -> void:
+	if _placing or goal_popup == null or card_bubble == null:
+		return
+	_placing = true
+	var origin := get_global_rect().position
+	if goal_popup.visible:
+		goal_popup.position = Vector2(Kit.MARGIN, band.get_global_rect().end.y + GOAL_GAP - origin.y)
+	if card_bubble.visible:
+		var h := card_bubble.size.y
+		var y := 0.0
+		match card_bubble_side:
+			"hand":
+				y = hand_bar.get_global_rect().position.y - BALLOON_GAP - h
+			"below":
+				y = _cell_global(_card_cell).end.y + BALLOON_GAP
+			_:
+				y = _cell_global(_card_cell).position.y - BALLOON_GAP - h
+		card_bubble.position = Vector2(Kit.MARGIN, y - origin.y)
+	_placing = false
+
+
+func _cell_global(c: Vector2i) -> Rect2:
+	var cs: float = board.cell_size()
+	return Rect2(board.get_global_rect().position + board.origin() + Vector2(c) * cs, Vector2(cs, cs))
+
+
+## CARTOES §7.3: todo toque fecha o balão do guardião e, fora da faixa, o do objetivo. Não
+## consome o toque. Com o Resultado aberto, nada (ele tem o próprio toque).
+func screen_pressed(pos: Vector2) -> void:
+	if overlay.visible:
+		return
+	if goal_popup.visible and not band.get_global_rect().has_point(pos):
+		close_goal()
+	close_card()
 
 
 ## Mão e tabuleiro travados: resolvendo ou no passo a passo (CARTOES §5.3).
@@ -810,6 +1158,7 @@ func select(gtype: String) -> void:
 	_show_card(gtype)
 	_set_aiming("")  # escolher outro guardião da mão cancela a escolha do alvo (o ET fica sem alvo)
 	_refresh()
+	open_card(gtype)
 
 
 func tap_cell(c: Vector2i) -> void:
@@ -837,6 +1186,7 @@ func tap_cell(c: Vector2i) -> void:
 			selected = p["type"]
 			_show_preview({})
 		_refresh()
+		open_card(str(p["type"]))
 		return
 	if selected == "":
 		_set_msg("Escolha um guardião embaixo.", true)
@@ -865,11 +1215,13 @@ func _place_selected(c: Vector2i) -> void:
 	if Rules.is_targeted(selected):
 		_set_aiming(selected)
 	# seleciona o próximo guardião ainda fora do grid
+	var placed: String = p["type"]
 	for gtype in hand_buttons:
 		if placement_index(gtype) < 0:
 			selected = gtype
 			break
 	_refresh()
+	open_card(placed)  # CARTOES §7.3: o posicionado, não o próximo selecionado
 
 
 ## 2º toque do ET (RULES 4.13.12): casa da zona = alvo; inválida = mensagem de placement_error e o
@@ -887,6 +1239,7 @@ func _tap_target(c: Vector2i) -> void:
 		_set_msg("%s voltou para a mão." % _gname(p["type"]))
 		_show_preview({})
 		_refresh()
+		open_card(str(p["type"]))
 		return
 	var err := Rules.placement_error(level, board.placements, p["type"], p["cell"], i, c)
 	if err != "":
@@ -899,6 +1252,7 @@ func _tap_target(c: Vector2i) -> void:
 	_clear_hint_if_followed(p)
 	_show_preview(p)
 	_refresh()
+	open_card(str(p["type"]))
 
 
 ## P23: prévia do que `p` faria sozinho; {} apaga. "Mostrar alcance" desligado = sem prévia.
@@ -959,6 +1313,7 @@ func drag_placed(from: Vector2i, to: Vector2i) -> void:
 		_set_aiming(p["type"])
 	_show_preview(p)
 	_refresh()
+	open_card(str(p["type"]))
 
 
 ## Fichas da mão: apertar começa um possível arrasto (só vale se o ajuste estiver ligado).
@@ -973,8 +1328,21 @@ func _cancel_hand_drag() -> void:
 	board.drag_ghost = ""
 
 
+## Com `emulate_mouse_from_touch` ligado (padrão no Android), cada toque já chega também como
+## InputEventMouseButton: tratar o ScreenTouch faria `screen_pressed` rodar duas vezes e fechar
+## o balão que o `cell_tapped` (no apertar) acabou de abrir. Só sem a emulação o toque conta.
+func _touch_makes_mouse() -> bool:
+	return bool(ProjectSettings.get_setting("input_devices/pointing/emulate_mouse_from_touch", true))
+
+
 func _input(event: InputEvent) -> void:
-	if _hand_drag == "" or not is_visible_in_tree():
+	if not is_visible_in_tree():
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		screen_pressed(get_global_mouse_position())  # CARTOES §7.3: sem consumir o toque
+	elif event is InputEventScreenTouch and event.pressed and not _touch_makes_mouse():
+		screen_pressed(get_canvas_transform().affine_inverse() * (event as InputEventScreenTouch).position)
+	if _hand_drag == "":
 		return
 	if event is InputEventMouseMotion:
 		if (get_global_mouse_position() - _hand_drag_start).length() >= BoardScript.DRAG_MIN_PX:
@@ -1056,6 +1424,7 @@ func _best_dir(c: Vector2i, gtype: String) -> int:
 func _on_clear() -> void:
 	if _locked():
 		return
+	_close_balloons()
 	board.placements = []
 	board.preview = {}
 	board.hint = {}
@@ -1072,7 +1441,10 @@ func _on_clear() -> void:
 ## Mostra a casa de 1 guardião de uma solução (Rules.solve). Na Progressão gasta 1 dica do
 ## perfil; no Teste é grátis (PROGRESSAO §13.5).
 func use_hint() -> void:
-	if _locked() or overlay.visible or hint_panel.visible or _daily_any():
+	if _locked():
+		return
+	_close_balloons()
+	if overlay.visible or hint_panel.visible or _daily_any():
 		return
 	var id: String = level["id"]
 	var example := _hint_example(id)
@@ -1159,6 +1531,7 @@ func _hint_blocker(example: Array, target: Dictionary) -> String:
 func resolve() -> void:
 	if _locked():
 		return
+	_close_balloons()
 	if board.placements.is_empty():
 		_set_msg("Posicione pelo menos um guardião.", true)
 		return
@@ -1215,6 +1588,7 @@ func _begin_anim() -> void:
 
 func _end_anim() -> void:
 	busy = false
+	_was_skipping = skipping  # CARTOES §7.5: o Resultado abre no estado final
 	skipping = false
 	board.resolving = false
 	board.resolved = true  # invasores na posição final até reset_enemies
@@ -1608,8 +1982,15 @@ static func result_why_text(stars: int, par: int) -> String:
 
 
 func _show_result(result: Dictionary, s: int) -> void:
-	_play_result_sounds(result["win"], s)
+	var anim := _result_animates(result["win"])
+	_play_result_sounds(result["win"], 0 if anim else s)  # §7.5: animado, `estrela` no pouso
 	_fill_result(result, s)
+	var coins := 0
+	var frags: Dictionary = {}
+	if _records():
+		coins = int(last_reward.get("coins", 0))
+		frags = last_reward.get("fragments", {})
+	_start_result_fx(result["win"], s, coins, frags, anim)
 
 
 ## Painel de Resultado da campanha, do Treino e do sandbox (sem som; o passo a passo reabre).
@@ -1695,6 +2076,7 @@ func next_level() -> void:
 
 func retry() -> void:
 	app.telemetry.on_retry()
+	_clear_result_fx()
 	overlay.visible = false
 	_stop_steps()
 	board.reset_enemies()
@@ -1797,6 +2179,7 @@ func start_steps() -> void:
 	_step_chain = EventFx.chain_indices(_step_events)
 	_step_turns = EventFx.turns(_step_events)
 	step_index = 0
+	_close_balloons()
 	stepping = true
 	turn_gid = ""
 	board.reset_enemies()
@@ -1909,7 +2292,8 @@ func _resolve_daily() -> void:
 
 
 func _show_daily_result(result: Dictionary) -> void:
-	_play_result_sounds(result["win"], int(result.get("stars", 0)))
+	var anim := _result_animates(result["win"])
+	_play_result_sounds(result["win"], 0 if anim else int(result.get("stars", 0)))
 	_set_overlay_daily(true)
 	var n := DailyCalendar.challenge_number(daily_date)
 	var lines: Array = []
@@ -1928,6 +2312,9 @@ func _show_daily_result(result: Dictionary) -> void:
 	lines.append("Sequência: %d · Melhor: %d" % [Daily.current_streak(app.profile, daily_date), app.profile.best_streak])
 	overlay_text.text = "\n".join(lines)
 	overlay.visible = true
+	var frags: Variant = daily_attempt.get("fragments", {})
+	_start_result_fx(result["win"], int(result.get("stars", 0)), coins,
+		frags if frags is Dictionary else {}, anim)
 
 
 func copy_daily() -> void:
@@ -1967,7 +2354,8 @@ func _infinite_open(n: int) -> bool:
 
 
 func _show_infinite_result(result: Dictionary, s: int) -> void:
-	_play_result_sounds(result["win"], s)
+	var anim := _result_animates(result["win"])
+	_play_result_sounds(result["win"], 0 if anim else s)
 	_set_overlay_daily(false)
 	var win: bool = result["win"]
 	_set_overlay_buttons("Jogar de novo" if win else "Tentar de novo", "Próxima", "Voltar")
@@ -1982,6 +2370,10 @@ func _show_infinite_result(result: Dictionary, s: int) -> void:
 	else:
 		overlay_text.text = "Sobrou %d invasor(es) de pé." % _alive_count(result)
 	overlay.visible = true
+	var first := bool(last_reward.get("first", false))
+	var frags: Variant = last_reward.get("fragments", {})
+	_start_result_fx(win, s, int(last_reward.get("coins", 0)) if first else 0,
+		frags if frags is Dictionary else {}, anim)
 
 
 ## PROGRESSAO §16.3: só estas linhas, nesta ordem, cada uma só se valer.
@@ -1999,3 +2391,290 @@ func _infinite_win_lines(s: int) -> Array:
 	elif not _infinite_open(n + 1):
 		lines.append(Infinite.lock_message(app.profile, n + 1, app.chapter_last_ids()))
 	return lines
+
+
+# ------------------------------------------------------------------ resultado animado (CARTOES §7.5)
+
+## Anima só a vitória, com arte, sem `instant` e sem "Pular animação" nesta resolução.
+func _result_animates(win: bool) -> bool:
+	return win and Kit.art_on() and not instant and not _was_skipping
+
+
+func _process(delta: float) -> void:
+	if result_anim_running:
+		advance_result(delta)
+
+
+## Painel de vitória: estrelas, moedas (`coins` = o que o texto diz) e fragmentos. Sem `anim`,
+## abre direto no estado final.
+func _start_result_fx(win: bool, s: int, coins: int, frags: Dictionary, anim: bool) -> void:
+	_clear_result_fx()
+	if not win:
+		return
+	var art := Kit.art_on()
+	_fx_stars = s
+	_fx_amount = maxi(0, coins)
+	_fx_frags = frags.duplicate()
+	if art:
+		_build_minis()
+	reward_minis.visible = art and not _fx_frags.is_empty()
+	_result_chip.visible = art and _fx_amount > 0
+	_place_result_chip()
+	if not anim:
+		_finish_result_fx()
+		return
+	_fx_line = ResultFx.timeline(s, _fx_amount, _fx_frags)
+	result_anim_running = true
+	result_anim_t = 0.0
+	result_stars_landed = 0
+	result_coins_shown = int(app.profile.coins) - _fx_amount
+	result_coins_label.text = str(result_coins_shown)
+	result_frags_shown = {}
+	for gid in _fx_frags:
+		result_frags_shown[gid] = 0
+	Kit.set_stars(overlay_stars, 0)
+	_spawn_pieces()
+	result_fx.mouse_filter = Control.MOUSE_FILTER_STOP
+	set_process(true)
+	_draw_result_fx()
+
+
+## Soma `dt` (segundos reais) × velocidade e desenha pela linha do tempo; no fim, estado final.
+func advance_result(dt: float) -> void:
+	if not result_anim_running:
+		return
+	result_anim_t += dt * float(speed)
+	_draw_result_fx()
+	if result_anim_t >= float(_fx_line["total"]):
+		skip_result_anim()
+
+
+## Pula para o estado final; as `estrela` que faltavam tocam na hora (total = estrelas).
+func skip_result_anim() -> void:
+	if not result_anim_running:
+		return
+	for i in maxi(0, _fx_stars - result_stars_landed):
+		_sfx("estrela")
+	_finish_result_fx()
+
+
+func _finish_result_fx() -> void:
+	result_anim_running = false
+	set_process(false)
+	result_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_free_pieces()
+	result_stars_landed = _fx_stars
+	if Kit.art_on():
+		Kit.set_stars(overlay_stars, _fx_stars)
+	result_coins_shown = int(app.profile.coins)
+	result_coins_label.text = str(result_coins_shown)
+	result_frags_shown = _fx_frags.duplicate()
+	for gid in _fx_mini_labels:
+		(_fx_mini_labels[gid] as Label).text = "+%d" % int(_fx_frags.get(gid, 0))
+	_reset_settle()
+
+
+## Painel sem nada da animação (derrota, já jogado, abrir fase, tentar de novo).
+func _clear_result_fx() -> void:
+	result_anim_running = false
+	set_process(false)
+	result_anim_t = 0.0
+	if result_fx == null:
+		return
+	result_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_free_pieces()
+	_reset_settle()
+	_result_chip.visible = false
+	for c in reward_minis.get_children():
+		reward_minis.remove_child(c)
+		c.queue_free()
+	reward_minis.visible = false
+	_fx_mini_labels = {}
+	_fx_minis = {}
+	_fx_stars = 0
+	_fx_amount = 0
+	_fx_frags = {}
+	result_frags_shown = {}
+
+
+func _build_minis() -> void:
+	for gid in _fx_frags:
+		var col := VBoxContainer.new()
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_theme_constant_override("separation", 2)
+		var medal := Token.medal(str(gid), 64, Kit.portrait(str(gid)))
+		medal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(medal)
+		var l := Kit.label("", 22, "PanelText", false)
+		l.custom_minimum_size = Vector2(0, 30)
+		col.add_child(l)
+		reward_minis.add_child(col)
+		_fx_mini_labels[gid] = l
+		_fx_minis[gid] = medal
+
+
+## O chip do Resultado fica no mesmo retângulo do chip de moedas do topo.
+func _place_result_chip() -> void:
+	var r := coins_chip.get_global_rect()
+	_result_chip.custom_minimum_size = r.size
+	_result_chip.position = r.position - result_fx.get_global_rect().position
+	_result_chip.size = r.size
+
+
+func _spawn_pieces() -> void:
+	var stars: Array = []
+	for i in _fx_stars:
+		stars.append(_piece("ui_estrela_cheia", 116.0))
+	var coins: Array = []
+	for j in (_fx_line["coins"] as Array).size():
+		coins.append(_piece("icone_moeda", 40.0))
+	var frags: Array = []
+	for k in (_fx_line["frags"] as Array).size():
+		frags.append(_piece("icone_fragmento", 32.0))
+	_fx_pieces = [stars, coins, frags]
+
+
+func _piece(id: String, side: float) -> TextureRect:
+	var t := Kit.image(id, Vector2(side, side))
+	t.size = Vector2(side, side)
+	t.pivot_offset = t.size / 2.0
+	t.visible = false
+	result_fx.add_child(t)
+	return t
+
+
+func _free_pieces() -> void:
+	for list in _fx_pieces:
+		for n in list:
+			var piece: Node = n
+			if is_instance_valid(piece):
+				piece.get_parent().remove_child(piece)
+				piece.queue_free()
+	_fx_pieces = []
+
+
+func _reset_settle() -> void:
+	for c in overlay_stars.get_children():
+		(c as Control).scale = Vector2.ONE
+	_result_chip.scale = Vector2.ONE
+	for gid in _fx_minis:
+		(_fx_minis[gid] as Control).scale = Vector2.ONE
+
+
+## Desenha tudo em `result_anim_t` (segundos de 1×): poses, pousos, contadores e assentar.
+func _draw_result_fx() -> void:
+	if _fx_pieces.is_empty():
+		return
+	var t := result_anim_t
+	var fx_pos := result_fx.get_global_rect().position
+	var from := overlay_stars.get_global_rect().get_center() - fx_pos
+	_draw_stars(t, fx_pos)
+	_draw_coins(t, from, fx_pos)
+	_draw_frags(t, from, fx_pos)
+
+
+func _draw_stars(t: float, fx_pos: Vector2) -> void:
+	var line: Array = _fx_line["stars"]
+	for i in line.size():
+		var it: Dictionary = line[i]
+		var piece: TextureRect = _fx_pieces[0][i]
+		var slot: Control = overlay_stars.get_child(i)
+		var land := float(it["land"])
+		if t >= land:
+			piece.visible = false
+			if result_stars_landed <= i:
+				result_stars_landed = i + 1
+				Kit.set_stars(overlay_stars, i + 1)
+				_sfx("estrela")
+			_settle(slot, t - land)
+			continue
+		var start := float(it["start"])
+		piece.visible = t >= start
+		if not piece.visible:
+			continue
+		var pose := ResultFx.star_pose((t - start) / ResultFx.STAR_FALL)
+		var center := slot.get_global_rect().get_center() - fx_pos
+		piece.position = center - piece.size / 2.0 + Vector2(0, float(pose["offset_y"]))
+		piece.rotation_degrees = float(pose["rot"])
+		piece.scale = Vector2(float(pose["scale_x"]), float(pose["scale_y"]))
+		piece.modulate = Color(0.8, 0.8, 0.8) if bool(pose["dark"]) else Color.WHITE
+
+
+func _draw_coins(t: float, from: Vector2, fx_pos: Vector2) -> void:
+	var line: Array = _fx_line["coins"]
+	if line.is_empty():
+		return
+	var to := result_coins_label.get_global_rect().get_center() - fx_pos
+	var landed := 0
+	var last_land := -1.0
+	for j in line.size():
+		var it: Dictionary = line[j]
+		var piece: TextureRect = _fx_pieces[1][j]
+		if _fly_piece(piece, it, t, from, to, ResultFx.COIN_FLY):
+			landed += 1
+			last_land = float(it["land"])
+	var before := int(app.profile.coins) - _fx_amount
+	result_coins_shown = ResultFx.counter_at(before, _fx_amount, landed, line.size())
+	result_coins_label.text = str(result_coins_shown)
+	if last_land >= 0.0:
+		_settle(_result_chip, t - last_land)
+
+
+func _draw_frags(t: float, from: Vector2, fx_pos: Vector2) -> void:
+	var line: Array = _fx_line["frags"]
+	var counts := {}
+	var last := {}
+	for k in line.size():
+		var it: Dictionary = line[k]
+		var gid := str(it["gid"])
+		var target: Control = _fx_minis.get(gid)
+		var to := target.get_global_rect().get_center() - fx_pos if target != null else from
+		if _fly_piece(_fx_pieces[2][k], it, t, from, to, ResultFx.FRAG_FLY):
+			counts[gid] = int(counts.get(gid, 0)) + 1
+			last[gid] = float(it["land"])
+	for gid in _fx_frags:
+		var n := int(counts.get(gid, 0))
+		result_frags_shown[gid] = n
+		if _fx_mini_labels.has(gid):
+			(_fx_mini_labels[gid] as Label).text = "+%d" % n if n > 0 else ""
+		if last.has(gid) and _fx_minis.has(gid):
+			_settle(_fx_minis[gid], t - float(last[gid]))
+
+
+## Voo em arco de uma moeda ou fragmento; true se já chegou.
+func _fly_piece(piece: TextureRect, it: Dictionary, t: float, from: Vector2, to: Vector2, dur: float) -> bool:
+	var start := float(it["start"])
+	if t >= float(it["land"]):
+		piece.visible = false
+		return true
+	piece.visible = t >= start
+	if piece.visible:
+		var u := (t - start) / dur
+		var at := ResultFx.arc_point(from, to, ResultFx.ease_in_out(u))
+		piece.position = at - piece.size / 2.0
+		var k := lerpf(1.0, 0.7, clampf(u, 0.0, 1.0))
+		piece.scale = Vector2(k, k)
+	return false
+
+
+## Assentar do pouso (BACK out em LAND_TIME).
+func _settle(node: Control, since: float) -> void:
+	node.pivot_offset = node.size / 2.0
+	node.scale = ResultFx.settle_scale(since / ResultFx.LAND_TIME)
+
+
+## Toque no Resultado enquanto anima: engolido, pula para o estado final.
+func _on_result_fx_input(event: InputEvent) -> void:
+	if not result_anim_running:
+		return
+	var press: bool = (event is InputEventMouseButton and event.pressed) \
+			or (event is InputEventScreenTouch and event.pressed)
+	if press:
+		skip_result_anim()
+		result_fx.accept_event()
+
+
+func _sfx(id: String) -> void:
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx != null:
+		sfx.call("play", id)

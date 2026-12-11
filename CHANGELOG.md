@@ -1,5 +1,13 @@
 # Changelog
 
+## P53 — Tabuleiro com menos texto e resultado animado (2026-12-11)
+- Faixa do objetivo em ícones; texto completo no balão do objetivo, que abre sozinho ao entrar na fase e encolhe até a faixa. Dica e "Sozinho, faria isto." e cartão de regra num balão do guardião ao tocar
+- Tabuleiro maior: casa 90→109 px com arte, 104→114 sem arte, em 720×1280
+- RESOLVER segue o único botão principal; painel de derrota do P36 intacto
+- Resultado animado depois que o painel abre: estrelas caem uma a uma, moedas voam até o contador, fragmentos até a miniatura do guardião; até 2,43 s em 1×, metade em 2×, tocar pula. Nenhum texto mudou de palavra; sem arte nova
+- Gate: `GATE: OK` com 1097 testes (test_tabuleiro_limpo 42); playtest all 92 fases com 0 falhas (720x1280); cap1 em 1080x2400 sem erro; capturas em `reports/p53/` (fora do git). Revisor APROVADO na 2ª volta (toque duplo no Android e sons das estrelas corrigidos)
+- Modelos: designer-regras Opus (padrão); test-writer Sonnet (padrão; 3 chamadas: testes, 3 correções do próprio teste, 2 testes de regressão); dev-gdscript Sonnet (padrão; 2 chamadas); qa-runner Haiku (padrão); revisor Opus (padrão; 2 voltas: REPROVADO e APROVADO); doc-keeper Haiku (desceu: mecânico)
+
 ## P50 — Tipografia e textos do jogo (2026-12-11)
 - Fontes: Baloo 2 (800/700/500) e Nunito (700/400) por FontVariation das versões variáveis (OFL); DejaVu Sans Bold de reserva para ★ ☆ ✓ ↶; estilos nomeados em `scripts/ui/text_styles.gd` (ESTILO_ARTE §15); contorno sépia #3A2A20
 - Título com degradê dourado (shader `title_gradient`) no nome da fase, Vitória/Derrota, títulos das telas e nome do guardião na carta, só com arte; flutuantes na cor do guardião da vez, tamanho por dano, entrada 0,30 s; plaquinha de madeira com o nome do guardião na mão (com arte). Nenhum texto mudou

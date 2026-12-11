@@ -56,6 +56,8 @@ Nenhuma regra muda. Fica de fora do texto, de propósito:
   causa do cartão); na tela **Guardiões**, uma linha a mais em cada guardião.
 - Na tela de jogo o texto vai numa linha própria (`card_label`), sem substituir a linha de
   mensagem: mostra o cartão do último guardião selecionado ou tocado; vazio ao abrir a fase.
+  **P53**: o `card_label` sai da coluna fixa e vai para o balão do guardião (§7.3); o texto e
+  quando ele muda continuam como aqui.
 - `data/cartoes.json`: `{"format": 1, "cards": {"<id>": "<texto>", ...}}`, as 13 chaves acima.
   Arquivo ausente ou id sem cartão: a interface não mostra nada (sem erro na tela).
 
@@ -475,3 +477,367 @@ só as 13 da §2).
 - Maiores casos: `Mula sem Cabeça agora é Platina (4★)!` (37), `O Curupira está emprestado: só
   sobe de estrela quando for seu.` (62, até 2 linhas no `msg_label`), `Mula sem Cabeça pode subir
   para Platina!` (40). Conferir em 720×1280 e 720×1600 como na §5.7.
+
+## 7. Tabuleiro limpo e resultado animado (P53)
+
+Só interface. **Nenhuma regra muda**: `Rules.resolve`, `scripts/rules*.gd`, goldens, hash de
+`determinism`, fases e `Economy.rewards_for` ficam intocados. **Nenhum texto muda de palavra**:
+os textos de hoje só mudam de lugar (ficam num balão que abre ao tocar). Nenhuma arte nova: só
+`ui_estrela_cheia`, `ui_estrela_vazia`, `icone_moeda`, `icone_fragmento` (pacote P29) e desenho
+por código (`Token.ring`/`Token.leaves`/`Token.medal`). Escrito em 2026-12-11, conferido contra
+`scripts/ui/game_screen.gd` do `main` (P50) e as capturas `reports/p50/depois/c1-05_*`.
+
+**O que o P36 deixou claro e não pode sumir** (continua fixo, no mesmo nó): `msg_label` com
+`Agora: <n> · <Guardião>` (5.4) e `<k>/<N> · …` (5.3); `power_warn_label` no `evo_row` (5.6);
+painel de derrota, pisca-pisca, `Ver passo a passo` e `Cadeia!` (5.1–5.5) **sem nenhuma mudança**.
+
+Contratos para os testes (nomes fixos; código em inglês):
+- `scripts/ui/goal_strip.gd` (`extends RefCounted`, só `static`, puro):
+  `parts(period: String, par: int, mode: String, record: int) -> Array` (7.1).
+- `scripts/ui/result_fx.gd` (`extends RefCounted`, só `static`, puro): constantes de 7.5,
+  `coin_icons(coins) -> int`, `frag_icons(fragments: Dictionary) -> Array`,
+  `timeline(stars, coins, fragments) -> Dictionary`, `total(stars, coins, fragments, speed) -> float`,
+  `star_pose(u) -> Dictionary`, `arc_point(from, to, u) -> Vector2`,
+  `counter_at(before, amount, landed, n) -> int`.
+- Tela de jogo (`game_screen.gd`): `band` (agora a faixa de ícones), `goal_parts`, `goal_popup`,
+  `open_goal()`, `close_goal()`, `card_bubble`, `card_bubble_side`, `open_card(gid)`,
+  `close_card()`, `screen_pressed(pos: Vector2)`, `coins_chip`; no resultado: `result_fx`,
+  `result_anim_running`, `result_anim_t`, `advance_result(dt)`, `skip_result_anim()`,
+  `result_stars_landed`, `result_coins_label`, `result_coins_shown`, `reward_minis`,
+  `result_frags_shown`. Continuam com o mesmo nome e o mesmo texto: `band_label`, `hint_label`,
+  `card_label`, `preview_label`, `msg_label`, `power_warn_label`, `resolve_btn`,
+  `overlay_stars`, `overlay_text`.
+
+### 7.1 Topo: placa da fase e faixa de ícones
+
+- **Placa da fase**: a `HeaderPlate` de hoje, sem mudança (`<Capítulo> · Fase <n>` / nome;
+  `Infinito · Fase <n>`; `Desafio do Dia · #<n>` / dia). Voltar e moedas também não mudam
+  (o chip das moedas passa a ter nome, `coins_chip`, para o voo de 7.5).
+- **Faixa** (`band`, o mesmo `PanelContainer` com a cor do período de hoje: dourado de dia, azul à
+  noite; mesma altura, ~38 px): o `band_label` sai dela e entra no `goal_popup` (7.2). No lugar,
+  uma fileira centrada (`HBoxContainer`, separação 10) desenhada a partir de
+  `GoalStrip.parts(period, par, mode, record)`, que devolve, na ordem:
+
+| kind | Campos | Desenho |
+| --- | --- | --- |
+| period | `text`: `Dia` ou `Noite` | texto 20 (estilo `caption`) |
+| record | `stars`: 0–3 | com arte: `Kit.stars_row(24, 2)` + `Kit.set_stars`; sem arte: `Kit.stars_text(stars)` |
+| goal | `text`: `3★:` | texto 20 |
+| guardians | `count`: par; `text`: `×<par>` | ícone 28 px desenhado por código (`Token.ring(..., false, Token.PARCHMENT)` + `Token.leaves`, o aro de guardião sem sigla) seguido do texto 20 |
+| power | `text`: `Poder 1` | texto 20 |
+| tries | `text`: `1 tentativa` | texto 20 |
+| more | `text`: `?` | círculo 26 px por código (`Token.CREAM`, contorno `#3A2A20`) com `?` 20: diz "toque aqui" |
+
+Entre itens vizinhos, um `·` (texto 20), exceto entre `goal` e `guardians` e antes de `more`.
+
+| Modo | `mode` | Itens | Exemplo (lido) |
+| --- | --- | --- | --- |
+| Campanha, Treino, sandbox, Modo Teste | `campaign` | period, record (`profile.stars`), goal, guardians, power, more | `Dia · ★★☆ · 3★: ◎×2 · Poder 1 ?` |
+| Infinito | `infinite` | igual, record de `profile.inf_stars` | `Noite · ☆☆☆ · 3★: ◎×3 · Poder 1 ?` |
+| Desafio do Dia (e o painel de já jogado) | `daily` | period, goal, guardians, power, tries, more (sem record) | `Dia · 3★: ◎×2 · Poder 1 · 1 tentativa ?` |
+
+- Nos exemplos, `◎` é só a leitura do aro desenhado (o caractere não aparece na tela).
+- `record` é o mesmo número que o texto de hoje usa (`int(records.get(level["id"], 0))`).
+- `goal_parts` (na tela) = o último `parts(...)` desenhado; recalculado em `_refresh()`.
+- Maior caso (`Noite · ☆☆☆ · 3★: ◎×4 · Poder 1 · …`) mede ~420 px: cabe em 684 numa linha.
+  A faixa nunca quebra linha nem muda de altura.
+- `band.mouse_filter = STOP`; tocar na faixa chama `open_goal()` (7.2).
+
+### 7.2 Balão do objetivo (`goal_popup`): texto completo ao tocar
+
+- `PanelContainer` com o painel do tema (pergaminho, como o Resultado), **fora da coluna** (não
+  empurra nada), filho da tela de jogo, `mouse_filter = IGNORE` nele e nos filhos (o toque passa
+  para o tabuleiro embaixo). Posição: x = `Kit.MARGIN`, largura 684, topo = fundo da faixa + 6.
+- Conteúdo, nesta ordem (os dois `Label` de hoje, mesmo texto, mesma função que preenche):
+  1. `band_label` (20, `CardText`, quebra ligada): **exatamente** o texto de hoje de `_refresh()`:
+     `<Dia|Noite> · Recorde <★★☆> · Para 3★: vença com <N> <guardião|guardiões> no Poder 1`;
+     no Desafio `<Dia|Noite> · Poder 1 para todos · uma tentativa · Para 3★: vença com <N> <…>`.
+  2. `hint_label` (22, `CardText`, quebra ligada): `level["hint"]`, como hoje. Vazio = o rótulo
+     some (`visible = false`), o balão fica só com a linha 1.
+- **Abre** sozinho ao abrir uma fase (`start_level`, `start_infinite`, `start_daily`, e por
+  `next_level`), se o Resultado não estiver aberto; e por `open_goal()` (toque na faixa), a
+  qualquer momento fora da resolução. **Não abre** em `retry`, `show_daily_saved`, durante a
+  resolução (`busy`) nem no passo a passo.
+- **Fecha** (`close_goal()`) no próximo toque em qualquer lugar fora da faixa
+  (`screen_pressed`), ao abrir o balão do guardião (7.3), ao RESOLVER, `Limpar`, `Dica`, ao abrir
+  o Resultado, ao entrar no passo a passo e ao sair da tela. Toque na faixa com ele aberto: fica
+  aberto. O toque que fecha **continua** fazendo o que faria (posicionar, selecionar etc.).
+- Quando o fechamento é do balão aberto sozinho, ele encolhe até a faixa (escala 1,0 → 0,3 e
+  alfa → 0, em 0,2 s, QUAD in, centro indo ao centro da faixa): mostra onde o texto mora. Fechar
+  depois de `open_goal()` é imediato. `goal_popup.visible` vira `false` já no início do encolher.
+- Sem cronômetro: só o toque fecha.
+
+### 7.3 Balão do guardião (`card_bubble`): regra só ao tocar
+
+- Saem da coluna fixa: a placa de dica (`hint_label`, vai para 7.2), `preview_label`
+  (`Sozinho, faria isto.`) e `card_label`. Os dois últimos vão para o `card_bubble`. Na coluna
+  fica só a placa com `msg_label` (1 linha, 34 px, como hoje).
+- `card_bubble`: `PanelContainer` pergaminho, fora da coluna, `mouse_filter = IGNORE` (nele e
+  nos filhos), x = `Kit.MARGIN`, largura 684. Conteúdo: `preview_label` (18, `CardNote`) em cima
+  e `card_label` (22, `CardText`, até 2 linhas, quebra ligada). Os textos são **os de hoje**:
+  `card_label.text = Cards.text_of(gid)` e `preview_label.text` calculado em `_refresh()` como
+  hoje (`PREVIEW_TEXT` só com prévia na tela); `preview_label` vazio fica `visible = false`.
+- **Abre** (`open_card(gid)`) em todo toque que envolve um guardião, com o guardião do toque:
+  | Toque | gid | Onde ele fica depois |
+  | --- | --- | --- |
+  | selecionar na mão (`select`) | o selecionado | mão |
+  | posicionar (toque-toque ou arrasto da mão) | o posicionado (não o próximo selecionado) | tabuleiro |
+  | girar um posicionado | o girado | tabuleiro |
+  | ET: reabrir alvo ou escolher a casa de soltura | `et_varginha` | tabuleiro |
+  | arrastar um posicionado | o arrastado | tabuleiro |
+  | tirar do tabuleiro (volta para a mão) | o tirado | mão |
+  Erro de posicionamento (`placement_error`) não abre (só a mensagem vermelha, como hoje). Sem
+  cartão e sem prévia (os dois textos vazios) não abre.
+- **Lado** (`card_bubble_side`), pelo lugar do guardião **depois** do toque:
+  `"hand"` → fundo do balão 8 px acima do topo da barra da mão; `"below"` (casa com y ≤ 2) →
+  topo do balão 8 px abaixo do fundo da casa; `"above"` (y ≥ 3) → fundo do balão 8 px acima do
+  topo da casa. Fechado: `""`. Assim o guardião tocado nunca fica embaixo do balão.
+- **Fecha** (`close_card()`): no próximo toque em qualquer lugar (`screen_pressed`, antes de o
+  toque ser tratado; se o toque for em outro guardião, o balão dele abre em seguida), ao abrir o
+  `goal_popup`, ao RESOLVER, `Limpar`, `Dica`, Resultado, passo a passo, sair da tela e abrir
+  fase. Fechar só esconde: `card_label.text` continua com o último cartão (CARTOES §4: vazio só
+  ao abrir a fase), então `card_label.text` e `card_bubble.visible` são conferidos separados.
+- A prévia desenhada no tabuleiro (P23) **não** some quando o balão fecha; só a legenda some.
+- **Como o jogador novo descobre**: o balão abre sozinho no primeiro gesto que todo jogador faz
+  (tocar na ficha da mão ou pôr o guardião na casa), colado no guardião; e a faixa do topo
+  abre aberta na entrada da fase e, ao fechar, encolhe até a faixa, que termina com o `?`.
+  Não há tutorial novo nem marca no perfil.
+- **Fica fixo** (sem balão): `msg_label` (resumo de invasores ao abrir, mensagens de jogada e
+  erro, `Agora: <n> · <Guardião>`, passo a passo), a mão, `evo_row` com `hand_power_label` e
+  `power_warn_label` (P36 §5.6, sem mudança), a fileira `Poder: Nv1 Nv2 Nv3` do Modo Teste e a
+  fileira de ações. Durante a resolução os dois balões estão fechados e não abrem.
+- `screen_pressed(pos)` é chamado pelo `_input` em todo `InputEventMouseButton` (esquerdo) ou
+  `InputEventScreenTouch` com `pressed`, sem consumir o evento. Com o Resultado aberto, não faz
+  nada (o Resultado tem o próprio toque, 7.5).
+
+### 7.4 Altura do tabuleiro
+
+- **Regra de layout**: a coluna fica, de cima para baixo, `top` (Voltar, placa, moedas) ·
+  `band` · `board` (`SIZE_EXPAND_FILL`) · placa do `msg_label` · mão · `evo_row`/`power_row` ·
+  ações. Nada novo entra na coluna; balões ficam por cima, fora dela, e abrir ou fechar balão
+  **não muda** `board.size`.
+- **Meta em 720×1280** (lógico, com arte, Progressão, mão de 2, ex. c1-05): hoje
+  `board.cell_size()` ≈ 92 (grade 552 px, limitada pela altura). Saem ~66 px da placa de dica e
+  80 px da placa de textos (24 da prévia + 56 do cartão); o tabuleiro precisa de ~108 a mais
+  para encostar na largura. **Meta**: `board.size.y ≥ board.size.x` (limitado pela largura de
+  684) e `board.cell_size() ≥ 108` (com arte: `floor(684 / 6,24)` = 109; grade ~654 px, +18 %).
+  Sem arte: `cell_size() == 114`. Em 720×1600 vale o mesmo (sobra vertical em volta).
+- **RESOLVER continua o mais forte**: único botão `Kit.PRIMARY` fora do Resultado enquanto se
+  posiciona; tamanho e fonte de hoje (`custom_minimum_size` 216×88, fonte 32/34, `stretch_ratio`
+  1,6); mais largo que `Limpar` e `Dica`. A faixa e os balões não são `Button` e nunca cobrem a
+  fileira de ações.
+
+### 7.5 Resultado animado (vitória)
+
+**Quando**: o painel abre como hoje, no mesmo momento (P37 §14.4: vitória ≤ 1,2 s do fim da
+animação até `_show_result`; isso não muda e não conta o que vem aqui). A animação **começa
+quando `overlay.visible` vira `true`** e dura no máximo **2,5 s em 1×** (1,25 s em 2×). Vale nas
+vitórias da campanha, Treino, sandbox, Modo Teste, Infinito e Desafio do Dia. **Não** vale na
+derrota (o painel do P36 não muda em nada), no painel de já jogado do Desafio, no `Ver resultado`
+do passo a passo, nem **sem arte** (`Kit.art_on()` falso: painel final na hora, como hoje).
+
+**Textos**: `overlay_text` fica **igual ao de hoje**, palavra por palavra (inclui
+`+30 moedas · +3 fragmentos (Caramelo, Saci)`, `Sem recompensa nova.`, desbloqueios, capítulo).
+O que voa é o que o texto diz:
+
+| Modo | Moedas (`amount`) | Fragmentos |
+| --- | --- | --- |
+| Campanha e Treino (`_records()`) | `last_reward["coins"]` (= `Economy.rewards_for` via `record_result`) | `last_reward["fragments"]` (idem) |
+| Sandbox, Modo Teste, debug | 0 (não grava) | nenhum |
+| Infinito | `last_reward["coins"]` se `first`, senão 0 | nenhum hoje (se o P46b puser `fragments`, voa igual) |
+| Desafio do Dia | `daily_attempt["coins"]` | nenhum hoje (idem) |
+
+A dica de capítulo (`+1 dica`) e os desbloqueios só aparecem no texto (não voam).
+
+**Peças novas no painel** (só com arte): `result_fx` (`Control` por cima de todo o overlay,
+`mouse_filter = STOP` enquanto anima, `IGNORE` depois), onde nascem as peças que voam;
+`result_coins_label` dentro de um chip de moedas (`Kit.coins_box(22)`) no `result_fx`, no mesmo
+retângulo global do `coins_chip` do topo (fica por cima do escurecido), visível com `amount > 0`;
+`reward_minis` (`HBoxContainer` centrado, entre `overlay_text` e os botões, visível só com
+fragmentos): uma coluna por gid de `fragments`, na mesma ordem do texto, com
+`Token.medal(gid, 64, Kit.portrait(gid))` e um `Label` 22 embaixo (vazio até o 1º fragmento
+chegar; depois `+<k>`).
+
+**Linha do tempo** (`ResultFx.timeline(stars, coins, fragments)`, segundos de 1×, t = 0 na
+abertura do painel). Constantes em `result_fx.gd`:
+
+```gdscript
+const STAR_GAP := 0.30      # entre o início de uma estrela e o da próxima
+const STAR_FALL := 0.40     # queda de cada estrela
+const STAR_DROP := 220.0    # px acima do lugar final
+const STAR_TILT := -30.0    # graus no início; 0 no pouso
+const STAR_FROM := 1.4      # escala no início; 1,0 no pouso
+const LAND_TIME := 0.12     # assentar do pouso (estrela, contador, miniatura)
+const COIN_GAP := 0.06
+const COIN_FLY := 0.45
+const COINS_PER_ICON := 10
+const COIN_ICONS_MAX := 8
+const FRAG_DELAY := 0.15
+const FRAG_GAP := 0.06
+const FRAG_SPREAD := 0.66   # teto do espalhamento dos fragmentos
+const FRAG_FLY := 0.50
+const ARC_RISE := 140.0     # px: o voo sobe em arco
+const RESULT_MAX := 2.5
+```
+
+- **Estrelas** (s = estrelas da vitória, 1–3): ao abrir, `Kit.set_stars(overlay_stars, 0)` (três
+  vazias). A estrela i (0 ≤ i < s) começa em `i·STAR_GAP` e pousa em `i·STAR_GAP + STAR_FALL`.
+  Cai uma cópia `ui_estrela_cheia` (mesmo tamanho, 116) no `result_fx`, centrada sobre a casa i
+  de `overlay_stars`. Pose em `u` ∈ [0, 1] (`ResultFx.star_pose(u)`):
+  `offset_y = −STAR_DROP·(1 − u²)` (QUAD in: cai acelerando); `rot = STAR_TILT·(1 − sin(u·π/2))`;
+  `scale_y = lerp(STAR_FROM, 1, u)`; `scale_x = scale_y · max(0,15, |cos(2π·u)|)` (uma volta no
+  eixo vertical, o "3D"); `dark = cos(2π·u) < 0` (verso: `modulate` 0,8). No pouso: a cópia some,
+  `Kit.set_stars(overlay_stars, i + 1)`, a casa faz `scale` (1,12; 0,88) → (1; 1) em `LAND_TIME`
+  (BACK out, pico ≤ 10 %), `result_stars_landed = i + 1` e toca o som `estrela`.
+  `R = (s − 1)·STAR_GAP + STAR_FALL` (pouso da última: 0,40 / 0,70 / 1,00).
+- **Moedas**: `n = ResultFx.coin_icons(amount)` = 0 se `amount ≤ 0`, senão
+  `clampi(ceili(amount / 10.0), 1, 8)`. O ícone j (`icone_moeda`, 40 px) sai do centro de
+  `overlay_stars` em `R + j·COIN_GAP` e chega ao centro do `result_coins_label` em `COIN_FLY`,
+  pelo arco `ResultFx.arc_point(from, to, u)` (Bézier quadrática com controle no meio do caminho
+  subido `ARC_RISE`; `u` com QUAD in-out); escala 1,0 → 0,7. A cada chegada:
+  `result_coins_shown = ResultFx.counter_at(before, amount, landed, n)` =
+  `before + amount·landed / n` (divisão inteira; `landed = n` dá o valor exato), com
+  `before = app.profile.coins − amount`; o chip faz o assentar. Fim: `app.profile.coins`.
+- **Fragmentos**: `ResultFx.frag_icons(fragments)` = lista de gids, cada gid repetido
+  `fragments[gid]` vezes, na ordem do dicionário (m = tamanho). Gap `g = min(FRAG_GAP,
+  FRAG_SPREAD / max(1, m − 1))`. O ícone k (`icone_fragmento`, 32 px) sai do centro de
+  `overlay_stars` em `R + FRAG_DELAY + k·g` e chega à miniatura do seu gid em `FRAG_FLY`, pelo
+  mesmo arco. A cada chegada, `result_frags_shown[gid] += 1`, o `Label` da miniatura vira
+  `+<result_frags_shown[gid]>` e a miniatura faz o assentar. Fim: `+<fragments[gid]>` em cada uma.
+- **Total** = maior pouso + `LAND_TIME`. Pior caso (3★, 8 moedas, 4 guardiões × 3 fragmentos =
+  12): estrelas 1,00; moedas 1,00 + 0,42 + 0,45 = 1,87; fragmentos 1,00 + 0,15 + 0,66 + 0,50 =
+  2,31; total **2,43 ≤ 2,5**. Caso c1-05 (3★, +30, 2 × 3): moedas 1,57; fragmentos 1,00 + 0,15 +
+  0,30 + 0,50 = 1,95; total 2,07. Vitória sem recompensa: 1★ 0,52; 3★ 1,12.
+  `ResultFx.total(stars, coins, fragments, speed)` = total / speed.
+- **Relógio**: sem nó `Tween` (como o P37 §14): `_process(delta)` chama `advance_result(delta)`,
+  que soma `delta·speed` a `result_anim_t` (o `_end_anim` já pôs `Engine.time_scale = 1`, por
+  isso aqui o código **multiplica** pela velocidade; não mexer em `time_scale`) e desenha tudo
+  pela linha do tempo. Com `result_anim_t ≥ total`, chama `skip_result_anim()`.
+- **Pular**: com `result_anim_running`, qualquer toque no overlay é **engolido** pelo
+  `result_fx` (nenhum botão do painel recebe esse toque) e chama `skip_result_anim()`: as
+  peças que voam somem, `overlay_stars` = s cheias, `result_stars_landed = s`, o chip =
+  `app.profile.coins`, cada miniatura = `+<fragments[gid]>`, `result_anim_running = false`,
+  `result_fx.mouse_filter = IGNORE`. Os sons `estrela` que faltavam tocam na hora (o número
+  total de `estrela` continua s, como no P24). Os botões funcionam a partir do toque seguinte.
+- **"Pular animação"** apertado na resolução (`skipping`) e `instant`: o painel já abre no
+  estado final (`result_anim_running == false` desde a abertura), sons como hoje.
+- **2×**: `speed == 2` divide todos os tempos por 2 (total ≤ 1,25 s).
+- **Sair** (`leave`, Voltar do Android) no meio: `_finish_result_fx()` (estado final, sem as `estrela` que faltavam) e nada fica no ar.
+  Ao sair, o estado final é aplicado **sem** tocar as `estrela` que faltavam (o jogador já está no menu).
+- **Som**: `vitoria` na abertura (como hoje); `estrela` no pouso de cada estrela (intervalo
+  `STAR_GAP`, era 0,25). Ordem e quantidade iguais às de hoje. Sem som novo para moedas.
+- **Derrota**: nada desta seção. Título, texto, botões, pisca-pisca e passo a passo do P36
+  ficam exatamente como estão (5.1–5.3); o Infinito e o Desafio mantêm o painel de derrota de hoje.
+- Telemetria, perfil e arquivo salvo: nada muda (a gravação acontece antes, como hoje; pular a
+  animação do Resultado não conta como `on_skip`).
+
+### 7.6 Casos de teste
+
+Mapas e eventos como na §5.8. Telas em 720×1280 e 720×1600, salvo quando dito.
+
+**P53-01 · Ícones do objetivo (puro)**
+`GoalStrip.parts("Dia", 2, "campaign", 2)` = `[{kind: period, text: Dia}, {kind: record, stars: 2},
+{kind: goal, text: 3★:}, {kind: guardians, count: 2, text: ×2}, {kind: power, text: Poder 1},
+{kind: more, text: ?}]`. `parts("Noite", 1, "infinite", 3)`: record 3, guardians `×1`.
+`parts("Dia", 4, "daily", 0)`: sem record, com `{kind: tries, text: 1 tentativa}` antes do more.
+Função pura: mesma entrada = mesma saída.
+
+**P53-02 · Faixa da fase bate com a fase e o texto completo não muda**
+Progressão, c1-05 (par 2, dia), `profile.stars["c1-05"] = 2`. `goal_parts` =
+`parts("Dia", 2, "campaign", 2)`. `band_label.text` =
+`Dia · Recorde ★★☆ · Para 3★: vença com 2 guardiões no Poder 1` e `hint_label.text` =
+`Empurre primeiro, depois o Saci acerta quem parou na diagonal.` (iguais aos de hoje; os testes
+`test_p29_ajustes` 346–367 e `test_infinito` 777/917 passam sem mudança). Para cada fase com par
+1 e 2: o `count` de guardians == `level["par"]`.
+
+**P53-03 · Balão do objetivo abre sozinho, fecha no toque, reabre na faixa**
+Ao abrir c1-05: `goal_popup.visible == true` com `band_label` e `hint_label` dentro.
+`screen_pressed` numa casa vazia do tabuleiro → `goal_popup.visible == false` e o guardião
+selecionado **foi posicionado** pelo mesmo toque (com o `tap_cell` que o segue). `open_goal()` →
+`true`. `resolve()` → `false` durante e depois; `open_goal()` com `busy` → continua `false`.
+`retry()` → não reabre. `start_level` de outra fase → reabre. Desafio: abre com o texto
+`… · Poder 1 para todos · uma tentativa · Para 3★: …`.
+
+**P53-04 · Balão do guardião ao selecionar (mão)**
+Modo Teste, c1-20 (P28). Ao abrir: `card_label.text == ""`, `card_bubble.visible == false`.
+Para cada gid da mão: `select(gid)` → `card_bubble.visible`, `card_bubble_side == "hand"`,
+`card_label.text == Cards.text_of(gid)`; `msg_label` não muda. `screen_pressed(...)` →
+`card_bubble.visible == false` e `card_label.text` continua o último. `play_level(p01)` →
+`card_label.text == ""`. `board.size` igual antes e depois de cada abrir/fechar.
+
+**P53-05 · Lado do balão no tabuleiro; prévia só dentro dele**
+c1-05, mão [caramelo, saci]. Posicionar o Caramelo numa casa válida com y ≥ 3 (ex.: (0,4)) →
+`card_label` = cartão do Caramelo (não do Saci, que virou o selecionado),
+`card_bubble_side == "above"`, fundo do balão ≤ topo da casa − 8;
+`preview_label.text == "Sozinho, faria isto."` (alcance ligado). Posicionar o Saci numa casa
+válida com y ≤ 2 → `"below"`, topo do balão ≥ fundo da casa + 8. Tocar no Caramelo com
+o Caramelo selecionado → gira e abre `"above"`. Alcance desligado → `preview_label.text == ""`
+e invisível, o balão abre só com o cartão. Casa inválida (pedra) → mensagem de erro, balão não
+abre. Tirar o Saci (tocar nele com outro selecionado) → `"hand"`, cartão do Saci (P28 linha 255).
+
+**P53-06 · O que o P36 deixou fixo continua à vista** (mapa do P36-13)
+RESOLVER: a cada `act`, `msg_label` = `Agora: 1 · Mula sem Cabeça`, `Agora: 2 · Caramelo`,
+`Agora: 3 · Saci`, e nesse tempo `card_bubble.visible == false` e `goal_popup.visible == false`.
+Com o P36-14 (evoluído posicionado): `power_warn_label.text == "Com evoluído: vale no máximo ★."`,
+`power_warn_label` filho do `evo_row` e visível, com o balão aberto ou fechado. Derrota do P36-01:
+título, texto e os 3 botões idênticos aos da §5.8; `Ver passo a passo` dá `0/3 · Antes de
+resolver.` no `msg_label`.
+
+**P53-07 · Altura e RESOLVER**
+720×1280, arte ligada, Progressão, c1-05: `board.size.y >= board.size.x`,
+`board.cell_size() >= 108` (hoje ≈ 92; o test-writer mede no `main` antes do dev e põe o número
+no comentário). Arte desligada: `cell_size() == 114`. 720×1600: idem. Modo Teste (fileira de
+Nv) e Desafio (sem fileira): `board.size.y >= board.size.x`. `resolve_btn.theme_type_variation
+== Kit.PRIMARY`; nenhum outro `Button` visível fora do overlay com `PRIMARY`;
+`resolve_btn.size.x > clear_btn.size.x` e `> hint_btn.size.x`; `resolve_btn.size.y >= 88`.
+
+**P53-08 · Linha do tempo (puro)**
+`coin_icons`: 0→0, 5→1, 10→1, 30→3, 45→5, 200→8. `counter_at(420, 30, k, 3)` = 430, 440, 450
+para k = 1, 2, 3. `frag_icons({caramelo: 3, saci: 3})` = `[caramelo×3, saci×3]`.
+`total(3, 30, {caramelo:3, saci:3}, 1)` = 2,07 (±0,001); `total(3, 80, 4 gids × 3, 1)` = 2,43 ≤
+`RESULT_MAX`; com `speed` 2 = 1,215 ≤ 1,25. `total(1, 0, {}, 1)` = 0,52. `star_pose(0)`:
+`offset_y` −220, `rot` −30, `scale_y` 1,4; `star_pose(1)`: 0, 0, 1,0, `scale_x` 1,0, `dark`
+falso; `star_pose(0.25)`: `scale_x` = 0,15·`scale_y` (±0,001); `star_pose(0.1)`: `dark` falso;
+`star_pose(0.5)`: `dark` verdadeiro. `arc_point(a, b, 0) == a`, `(a, b, 1) == b`.
+
+**P53-09 · Vitória c1-05 3★ pela primeira vez: valores = `rewards_for`**
+Perfil novo com c1-05 liberada, 420 moedas, exemplo da Dica, RESOLVER (sem `instant`). Ao
+abrir o painel: `overlay_text` contém `+30 moedas · +3 fragmentos (Caramelo, Saci)` (igual a
+hoje); `Economy.rewards_for(level_result)` dá `coins` 30 e `fragments` {caramelo: 3, saci: 3}
+(mesmos de `last_reward`). `result_anim_running`, `result_stars_landed == 0`,
+`result_coins_shown == 420`. `advance_result(0.41)` → 1 estrela; `(0.30)` → 2; `(0.30)` → 3;
+`advance_result(1.1)` → `result_coins_shown == 450 == app.profile.coins`,
+`result_frags_shown == {caramelo: 3, saci: 3}`, rótulos `+3`/`+3`, `result_anim_running == false`.
+Sons: `vitoria` + 3× `estrela`.
+
+**P53-10 · Tocar pula; o toque não aperta botão**
+Mesmo caso; depois de `advance_result(0.5)`, um clique sobre o botão `Próxima fase`: o painel
+continua aberto, a fase continua c1-05, estado final na hora (3 cheias, 450, `+3`/`+3`),
+`result_anim_running == false`, 3× `estrela` no total. Um segundo clique em `Próxima fase` abre
+c1-06.
+
+**P53-11 · Rejogar sem estrela nova; sandbox; Modo Teste**
+c1-05 de novo com 3★: `Sem recompensa nova.`, `reward_minis` invisível, nenhuma moeda voa
+(`coin_icons(0) == 0`), estrelas caem, total 1,12. Sandbox e Modo Teste: estrelas caem, nada
+voa, texto `Sandbox: nada é salvo.` igual a hoje.
+
+**P53-12 · 2×, "Pular animação" e `instant`**
+Com `speed == 2`: `advance_result(0.21)` (real) já pousou a 1ª estrela (0,40 de 1×); termina em
+≤ 1,25 s reais; `Engine.time_scale == 1.0` durante todo o Resultado. Com "Pular animação"
+apertado na resolução ou `instant`: ao abrir, `result_anim_running == false` e estado final.
+
+**P53-13 · Infinito e Desafio**
+Infinito, 1ª vitória: `+5 moedas` no texto, 1 moeda voa, chip termina em
+`app.profile.coins`; 2ª vitória: nada voa. Desafio vencido: `daily_attempt["coins"]` voa;
+painel de já jogado: sem animação. Derrota no Infinito e no Desafio: painel de hoje.
+
+**P53-14 · Derrota não anima e sem arte não anima**
+Derrota P36-01: `result_anim_running == false`, `reward_minis` invisível, texto e botões da §5.1.
+Arte desligada, vitória c1-05: painel como hoje (título `★★★`, sem chip extra, sem miniaturas),
+`result_anim_running == false`; faixa com o record em texto (`★★☆`).
+
+**P53-15 · Nada muda fora da interface**
+`Rules.resolve` e `Rules.solve` das 70 fases, goldens e hash de `determinism` iguais; o perfil
+(`to_dict()`) depois de vencer com e sem pular a animação é o mesmo; os testes do P28
+(`test_clareza`), P29 (`test_p29_ajustes`), P36 e P50 passam sem mudança. Limites de 5.7
+conferidos de novo com os textos dentro dos balões (cartão ≤ 2 linhas, `band_label` ≤ 2 linhas).
