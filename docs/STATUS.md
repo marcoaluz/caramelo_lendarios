@@ -176,7 +176,10 @@ Origem: `docs/CARTAS_GUARDIOES.md` e protótipo versão 2. Detalhes em `docs/PRO
 **Decisão do Marco (2026-12-10):** subir estrela gasta fragmentos e isso substitui a PROGRESSAO §20 onde conflitam; o P46 lista o que sai. O P43 da Fase I espera o OK-P46.
 **Prioridade:** a Fase H vem antes; a Fase J só anda quando nenhum prompt da Fase H estiver liberado.
 **Paradas do Marco** (OK-P46, A2, A3): fora da fila; só o Marco troca `[ ]` por `[x]`.
-- [ ] P46 — Estrelas do guardião: especificação (só design; reconcilia com a §20) · depende: P28
+- [x] P46 — Estrelas do guardião: especificação (só design; reconcilia com a §20) · depende: P28 — concluído 2026-12-11
+  - Gate: `GATE: OK` com 1027 testes. Revisor: APROVADO (ajustes menores aplicados). Ferramenta `stars` fora do gate (--selftest 106 ok).
+  - Recomendação de custo: 10/30/80/200 (cumpre as 3 metas nos dois builds; Caramelo Ultimate no dia 96). Com 10/25/50/100 ninguém chega a Ultimate antes do dia 90 falha a meta (Caramelo no dia 19).
+  - Achado para o level-designer: Boto preso em Prata e Curupira quase sem fragmentos (o exemplo do solucionador quase não usa os dois no Desafio/Infinito).
 - [ ] OK-P46 — Marco aprova a PROGRESSAO §22, o que sai da §20 e a simulação (parada do Marco, fora da fila) · depende: P46
 - [ ] P46b — Estrelas do guardião: implementação · depende: P46, OK-P46
 - [ ] P47 — Carta animada: componente (protótipo com o Caramelo) · depende: P46b

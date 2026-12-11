@@ -13,7 +13,8 @@ tela (§16). Estrelas como chave de capítulo (P28): §17. Versão de lançament
 Energia (MD6, 2026-12-09): §19, a implementar no P42. Nível do herói, ★ da carta e habilidade
 (pedido do Marco, 2026-12-09, sobre a PROPOSTA_EVOLUCAO_COLECAO aprovada): §20, a implementar
 do P43 ao P45; **até lá valem os §2, §3, §6 e §8 como estão**. Treino (o antigo Protótipo fora
-do caminho principal, D4, P32b): §21.
+do caminho principal, D4, P32b): §21. Estrelas do guardião e categoria da carta (Fase J): §22,
+**proposta que aguarda o OK-P46**; quando valer, substitui partes da §20 (lista no §22.10).
 
 Tudo aqui é **determinístico**: nenhuma função usa `randi`, `Time` ou estado global. Mesmo
 perfil + mesmo resultado = mesmo perfil novo.
@@ -1115,6 +1116,10 @@ Poder sai do nível e vira a "Ajuda: Poder 2"). Esta seção acrescenta o **nív
 jogando** e a **habilidade que sobe**, sem mudar a resolução. **Até o P43b entrar, valem os §2,
 §3, §6 e §8 como estão.**
 
+> **Fase J (decisão do Marco, 2026-12-10):** a §22 (proposta, aguarda o OK-P46) substitui esta
+> seção onde as duas conflitam: fragmentos passam a ser gastos, o nível calculado (20.2–20.3) e a ★
+> calculada (20.4) caem. O que cai, fica ou muda, item por item: §22.10.
+
 Princípios (não mudam):
 1. Nível, ★ da carta e habilidade vêm **só de jogar**. Dinheiro, gemas, moedas, anúncio,
    passe, sorteio e compra de guardião **nunca** dão fragmento, nível, ★ de carta ou habilidade.
@@ -1435,3 +1440,469 @@ Notação de perfil: `L` = `liberadas`, `S` = `stars`, `D` = guardiões desbloqu
     `liberadas`. Perfil `read_only`: acrescenta em memória, arquivo intacto.
 14. **Nomes.** Nenhum texto visível em Capítulos, lista de fases, tela de jogo e resultado
     contém `Protótipo` nem `Treino de equipe`.
+
+## 22. Estrelas do guardião e categoria da carta (P46) — proposta, a implementar no P46b, depois do OK-P46
+
+> **MUDANÇA DE REGRA (progressão):** nada desta seção vale antes do OK-P46. Decisão do Marco
+> (2026-12-10, DECISOES): subir estrela **gasta fragmentos** e isso substitui a §20 onde as duas
+> conflitam (lista exata no §22.10). Quando o P46b entrar:
+> 1. **Fragmento passa a ser gasto**, só para subir estrela (§22.3). O desbloqueio por 10 (§5.3)
+>    continua **sem gastar**.
+> 2. **Desafio do Dia dá fragmentos** e desbloqueia por fragmentos (hoje DESAFIO §5 item 3: "Sem
+>    fragmentos, sem desbloqueio"). O retorno de `record_attempt` ganha `fragments` e `unlocked`.
+> 3. **Modo Infinito dá fragmentos** e desbloqueia por fragmentos (hoje INFINITO §7: "Sem
+>    fragmentos, sem dica, sem desbloqueio"). `Infinite.record_win` ganha o parâmetro `used` e o
+>    retorno ganha `fragments` e `unlocked`.
+> 4. **Tela Guardiões** mostra a categoria e o botão `Subir estrela (N)` (hoje o §12 diz "Estrelas
+>    de guardião não aparecem").
+> 5. Saem da §20 os itens marcados "cai" no §22.10.
+>
+> **Não muda:** `scripts/rules*.gd`, `docs/RULES.md`, goldens, hash das fases, as 70 fases,
+> `simulate_free_player` (§10), saída do `validate`, Nível, moedas e Poder (§2, §3, §6, §8),
+> dicas (§13), energia (§19) e o formato do perfil (**`FORMAT_VERSION` continua 5, sem
+> migração**, §22.6).
+>
+> **Código no P46b:** `economy.gd` (`STAR_COSTS`, `card_tier`, `tier_name`, `star_cost`,
+> `fragments_for`); `profile.gd` (`raise_star`); `daily.gd` (`record_attempt`, passo 3);
+> `infinite.gd` (`record_win` com `used`); tela de jogo (passa os tipos posicionados ao
+> `record_win`; linhas novas no resultado do Desafio e do Infinito); tela Guardiões (linha de
+> categoria e segundo botão); `tools/simulate_stars.gd` (troca as cópias locais pelas funções da
+> `Economy`, §22.9).
+>
+> **Testes existentes a reescrever no P46b (sem apagar caso, sem afrouxar; registrar em DECISOES):**
+> `tests/test_desafio.gd::test_uma_tentativa_por_dia_grava_entrada_e_moedas_uma_vez` (retorno com
+> `fragments`/`unlocked`; o perfil ganha os fragmentos da tentativa);
+> `tests/test_infinito.gd::test_primeira_vitoria_paga_5_moedas_e_avanca_sem_mexer_no_resto`,
+> `test_rejogar_nao_paga_e_so_sobe_o_recorde_de_estrelas`,
+> `test_record_win_invalido_ou_pulando_fase_nao_muda_nada`,
+> `test_fase_300_para_na_300_e_estrelas_param_em_3` (retorno com `fragments: {}` e `unlocked: []`
+> quando `used` é vazio; o `to_dict()` esperado não muda com `used = []`) e
+> `test_vencer_paga_5_moedas_grava_a_proxima_e_nao_toca_na_campanha` (pela tela os fragmentos dos
+> posicionados sobem; estrelas, liberadas, ouro e desbloqueio por capítulo da campanha continuam
+> intocados). **Conferir** (podem ler linhas ou `to_dict()` que mudam):
+> `test_infinito.gd::test_curupira_emprestado_joga_em_poder_1_com_3_estrelas`,
+> `tests/test_guardiao_pago.gd` (linhas e botões da tela Guardiões), `tests/test_clareza.gd` e
+> `tests/test_interface_arte.gd` (tela Guardiões), capturas do playtest da tela Guardiões.
+> **Não podem mudar:** `test_golden`, `test_prototipo`, `test_economia` e `test_perfil` (só ganham
+> casos), `test_energia`, hash de `determinism`.
+>
+> **Textos a trocar no OK-P46 (pelo `designer-regras`, antes do `test-writer`):** DESAFIO §5
+> item 3 e §7 (linha de recompensa); INFINITO §7 (passo 3 e o parágrafo "Só 5 moedas…") e a
+> PROGRESSAO §16.3 (linha 2); PROGRESSAO §5.3 (o parêntese "ficam para as estrelas de guardião no
+> futuro" vira "só a estrela gasta, §22"), §12 (última frase da tela Guardiões), §14 (sai "custo
+> em fragmentos para subir estrela"), §15.3 (acumula emprestado, não sobe, §22.4).
+
+### 22.1 Categoria = estrelas do guardião
+
+Campo que o perfil já guarda: `guardians[gid]["stars"]` (no arquivo, `estrelas`), int 1–5,
+padrão 1. O **Nível** (1–30, moedas, Poder; §2, §3, §6) é outra coisa e não muda aqui.
+
+| ★ | `card_tier` | Nome na tela | Custo para subir à próxima (`star_cost`) | Fragmentos gastos até aqui |
+| --- | --- | --- | --- | --- |
+| 1 | `"bronze"` | Bronze | 10 | 0 |
+| 2 | `"prata"` | Prata | 25 | 10 |
+| 3 | `"ouro"` | Ouro | 50 | 35 |
+| 4 | `"platina"` | Platina | 100 | 85 |
+| 5 | `"ultimate"` | Ultimate | — (máximo) | 185 |
+
+- `Economy.STAR_COSTS = [10, 25, 50, 100]` (índice = `stars − 1`). **Proposta inicial**: o
+  número final sai da simulação (§22.9) e entra em DECISOES no OK-P46.
+- `Economy.star_cost(stars: int) -> int` = `STAR_COSTS[stars − 1]` para `stars` de 1 a 4; `-1`
+  para `stars ≥ 5` ou `stars < 1`.
+- `Economy.card_tier(stars: int) -> String` e `Economy.tier_name(stars: int) -> String`
+  (`"Bronze"` … `"Ultimate"`): **saturam** como o `power_for_level` (§2): `< 1` → bronze, `> 5`
+  → ultimate.
+
+### 22.2 O que a estrela faz (e o que nunca faz)
+
+- **Só coleção e visual**: moldura, luz e efeitos da carta (`docs/CARTAS_GUARDIOES.md` §1) e os
+  enfeites que a PROPOSTA_EVOLUCAO_COLECAO §4.3 já ligava às ★ (Prata: pose de vitória; Ouro: golpe
+  caprichado; Platina: grito com voz e 2º estilo de cor; Ultimate: finalizador). Os enfeites só
+  existem quando o P47/P48 e a arte entrarem; até lá a estrela é só o texto da categoria.
+- **Nunca** muda Poder, dano, alcance, regra, estrelas de fase, solução, dica, energia, moedas
+  ganhas ou desbloqueio. `hand_power`, `power_dict`, `power_in_use`, `Rules.*`, `Daily.POWER` e o
+  Infinito não leem `stars`. Campanha, Treino, Monte a equipe, Infinito e Desafio resolvem igual
+  com 1★ ou 5★.
+- Única porta que a categoria abre: as **Provas** do P45 (se o Marco aprovar o D3 do §22.12). A
+  Prova traz o Poder no JSON, igual para todos que entram; a estrela só abre a porta.
+
+### 22.3 Subir estrela — `Profile.raise_star(gid: String) -> String`
+
+Texto vazio = deu certo. Checagens, nesta ordem, com os textos exatos (artigo e nome de
+`guardians.gd`; gênero pelo campo `article`, critério do §6):
+
+1. `gid` fora de `Economy.visible_guardians()` (inclui id desconhecido e os 3 escondidos no
+   lançamento): `Guardião desconhecido.`
+2. `Economy.is_paid(gid)` e não `unlocked`: `O Curupira está emprestado: só sobe de estrela quando
+   for seu.` (feminino: `A <Nome> está emprestada: só sobe de estrela quando for sua.`).
+3. não `unlocked`: o texto do §6 item 1 (`O Saci ainda está bloqueado.`, `A Iara ainda está
+   bloqueada.`).
+4. `stars ≥ 5`: `Já é Ultimate.`
+5. `fragments < star_cost(stars)`: `Faltam N fragmentos.` (N = custo − fragmentos; com N = 1:
+   `Falta 1 fragmento.`).
+6. senão: `fragments -= star_cost(stars)`, `stars += 1`, devolve `""`.
+
+- Um toque = uma estrela. Nada mais muda: moedas, nível, desbloqueio, dicas, energia, fases
+  (`to_dict()` só difere em `guardians[gid].fragments` e `guardians[gid].stars`).
+- Só no modo **Progressão**. No modo Teste a tela só consulta (§12): botão desativado, a
+  função não é chamada. Perfil `read_only`: muda só a memória. Deu certo: a interface salva.
+- Pura e determinística (sem `Time`, sem `randi`), no estilo do `evolve` (§6).
+
+### 22.4 Bloqueado, pago e lançamento
+
+- **Bloqueado (não pago)**: acumula fragmentos e **não sobe**. Como não pode gastar, o saldo dele
+  é tudo o que ganhou, e o §5.3 (`fragmentos ≥ 10` → desbloqueia) vale como hoje. **Desbloquear
+  não gasta**: os 10 que desbloquearam podem pagar a Prata logo em seguida.
+- **Pago não comprado (Curupira)**: acumula fragmentos emprestado (§15.3), eles nunca o
+  desbloqueiam (§15.2) e ele **não sobe** de estrela (`raise_star` item 2). Depois de
+  `buy_guardian`, ele pode gastar tudo o que acumulou, uma estrela por toque. `buy_guardian`
+  continua sem mexer em fragmentos e estrelas (§15.4 item 3).
+- **Lançamento** (§18): Mula, Lobisomem e Mãe-de-Ouro não aparecem e `raise_star` responde
+  `Guardião desconhecido.`.
+- Arquivo editado com `estrelas > 1` num guardião bloqueado: carrega como está (já satura em
+  1–5, §9.2) e só volta a subir quando ele for do jogador.
+
+### 22.5 Fontes de fragmento ("só o que é novo paga")
+
+| Onde | Quanto | Quando (uma vez só) | Para quem | Onde no código |
+| --- | --- | --- | --- | --- |
+| Campanha e Treino (já existe, §4) | 1 por estrela **nova** | `best_stars` sobe | cada tipo distinto posicionado | `rewards_for` (sem mudança) |
+| **Desafio do Dia** (novo) | 1 por estrela da tentativa (1–3); derrota 0 | a tentativa da data (DESAFIO §5 item 1: data já jogada → nada) | cada tipo distinto posicionado | `Daily.record_attempt` |
+| **Modo Infinito** (novo, M7) | 1 | primeira vitória da fase (`first == true`, `n == inf_best + 1`); rejogar dá 0 | cada tipo distinto posicionado | `Infinite.record_win` |
+| Feitos e parcerias (P43b, se ficar; §22.10) | 2/3/5 e 2 + 2 | feito ou parceria nova | o guardião do feito; o Caramelo e o parceiro | P43b |
+
+- **`Economy.fragments_for(used: Array, amount: int) -> Dictionary`** (pura): cada tipo
+  **distinto** de `used` que está em `GUARDIAN_ORDER` (o ET fica de fora) ganha `amount`; chaves
+  em ordem alfabética; `amount ≤ 0` ou nenhum tipo válido → `{}` (nunca chave com 0). O
+  `rewards_for` pode usá-la por dentro (a saída dele não muda).
+- **Desafio** (`DAILY_FRAGMENTS_PER_STAR = 1` em `daily.gd`): no passo 3 do DESAFIO §5, depois das
+  moedas, `fragments = Economy.fragments_for(tipos de result.placements, result.stars)` se
+  `result.win`, senão `{}`; soma no perfil (`Economy.add_fragments`); depois
+  `unlocked = Economy.apply_unlocks(guardians, -1)`. O retorno ganha `"fragments"` e
+  `"unlocked"` (também na recusa do passo 1: `{}` e `[]`). Para jogar, o Desafio continua sem ler
+  o perfil (Poder igualado, DESAFIO §2); ele só grava.
+- **Infinito** (`Infinite.FRAGMENTS_PER_WIN = 1`):
+  `record_win(profile, n: int, stars: int, used: Array = []) -> Dictionary`. Só no ramo
+  `first` do passo 3 do INFINITO §7: soma `fragments_for(used, 1)` e chama
+  `apply_unlocks(guardians, -1)`. O retorno ganha `"fragments"` e `"unlocked"` (`{}` e `[]` nos
+  outros ramos). `used` vazio = comportamento de hoje (os chamadores antigos continuam valendo).
+  A interface passa os tipos posicionados.
+- **Desbloqueio**: o mesmo do §5.3–§5.4 (nunca o pago, nunca os escondidos do lançamento),
+  com `chapter_done = -1`. Um guardião pode passar a ser do jogador pelo Desafio antes do capítulo
+  que o ensina; aceito ("juntou 10, é seu", a mesma frase em todo lugar).
+- **Modo**: Desafio e Infinito dão fragmentos em qualquer modo, como já dão moedas (DESAFIO §5,
+  INFINITO §8). A campanha no modo Teste continua não dando nada. A linha `<Nome> pode subir
+  para <Categoria>!` (§22.7 item 3) aparece também no Teste; lá o botão `Subir estrela` fica
+  desativado e o motivo é a linha de Teste da tela Guardiões (§12).
+- **Energia (§19)**: entrar no Infinito gasta 1 energia; o fragmento vem por **fase nova**, nunca
+  por entrada. A energia muda só o **ritmo**; o total do Infinito é fixo: 650 fragmentos nas 300
+  fases jogando no `par` (75 × 1 + 100 × 2 + 125 × 3, pela curva do INFINITO §2), até 800 com a
+  mão inteira (50 × 1 + 75 × 2 + 100 × 3 + 75 × 4); 350 nas 200 do lançamento (até 425). O
+  anúncio de energia não dá fragmento: só adianta uma entrada.
+- **Desafio**: no máximo 9 por data (3 guardiões × 3★).
+- **Nunca dão fragmento nem estrela**: moedas, dinheiro, gemas, anúncio, passe, sorteio,
+  compra de guardião, dica, energia, modo Teste, Debug, sandbox.
+
+### 22.6 Perfil
+
+- **Sem formato novo**: `FORMAT_VERSION` continua **5**. `estrelas` e `fragmentos` já existem em
+  `[guardioes]` e a carga já satura `estrelas` em 1–5 e `fragmentos` em ≥ 0 (§9.2).
+- **Sem migração**: perfil antigo segue com 1★ em todos e com os fragmentos que juntou, que agora
+  podem ser gastos. Sem estrela retroativa, sem aviso.
+- Nenhum campo de "fragmentos gastos" ou "total ganho". Se o MD5 ou a carreira da carta
+  precisarem, entra na próxima versão livre, com migração silenciosa.
+- **Conta (Fase M, pendência)**: no livro de saldos da CONTA §4.2, gastar estrela vira
+  `fragmentos-` por aparelho e `estrelas` junta pelo máximo. A mesma estrela subida em dois
+  aparelhos offline cobraria duas vezes; a Fase M decide como evitar. Nada a fazer agora.
+
+### 22.7 Interface (P46b; sem arte, a carta é o P47/P48)
+
+Textos exatos no `docs/CARTOES.md` §6.
+
+- **Tela Guardiões**, cada guardião visível: uma linha nova **abaixo** da linha de dados de hoje
+  (que não muda): `<S>★ <Categoria>` (ex.: `2★ Prata`).
+- **Segundo botão**, só para quem é dono (`unlocked`): `Subir estrela (C)` com
+  `C = star_cost(stars)`, sempre ativo na Progressão (tocar sem fragmentos mostra `Faltam N
+  fragmentos.`, como o `Evoluir`); em 5★, `Ultimate` desativado. Bloqueado e pago não comprado
+  **não** têm o segundo botão (o botão de hoje, `Bloqueado`, `Comprar` ou `Emprestado`, fica).
+  Modo Teste: desativado, mesmo texto, nada é chamado. Alvo de toque ≥ 72 px.
+- Tocar: `raise_star`. Deu certo: salva, mostra `<Nome> agora é <Categoria> (<S>★)!` e
+  redesenha. Erro: mostra o texto do §22.3.
+- **Resultado** (campanha, Treino, Desafio e Infinito), cada linha só se valer:
+  1. Desafio e Infinito ganham a parte dos fragmentos na linha de recompensa, na mesma forma da
+     campanha (§12): `+30 moedas · +3 fragmentos (Iara, Saci)`; `+5 moedas · +1 fragmento
+     (Caramelo, Saci)`.
+  2. `<Nome> desbloqueado!` / `desbloqueada!` para cada id de `unlocked` (como §12).
+  3. `<Nome> pode subir para <Categoria>!`, uma por guardião, na ordem fixa (§5.4), quando,
+     depois desta recompensa, ele é dono, tem menos de 5★ e os fragmentos **cruzaram** o custo
+     (antes `< star_cost`, depois `≥ star_cost`). Não repete enquanto ele não gastar. **Aparece
+     também no modo Teste** (Desafio e Infinito dão fragmentos em qualquer modo, §22.5), com o
+     mesmo texto; na tela Guardiões do Teste o `Subir estrela (C)` fica desativado e o motivo é
+     a linha `Modo Teste: evoluir só na Progressão.` (§12, sem texto novo).
+
+### 22.8 Casos de teste (P46b, ≥ 16)
+
+Notação: `G[gid] = (dono?, ★, fragmentos)`.
+
+1. **Categoria**: `card_tier` 1–5 → `bronze, prata, ouro, platina, ultimate`; `tier_name` →
+   `Bronze … Ultimate`; 0 e −3 → bronze; 6 e 99 → ultimate.
+2. **Custo**: `star_cost` 1 → 10, 2 → 25, 3 → 50, 4 → 100, 5 → −1, 0 → −1, 9 → −1.
+3. **Sobe**: `G[saci] = (sim, 1, 14)` → `""`, `(sim, 2, 4)`; `to_dict()` só difere nesses 2 campos;
+   moedas e `nivel` iguais.
+4. **Falta**: `(sim, 2, 24)` → `Falta 1 fragmento.`; `(sim, 2, 3)` → `Faltam 22 fragmentos.`; nada
+   muda.
+5. **Exato**: `(sim, 2, 25)` → `(sim, 3, 0)`.
+6. **Máximo**: `(sim, 5, 999)` → `Já é Ultimate.`; nada muda.
+7. **Bloqueado** (estado montado, sem `apply_unlocks`: o jogo não produz bloqueado com ≥ 10,
+   §5.3): `G[iara] = (não, 1, 40)` → `A Iara ainda está bloqueada.`; `G[saci] = (não, 1, 0)` →
+   `O Saci ainda está bloqueado.`; nada muda.
+8. **Pago**: `G[curupira] = (não, 1, 60)` → `O Curupira está emprestado: só sobe de estrela
+   quando for seu.`; `buy_guardian` → `(sim, 1, 60)`; 3 toques → `""` (2★, 50), `""` (3★, 25),
+   `Faltam 25 fragmentos.`
+9. **Desbloqueio não gasta**: `G[boto] = (não, 1, 8)`; primeira vitória 3★ de uma fase com o Boto
+   → `(sim, 1, 11)`, `unlocked` tem `boto`, linhas `Boto desbloqueado!` e `Boto pode subir para
+   Prata!`; `raise_star` → `(sim, 2, 1)`.
+10. **Desafio uma vez**: perfil novo; tentativa da data D, 3★, posicionados Saci e Iara →
+    `coins 30`, `fragments {"iara": 3, "saci": 3}`, `unlocked []` (3 < 10); de novo na data D →
+    `recorded false`, `fragments {}`, perfil igual; derrota na data D+1 → `fragments {}`.
+11. **Desafio desbloqueia**: `G[mula] = (não, 1, 8)`; vitória 2★ no Desafio com a Mula →
+    `(sim, 1, 10)`, `unlocked ["mula"]`. Com `launch_override = 1` e a mesma entrada: Mula fica
+    bloqueada (escondida).
+12. **Infinito**: `record_win(p, 1, 2, ["caramelo", "saci"])` → `coins 5`, `first true`,
+    `fragments {"caramelo": 1, "saci": 1}`; de novo a fase 1 → `fragments {}`;
+    `record_win(p, 2, 3)` (sem `used`) → `fragments {}`, `to_dict()` como hoje; pular para a 5 →
+    nada.
+13. **Infinito com pago**: `G[curupira] = (não, 1, 9)`, fase nova com Curupira e Saci → Curupira
+    10, continua `não` (pago nunca desbloqueia por fragmentos), sem linha `pode subir`.
+14. **Estrela não muda Poder** (mapa da §20.7 caso 8, Progressão, evolução desligada):
+    ```
+        x 0 1 2 3 4 5
+    y 0   . . . . . .
+    y 1   . . . . . .
+    y 2   C . . G . #     C = Caramelo (0,2), dir 1 · G = Grileiro (3,2), vida 2
+    y 3   . . . . . .
+    y 4   . . . . . .
+    y 5   . . . . . .
+    ```
+    Caramelo `(sim, 5, 0)`, Nv 1: `act caramelo` · `hit G1 dmg 1` (2 → 1) · `move G1 (3,2)→(4,2)`;
+    derrota. Evolução ligada, Nv 1: `power_dict` = `{"caramelo": 1}`, o mesmo resultado; Nv 10:
+    `{"caramelo": 2}` com 1★ ou 5★ (só o Nível conta). Desafio com a mesma mão: `POWER` 1.
+15. **Modo Teste e `read_only`**: no Teste o botão `Subir estrela (10)` fica desativado e tocar não
+    muda `to_dict()` nem o arquivo; no `read_only`, `raise_star` muda só a memória.
+16. **Sem migração**: perfil v5 salvo antes do P46b com `G[saci] = (sim, 1, 37)` → carrega com
+    `to_dict()` idêntico; 2 toques → `(sim, 3, 2)`.
+17. **"Pode subir" não repete**: `G[saci] = (sim, 1, 8)`; vitória nova 3★ com o Saci → 11 e a
+    linha; outra vitória nova com +3 (14) → sem a linha.
+18. **Fronteira e determinismo**: `economy.gd`, `profile.gd`, `daily.gd`, `infinite.gd` sem
+    `Time`/`randi`; nenhum arquivo de `scripts/purchases/`, `scripts/ads/` ou loja escreve
+    `fragments` ou `stars` de guardião nem chama `raise_star`; `Rules.resolve`, goldens, hash de
+    `determinism`, `simulate_free_player` e a saída do `validate` iguais.
+
+### 22.9 Simulação (P46, `solver-engineer`) — o que medir e onde
+
+**Onde**: `tools/simulate_stars.gd` (`extends SceneTree`, `_initialize()`, termina com
+`quit(código)`), chamada pelo wrapper (`bash tools/godot.sh stars …`, subcomando novo) ou direto
+com `--headless -s`. **Fora do validador e do gate**: não reprova nada. Relatório em
+`reports/p46/estrelas_<build>_<custos>.md` (mais um `.csv` com as mesmas colunas), sem data nem
+tempo no corpo. Parâmetros: `--launch`, `--costs 10,25,50,100`, `--days`, `--inf`,
+`--camp-per-day`, `--inf-per-day`.
+
+**Jogador**: não paga dinheiro (Curupira sempre emprestado), nunca vê anúncio, não usa dica nem
+Ajuda, vence tudo com o exemplo em Poder 1 (3★ quando o exemplo tem `par` guardiões). Moedas e
+Nível não entram na conta (não mexem em estrela).
+
+**Dados (do jogo, nada inventado)**:
+- Campanha: `LevelLoader.load_game()` (70 fases; 50 no lançamento), na ordem, Treino primeiro
+  (como o §10); exemplo `Rules.solve(lv, 1)["example"]` (a mesma chamada do validador para o
+  `simulate_free_player`); estrelas `Rules.stars(true, 1, example.size(), par)`.
+- Desafio: dia `d` → data `Calendar.add_days("2027-01-01", (d − 1) % 90)` e
+  `LevelLoader.load_daily(data)` (no lançamento, o `_lancamento`); exemplo
+  `Rules.solve(lv, 1)["example"]`; estrelas como acima. O ciclo de 90 dias existe só porque o
+  arquivo tem 90 dias; o relatório diz isso.
+- Infinito: `LevelLoader.load_infinite(n)` e `meta.example` (nunca `Rules.solve`), `n = 1, 2, …`;
+  só joga a fase se `Infinite.required_book(n)` já foi vencido na campanha simulada; teto
+  `Infinite.total()`.
+
+**Dia simulado** (constantes do relatório): (1) o Desafio da data; (2) até `CAMP_PER_DAY = 5`
+fases novas da campanha; (3) até `INF_PER_DAY = 5` fases novas do Infinito (uma entrada de
+energia, §19), se liberado; (4) no fim do dia, para cada guardião na ordem fixa, sobe estrela
+enquanto `raise_star` daria certo (o dia registrado é o mais cedo possível). Desbloqueio pela
+`Economy.apply_unlocks` depois de cada recompensa, com `chapter_done` na última fase de cada
+capítulo (como o §10) e `-1` no Desafio e no Infinito.
+
+**Cenários**, cada um no build normal e no de lançamento, com os custos `10,25,50,100`
+(proposta) e `10,30,80,200` (candidata, §22.12 D2):
+- **A (pedido do P46)**: campanha inteira + 60 dias de Desafio + 100 fases do Infinito.
+- **B (meta da Ultimate)**: 365 dias jogando todo dia: campanha, Desafio todo dia, Infinito até
+  `total()`.
+
+**Saída**:
+1. Cabeçalho: build, custos, constantes do dia, dia em que a campanha acaba, dia em que o
+   Infinito abre, fases do Infinito jogadas.
+2. Tabela por guardião visível, na ordem fixa: `Guardião | Frag. campanha | Frag. Desafio | Frag.
+   Infinito | Total ganho | ★ no fim da campanha | Dia Prata | Dia Ouro | Dia Platina | Dia
+   Ultimate | ★ no fim`; `—` = não chega no horizonte. Curupira: colunas de dia com `emprestado`
+   e uma nota `★ se comprasse no último dia: S`.
+3. Metas (só informam, `OK`/`FALHA`):
+   - **Meta 1**: Caramelo ≥ Ouro (3★) no dia em que a campanha acaba (A).
+   - **Meta 2**: todo guardião grátis visível ≥ Prata no dia 60 (A).
+   - **Meta 3**: nenhum guardião em Ultimate antes do dia 90 (B) e o Caramelo em Ultimate até o
+     dia 365 (B).
+   - Informativo: quem não chega a Ultimate em 365 dias (B).
+
+**Funções e constantes que a simulação usa** (as do jogo, sem copiar):
+`Economy.fresh_guardians`, `rewards_for`, `add_fragments`, `apply_unlocks`, `GUARDIAN_ORDER`,
+`visible_guardians`, `is_paid`, `GUARDIAN_STARS_MAX`, `MODE_PROGRESSION`;
+`Rules.solve`, `Rules.stars`; `LevelLoader.load_game`, `load_daily`, `load_infinite`,
+`launch_override`; `Infinite.required_book`, `Infinite.total`; `Calendar.add_days`. O fim de
+capítulo (`chapter_done`) vem da troca de `book` entre fases seguidas, não de uma lista. O que ainda não existe no código (§22.1, §22.3, §22.5) entra na ferramenta
+como cópia local com o mesmo nome (`_star_cost`, `_fragments_for`, `_can_raise`) e o comentário
+`# P46b: trocar por Economy.<nome>`; nada novo em `economy.gd` no P46. O P46b troca as cópias e
+um teste confere que elas sumiram. Pode usar `Profile.fresh` + `record_result` em vez do
+dicionário de guardiões, desde que os números sejam os mesmos.
+
+**Testes da ferramenta (≥ 4)**: duas execuções = o mesmo relatório; `--costs` muda só as colunas
+de dia; antes do Rio vencido, Cobra, Boto e Galafuz têm 0 fragmento do Infinito (`required_book`);
+o Curupira nunca sobe; em toda linha, dia Prata ≤ Ouro ≤ Platina ≤ Ultimate.
+
+#### 22.9.1 Resultado da simulação (2026-12-11)
+
+`bash tools/godot.sh stars` (≈ 6 s, os dois builds e as duas tabelas; relatório completo em
+`reports/p46/simulacao.md` e `reports/p46/estrelas_<build>_<custos>.md`/`.csv`, fora do git).
+Testes da ferramenta: `bash tools/godot.sh stars --selftest` (os 4 casos acima + "dois relatórios
+iguais", 106 verificações, 0 falhas; fora do gate, não ficam em `tests/`). Duas execuções seguidas
+dão arquivos idênticos.
+
+Constantes: 5 fases da campanha e 5 do Infinito por dia; Desafio de 2027-01-01 em ciclo de 90 dias
+(o arquivo tem 90). Campanha acaba no **dia 14** (normal, 70 fases) e no **dia 10** (lançamento,
+50); o Infinito abre no **dia 6** (fim d'A Mata). A = 60 dias + 100 fases do Infinito; B = 365 dias
++ Infinito inteiro (300 / 200).
+
+| Build | Custos (total até Ultimate) | Meta 1 | Meta 2 | Meta 3 |
+| --- | --- | --- | --- | --- |
+| normal | 10/25/50/100 (185) | OK | OK | **FALHA** (Ultimate antes do dia 90: Caramelo 19, Iara 50, Saci 51, Cobra 63, Lobisomem 71) |
+| normal | 10/30/80/200 (320) | OK | OK | OK (Caramelo Ultimate no dia 96) |
+| lançamento | 10/25/50/100 (185) | OK | OK | **FALHA** (Caramelo 24, Iara 56, Saci 70, Cobra 84) |
+| lançamento | 10/30/80/200 (320) | OK | OK | OK (Caramelo Ultimate no dia 96) |
+
+Por guardião. As colunas de custo são do **cenário B**: célula = `★ no fim da campanha · dia
+Prata/Ouro/Platina/Ultimate` (`—` = não chega em 365 dias). "★ no dia 60 (cenário A)" = `★ no fim`
+do cenário A (60 dias, Infinito parado em 100 fases), na forma `10/25/50/100 · 10/30/80/200`
+(Curupira: 1★, emprestado). "Ganho em 365 d" é do B e não depende do custo.
+
+**Build normal**
+
+| Guardião | B: 10/25/50/100 | B: 10/30/80/200 | ★ no dia 60 (cenário A) | Ganho em 365 d (campanha + Desafio + Infinito) |
+| --- | --- | --- | --- | --- |
+| Caramelo | 4★ · 1/3/7/19 | 4★ · 1/4/9/96 | 5★ · 4★ | 552 (138 + 315 + 99) |
+| Saci | 4★ · 2/5/14/51 | 3★ · 2/6/28/163 | 4★ · 4★ | 514 (75 + 363 + 76) |
+| Iara | 4★ · 2/7/13/50 | 3★ · 2/7/25/140 | 4★ · 4★ | 583 (57 + 438 + 88) |
+| Curupira | emprestado (comprando no dia 365: 2★) | emprestado (2★) | 1★ · 1★ | 21 (21 + 0 + 0) |
+| Batatão | 2★ · 6/21/65/283 | 2★ · 6/24/141/— | 3★ · 3★ | 223 (24 + 156 + 43) |
+| Boitatá | 3★ · 5/11/44/155 | 3★ · 5/13/68/334 | 3★ · 3★ | 358 (27 + 279 + 52) |
+| Cobra Grande | 3★ · 9/14/32/63 | 3★ · 9/14/42/179 | 4★ · 3★ | 537 (27 + 423 + 87) |
+| Boto | 2★ · 10/—/—/— | 2★ · 10/—/—/— | 2★ · 2★ | 27 (15 + 0 + 12) |
+| Galafuz | 2★ · 8/17/36/122 | 2★ · 8/24/52/287 | 3★ · 3★ | 385 (18 + 306 + 61) |
+| Mula sem Cabeça | 2★ · 11/23/61/204 | 2★ · 11/30/93/— | 3★ · 3★ | 292 (24 + 234 + 34) |
+| Lobisomem | 3★ · 6/13/46/71 | 3★ · 6/14/55/201 | 4★ · 3★ | 479 (33 + 369 + 77) |
+| Mãe-de-Ouro | 2★ · 13/52/198/— | 2★ · 13/54/329/— | 3★ · 2★ | 123 (18 + 84 + 21) |
+
+**Build de lançamento**
+
+| Guardião | B: 10/25/50/100 | B: 10/30/80/200 | ★ no dia 60 (cenário A) | Ganho em 365 d (campanha + Desafio + Infinito) |
+| --- | --- | --- | --- | --- |
+| Caramelo | 4★ · 1/3/7/24 | 4★ · 1/4/9/96 | 5★ · 4★ | 668 (117 + 471 + 80) |
+| Saci | 3★ · 2/6/18/70 | 3★ · 2/6/31/171 | 4★ · 4★ | 557 |
+| Iara | 3★ · 2/7/11/56 | 3★ · 2/7/23/153 | 4★ · 4★ | 607 |
+| Curupira | emprestado (comprando no dia 365: 3★) | emprestado (3★) | 1★ · 1★ | 42 (18 + 24 + 0) |
+| Batatão | 3★ · 4/9/58/192 | 2★ · 4/12/98/— | 3★ · 3★ | 297 |
+| Boitatá | 3★ · 4/10/30/106 | 2★ · 4/12/45/218 | 4★ · 4★ | 496 |
+| Cobra Grande | 2★ · 8/16/35/84 | 2★ · 8/19/42/186 | 4★ · 3★ | 552 |
+| Boto | 2★ · 10/145/—/— | 2★ · 10/224/—/— | 2★ · 2★ | 55 |
+| Galafuz | 2★ · 8/26/39/137 | 2★ · 8/26/64/294 | 3★ · 3★ | 382 |
+
+Leitura (só informa; a escolha é do Marco, D2):
+- **10/25/50/100 falha a Meta 3** nos dois builds (a conta de mão do D2 se confirma: Caramelo
+  Ultimate em 19–24 dias). **10/30/80/200 cumpre as três metas** nos dois builds; não foi preciso
+  propor uma terceira tabela. A folga da Meta 3 é pequena (Caramelo no dia 96, limite 90).
+- O ritmo da Ultimate é ditado pelo **Desafio** (72% dos fragmentos ganhos em 365 dias no build
+  normal; 57% no Caramelo), que é 1 por dia:
+  com 10 fases da campanha e 10 do Infinito por dia (rodada extra, fora do relatório), o Caramelo
+  continua na Ultimate no dia 96 com 10/30/80/200. Só Prata, Ouro e Platina adiantam.
+- O Caramelo termina a campanha em **Platina (4★)** com as duas tabelas (Meta 1 pede só Ouro).
+- **Boto**: nunca passa de Prata no build normal (27 fragmentos em 365 dias): está em 3 mãos do
+  Desafio e em 27 do Infinito, mas o exemplo do solucionador o usa em nenhum Desafio e em só 12
+  fases do Infinito. **Curupira**:
+  o exemplo nunca o usa no Desafio normal nem no Infinito. Mãe-de-Ouro, Batatão e Mula também
+  ficam sem Ultimate com 10/30/80/200. Isso é de **conteúdo** (quem aparece nos exemplos), não de
+  custo; o jogador real pode escolher soluções com eles.
+
+### 22.10 Reconciliação com a §20 (o que cai, o que fica)
+
+| Item | Destino | Como fica |
+| --- | --- | --- |
+| Princípio 1 (só jogar dá fragmento, ★ e habilidade; dinheiro nunca) | **fica** | ampliado no §22.5: estrela só com fragmento; nada pago dá fragmento |
+| Princípio 2 (tudo em Poder 1; "Ajuda: Poder 2" do M1) | **fica** a parte do Poder 1; a Ajuda vai ao **D1** | a ★ nunca muda Poder (§22.2) |
+| Princípio 3 (nenhuma moeda nova; nível calculado; fragmentos **nunca gastos**) | **cai** | fragmento é gasto na estrela; "nenhuma moeda nova" continua verdade |
+| 20.1 estrela nova na campanha e no Treino | **fica** | é o §4 de hoje |
+| 20.1 fase nova do Infinito, 1 por tipo (M7) | **fica**, passa do P43b para o P46b | §22.5 |
+| 20.1 feito novo (2/3/5) e parceria do Álbum (2 + 2) | **fica** (P43b) | só fonte de fragmento e enfeite; **não** é condição de estrela |
+| 20.1 "o desbloqueio por 10 não muda" | **fica** | §22.4 |
+| 20.2 `hero_level`, `fragments_for_level`, tabela de Nv | **cai** | o Nível é o comprado com moedas (§3), ou some se o D1 mantiver o M1 |
+| 20.3 `level_ups`, `COINS_PER_HERO_LEVEL`, `Saci subiu para o Nv 7! +10 moedas` | **cai** | no lugar: `Saci pode subir para Prata!` (§22.7) |
+| 20.4 ★ calculada (Nv 5 / 10 + bronze / 20 + prata / 30 + ouro) e `Economy.card_stars` | **cai** | ★ gravada, sobe por `raise_star`; `card_tier`, `star_cost` |
+| 20.4 coluna "Desbloqueia" (pose, golpe caprichado, voz, finalizador) | **fica** (visual) | por categoria (§22.2) |
+| 20.5 `ability_level` e "Habilidade N" | **muda** (D3) | sai o número; Prova de Poder 2 abre no Ouro (3★), de Poder 3 no Platina (4★) |
+| 20.5 frase do Curupira, ET e Cuca | **muda o texto** | `O golpe do Curupira é o mesmo em toda categoria.` (P43, CARTOES) |
+| 20.6 "nível não é gravado" | **cai** | `nivel` continua gravado (§9) |
+| 20.6 reembolso do `nivel` (M6) e `evolucao` descartada | **D1** | só se o M1 ficar |
+| 20.6 `feitos` no perfil | **fica** (P43b, próxima versão livre: v6) | — |
+| 20.6 ★ recalculada ao carregar | **cai** | estrela só muda por `raise_star` |
+| 20.7 casos 1–5 (tabela e subida de nível) | **cai** | — |
+| 20.7 casos 6 e 7 (★, habilidade, emprestado) | **reescritos** | §22.8 casos 1–2, 8 e 13 |
+| 20.7 caso 8 (campanha em Poder 1) | **fica** | §22.8 caso 14, com 5★ |
+| 20.7 caso 9 (Prova) | **fica** | a Prova abre no Ouro (P45) |
+| 20.7 caso 10 (migração da Coleção) | **D1** | — |
+| 20.7 casos 11 e 12 (dinheiro, determinismo) | **fica** | §22.8 caso 18 |
+| §4 e §5.3 (fragmentos não gastos no desbloqueio) | **fica** | desbloquear não gasta; só a estrela gasta |
+| §14 ("custo em fragmentos para subir estrela" fora do escopo) | **cai** no P46b | — |
+| §15.2–§15.3 e M4 (★ da carta paga sobem emprestada) | **muda** | acumula emprestado; sobe só depois da compra (§22.4) |
+| MD5 (Curupira grátis pela ★5 emprestado) | **muda** (D4) | a ★5 emprestada deixa de existir |
+| PROPOSTA §4.3 ("continuam não sendo gastos", ★ por 10/30/60/100) e M8 (números) | **substituídos** | §22.1; bronze 2, prata 3, ouro 5 ficam |
+| PROPOSTA M1 (nível deixa de dar Poder; Ajuda) | **D1** | — |
+| PROPOSTA M10 (tela `Coleção`) | **muda** | a Galeria do P48 é a coleção; o nome vai ao D5 |
+
+### 22.11 Efeito nos prompts da Fase I
+
+| Prompt | Efeito | O que sai | O que fica |
+| --- | --- | --- | --- |
+| P43 | encolhe | §20.2–§20.4, nível do herói, INFINITO §7 (vai para o P46b) | ids dos feitos, exceção de feito no DESAFIO §5, verso da carta no CARTOES; se o D1 mantiver o M1, a MUDANÇA dos §2/§3/§6/§8/§10/§12 e a Ajuda |
+| P43b | encolhe; passa a depender também do P46b (`fragments_for`) | `hero_level`, `fragments_for_level`, `card_stars`, `ability_level`, `COINS_PER_HERO_LEVEL`, `level_ups`, ★ recalculada, linha `Nv N · F/G · ★S · Habilidade H`, fragmento do Infinito | `feats.gd`, parcerias, `feitos` no perfil (v6); com o M1, Ajuda e reembolso. Testes: casos 1–9 da PROPOSTA §6 (10 e 11 só com o M1; o 12 caiu) e os casos 8, 11 e 12 da §20.7 (mais o 10 com o M1) |
+| P43c | muda de objetivo | calibrar o Nv 30 e a ★5 (agora é a simulação do P46) | "todo feito alcançável em Poder 1" no validador; rodar de novo a simulação do §22.9 com feitos e parcerias; custo só muda com DECISOES |
+| P44 | absorvido pelo P47 + P48 (D5) | festa de nível; tela `Coleção` separada | verso (frase, 3 feitos, carreira, Álbum, `Sua`/`Emprestada`), enfeites desligáveis e estilos com moedas viram item do P48 (ou um P48b depois do P43b) |
+| P45 | ajuste | "abre na Habilidade 2/3"; dependência do P44 | 3 Provas do Caramelo com Poder no JSON; abrem no Ouro e no Platina (D3); dependem do P46b e da tela com o botão `Provas` (P48, ou a tela Guardiões atual se o Marco quiser o piloto antes) |
+
+### 22.12 Decisões para o Marco no OK-P46
+
+- **D1 — Nível e o M1.** A Fase J diz "o Nível (1–30, moedas, Poder) continua separado e não
+  muda", com `Evoluir` no P48 e medalhão de Nível na carta; o M1 aprovado em 2026-12-09 tirava o
+  Poder do Nível e punha a `Ajuda: Poder 2`. **Recomendo**: o Nível de moedas fica como hoje
+  (§2, §3, §6, §8, já testados) e o M1 sai do P43/P43b, registrado para voltar antes da Fase L
+  (quando moeda puder ser vendida, o caminho "moeda → Poder" volta a pesar). Alternativa: manter o
+  M1; aí o medalhão de Nível e o `Evoluir` saem do P47/P48.
+- **D2 — Custos.** Proposta 10/25/50/100. Conta de mão (a simulação confirma): o Caramelo ganha
+  ~138 fragmentos só na campanha (46 fases em 3★), chega a Platina na campanha e a Ultimate em
+  ~1 mês, o que **falha a Meta 3**. Candidata para a mesma rodada: **10/30/80/200** (185 → 320 no
+  total).
+- **D3 — Habilidade vira porta da Prova.** Sem o número "Habilidade": Prova de Poder 2 abre no
+  Ouro (3★), de Poder 3 no Platina (4★). A estrela abre a porta; o Poder é o da fase, igual para
+  todos.
+- **D4 — Curupira.** Emprestado acumula e não sobe; depois da compra gasta o que juntou (muda o
+  M4). O MD5 ("seu pela ★5 emprestado") precisa de outro gatilho; proposta: "juntou o custo total
+  até a Ultimate emprestado" (185 com os custos de hoje), só quando a F1 for escrita.
+- **D5 — P44.** Absorvido pelo P47 + P48 (a Galeria é a coleção). Nome da tela: `Guardiões`
+  (como no P48) ou `Coleção` (M10).
+- **D6 — Desbloqueio fora da campanha.** Fragmento do Desafio e do Infinito também desbloqueia
+  (pode dar a Mula antes do Interior). Recomendo sim: uma regra só, "juntou 10, é seu".
+- **Pendência registrada, fora da Fase J**: o PLANO_MONETIZACAO (MD1 opção C e passe grátis) dá
+  fragmentos por sorteio e por passe, o que contradiz o princípio 1; fica para a Fase L.

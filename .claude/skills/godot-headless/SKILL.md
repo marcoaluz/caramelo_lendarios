@@ -22,6 +22,8 @@ Sempre use o wrapper `tools/godot.sh`. Ele acha o executável na variável `GODO
 | `bash tools/godot.sh determinism [--dump arq]` | Determinismo nas 89 fases: resolve cada solução-exemplo em duas ordens (A/B) e compara eventos; imprime SHA-256 (comparar entre execuções). `--dump` grava o texto da passada A para `diff`. Só mede |
 | `bash tools/godot.sh perf [arq.md] [--todas]` | Desempenho: tempo de `solve` Nv1/Nv2 e de `resolve` por fase, média por capítulo, 10 fases mais lentas em Markdown; `--todas` inclui uma linha por fase. Só mede |
 | `bash tools/godot.sh fps cap1 [--sem-vsync]` | FPS médio e pior quadro num playtest curto pela interface (720x1280; perfil isolado `user://fps_*.cfg`). `--sem-vsync` mostra a folga acima do monitor. FPS de celular não é medido aqui |
+| `bash tools/godot.sh stars` | Simulação determinística das estrelas do guardião (§22.9), fora do gate; `--selftest` confere a própria simulação |
+| `bash tools/godot.sh video <cap> <arquivo.avi> [quadros]` | Grava vídeo AVI de um capítulo pela interface (P37); o arquivo fica fora do git |
 | `bash tools/godot.sh test salvar` | Roda só o teste de salvar/carregar (`tests/test_salvar_carregar.gd`), filtro por nome do arquivo |
 | `bash tools/check_all.sh` | **Gate completo**: import + testes + validate + margem. Termina com `GATE: OK` ou `GATE: FALHOU` |
 
