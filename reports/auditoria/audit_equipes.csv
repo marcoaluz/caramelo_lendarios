@@ -17,20 +17,17 @@ c1-16,3,curupira caramelo boitata,55,16,15,0,0,sim,caramelo+curupira+boitata car
 c1-17,3,caramelo saci batatao,55,12,11,0,0,sim,caramelo+mula+saci caramelo+mula+lobisomem caramelo+mula+mae_de_ouro caramelo+boto+batatao caramelo+boto+lobisomem caramelo+boto+mae_de_ouro caramelo+saci+batatao caramelo+saci+lobisomem caramelo+saci+mae_de_ouro caramelo+batatao+lobisomem caramelo+batatao+mae_de_ouro caramelo+lobisomem+mae_de_ouro
 c1-18,3,caramelo saci boitata,55,10,9,2,0,sim,caramelo+mula+mae_de_ouro caramelo+cobra+mae_de_ouro caramelo+boto+lobisomem caramelo+boto+mae_de_ouro caramelo+saci+boitata caramelo+saci+mae_de_ouro caramelo+batatao+mae_de_ouro caramelo+boitata+mae_de_ouro caramelo+iara+mae_de_ouro caramelo+lobisomem+mae_de_ouro
 c2-02,2,caramelo iara,11,1,0,0,0,sim,caramelo+iara
-c2-03,2,saci iara,11,2,2,0,0,não,caramelo+iara caramelo+mae_de_ouro
-c2-05,2,galafuz iara,11,1,1,0,0,não,caramelo+iara
+c2-03,2,caramelo iara,11,4,3,0,0,sim,caramelo+cobra caramelo+batatao caramelo+iara caramelo+mae_de_ouro
+c2-05,2,caramelo iara,11,5,4,0,0,sim,caramelo+saci caramelo+galafuz caramelo+iara caramelo+lobisomem caramelo+mae_de_ouro
 c2-06,2,caramelo iara,11,4,3,0,0,sim,caramelo+cobra caramelo+saci caramelo+iara caramelo+mae_de_ouro
 c2-07,3,caramelo galafuz iara,55,17,16,0,0,sim,caramelo+mula+iara caramelo+mula+mae_de_ouro caramelo+cobra+saci caramelo+cobra+galafuz caramelo+cobra+iara caramelo+cobra+mae_de_ouro caramelo+saci+batatao caramelo+saci+galafuz caramelo+saci+iara caramelo+saci+mae_de_ouro caramelo+batatao+iara caramelo+batatao+mae_de_ouro caramelo+galafuz+iara caramelo+galafuz+mae_de_ouro caramelo+iara+lobisomem caramelo+iara+mae_de_ouro caramelo+lobisomem+mae_de_ouro
 c2-08,2,boto saci,11,7,7,2,0,não,caramelo+mula caramelo+cobra caramelo+saci caramelo+batatao caramelo+iara caramelo+lobisomem caramelo+mae_de_ouro
-c2-09,2,boto batatao,11,4,4,0,0,não,caramelo+mula caramelo+batatao caramelo+lobisomem caramelo+mae_de_ouro
-c2-10,2,boto iara,11,0,0,0,0,não,
+c2-09,3,caramelo boto batatao,55,16,15,10,0,sim,caramelo+curupira+mae_de_ouro caramelo+mula+batatao caramelo+mula+lobisomem caramelo+mula+mae_de_ouro caramelo+cobra+lobisomem caramelo+cobra+mae_de_ouro caramelo+boto+batatao caramelo+boto+mae_de_ouro caramelo+saci+batatao caramelo+saci+mae_de_ouro caramelo+batatao+lobisomem caramelo+batatao+mae_de_ouro caramelo+boitata+mae_de_ouro caramelo+galafuz+mae_de_ouro caramelo+iara+mae_de_ouro caramelo+lobisomem+mae_de_ouro
+c2-10,3,caramelo boto iara,55,31,30,19,0,sim,caramelo+curupira+saci caramelo+curupira+batatao caramelo+curupira+iara caramelo+curupira+lobisomem caramelo+curupira+mae_de_ouro caramelo+mula+saci caramelo+mula+batatao caramelo+mula+iara caramelo+mula+lobisomem caramelo+mula+mae_de_ouro caramelo+cobra+lobisomem caramelo+cobra+mae_de_ouro caramelo+boto+saci caramelo+boto+batatao caramelo+boto+iara caramelo+boto+lobisomem caramelo+boto+mae_de_ouro caramelo+saci+batatao caramelo+saci+iara caramelo+saci+lobisomem caramelo+saci+mae_de_ouro caramelo+batatao+iara caramelo+batatao+lobisomem caramelo+batatao+mae_de_ouro caramelo+boitata+lobisomem caramelo+boitata+mae_de_ouro caramelo+galafuz+lobisomem caramelo+galafuz+mae_de_ouro caramelo+iara+lobisomem caramelo+iara+mae_de_ouro caramelo+lobisomem+mae_de_ouro
 c2-11,2,caramelo saci,11,1,0,0,0,sim,caramelo+saci
 c2-12,3,caramelo batatao iara,55,3,2,0,0,sim,caramelo+batatao+galafuz caramelo+batatao+iara caramelo+batatao+mae_de_ouro
 c2-13,3,caramelo saci iara,55,3,2,0,0,sim,caramelo+saci+iara caramelo+batatao+galafuz caramelo+batatao+mae_de_ouro
-c2-15,3,cobra saci galafuz,55,13,13,1,0,não,caramelo+curupira+iara caramelo+mula+iara caramelo+mula+mae_de_ouro caramelo+cobra+iara caramelo+cobra+mae_de_ouro caramelo+saci+iara caramelo+saci+mae_de_ouro caramelo+batatao+iara caramelo+batatao+mae_de_ouro caramelo+galafuz+mae_de_ouro caramelo+iara+lobisomem caramelo+iara+mae_de_ouro caramelo+lobisomem+mae_de_ouro
 c2-16,3,caramelo cobra iara,55,11,10,0,0,sim,caramelo+mula+saci caramelo+mula+lobisomem caramelo+mula+mae_de_ouro caramelo+cobra+iara caramelo+cobra+mae_de_ouro caramelo+saci+batatao caramelo+saci+mae_de_ouro caramelo+batatao+lobisomem caramelo+batatao+mae_de_ouro caramelo+iara+mae_de_ouro caramelo+lobisomem+mae_de_ouro
-c2-17,3,cobra saci iara,55,0,0,0,0,não,
-c2-18,3,cobra boto boitata,55,10,10,2,0,não,caramelo+mula+boitata caramelo+cobra+boitata caramelo+boto+boitata caramelo+saci+boitata caramelo+batatao+boitata caramelo+batatao+mae_de_ouro caramelo+boitata+iara caramelo+boitata+lobisomem caramelo+boitata+mae_de_ouro caramelo+lobisomem+mae_de_ouro
 c3-02,2,caramelo lobisomem,11,1,0,0,0,sim,caramelo+lobisomem
 c3-03,2,saci lobisomem,11,0,0,0,0,não,
 c3-04,2,cobra lobisomem,11,1,1,0,0,não,caramelo+lobisomem

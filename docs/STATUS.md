@@ -128,8 +128,13 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
   - Pendência leve: `reports/auditoria/audit_equipes.csv` está desatualizado; rodar `bash tools/godot.sh audit --equipes`.
   - Uso de modelos: level-designer Sonnet (padrão, 2 chamadas); revisor Opus (padrão, 2); test-writer Sonnet (padrão); doc-keeper Haiku (padrão).
 - [x] P33 — Caramelo na mão: especificação, só design (D1, D2, D11; MUDANÇA DE REGRA proposta) · depende: P32 — concluído 2026-12-10
-- [ ] OK-P33 — Marco aprova o texto exato da RULES do P33 (parada do Marco, fora da fila) · depende: P33
-- [ ] P33b — Caramelo na mão: RULES, testes, validador, fases e revalidação das 70 · depende: P33, OK-P33, P34
+- [x] OK-P33 — Marco aprova o texto exato da RULES do P33 (parada do Marco, fora da fila) · depende: P33 — aprovado pelo Marco em 2026-12-10 (texto da proposta e recomendações Marco-1 a Marco-4)
+- [x] P33b — Caramelo na mão: RULES, testes, validador, fases e revalidação das 70 · depende: P33, OK-P33, P34 — concluído 2026-12-11
+  - Gate: `GATE: OK` com 978 testes (428 s)
+  - Playtest all (92 fases): 0 falhas; launch_chapters ligado não rodado (só liga editando project.godot)
+  - Revisor: APROVADO na 1ª volta
+  - Pendência não bloqueante (1): 10.7.4 (Caramelo a mais por último) só testada em c2-15 e c2-17; falta teste geral nas 70
+  - Pendência não bloqueante (2): `reports/ultimo_gate.md` cortado (sem contagem de testes e playtest)
 - [ ] P35 — Lote A do Cap. 1: c1-12, c1-15, c1-17, c1-20 com os dados da R1 (absorve o P31) · depende: P32, R1
 - [ ] P36 — Etapa 3: clareza da derrota (só interface) · depende: P34
 - [ ] P37 — Etapa 4a: animações por código (vídeos para o Marco aprovar) · depende: P36

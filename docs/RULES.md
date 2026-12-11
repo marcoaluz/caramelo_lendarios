@@ -4,7 +4,7 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.11 (P22: ET de Varginha, 1º guardião de temporada, ordem 4 com renumeração da ordem global, campo `target`, soltura e eventos `abduct`/`drop`; P17: Poder por guardião vindo do perfil, estrelas só dos posicionados, `meta.recommended_power` redefinido, regra de qualidade 10.6; meta-jogo em `docs/PROGRESSAO.md`; P15: Mãe-de-Ouro e evento `gold` detalhados; P14: Mula sem Cabeça e fogo detalhados, Influencer precisado; P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3) + 1 de
+Versão: 1.12 (P33: Caramelo na campanha — 2.4, 2.8, 7.5–7.6, campos `tutorial` e `lesson` na seção 9, 10.2–10.4 precisadas, 10.7 e 10.8; P22: ET de Varginha, 1º guardião de temporada, ordem 4 com renumeração da ordem global, campo `target`, soltura e eventos `abduct`/`drop`; P17: Poder por guardião vindo do perfil, estrelas só dos posicionados, `meta.recommended_power` redefinido, regra de qualidade 10.6; meta-jogo em `docs/PROGRESSAO.md`; P15: Mãe-de-Ouro e evento `gold` detalhados; P14: Mula sem Cabeça e fogo detalhados, Influencer precisado; P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3) + 1 de
 temporada (ET de Varginha, 4.13), 7 invasores, 4 terrenos.
 Fora do escopo v1: arte, loja, chefes (ver P21), os outros guardiões de temporada
 (Loira, Homem do Saco, Chupa-cabra, Cuca).
@@ -45,7 +45,8 @@ Vizinhança ortogonal = 4 casas; vizinhança completa (Chebyshev 1) = 8 casas.
 1. No máximo **um guardião por linha** e **um por coluna**.
 2. Guardião terrestre só em Mata; aquático só em Rio.
 3. Nenhum guardião em casa onde um invasor começa.
-4. A mão (`hand`) define quais guardiões a fase oferece; usar todos é opcional.
+4. A mão (`hand`) define quais guardiões a fase oferece; usar todos é opcional. Nenhum tipo é
+   obrigatório para resolver, nem o Caramelo: o RESOLVER nunca exige um guardião específico.
 5. Guardiões direcionais (Caramelo, Curupira, Batatão, Mula) têm direção 0–3.
 6. Recusa (`placement_error`): a primeira checagem que falhar, nesta ordem e com estes
    textos exatos:
@@ -69,6 +70,10 @@ Vizinhança ortogonal = 4 casas; vizinhança completa (Chebyshev 1) = 8 casas.
    Alvo válido ⇔ `target` ∈ alcance do ET (4.13.9). O alvo **não** é recusado por ter
    guardião, invasor, pegada, fogo, Rio ou Trilha: isso se resolve na soltura (4.13.5).
    A interface só libera RESOLVER quando todo ET tem alvo válido (4.13.12).
+8. **Caramelo na campanha** (D1): nas fases do jogo (Treino e capítulos; não vale para sandbox,
+   Desafio do Dia nem Infinito) a mão tem o Caramelo, com as exceções da regra 10.7. Quando ele
+   é peça **a mais** (mão = `par` + 1), dá para vencer sem ele; posicioná-lo é escolha do jogador
+   e usá-lo sem precisar vale ★★ (seção 7).
 
 ## 3. Resolução
 
@@ -919,6 +924,12 @@ Detalhes:
    para quem evoluiu guardiões. Modo Teste mostra as estrelas mas não grava nada.
 4. Estrelas de **guardião** (1–5★, `docs/PROGRESSAO.md` §9) são outra coisa e não mudam
    nada aqui.
+5. **Caramelo a mais** (2.8, 10.7): usar o Caramelo numa fase em que dava para vencer sem ele
+   conta como qualquer guardião a mais: `used > par` → ★★. Não há exceção para o protagonista.
+   Caramelo que fica na mão não conta (detalhe 1), nem evoluído.
+6. **Texto da tela de resultado** (vitória): ★★★ `Solução pura e enxuta!`; ★★
+   `Solução pura. Dá para vencer com N guardiões.` com N = `par` (N = 1: `1 guardião.`); ★ igual
+   a hoje (PROGRESSAO §12).
 
 ## 8. Eventos (contrato entre regras e interface)
 
@@ -981,6 +992,15 @@ Sem abduzido ou sem alvo válido: só o `act`.
 ```
 
 `meta` é preenchido pelas ferramentas (`validate_levels`), nunca à mão.
+`hand` é a lista exata da fase: o Caramelo aparece nela quando está na fase (o carregador nunca
+acrescenta guardião). A ordem da lista não muda nenhuma regra (a interface ordena pela ordem de
+ação; convenção do Caramelo a mais em 10.7.4). `par` = menor número de guardiões que vence em
+Poder 1 (10.1, 10.2); com o Caramelo a mais, `par` = tamanho da mão − 1.
+`tutorial` (opcional, booleano; ausente = `false`): fase de ensino, isenta das regras 10.3 e
+10.4 (o validador já faz assim desde a v1; P33 só documenta).
+`lesson` (opcional, texto): id do guardião da lição (10.8). Precisa estar em `hand` e não pode
+ser `caramelo`; senão o carregador recusa a fase com
+`'lesson' precisa ser um guardião da mão, sem ser o Caramelo.`
 `meta.recommended_power` (P17) = menor Poder P ∈ {1, 2, 3} em que a fase tem alguma vitória
 (`0` se nenhum); pela regra 10.1 é 1 em toda fase válida. `meta.boost_power` = menor P com
 vitórias ≥ 5× as de Poder 1 (senão 1): só informativo (era o antigo `recommended_power`).
@@ -991,10 +1011,16 @@ Símbolos do mapa: `. ~ # =`. Invasores podem começar em Mata, Rio ou Trilha; n
 ## 10. Regras de qualidade de fase
 
 1. Existe ao menos uma solução em Poder 1 com `par` guardiões (validador).
-2. Nenhuma solução em Poder 1 usa menos que `par` guardiões.
-3. Fases de capítulo (não tutorial): soluções em Poder 1 entre 1 e 6.
+2. Nenhuma solução em Poder 1 usa menos que `par` guardiões. Conta todo subconjunto da mão, com
+   ou sem o Caramelo: se o Caramelo a mais faz vencer com menos, a fase reprova (`PAR ERRADO`).
+3. Fases de capítulo (não tutorial): soluções em Poder 1 **de tamanho `par`** entre 1 e 6,
+   somando todos os subconjuntos da mão desse tamanho. Com o Caramelo a mais, entram as que o
+   usam no lugar de outro guardião; as de `par` + 1 guardiões não contam. Passou de 6: a fase
+   não ganha o Caramelo a mais (10.7); esta regra não afrouxa.
 4. **Teto de margem**: vitórias em Poder 2 ≤ `margin_cap` × vitórias em Poder 1
-   (padrão 25), e Poder 2 economiza no máximo 1 guardião.
+   (padrão 25), e Poder 2 economiza no máximo 1 guardião. "Vitórias" = soluções de todos os
+   tamanhos com a mão inteira, no mesmo Poder para todos (com o Caramelo a mais, inclusive as de
+   `par` + 1 guardiões).
 5. Toda fase ensina ou combina algo, descrito em `meta.teaches`.
 6. **Jogador sem gastar** (P17, só fases do jogo, não sandbox): `meta.recommended_power` ≤ o
    menor Poder que o "jogador sem gastar" tem entre os guardiões da mão ao chegar à fase
@@ -1006,3 +1032,23 @@ Símbolos do mapa: `. ~ # =`. Invasores podem começar em Mata, Rio ou Trilha; n
    Ela só passa a valer quando alguma fase puder exigir Poder > 1 (ex.: chefes, P21). O
    validador mostra à parte, só como informação, quantas fases têm `meta.boost_power` acima do
    Poder de quem não gasta (`docs/PROGRESSAO.md` §11.6).
+7. **Caramelo na campanha** (D1, D2). Vale para as fases do jogo (`cap0_prototipo` — o Treino —,
+   `cap1_mata`, `cap2_rio`, `cap3_interior`); não vale para sandbox, Desafio do Dia nem Infinito.
+   1. A mão tem o Caramelo, salvo:
+      (a) **tutorial solo** de outro guardião: `tutorial: true` e mão de 1 guardião que não é o
+      Caramelo (ele aparece só na arte da fase, sem ficha na mão);
+      (b) **adiadas**, lista fechada (11): c2-08, c3-03, c3-04, c3-11, c3-12, c3-13, c3-14,
+      c3-16, c3-17, c3-19, c3-20.
+      Fora disso: `SEM CARAMELO`. Fase da lista que já tem o Caramelo: `ADIADA COM CARAMELO`
+      (tirar da lista).
+   2. Mão = `par` (Caramelo **necessário**) ou mão = `par` + 1 com o Caramelo (Caramelo
+      **a mais**). Qualquer outra folga: `FOLGA (mão N, par P)`.
+   3. Caramelo a mais: existe solução em Poder 1 de tamanho `par` **sem** o Caramelo (senão
+      `SEM VITORIA SEM CARAMELO`) e a fase declara `lesson` (senão `FALTA LESSON`).
+   4. Com o Caramelo a mais, ele é o **último** da lista `hand`: assim o exemplo do solucionador
+      (dica, `data/hint_examples.json`, simulação do jogador sem gastar) é o mesmo da mão sem ele.
+8. **Âncora** (guardião da lição). Fase com `lesson`: nenhuma solução em Poder 1 de tamanho
+   `par` vence sem o guardião `lesson` (leitura estrita do Infinito, DECISOES 2026-12-07).
+   Conferência: `Rules.solve` numa cópia da fase com a mão sem `lesson` e `max_size = par` dá
+   `par = -1`; senão `ANCORA SOBRA (<lesson>)`. Obrigatória com o Caramelo a mais (10.7.3),
+   tutorial ou não. Com mão = `par` é sempre verdadeira (toda solução usa a mão inteira).

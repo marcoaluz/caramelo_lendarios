@@ -1,0 +1,37 @@
+{
+  "lote": "lote_8-cartas_20261210-1500",
+  "onda": "8 (cartas dos guardiões, passo 1: Caramelo + peças comuns)",
+  "criado_em": "2026-12-10",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "plano": "docs/CARTAS_GUARDIOES.md",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 550.51,
+  "credito_estimado_total": 13.5,
+  "creditos_por_sublote": { "A": 10.5, "B": 3 },
+  "autorizacao": "Abaixo de 80 créditos: não exige aprovação de orçamento.",
+  "condicao_sublote_B": "Liberado: o Marco aprovou a moldura createImage-2dd4524e-v1. Os dois itens usam image edit sobre assets/ui/cartas/caramelo/moldura.png.",
+  "sem_geracao": [
+    { "id": "carta_caramelo_cenario", "credito_estimado": 0, "reaproveita": "assets/backgrounds/mata/mata_manha_v3.png" }
+  ],
+  "observacoes_runner": [
+    "Antes: 'ludo account --json', 'ludo image create --help' e 'ludo image edit --help'; usar os nomes de flag que o --help mostrar.",
+    "Copiar o campo 'prompt' do manifesto sem alterar.",
+    "image create: passar --art-style Hand-Painted e a imagem de estilo se o comando aceitar. Se só 'image generate-with-style' aceitar imagem de estilo, manter 'image create' sem ela e anotar.",
+    "Formato vertical: usar a proporção suportada mais próxima de 2:3 (ou 3:4).",
+    "Poses: image edit sobre assets/sprites/caramelo/caramelo_base_v3.png, --image-type sprite.",
+    "PNG. Conferir o alfa de cada arquivo e anotar os que vierem opacos. Não rodar remove-background antes de o Marco escolher a variação (0,5 por arquivo, fora do estimado).",
+    "Uma tentativa por item, com o max_credits do item. Saída em art/raw/<id>/. Nada vai para assets/ sem aprovação do Marco.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv."
+  ],
+  "itens": [
+    { "sublote": "A", "id": "carta_caramelo_pose", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "assets/sprites/caramelo/caramelo_base_v3.png", "saida": "art/raw/carta_caramelo_pose/", "credito_estimado": 2, "max_credits": 2 },
+    { "sublote": "A", "id": "carta_caramelo_pose_ultimate", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "assets/sprites/caramelo/caramelo_base_v3.png", "saida": "art/raw/carta_caramelo_pose_ultimate/", "credito_estimado": 2, "max_credits": 2 },
+    { "sublote": "A", "id": "carta_caramelo_moldura", "comando": "image create", "tipo_imagem": "ui_asset", "n": 4, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/carta_caramelo_moldura/", "credito_estimado": 2, "max_credits": 2, "atencao": "Janela em arco precisa sair transparente; sem texto." },
+    { "sublote": "A", "id": "carta_caramelo_primeiro_plano", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "saida": "art/raw/carta_caramelo_primeiro_plano/", "credito_estimado": 1.5, "max_credits": 2 },
+    { "sublote": "A", "id": "carta_comum_folha_metal", "comando": "image create", "tipo_imagem": "icon", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/carta_comum_folha_metal/", "credito_estimado": 1.5, "max_credits": 2 },
+    { "sublote": "A", "id": "carta_comum_folha_madeira", "comando": "image create", "tipo_imagem": "ui_asset", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/carta_comum_folha_madeira/", "credito_estimado": 1.5, "max_credits": 2 },
+    { "sublote": "B", "id": "carta_caramelo_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_caramelo_ornamento_epico/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Só o ornamento: a moldura deve sumir, centro transparente, sem texto." },
+    { "sublote": "B", "id": "carta_comum_borda_metal", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_comum_borda_metal/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Só a borda prata, com a largura e a altura externas da moldura v1; centro transparente." }
+  ]
+}

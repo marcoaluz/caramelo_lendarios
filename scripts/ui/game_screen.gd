@@ -1347,6 +1347,17 @@ func _roll_ball(start: Vector2i, cells: Array) -> void:
 
 # ------------------------------------------------------------------ resultado
 
+## Texto do "porquê" das estrelas na tela de resultado (RULES 7.6; PROGRESSAO §12).
+## ★ devolve "" (o texto do ★ depende do modo e fica em _show_result).
+static func result_why_text(stars: int, par: int) -> String:
+	if stars == 3:
+		return "Solução pura e enxuta!"
+	if stars == 2:
+		var noun := "guardião" if par == 1 else "guardiões"
+		return "Solução pura. Dá para vencer com %d %s." % [par, noun]
+	return ""
+
+
 func _show_result(result: Dictionary, s: int) -> void:
 	_play_result_sounds(result["win"], s)
 	_set_overlay_daily(false)
@@ -1355,14 +1366,10 @@ func _show_result(result: Dictionary, s: int) -> void:
 	var info: Dictionary = app.chapter_info(int(level["book"]))
 	if result["win"]:
 		_set_title(Kit.stars_text(s))
-		var why := ""
-		if s == 3:
-			why = "Solução pura e enxuta!"
-		elif s == 2:
-			why = "Solução pura. Dá para vencer com %d guardião(ões)." % level["par"]
-		elif not app.testing():
+		var why := result_why_text(s, int(level["par"]))
+		if s < 2 and not app.testing():
 			why = EVOLVED_TEXT
-		else:
+		elif s < 2:
 			why = "Venceu com poder Nv%d. Tente no Nv1 para mais estrelas." % app.profile.test_power
 		overlay_text.text = "%s\n%s\nCombo: %d golpes." % [info["win"], why, result["combo"]]
 		if _records():

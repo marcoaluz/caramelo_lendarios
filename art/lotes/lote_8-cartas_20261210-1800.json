@@ -1,0 +1,26 @@
+{
+  "lote": "lote_8-cartas_20261210-1800",
+  "onda": "8 (cartas dos guardiões: camadas do Caramelo para Prata, Ouro e Platina)",
+  "criado_em": "2026-12-10",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "plano": "docs/CARTAS_GUARDIOES.md",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "credito_estimado_total": 4.5,
+  "credito_maximo_total": 6,
+  "autorizacao": "Marco autorizou as 3 peças (cerca de 4,5 créditos, teto de 6).",
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e 'ludo image edit --help'; usar os nomes de flag que o --help mostrar.",
+    "Copiar o campo 'prompt' do manifesto sem alterar.",
+    "image edit sobre assets/ui/cartas/caramelo/moldura.png, --image-type ui_asset, n=3, PNG.",
+    "Uma tentativa por item, com o max_credits do item. O gasto do lote não pode passar de 6 créditos.",
+    "Conferir o alfa de cada arquivo e anotar os que vierem opacos. Não rodar remove-background antes de o Marco escolher a variação (0,5 por arquivo, dentro do teto de 6).",
+    "Saída em art/raw/<id>/. Nada vai para assets/ sem aprovação do Marco.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv."
+  ],
+  "itens": [
+    { "id": "carta_caramelo_prata_motivo", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_caramelo_prata_motivo/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Só bandana no topo e dois medalhões de patinha; centro transparente; sem moldura." },
+    { "id": "carta_caramelo_ouro_flora", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_caramelo_ouro_flora/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Só a flora nas duas laterais; centro e topo transparentes; sem moldura." },
+    { "id": "carta_caramelo_platina_cristais", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_caramelo_platina_cristais/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Só cristais e brasão com gema; sem asas nem auréola; centro transparente." }
+  ]
+}

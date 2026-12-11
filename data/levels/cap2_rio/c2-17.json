@@ -42,13 +42,15 @@
   "hand": [
     "cobra",
     "saci",
-    "iara"
+    "iara",
+    "caramelo"
   ],
+  "lesson": "cobra",
   "par": 3,
   "margin_cap": 20,
   "meta": {
     "solutions_nv1": 1,
-    "wins_nv2": 4,
+    "wins_nv2": 242,
     "par_nv2": 2,
     "events": [
       "defeat",
@@ -63,6 +65,6 @@
     "difficulty": 4,
     "teaches": "Cobra puxa e aperta, Saci derruba o drone e a Iara lida com água limpa e suja",
     "recommended_power": 1,
-    "boost_power": 1
+    "boost_power": 2
   }
 }

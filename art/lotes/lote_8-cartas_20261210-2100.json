@@ -1,0 +1,36 @@
+{
+  "lote": "lote_8-cartas_20261210-2100",
+  "onda": "8 (cartas dos guardiões: Saci, sublote A)",
+  "criado_em": "2026-12-10",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "plano": "docs/CARTAS_GUARDIOES.md",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 530.01,
+  "credito_estimado_total": 9,
+  "credito_maximo_total": 10,
+  "autorizacao": "Abaixo de 80 créditos: não exige aprovação de orçamento. O Marco pediu a carta do Saci.",
+  "observacoes_runner": [
+    "Antes: 'ludo account --json', 'ludo image create --help' e 'ludo image edit --help'; usar os nomes de flag que o --help mostrar.",
+    "Gerar somente os itens de 'itens'. Os de 'planejado_sublote_B' continuam pendentes no manifesto, mas NÃO devem ser gerados.",
+    "Copiar o campo 'prompt' do manifesto sem alterar.",
+    "image create: passar --art-style Hand-Painted e a imagem de estilo se o comando aceitar; se não aceitar, seguir sem ela e anotar.",
+    "Poses: image edit sobre assets/sprites/saci/saci_base_v3.png, --image-type sprite.",
+    "Moldura: image edit sobre assets/ui/cartas/caramelo/moldura.png (versão atual, sem bandana), --image-type ui_asset, mantendo a proporção 3:4.",
+    "PNG. Conferir o alfa de cada arquivo (na moldura, também dentro da janela em arco) e anotar os que vierem opacos. Não rodar remove-background antes de o Marco escolher a variação (0,5 por arquivo, fora do estimado).",
+    "Uma tentativa por item, com o max_credits do item. Saída em art/raw/<id>/. Nada vai para assets/ sem aprovação do Marco.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv."
+  ],
+  "itens": [
+    { "sublote": "A", "id": "carta_saci_cenario", "comando": "image create", "tipo_imagem": "background", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "saida": "art/raw/carta_saci_cenario/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Em pé, sem personagem, sem texto." },
+    { "sublote": "A", "id": "carta_saci_primeiro_plano", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "saida": "art/raw/carta_saci_primeiro_plano/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Vertical 3:4; folhas só embaixo; resto transparente." },
+    { "sublote": "A", "id": "carta_saci_pose", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "assets/sprites/saci/saci_base_v3.png", "saida": "art/raw/carta_saci_pose/", "credito_estimado": 2, "max_credits": 2, "atencao": "Uma perna só; 2D, nunca 3D; fundo transparente." },
+    { "sublote": "A", "id": "carta_saci_pose_ultimate", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "assets/sprites/saci/saci_base_v3.png", "saida": "art/raw/carta_saci_pose_ultimate/", "credito_estimado": 2, "max_credits": 2, "atencao": "Uma perna só; sem asas nem aura; fundo transparente." },
+    { "sublote": "A", "id": "carta_saci_moldura", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 4, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_saci_moldura/", "credito_estimado": 2, "max_credits": 2, "atencao": "Mesma janela, placa e pergaminho; brasão sem gorro nem pano." }
+  ],
+  "planejado_sublote_B": {
+    "condicao": "Só depois que o Marco escolher a moldura e ela for copiada para assets/ui/cartas/saci/moldura.png.",
+    "credito_estimado": 6,
+    "ids": ["carta_saci_ornamento_epico", "carta_saci_prata_motivo", "carta_saci_ouro_flora", "carta_saci_platina_cristais"]
+  }
+}

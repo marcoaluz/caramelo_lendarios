@@ -4,6 +4,9 @@ extends SceneTree
 ## Uso: bash tools/godot.sh validate [-- --write-meta]
 ##   --write-meta grava meta.solutions_nv1, meta.recommended_power e meta.boost_power nos JSON.
 ## Depois das fases, checa o "jogador sem gastar" nas fases do jogo (RULES 10.6, PROGRESSAO §11).
+## Cada fase também passa pelas regras 7 (Caramelo na campanha) e 8 (âncora) da RULES 10
+## (caramelo_tags); a armadilha do Caramelo evoluído (proposta P33b §5) só aparece numa linha
+## informativa, sem reprovar.
 
 const Rules = preload("res://scripts/rules.gd")
 const Econ = preload("res://scripts/progress/economy.gd")
@@ -19,6 +22,7 @@ func _init() -> void:
 	var write_meta := OS.get_cmdline_user_args().has("--write-meta")
 	var ok := true
 	var n := 0
+	var trapped: Array = []  # proposta P33b §5, só informa
 	for lv in LevelLoader.load_all():
 		n += 1
 		if lv.has("error"):
@@ -27,8 +31,13 @@ func _init() -> void:
 			continue
 		if not _check(lv, write_meta):
 			ok = false
+		var trap := evolved_trap(lv)
+		if trap != "":
+			trapped.append(trap)
 	if not _check_free_player():
 		ok = false
+	print("Caramelo necessário sem vitória com o Caramelo em Poder 2 ou 3: %d fases%s." % [
+		trapped.size(), "" if trapped.is_empty() else " (%s)" % ", ".join(trapped)])
 	var key_error := min_stars_error()
 	if key_error != "":
 		print("%s: %s" % [LevelLoader.MIN_STARS_PATH.trim_prefix("res://"), key_error])
@@ -67,7 +76,7 @@ static func min_stars_error(path := LevelLoader.MIN_STARS_PATH) -> String:
 	return ""
 
 
-func _total(r: Dictionary) -> int:
+static func _total(r: Dictionary) -> int:
 	var t := 0
 	for k in r["by_size"]:
 		t += int(r["by_size"][k])
@@ -83,21 +92,7 @@ func _check(lv: Dictionary, write_meta: bool) -> bool:
 	var recommended := _recommended(lv, r1, r2)
 	var boost := _boost(lv, wins1, wins2)
 	_solved[lv["path"]] = {"r1": r1, "recommended": recommended, "boost": boost}
-	var tutorial: bool = lv["tutorial"]
-	var tags: Array = []
-	var declared: int = lv["par"]
-	if r1["par"] == -1:  # regra 1
-		tags.append("SEM SOLUCAO")
-	elif r1["par"] != declared:  # regras 1 e 2
-		tags.append("PAR ERRADO (declarado %d, real %d)" % [declared, r1["par"]])
-	if not tutorial:
-		if r1["par"] != -1 and (r1["count"] < 1 or r1["count"] > MAX_SOLUTIONS):  # regra 3
-			tags.append("MUITAS SOLUCOES (%d)" % r1["count"])
-		var cap: float = lv["margin_cap"]  # regra 4
-		var saves: bool = r1["par"] != -1 and r2["par"] != -1 and r2["par"] < r1["par"] - 1
-		if float(wins2) > cap * float(wins1) or saves:
-			tags.append("MARGEM (Poder 2: %d vitórias, Poder 1: %d, teto x%s%s)" % [
-				wins2, wins1, str(cap), ", Poder 2 economiza %d guardiões" % (r1["par"] - r2["par"]) if saves else ""])
+	var tags: Array = _quality_tags(lv, r1, r2) + caramelo_tags(lv)
 	var ex: Array = []
 	for p in r1["example"]:
 		var s: String = "%s(%d,%d)" % [p["type"], p["cell"].x, p["cell"].y]
@@ -113,6 +108,106 @@ func _check(lv: Dictionary, write_meta: bool) -> bool:
 	if write_meta:
 		_write_meta(lv, r1, recommended, boost)
 	return tags.is_empty()
+
+
+## Tags de RULES 10.1-10.4 seguidas das de 10.7 e 10.8 (caramelo_tags). Fase sem problema: [].
+## Mesmo cálculo de _check (que reaproveita os solve dele em _quality_tags).
+static func level_tags(lv: Dictionary) -> Array:
+	return _quality_tags(lv, Rules.solve(lv, 1), Rules.solve(lv, 2)) + caramelo_tags(lv)
+
+
+## RULES 10.1-10.4 a partir de solve(lv, 1) e solve(lv, 2) completos. Com o Caramelo a mais
+## (mão = par + 1) nada muda na conta: a mão inteira já entra nos subconjuntos (RULES 10.2-10.4).
+static func _quality_tags(lv: Dictionary, r1: Dictionary, r2: Dictionary) -> Array:
+	var wins1 := _total(r1)
+	var wins2 := _total(r2)
+	var tutorial: bool = lv["tutorial"]
+	var tags: Array = []
+	var declared: int = lv["par"]
+	if r1["par"] == -1:  # regra 1
+		tags.append("SEM SOLUCAO")
+	elif r1["par"] != declared:  # regras 1 e 2
+		tags.append("PAR ERRADO (declarado %d, real %d)" % [declared, r1["par"]])
+	if not tutorial:
+		if r1["par"] != -1 and (r1["count"] < 1 or r1["count"] > MAX_SOLUTIONS):  # regra 3
+			tags.append("MUITAS SOLUCOES (%d)" % r1["count"])
+		var cap: float = lv["margin_cap"]  # regra 4
+		var saves: bool = r1["par"] != -1 and r2["par"] != -1 and r2["par"] < r1["par"] - 1
+		if float(wins2) > cap * float(wins1) or saves:
+			tags.append("MARGEM (Poder 2: %d vitórias, Poder 1: %d, teto x%s%s)" % [
+				wins2, wins1, str(cap), ", Poder 2 economiza %d guardiões" % (r1["par"] - r2["par"]) if saves else ""])
+	return tags
+
+
+## RULES 10.7.1 (b): lista fechada das adiadas (sem o Caramelo por enquanto), conferida pelo id.
+const DEFERRED := ["c2-08", "c3-03", "c3-04", "c3-11", "c3-12", "c3-13", "c3-14", "c3-16", "c3-17", "c3-19", "c3-20"]
+
+
+## true se a fase é do jogo (pasta de LevelLoader.GAME_CHAPTERS): a 10.7 vale só para elas.
+## Sandbox, Desafio do Dia ("<arquivo>#<data>") e Infinito ("<arquivo>#<n>") ficam fora.
+static func is_campaign(lv: Dictionary) -> bool:
+	var dir := str(lv.get("path", "")).get_base_dir()
+	return LevelLoader.GAME_CHAPTERS.any(func(c): return str(c["dir"]) == dir)
+
+
+## Guardião da lição (RULES 9 `lesson`); "" se a fase não declara (ou não é texto).
+static func _lesson(lv: Dictionary) -> String:
+	var v: Variant = lv.get("lesson", "")
+	return v if v is String else ""
+
+
+## Só as tags de RULES 10.7 (fases do jogo) e 10.8 (toda fase com `lesson`), nessa ordem.
+## Barata sem `lesson` e sem folga: só olha a mão. Os solve usam o mesmo Rules do jogo.
+static func caramelo_tags(lv: Dictionary) -> Array:
+	var tags: Array = []
+	var hand: Array = lv["hand"]
+	var par: int = lv["par"]
+	var lesson := _lesson(lv)
+	var has_caramelo := hand.has("caramelo")
+	if is_campaign(lv):
+		# 10.7.1: a mão tem o Caramelo, salvo tutorial solo (a) e adiadas (b)
+		var solo: bool = bool(lv["tutorial"]) and hand.size() == 1 and not has_caramelo
+		var deferred: bool = DEFERRED.has(str(lv["id"]))
+		if deferred and has_caramelo:
+			tags.append("ADIADA COM CARAMELO")
+		elif not has_caramelo and not solo and not deferred:
+			tags.append("SEM CARAMELO")
+		# 10.7.2: mão = par, ou mão = par + 1 com o Caramelo
+		var extra: bool = has_caramelo and hand.size() == par + 1
+		if hand.size() != par and not extra:
+			tags.append("FOLGA (mão %d, par %d)" % [hand.size(), par])
+		# 10.7.3: Caramelo a mais = vence com os outros `par` guardiões e declara `lesson`.
+		# Sem o Caramelo sobram exatamente `par` guardiões: Rules.solutions (mão inteira,
+		# limit 1) acha uma solução de tamanho `par` sem ele se e só se ela existe.
+		if extra:
+			var without := lv.duplicate()
+			var rest: Array = hand.duplicate()
+			rest.erase("caramelo")
+			without["hand"] = rest
+			if Rules.solutions(without, 1, 1).is_empty():
+				tags.append("SEM VITORIA SEM CARAMELO")
+			if lesson == "":
+				tags.append("FALTA LESSON")
+	# 10.8: âncora, em qualquer fase com `lesson` (a conferência literal da RULES).
+	if lesson != "":
+		var anchor := lv.duplicate()
+		anchor["hand"] = hand.filter(func(t): return t != lesson)
+		if int(Rules.solve(anchor, 1, par)["par"]) != -1:
+			tags.append("ANCORA SOBRA (%s)" % lesson)
+	return tags
+
+
+## Proposta P33b §5 (só informa, não reprova): fases do jogo com o Caramelo necessário
+## (na mão e mão = par) sem vitória com o Caramelo em Poder 2 ou 3. "" se não há nenhuma.
+static func evolved_trap(lv: Dictionary) -> String:
+	var hand: Array = lv["hand"]
+	if not is_campaign(lv) or not hand.has("caramelo") or hand.size() != int(lv["par"]):
+		return ""
+	var bad: Array = []
+	for p in [2, 3]:
+		if int(Rules.solve(lv, {"caramelo": p}, 99, 1)["count"]) == 0:
+			bad.append(str(p))
+	return "" if bad.is_empty() else "%s (Poder %s)" % [lv["id"], "/".join(bad)]
 
 
 ## RULES 9 / PROGRESSAO §11.1: menor Poder com alguma vitória (0 se nenhum).
