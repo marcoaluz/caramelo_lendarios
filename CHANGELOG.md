@@ -1,5 +1,13 @@
 # Changelog
 
+## P53 — Tabuleiro com menos texto e resultado animado (2026-12-11)
+- Faixa do objetivo em ícones; texto completo no balão do objetivo, que abre sozinho ao entrar na fase e encolhe até a faixa. Dica e "Sozinho, faria isto." e cartão de regra num balão do guardião ao tocar
+- Tabuleiro maior: casa 90→109 px com arte, 104→114 sem arte, em 720×1280
+- RESOLVER segue o único botão principal; painel de derrota do P36 intacto
+- Resultado animado depois que o painel abre: estrelas caem uma a uma, moedas voam até o contador, fragmentos até a miniatura do guardião; até 2,43 s em 1×, metade em 2×, tocar pula. Nenhum texto mudou de palavra; sem arte nova
+- Gate: `GATE: OK` com 1097 testes (test_tabuleiro_limpo 42); playtest all 92 fases com 0 falhas (720x1280); cap1 em 1080x2400 sem erro; capturas em `reports/p53/` (fora do git). Revisor APROVADO na 2ª volta (toque duplo no Android e sons das estrelas corrigidos)
+- Modelos: designer-regras Opus (padrão); test-writer Sonnet (padrão; 3 chamadas: testes, 3 correções do próprio teste, 2 testes de regressão); dev-gdscript Sonnet (padrão; 2 chamadas); qa-runner Haiku (padrão); revisor Opus (padrão; 2 voltas: REPROVADO e APROVADO); doc-keeper Haiku (desceu: mecânico)
+
 ## P46b — Estrelas do guardião: implementação (2026-12-11)
 - Subir estrela gasta fragmentos com custos 10/30/80/200 (escolhidos pelo Marco), categorias Bronze a Ultimate, conforme PROGRESSAO §22
 - Botão "Subir estrela" na tela Guardiões; Desafio do Dia e Modo Infinito dão fragmentos
