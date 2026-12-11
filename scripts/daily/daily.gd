@@ -9,6 +9,7 @@ const Econ = preload("res://scripts/progress/economy.gd")
 # DESAFIO 1
 const POWER := 1
 const COINS_PER_STAR := Econ.COINS_PER_STAR
+const DAILY_FRAGMENTS_PER_STAR := 1  # PROGRESSAO §22.5
 const SITE := "caramelo.app"
 
 # DESAFIO 3.1: um code point cada, sem U+FE0F e sem ZWJ.
@@ -166,18 +167,29 @@ static func current_streak(profile, today: String) -> int:
 	return 0
 
 
-## DESAFIO 5: uma tentativa por data; 10 moedas por estrela, uma vez.
+## DESAFIO 5: uma tentativa por data; moedas e fragmentos por estrela, uma vez.
 static func record_attempt(profile, date_str: String, result: Dictionary) -> Dictionary:
 	var days: Dictionary = profile.daily
 	if not Calendar.is_valid(date_str) or days.has(date_str):
 		return {"recorded": false, "coins": 0, "counted": false,
-			"streak": int(profile.streak), "best": int(profile.best_streak)}
+			"streak": int(profile.streak), "best": int(profile.best_streak),
+			"fragments": {}, "unlocked": []}
 	var win := bool(result["win"])
 	var stars := int(result["stars"])
 	days[date_str] = {"won": win, "stars": stars, "combo": int(result["combo"]),
 		"text": share_text(result, date_str)}
 	var coins := COINS_PER_STAR * stars
 	profile.coins = int(profile.coins) + coins
+	var fragments := _fragments_of(result) if win else {}
+	Econ.add_fragments(profile.guardians, fragments)
+	var unlocked := Econ.apply_unlocks(profile.guardians, -1)
 	var s := update_streak(profile, date_str, win)
 	return {"recorded": true, "coins": coins, "counted": s["counted"],
-		"streak": s["streak"], "best": s["best"]}
+		"streak": s["streak"], "best": s["best"], "fragments": fragments, "unlocked": unlocked}
+
+
+## PROGRESSAO §22.5: cada tipo distinto posicionado ganha 1 por estrela da tentativa.
+static func _fragments_of(result: Dictionary) -> Dictionary:
+	var placements: Array = result["placements"]
+	var used := placements.map(func(p): return p["type"])
+	return Econ.fragments_for(used, DAILY_FRAGMENTS_PER_STAR * int(result["stars"]))

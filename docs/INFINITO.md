@@ -245,21 +245,27 @@ Motivo: cada conteúdo novo só aparece depois do capítulo que o ensina (nenhum
 Infinito apresenta guardião ou invasor que o jogador nunca viu). Nada é gravado: a liberação
 é sempre recalculada.
 
-## 7. Resultado e recompensa — `Infinite.record_win(profile, n: int, stars: int) -> Dictionary`
+## 7. Resultado e recompensa — `Infinite.record_win(profile, n: int, stars: int, used: Array = []) -> Dictionary`
 
-Chamada só em vitória (`stars ≥ 1`). Derrota não chama nada e não muda o perfil.
+Chamada só em vitória (`stars ≥ 1`). Derrota não chama nada e não muda o perfil. `used` = tipos
+posicionados (a interface passa; vazio = sem fragmentos, como antes do P46b). Fragmentos e
+desbloqueio: PROGRESSAO §22.5 (OK-P46, P46b).
 
 1. `n < 1`, `n > TOTAL`, `stars < 1` ou `n > inf_best + 1` (pular à frente): nada muda;
-   devolve `{"coins": 0, "first": false}`.
+   devolve `{"coins": 0, "first": false, "fragments": {}, "unlocked": []}`.
 2. `id = "inf-%04d" % n`; `inf_stars[id] = max(inf_stars.get(id, 0), min(stars, 3))`.
 3. Se `n == inf_best + 1` (primeira vitória desta fase): `coins = 5`, `profile.coins += 5`,
-   `inf_best = n`, `inf_current = min(n + 1, TOTAL)`, `first = true`.
-   Senão (rejogou fase já vencida): `coins = 0`, `first = false`.
-4. Devolve `{"coins": coins, "first": first}`.
+   `inf_best = n`, `inf_current = min(n + 1, TOTAL)`, `first = true`;
+   `fragments = Economy.fragments_for(used, FRAGMENTS_PER_WIN)` (1 a cada tipo distinto, o ET
+   fica de fora), somados ao perfil; `unlocked = Economy.apply_unlocks(guardians, -1)` (nunca o
+   pago nem os escondidos do lançamento).
+   Senão (rejogou fase já vencida): `coins = 0`, `first = false`, `fragments = {}`,
+   `unlocked = []`.
+4. Devolve `{"coins": coins, "first": first, "fragments": fragments, "unlocked": unlocked}`.
 
-- **Só 5 moedas por fase nova**, qualquer número de estrelas. Sem fragmentos, sem dica, sem
-  desbloqueio, sem moedas por estrela nem por `gold`. O bloco inteiro dá 1.500 moedas (a
-  campanha dá 2.100 em 3★). Rejogar não paga (sem farm).
+- **5 moedas por fase nova**, qualquer número de estrelas, e **1 fragmento** a cada tipo
+  posicionado nela; sem dica, sem moedas por estrela nem por `gold`. O bloco inteiro dá 1.500
+  moedas (a campanha dá 2.100 em 3★). Rejogar não paga moedas nem fragmentos (sem farm).
 - **Não entra** na simulação do jogador sem gastar (PROGRESSAO §10): a tabela do §10 e a
   checagem 10.6 não mudam.
 

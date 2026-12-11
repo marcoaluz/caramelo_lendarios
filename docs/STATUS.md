@@ -148,7 +148,7 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
   - Vídeos em `reports/p37/videos/` (cap1_mata.avi, cap2_rio.avi, cap3_interior.avi, ~30 s, fora do git). **Vídeos aprovados pelo Marco em 2026-12-11.**
   - Revisor: APROVADO. Ajustes já aplicados: `_flying` zerado em `_begin_anim`, limpeza da telemetria da demo, `override.cfg` e `reports/p36`–`p69` no `.gitignore`, §14.2 Boto `charm.pos`, exceção do `burn` na §14.1.
   - Pendências não bloqueantes: (1) falta teste da bola no ricochet do passo a passo; (2) faltam testes diretos da trava entre assinaturas e do Resultado sem arte com voo no ar (14.7 itens 3 e 6); (3) aproximações visuais (pegadas do Curupira crescem, rastro da Mula aparece de uma vez + clarão, tonto sem giro, BACK ~10%) — dívida para o diretor-arte se o Marco reprovar nos vídeos.
-- [ ] A1 — Sessão de escuta + sons, música e um ambiente por capítulo gerados na ElevenLabs e aprovados (parada do Marco, fora da fila) · depende: —
+- [ ] A1 — Sessão de escuta + sons, música e um ambiente por capítulo gerados na ElevenLabs e aprovados (parada do Marco, fora da fila) · depende: — · andamento (2026-12-11): sons gerados na ElevenLabs (música do menu, uma música por capítulo, ambientes e vozes dos 12 guardiões), aguardando o Marco ouvir e aprovar
 - [ ] P38 — Etapa 4b: áudio (sons próprios, música, ambiente por capítulo, volumes separados) · depende: P37, A1
 - [ ] R2 — Rodada 2 do teste humano, 4 pessoas: portão para ampliar escopo (parada do Marco, fora da fila) · depende: P35, P36, P37 (vídeos aprovados), P38
 - [ ] P39 — Monte a equipe: especificação e protótipo de papel (Etapa 5, só design) · depende: R2
@@ -181,7 +181,9 @@ Origem: `docs/CARTAS_GUARDIOES.md` e protótipo versão 2. Detalhes em `docs/PRO
   - Recomendação de custo: 10/30/80/200 (cumpre as 3 metas nos dois builds; Caramelo Ultimate no dia 96). Com 10/25/50/100 ninguém chega a Ultimate antes do dia 90 falha a meta (Caramelo no dia 19).
   - Achado para o level-designer: Boto preso em Prata e Curupira quase sem fragmentos (o exemplo do solucionador quase não usa os dois no Desafio/Infinito).
 - [x] OK-P46 — Marco aprova a PROGRESSAO §22, o que sai da §20 e a simulação (parada do Marco, fora da fila) · depende: P46 — aprovado pelo Marco em 2026-12-11
-- [ ] P46b — Estrelas do guardião: implementação · depende: P46, OK-P46
+- [x] P46b — Estrelas do guardião: implementação · depende: P46, OK-P46 — concluído 2026-12-11
+  - Custos 10/30/80/200 (escolhidos pelo Marco); categorias Bronze a Ultimate; botão "Subir estrela" na tela Guardiões; Desafio do Dia e Modo Infinito dão fragmentos. Revisor: APROVADO. `test_estrelas` 25 ok. Gate completo: resultado a registrar.
+  - Pendências não bloqueantes: (1) `tools/simulate_stars.gd` `_can_raise` e `_star_cost` duplicam `raise_star` de propósito, para comparar custos; (2) `infinite.gd` só chama `apply_unlocks` quando há fragmentos, diferente do texto da §22.5; (3) `_star_ready_lines` em `game_screen.gd` usa o perfil do momento em que o painel aparece.
 - [ ] P47 — Carta animada: componente (protótipo com o Caramelo) · depende: P46b
 - [x] A2 — Arte da carta do Caramelo e peças comuns pelo /gerar-arte (parada do Marco, fora da fila) · depende: — — concluído 2026-12-11: arte aprovada pelo Marco e carta montada na prévia (`scenes/preview/card_preview.tscn`); bandana retirada do brasão a pedido dele
 - [ ] P48 — Galeria de Guardiões · depende: P47

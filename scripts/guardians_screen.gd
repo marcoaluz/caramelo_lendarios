@@ -1,7 +1,7 @@
 extends Control
 ## Tela "Guardiões" (docs/PROGRESSAO.md §12): moedas, uma linha por guardião na ordem fixa,
-## botão Evoluir (ou Comprar, no guardião pago, §15.6). Só lê e altera o Profile recebido;
-## quem salva é o callback `save`.
+## botão Evoluir (ou Comprar, no guardião pago, §15.6) e, para o dono, Subir estrela
+## (§22.7). Só lê e altera o Profile recebido; quem salva é o callback `save`.
 
 signal closed
 
@@ -78,11 +78,16 @@ func _row(gid: String) -> Control:
 	var lent := Econ.is_paid(gid) and not unlocked  # PROGRESSAO §15.3
 	row.add_child(_portrait(gid, not unlocked and not lent))
 	row.add_child(_info(gid, lent))
-	var action := _buy_button(gid) if lent else _evolve_button(gid, unlocked, level)
-	if not action.disabled:
-		action.theme_type_variation = Kit.PRIMARY
-	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(action)
+	var actions := VBoxContainer.new()  # empilhados: a largura da linha não muda
+	actions.add_theme_constant_override("separation", 10)
+	actions.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	actions.add_child(_buy_button(gid) if lent else _evolve_button(gid, unlocked, level))
+	if unlocked:
+		actions.add_child(_star_button(gid, int(gd["stars"])))
+	for action: Button in actions.get_children():
+		if not action.disabled:
+			action.theme_type_variation = Kit.PRIMARY
+	row.add_child(actions)
 	return card
 
 
@@ -140,6 +145,8 @@ func _info(gid: String, lent: bool) -> VBoxContainer:
 	if card != "":
 		info.add_child(_info_label(card, "CardText"))
 	info.add_child(_info_label(_stats_text(gid), "CardNote"))
+	var stars := int(profile.guardians[gid]["stars"])
+	info.add_child(_info_label("%d★ %s" % [stars, Econ.tier_name(stars)], "CardNote"))
 	if lent:
 		info.add_child(_info_label(_lent_text(gid), "CardNote"))
 	return info
@@ -192,6 +199,18 @@ func _evolve_button(gid: String, unlocked: bool, level: int) -> Button:
 	return btn
 
 
+## PROGRESSAO §22.7: ativo mesmo sem saldo (o toque explica quanto falta).
+func _star_button(gid: String, stars: int) -> Button:
+	var cost := Econ.star_cost(stars)
+	var btn: Button
+	if cost < 0:
+		btn = _row_action("Ultimate", true)
+	else:
+		btn = _row_action("Subir estrela (%d)" % cost, view_only)
+	btn.pressed.connect(func(): raise_star(gid))
+	return btn
+
+
 func _buy_button(gid: String) -> Button:
 	if not provider.is_available():
 		return _row_action("Emprestado", true)
@@ -239,6 +258,20 @@ func evolve(gid: String) -> void:
 		_set_msg("%s subiu para o Nv %d! Poder %d." % [gname, level, power])
 	else:
 		_set_msg("%s subiu para o Nv %d." % [gname, level])
+	save.call()
+	refresh()
+
+
+## PROGRESSAO §22.3: sobe uma estrela e mostra a mensagem; salva se deu certo.
+func raise_star(gid: String) -> void:
+	if view_only:
+		return
+	var err := profile.raise_star(gid)
+	if err != "":
+		_set_msg(err, true)
+		return
+	var stars := int(profile.guardians[gid]["stars"])
+	_set_msg("%s agora é %s (%d★)!" % [Guardians.GUARDIANS[gid]["name"], Econ.tier_name(stars), stars])
 	save.call()
 	refresh()
 

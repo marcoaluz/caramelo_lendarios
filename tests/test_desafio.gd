@@ -429,12 +429,18 @@ func test_uma_tentativa_por_dia_grava_entrada_e_moedas_uma_vez() -> void:
 		return
 	var res: Dictionary = D.make_result(ref(D), sol_s())
 	eq(D.record_attempt(p, DATA_REF, res),
-		{"recorded": true, "coins": 30, "counted": true, "streak": 1, "best": 1}, "primeira tentativa")
+		{"recorded": true, "coins": 30, "counted": true, "streak": 1, "best": 1,
+			"fragments": {"iara": 3, "lobisomem": 3}, "unlocked": []}, "primeira tentativa")
+	eq(p.guardians["iara"]["fragments"], 3, "PROGRESSAO §22.5: 3 fragmentos para a Iara")
+	eq(p.guardians["lobisomem"]["fragments"], 3, "3 fragmentos para o Lobisomem")
 	var entrada := {"won": true, "stars": 3, "combo": 2, "text": texto_s()}
 	eq(p.daily.get(DATA_REF), entrada, "entrada do dia")
 	eq(p.coins, 30, "30 moedas")
 	eq(D.record_attempt(p, DATA_REF, res),
-		{"recorded": false, "coins": 0, "counted": false, "streak": 1, "best": 1}, "segunda tentativa recusada")
+		{"recorded": false, "coins": 0, "counted": false, "streak": 1, "best": 1,
+			"fragments": {}, "unlocked": []}, "segunda tentativa recusada")
+	eq(p.guardians["iara"]["fragments"], 3, "fragmentos não mudam")
+	eq(p.guardians["lobisomem"]["fragments"], 3, "fragmentos não mudam")
 	eq(p.daily.get(DATA_REF), entrada, "entrada não muda")
 	eq(p.coins, 30, "moedas não mudam")
 	eq(p.daily.size(), 1, "uma entrada")

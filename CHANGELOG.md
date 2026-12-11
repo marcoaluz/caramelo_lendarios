@@ -1,5 +1,13 @@
 # Changelog
 
+## P46b — Estrelas do guardião: implementação (2026-12-11)
+- Subir estrela gasta fragmentos com custos 10/30/80/200 (escolhidos pelo Marco), categorias Bronze a Ultimate, conforme PROGRESSAO §22
+- Botão "Subir estrela" na tela Guardiões; Desafio do Dia e Modo Infinito dão fragmentos
+- Testes: `test_estrelas` 25 ok
+- Gate: `GATE: OK` com 1080 testes (55 arquivos)
+- Revisor APROVADO
+- Pendências: (1) `tools/simulate_stars.gd` `_can_raise` e `_star_cost` duplicam `raise_star` de propósito, para comparar custos; (2) `infinite.gd` só chama `apply_unlocks` quando há fragmentos, diferente do texto da §22.5; (3) `_star_ready_lines` em `game_screen.gd` usa o perfil do momento em que o painel aparece
+
 ## P50 — Tipografia e textos do jogo (2026-12-11)
 - Fontes: Baloo 2 (800/700/500) e Nunito (700/400) por FontVariation das versões variáveis (OFL); DejaVu Sans Bold de reserva para ★ ☆ ✓ ↶; estilos nomeados em `scripts/ui/text_styles.gd` (ESTILO_ARTE §15); contorno sépia #3A2A20
 - Título com degradê dourado (shader `title_gradient`) no nome da fase, Vitória/Derrota, títulos das telas e nome do guardião na carta, só com arte; flutuantes na cor do guardião da vez, tamanho por dano, entrada 0,30 s; plaquinha de madeira com o nome do guardião na mão (com arte). Nenhum texto mudou

@@ -1631,7 +1631,7 @@ Cada ação tem som próprio, com música e um ambiente por capítulo, sem cansa
 ### Tarefas
 1. Tabela `kind → som` e `act` por guardião com os sons aprovados no A1 (nada de três guardiões
    no mesmo som de fogo ou de vento).
-2. Música (menu e jogo) e ambiente contínuo do capítulo, mais baixo durante a resolução.
+2. Música no menu, **uma música por capítulo** (Marco, 2026-12-11; Treino usa a da Mata) e ambiente contínuo do capítulo, mais baixos durante a resolução.
 3. Volumes separados Música e Efeitos (o `volume` antigo vira Efeitos; arquivo antigo usa os
    padrões); ícone `icone_musica`.
 4. "Pular animação" corta os sons da cadeia; arquivo ausente = silêncio sem erro.

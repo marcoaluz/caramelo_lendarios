@@ -97,6 +97,28 @@ func evolve(gid: String) -> String:
 	return ""
 
 
+## PROGRESSAO §22.3: gasta fragmentos para subir uma estrela. "" se subiu; senão o motivo.
+func raise_star(gid: String) -> String:
+	if not Econ.visible_guardians().has(gid) or not guardians.has(gid):
+		return "Guardião desconhecido."
+	var gd: Dictionary = guardians[gid]
+	if not bool(gd["unlocked"]):
+		if Econ.is_paid(gid):
+			return _guardian_text(gid, "%s %s está emprestado: só sobe de estrela quando for seu.",
+				"%s %s está emprestada: só sobe de estrela quando for sua.")
+		return _locked_text(gid)
+	var star := int(gd["stars"])
+	if star >= Econ.GUARDIAN_STARS_MAX:
+		return "Já é Ultimate."
+	var cost := Econ.star_cost(star)
+	var missing := cost - int(gd["fragments"])
+	if missing > 0:
+		return "Falta 1 fragmento." if missing == 1 else "Faltam %d fragmentos." % missing
+	gd["fragments"] = int(gd["fragments"]) - cost
+	gd["stars"] = star + 1
+	return ""
+
+
 ## PROGRESSAO §15.4: só registra a compra (o provedor decide se "pagou"). "" se deu certo.
 func buy_guardian(gid: String) -> String:
 	if not Econ.is_paid(gid):

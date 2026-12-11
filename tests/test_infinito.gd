@@ -10,7 +10,8 @@ extends "res://tests/base_test.gd"
 ##       SEED, TOTAL, BAND_SIZE, COINS_PER_WIN, MAX_SOLS, MARGIN_CAP, MAX_TRIES, SOLVE_CAP_S, ROOT
 ##       static required_book(n) -> int
 ##       static lock_message(profile, n, last_ids: Array) -> String
-##       static record_win(profile, n: int, stars: int) -> Dictionary  {"coins", "first"}
+##       static record_win(profile, n: int, stars: int, used := []) -> Dictionary
+##           {"coins", "first", "fragments", "unlocked"}  (PROGRESSAO §22.5)
 ##   LevelLoader.load_infinite(n, seed := Infinite.SEED, root := Infinite.ROOT) -> Dictionary
 ##   Profile: inf_seed, inf_current, inf_best, inf_stars (to_dict, [infinito]); versão 4
 ##   Interface: botão "Modo Infinito" na Início; app.current == "game"; game.title_label,
@@ -559,12 +560,13 @@ func test_primeira_vitoria_paga_5_moedas_e_avanca_sem_mexer_no_resto() -> void:
 		return
 	p.coins = 10
 	var esperado: Dictionary = p.to_dict()
-	eq(_record(I, p, 1, 1), {"coins": 5, "first": true}, "retorno (qualquer número de estrelas)")
+	eq(_record(I, p, 1, 1), {"coins": 5, "first": true, "fragments": {}, "unlocked": []},
+		"retorno (qualquer número de estrelas)")
 	esperado["coins"] = 15
 	esperado["inf_best"] = 1
 	esperado["inf_current"] = 2
 	esperado["inf_stars"] = {"inf-0001": 1}
-	eq(p.to_dict(), esperado, "sem fragmentos, dica, desbloqueio nem estrelas de campanha")
+	eq(p.to_dict(), esperado, "sem `used`: sem fragmentos, dica, desbloqueio nem estrelas de campanha")
 
 
 func test_rejogar_nao_paga_e_so_sobe_o_recorde_de_estrelas() -> void:
@@ -574,7 +576,7 @@ func test_rejogar_nao_paga_e_so_sobe_o_recorde_de_estrelas() -> void:
 		return
 	_record(I, p, 1, 1)
 	_record(I, p, 2, 3)
-	eq(_record(I, p, 1, 3), {"coins": 0, "first": false}, "rejogada não paga")
+	eq(_record(I, p, 1, 3), {"coins": 0, "first": false, "fragments": {}, "unlocked": []}, "rejogada não paga")
 	eq(p.get("inf_stars"), {"inf-0001": 3, "inf-0002": 3}, "recorde subiu")
 	_record(I, p, 2, 1)
 	eq(p.get("inf_stars")["inf-0002"], 3, "recorde nunca desce")
@@ -589,7 +591,8 @@ func test_record_win_invalido_ou_pulando_fase_nao_muda_nada() -> void:
 		return
 	var antes: Dictionary = p.to_dict()
 	for c in [[0, 3], [301, 3], [1, 0], [2, 3], [150, 3]]:
-		eq(_record(I, p, c[0], c[1]), {"coins": 0, "first": false}, "n=%d estrelas=%d" % c)
+		eq(_record(I, p, c[0], c[1]), {"coins": 0, "first": false, "fragments": {}, "unlocked": []},
+			"n=%d estrelas=%d" % c)
 	eq(p.to_dict(), antes, "perfil intacto")
 
 
@@ -600,7 +603,7 @@ func test_fase_300_para_na_300_e_estrelas_param_em_3() -> void:
 		return
 	p.set("inf_best", 299)
 	p.set("inf_current", 300)
-	eq(_record(I, p, 300, 9), {"coins": 5, "first": true}, "última fase paga")
+	eq(_record(I, p, 300, 9), {"coins": 5, "first": true, "fragments": {}, "unlocked": []}, "última fase paga")
 	eq(p.get("inf_best"), 300, "melhor")
 	eq(p.get("inf_current"), 300, "atual não passa de 300")
 	eq(p.get("inf_stars"), {"inf-0300": 3}, "máximo 3 estrelas")
@@ -796,7 +799,14 @@ func test_vencer_paga_5_moedas_grava_a_proxima_e_nao_toca_na_campanha() -> void:
 	_vencer(app, 1)
 	ok(game.overlay.visible, "painel de resultado")
 	eq(game.overlay_title.text, "★★★", "3 estrelas")
-	eq(game.overlay_text.text.strip_edges(), "Fase 1 vencida!\n+5 moedas", "linhas da vitória")
+	var tipos: Array = []  # PROGRESSAO §22.5: cada tipo posicionado ganha 1 fragmento
+	for p in exemplo(1):
+		if not tipos.has(p["type"]):
+			tipos.append(p["type"])
+	tipos.sort()
+	var nomes := tipos.map(func(t): return Guardians.GUARDIANS[t]["name"])
+	eq(game.overlay_text.text.strip_edges(),
+		"Fase 1 vencida!\n+5 moedas · +1 fragmento (%s)" % ", ".join(nomes), "linhas da vitória")
 	var botoes := _textos(game.overlay)
 	botoes.sort()
 	eq(botoes, ["Jogar de novo", "Próxima", "Voltar"], "botões da vitória")
@@ -805,6 +815,8 @@ func test_vencer_paga_5_moedas_grava_a_proxima_e_nao_toca_na_campanha() -> void:
 	esperado["inf_best"] = 1
 	esperado["inf_current"] = 2
 	esperado["inf_stars"] = {"inf-0001": 3}
+	for t in tipos:
+		esperado["guardians"][t]["fragments"] += 1
 	eq(app.profile.to_dict(), esperado, "campanha intacta")
 	var cf := ConfigFile.new()
 	eq(cf.load(NAV_PROFILE), OK, "perfil salvo")
@@ -896,7 +908,7 @@ func test_proxima_trancada_some_o_botao_e_explica() -> void:
 		_close(app)
 		return
 	_vencer(app, 100)
-	eq(app.game.overlay_text.text.strip_edges(), "Fase 100 vencida!\n+5 moedas\n" + MSG_LOCK_101, "linhas")
+	eq(app.game.overlay_text.text.strip_edges(), "Fase 100 vencida!\n+5 moedas · +1 fragmento (Caramelo, Saci)\n" + MSG_LOCK_101, "linhas")
 	var botoes := _textos(app.game.overlay)
 	botoes.sort()
 	eq(botoes, ["Jogar de novo", "Voltar"], "sem Próxima")
@@ -909,7 +921,7 @@ func test_vencer_a_300_encerra_o_bloco_e_reabre_a_300() -> void:
 		_close(app)
 		return
 	_vencer(app, 300)
-	eq(app.game.overlay_text.text.strip_edges(), "Fase 300 vencida!\n+5 moedas\n" + MSG_ALL_DONE, "linhas")
+	eq(app.game.overlay_text.text.strip_edges(), "Fase 300 vencida!\n+5 moedas · +1 fragmento (Caramelo, Galafuz, Mula sem Cabeça)\n" + MSG_ALL_DONE, "linhas")
 	ok(not _textos(app.game.overlay).has("Próxima"), "sem Próxima")
 	app.go_back()
 	if _abrir(app):

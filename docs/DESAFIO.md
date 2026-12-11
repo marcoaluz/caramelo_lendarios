@@ -153,9 +153,13 @@ A tentativa vale no **primeiro toque em RESOLVER** do dia. Sair antes de resolve
 2. `text = share_text(result, date_str)`; grava
    `profile.daily[date_str] = {"won": result.win, "stars": result.stars, "combo": result.combo, "text": text}`.
 3. `coins = COINS_PER_STAR × result.stars` (0 na derrota; no máximo 30 por dia);
-   `profile.coins += coins`. Sem fragmentos, sem desbloqueio, sem liberar fase.
+   `profile.coins += coins`. Depois, os **fragmentos** da PROGRESSAO §22.5 (OK-P46, P46b): na
+   vitória, 1 por estrela a cada tipo distinto posicionado (no máximo 9 por data), somados ao
+   perfil; depois `unlocked = Economy.apply_unlocks(guardians, -1)` (juntou 10, é seu; nunca o
+   pago nem os escondidos do lançamento). Derrota: `fragments {}`. Não libera fase.
 4. `s = update_streak(profile, date_str, result.win)`.
-5. Devolve `{"recorded": true, "coins": coins, "counted": s.counted, "streak": s.streak, "best": s.best}`.
+5. Devolve `{"recorded": true, "coins": coins, "counted": s.counted, "streak": s.streak, "best": s.best, "fragments": fragments, "unlocked": unlocked}`
+   (na recusa do item 1, também `"fragments": {}` e `"unlocked": []`; PROGRESSAO §22.5).
 
 `daily` guarda todos os dias jogados (uma entrada pequena por dia; o texto serve para
 copiar de novo). Jogar um dia anterior ao `daily_last` (relógio atrasado) grava a entrada e
@@ -195,7 +199,11 @@ de 2027-01-01 (`n` 1, sexta) a 2027-03-31 (`n` 90).
   (fechar o app no meio não devolve a tentativa) → anima `events`.
 - **Resultado**: título = estrelas (vitória) ou `Invadiram a vila!` (derrota). Texto, uma
   linha cada: `Desafio #<n> vencido!` ou `Sobrou N invasor(es) de pé.`; `Combo: <c> golpes.`;
-  `+<coins> moedas` (só se `coins > 0`); `Sequência: <S> · Melhor: <B>` (`S` =
+  `+<coins> moedas` (só se `coins > 0`), com a parte dos fragmentos quando houver
+  (`+30 moedas · +3 fragmentos (Iara, Saci)`, mesma forma da campanha; PROGRESSAO §22.7 e
+  CARTOES §6); `<Nome> desbloqueado!`/`desbloqueada!` para cada id de `unlocked`; `<Nome> pode
+  subir para <Categoria>!` quando cruza o custo (PROGRESSAO §22.7 item 3, também no modo Teste);
+  `Sequência: <S> · Melhor: <B>` (`S` =
   `current_streak(profile, hoje)`, `B` = `best_streak`). Botões: `Copiar resultado` e
   `Voltar` (volta à fase da campanha em que estava). Sem `Tentar de novo` e sem `Próxima`.
 - **`Copiar resultado`**: `DisplayServer.clipboard_set(text)` com o `text` salvo do dia;

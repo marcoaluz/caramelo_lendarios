@@ -8,6 +8,7 @@ const TOTAL := 300           # tamanho do bloco
 const LAUNCH_TOTAL := 200    # INFINITO §9: o lançamento joga só as fases 1..200
 const BAND_SIZE := 25
 const COINS_PER_WIN := 5
+const FRAGMENTS_PER_WIN := 1  # PROGRESSAO §22.5
 const MAX_SOLS := 3
 const MARGIN_CAP := 25
 const MAX_TRIES := 4000
@@ -45,15 +46,23 @@ static func level_id(n: int) -> String:
 	return "inf-%04d" % n
 
 
-## INFINITO §7: aplica uma vitória no perfil. Devolve {"coins", "first"}.
-static func record_win(profile: Profile, n: int, stars: int) -> Dictionary:
+## INFINITO §7: aplica uma vitória no perfil. `used` = tipos posicionados (PROGRESSAO §22.5).
+## Devolve {"coins", "first", "fragments", "unlocked"}.
+static func record_win(profile: Profile, n: int, stars: int, used: Array = []) -> Dictionary:
 	if n < 1 or n > total() or stars < 1 or n > profile.inf_best + 1:
-		return {"coins": 0, "first": false}
+		return _no_reward()
 	var id := level_id(n)
 	profile.inf_stars[id] = maxi(int(profile.inf_stars.get(id, 0)), mini(stars, 3))
 	if n != profile.inf_best + 1:
-		return {"coins": 0, "first": false}
+		return _no_reward()
 	profile.coins += COINS_PER_WIN
 	profile.inf_best = n
 	profile.inf_current = mini(n + 1, total())
-	return {"coins": COINS_PER_WIN, "first": true}
+	var fragments := Economy.fragments_for(used, FRAGMENTS_PER_WIN)
+	Economy.add_fragments(profile.guardians, fragments)
+	var unlocked: Array = Economy.apply_unlocks(profile.guardians, -1) if not fragments.is_empty() else []
+	return {"coins": COINS_PER_WIN, "first": true, "fragments": fragments, "unlocked": unlocked}
+
+
+static func _no_reward() -> Dictionary:
+	return {"coins": 0, "first": false, "fragments": {}, "unlocked": []}

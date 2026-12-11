@@ -441,7 +441,7 @@ dá o mesmo hash (`82e0d953…8c39`) e os goldens não mudam. Nenhum arquivo de 
 `ordem do combo` nem `COMBO x`. Limites de 5.7 conferidos em 720×1280 e 720×1600 com o caso
 P36-02 (título), P36-05 (painel mais alto) e P36-13 (`Agora: 1 · Mula sem Cabeça`).
 
-## 6. Estrelas do guardião (P46) — proposta, vale no P46b depois do OK-P46
+## 6. Estrelas do guardião (P46) — aprovada no OK-P46 (2026-12-11), vale no P46b
 
 Regra em `docs/PROGRESSAO.md` §22. Só interface: nenhuma regra do tabuleiro muda. `<Nome>` =
 `Guardians.GUARDIANS[gid]["name"]`; `<Art>` = `article` com maiúscula (`O`/`A`); gênero pelo
@@ -453,11 +453,11 @@ só as 13 da §2).
 | Situação | Texto exato | Exemplo |
 | --- | --- | --- |
 | Linha da categoria (tela Guardiões, todo guardião visível) | `<S>★ <Categoria>` | `2★ Prata` |
-| Botão do dono com menos de 5★ (ativo na Progressão) | `Subir estrela (<C>)`, C = `star_cost(stars)` | `Subir estrela (25)` |
+| Botão do dono com menos de 5★ (ativo na Progressão) | `Subir estrela (<C>)`, C = `star_cost(stars)` (10/30/80/200) | `Subir estrela (30)` |
 | Botão do dono em 5★ (desativado) | `Ultimate` | `Ultimate` |
 | Subiu (mensagem) | `<Nome> agora é <Categoria> (<S>★)!` | `Saci agora é Prata (2★)!` |
 | Falta 1 fragmento (erro) | `Falta 1 fragmento.` | `Falta 1 fragmento.` |
-| Faltam 2 ou mais (erro) | `Faltam <N> fragmentos.` | `Faltam 22 fragmentos.` |
+| Faltam 2 ou mais (erro) | `Faltam <N> fragmentos.` | `Faltam 27 fragmentos.` |
 | Bloqueado (erro, texto do §6 da PROGRESSAO) | `<Art> <Nome> ainda está bloqueado.` / `bloqueada.` | `A Iara ainda está bloqueada.` |
 | Pago não comprado (erro) | `<Art> <Nome> está emprestado: só sobe de estrela quando for seu.` (feminino: `emprestada` … `sua`) | `O Curupira está emprestado: só sobe de estrela quando for seu.` |
 | Já em 5★ (erro) | `Já é Ultimate.` | `Já é Ultimate.` |

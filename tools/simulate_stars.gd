@@ -1,5 +1,5 @@
 extends SceneTree
-## P46 (docs/PROGRESSAO.md §22.9): simulação das estrelas do guardião (proposta, ainda não em vigor).
+## P46 (docs/PROGRESSAO.md §22.9): simulação das estrelas do guardião.
 ## Só mede: FORA do validador e do gate, não reprova nada, não grava nada fora de --out.
 ##
 ## Uso: bash tools/godot.sh stars [opções]
@@ -27,18 +27,12 @@ extends SceneTree
 const Rules = preload("res://scripts/rules.gd")
 const Calendar = preload("res://scripts/daily/calendar.gd")
 const Guardians = preload("res://scripts/data/guardians.gd")
+const Daily = preload("res://scripts/daily/daily.gd")
 
-## PROGRESSAO §22.5 (cópia local).
-# P46b: trocar por Daily.DAILY_FRAGMENTS_PER_STAR
-const DAILY_FRAGMENTS_PER_STAR := 1
-## PROGRESSAO §22.5 (cópia local).
-# P46b: trocar por Infinite.FRAGMENTS_PER_WIN
-const FRAGMENTS_PER_WIN := 1
-
-const DEFAULT_COSTS := [[10, 25, 50, 100], [10, 30, 80, 200]]
+## A proposta inicial (para comparar) e a tabela do jogo (§22.12 D2).
+const DEFAULT_COSTS := [[10, 25, 50, 100], Economy.STAR_COSTS]
 const DAILY_START := "2027-01-01"
 const DAILY_CYCLE := 90  # o arquivo do Desafio tem 90 dias; depois o ciclo se repete
-const TIER_NAMES := ["Bronze", "Prata", "Ouro", "Platina", "Ultimate"]
 const RIO_BOOK := 2
 const RIO_GUARDIANS := ["cobra", "boto", "galafuz"]
 
@@ -75,35 +69,16 @@ func _initialize() -> void:
 	quit(0)
 
 
-# --- Cópias locais do que ainda não existe na Economy (P46b) ------------------------------
+# --- Custos por parâmetro -----------------------------------------------------------------
 
-## PROGRESSAO §22.1 (cópia local; aqui a tabela entra por parâmetro para comparar custos).
-# P46b: trocar por Economy.star_cost (a tabela padrão vira Economy.STAR_COSTS)
+## Como Economy.star_cost, mas com a tabela por parâmetro para comparar custos.
 func _star_cost(stars: int, costs: Array) -> int:
 	if stars < 1 or stars > costs.size():
 		return -1
 	return int(costs[stars - 1])
 
 
-## PROGRESSAO §22.5 (cópia local).
-# P46b: trocar por Economy.fragments_for
-func _fragments_for(used: Array, amount: int) -> Dictionary:
-	var out := {}
-	if amount <= 0:
-		return out
-	var kinds: Array = []
-	for t in used:
-		var gid := str(t)
-		if Economy.GUARDIAN_ORDER.has(gid) and not kinds.has(gid):
-			kinds.append(gid)
-	kinds.sort()
-	for k in kinds:
-		out[k] = amount
-	return out
-
-
-## PROGRESSAO §22.3 (cópia local: as checagens 1-5 de raise_star, sem os textos).
-# P46b: trocar por Profile.raise_star(gid) == "" (a ferramenta passa a usar um Profile)
+## As checagens de Profile.raise_star (§22.3), com a tabela por parâmetro.
 func _can_raise(guardians: Dictionary, gid: String, costs: Array) -> bool:
 	if not Economy.visible_guardians().has(gid):
 		return false
@@ -209,7 +184,7 @@ func simulate(data: Dictionary, costs: Array, days: int, inf_cap: int, camp_per_
 	for d in range(1, days + 1):
 		# (1) Desafio da data
 		var dd: Dictionary = daily[(d - 1) % daily.size()]
-		_gain(guardians, src, _fragments_for(dd["used"], DAILY_FRAGMENTS_PER_STAR * int(dd["stars"])), "daily")
+		_gain(guardians, src, Economy.fragments_for(dd["used"], Daily.DAILY_FRAGMENTS_PER_STAR * int(dd["stars"])), "daily")
 		Economy.apply_unlocks(guardians, -1)
 		# (2) campanha
 		var k := 0
@@ -242,7 +217,7 @@ func simulate(data: Dictionary, costs: Array, days: int, inf_cap: int, camp_per_
 				inf_open_day = d
 			var ie: Dictionary = inf[n - 1]
 			if int(ie["stars"]) > 0:
-				_gain(guardians, src, _fragments_for(ie["used"], FRAGMENTS_PER_WIN), "inf")
+				_gain(guardians, src, Economy.fragments_for(ie["used"], Infinite.FRAGMENTS_PER_WIN), "inf")
 				Economy.apply_unlocks(guardians, -1)
 			inf_n += 1
 			k += 1
@@ -418,7 +393,7 @@ func report_csv(rep: Dictionary) -> String:
 ## Resumo de todas as rodadas: veredito e tabela compacta (★ fim da campanha e dias no B).
 func summary_md(reps: Array) -> String:
 	var lines: Array = ["# Simulação das estrelas do guardião (P46, PROGRESSAO §22.9)", ""]
-	lines.append("Proposta, ainda não em vigor. Ferramenta: `bash tools/godot.sh stars`. Detalhe por build e custo em `estrelas_<build>_<custos>.md`/`.csv`.")
+	lines.append("Ferramenta: `bash tools/godot.sh stars`. Detalhe por build e custo em `estrelas_<build>_<custos>.md`/`.csv`.")
 	lines.append("")
 	lines.append("## Metas")
 	lines.append("")
@@ -471,7 +446,7 @@ func _name(gid: String) -> String:
 
 
 func _tier_label(stars: int) -> String:
-	return "%d★ %s" % [stars, TIER_NAMES[clampi(stars, 1, 5) - 1]]
+	return "%d★ %s" % [stars, Economy.tier_name(stars)]
 
 
 func _build_name(launch: bool) -> String:

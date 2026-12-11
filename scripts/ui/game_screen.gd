@@ -1736,9 +1736,7 @@ func _chapter_lines(opened: Array) -> Array:
 ## PROGRESSAO §7: grava o resultado no perfil (só na Progressão) e salva.
 func _record(result: Dictionary, s: int) -> Dictionary:
 	var id: String = level["id"]
-	var used: Array = []
-	for p in board.placements:
-		used.append(p["type"])
+	var used := _placed_types()
 	var prof: Profile = app.profile
 	var level_result := {
 		"id": id, "mode": Econ.MODE_PROGRESSION, "win": result["win"], "stars": s,
@@ -1759,7 +1757,12 @@ func _record(result: Dictionary, s: int) -> Dictionary:
 	return ret
 
 
-## PROGRESSAO §12: "+20 moedas · +2 fragmentos (Caramelo, Saci)" e uma linha por desbloqueio.
+func _placed_types() -> Array:
+	return board.placements.map(func(p): return p["type"])
+
+
+## PROGRESSAO §12 e §22.7: "+20 moedas · +2 fragmentos (Caramelo, Saci)", uma linha por
+## desbloqueio e uma por guardião que já pode subir de estrela.
 func _reward_text(r: Dictionary) -> String:
 	var parts: Array = []
 	var coins := int(r.get("coins", 0))
@@ -1781,7 +1784,23 @@ func _reward_text(r: Dictionary) -> String:
 	for gid in unlocked:
 		var row: Dictionary = Guardians.GUARDIANS[gid]
 		lines.append("%s %s!" % [row["name"], "desbloqueada" if row["article"] == "a" else "desbloqueado"])
+	lines.append_array(_star_ready_lines(frags))
 	return "\n".join(lines)
+
+
+## PROGRESSAO §22.7 item 3: só quando os fragmentos desta recompensa cruzaram o custo.
+func _star_ready_lines(gained: Dictionary) -> Array:
+	var lines: Array = []
+	for gid in Econ.visible_guardians():
+		if not gained.has(gid):
+			continue
+		var gd: Dictionary = app.profile.guardians[gid]
+		var stars := int(gd["stars"])
+		var cost := Econ.star_cost(stars)
+		var have := int(gd["fragments"])
+		if bool(gd["unlocked"]) and cost > 0 and have >= cost and have - int(gained[gid]) < cost:
+			lines.append("%s pode subir para %s!" % [_gname(gid), Econ.tier_name(stars + 1)])
+	return lines
 
 
 # ------------------------------------------------------------------ passo a passo
@@ -1922,9 +1941,8 @@ func _show_daily_result(result: Dictionary) -> void:
 		_set_title("Invadiram a vila!", "PanelWarn")
 		lines.append("Sobrou %d invasor(es) de pé." % alive.size())
 	lines.append("Combo: %d golpes." % int(result["combo"]))
-	var coins := int(daily_attempt.get("coins", 0))
-	if coins > 0:
-		lines.append("+%d moedas" % coins)
+	if int(daily_attempt.get("coins", 0)) > 0:
+		lines.append(_reward_text(daily_attempt))
 	lines.append("Sequência: %d · Melhor: %d" % [Daily.current_streak(app.profile, daily_date), app.profile.best_streak])
 	overlay_text.text = "\n".join(lines)
 	overlay.visible = true
@@ -1951,7 +1969,7 @@ func _resolve_infinite() -> void:
 	var s := Rules.stars(result["win"], Econ.power_in_use(pw, board.placements), used, level["par"])
 	last_reward = {}
 	if result["win"]:
-		last_reward = Infinite.record_win(app.profile, int(level["n"]), s)
+		last_reward = Infinite.record_win(app.profile, int(level["n"]), s, _placed_types())
 		app.save()
 	board.reset_enemies()
 	await _animate(result["events"])
@@ -1990,7 +2008,7 @@ func _infinite_win_lines(s: int) -> Array:
 	var first := bool(last_reward.get("first", false))
 	var lines: Array = ["Fase %d vencida!" % n]
 	if first:
-		lines.append("+%d moedas" % int(last_reward["coins"]))
+		lines.append(_reward_text(last_reward))
 	if s == 1:
 		lines.append(EVOLVED_TEXT)
 	if n == Infinite.total():

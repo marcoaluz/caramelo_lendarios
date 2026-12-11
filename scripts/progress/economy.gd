@@ -12,6 +12,10 @@ const COINS_PER_GOLD := 5
 const FRAGMENTS_TO_UNLOCK := 10
 const GUARDIAN_STARS_MIN := 1
 const GUARDIAN_STARS_MAX := 5
+## PROGRESSAO §22.1: custo para subir da estrela `índice + 1` para a seguinte.
+const STAR_COSTS := [10, 30, 80, 200]
+const TIER_IDS := ["bronze", "prata", "ouro", "platina", "ultimate"]
+const TIER_NAMES := ["Bronze", "Prata", "Ouro", "Platina", "Ultimate"]
 const FORMAT_VERSION := 5  # v2 [desafio] (P18), v3 [dicas] (P25), v4 [infinito] (P26), v5 P42 (§9.2, §19.10)
 # PROGRESSAO §13: dicas
 const HINTS_START := 3
@@ -97,6 +101,38 @@ static func total_cost(a: int, b: int) -> int:
 			return -1
 		total += c
 	return total
+
+
+## PROGRESSAO §22.1: categoria da carta (satura fora de 1-5).
+static func card_tier(stars: int) -> String:
+	return TIER_IDS[clampi(stars, GUARDIAN_STARS_MIN, GUARDIAN_STARS_MAX) - 1]
+
+
+static func tier_name(stars: int) -> String:
+	return TIER_NAMES[clampi(stars, GUARDIAN_STARS_MIN, GUARDIAN_STARS_MAX) - 1]
+
+
+## PROGRESSAO §22.1: fragmentos para a próxima estrela; -1 se não dá para subir.
+static func star_cost(stars: int) -> int:
+	if stars < GUARDIAN_STARS_MIN or stars >= GUARDIAN_STARS_MAX:
+		return -1
+	return STAR_COSTS[stars - 1]
+
+
+## PROGRESSAO §22.5: `amount` para cada guardião distinto de `used`, em ordem alfabética.
+static func fragments_for(used: Array, amount: int) -> Dictionary:
+	var out := {}
+	if amount <= 0:
+		return out
+	var kinds: Array = []
+	for t in used:
+		var gid := str(t)
+		if GUARDIAN_ORDER.has(gid) and not kinds.has(gid):
+			kinds.append(gid)
+	kinds.sort()
+	for k in kinds:
+		out[k] = amount
+	return out
 
 
 ## PROGRESSAO §4: só o que é novo paga. Não altera a entrada.
