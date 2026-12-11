@@ -5014,6 +5014,81 @@
       ],
       "credito_gasto": 1.5,
       "variacao_aprovada": "createImage-92444270-v1"
+    },
+    {
+      "id": "carta_caramelo_prata_motivo",
+      "onda": 8,
+      "estilo": "v3",
+      "categoria": "carta",
+      "comando": "image edit",
+      "tipo_imagem": "ui_asset",
+      "tamanho": "mesma tela da moldura v1 (vertical 3:4)",
+      "n": 3,
+      "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png",
+      "depende_de": "carta_caramelo_moldura (aprovada: createImage-2dd4524e-v1)",
+      "prompt": "Use this card frame only as a guide for size, position and drawing style, then erase the whole frame and paint only three small separate decorations, each one exactly where it sits on the frame, on the same canvas. At the top center, where the shield crest was: a larger tied red cloth bandana with a neat knot and two short ends, slightly wider than the original one, with one yellow trumpet-shaped blossom tucked into the knot. At the upper left corner and at the upper right corner, where the carved paw prints were: one round silver medallion on each side, a little larger than the original carving, embossed with a simple paw print symbol and framed by two yellow trumpet-shaped blossoms and two green leaves. Nothing else, modest and elegant, left and right balanced. Hand-painted 2D game interface element, gouache and watercolor texture, warm soft light, same dark sepia hand-inked outline and warm palette as the frame, matte painted finish, not 3D. Everything else on the canvas, including the whole window, the sides, the lower half and the center, is completely empty and fully transparent. Transparent background, front view, no frame, no wood, no vines, no name plank, no parchment, no wings, no halo, no glow, no gems, no animal, no characters, no text, no letters, no numbers.",
+      "destino": "assets/ui/cartas/caramelo/prata_motivo.png",
+      "status": "aprovado",
+      "variacao_aprovada": "art/raw/carta_caramelo_prata_motivo/editImage-bede5d8f-v3.png",
+      "arquivos": [
+        "art/raw/carta_caramelo_prata_motivo/editImage-bede5d8f-v1.png",
+        "art/raw/carta_caramelo_prata_motivo/editImage-bede5d8f-v2.png",
+        "art/raw/carta_caramelo_prata_motivo/editImage-bede5d8f-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "credito_estimado": 1.5,
+      "nota": "[Marco 2026-12-10] aprovado",
+      "variacao_recomendada": "art/raw/carta_caramelo_prata_motivo/editImage-bede5d8f-v3.png"
+    },
+    {
+      "id": "carta_caramelo_ouro_flora",
+      "onda": 8,
+      "estilo": "v3",
+      "categoria": "carta",
+      "comando": "image edit",
+      "tipo_imagem": "ui_asset",
+      "tamanho": "mesma tela da moldura v1 (vertical 3:4)",
+      "n": 3,
+      "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png",
+      "depende_de": "carta_caramelo_moldura (aprovada: createImage-2dd4524e-v1)",
+      "prompt": "Use this card frame only as a guide for size, position and drawing style, then erase the whole frame and paint only two tall garlands of forest plants running along where its left and right outer sides were, on the same canvas. Each garland is a narrow vertical arrangement from the middle of the window down to the bottom corner: clusters of bright yellow trumpet-shaped blossoms, fresh green leaves, a few curling vine tendrils and small fern fronds, fuller at the bottom corner and thinner toward the top, spreading slightly outward and only barely overlapping the frame edge. The two garlands mirror each other and do not connect. Lush but narrow. Hand-painted 2D game interface element, gouache and watercolor texture, warm golden afternoon light, same dark sepia hand-inked outline and warm palette as the frame, matte painted finish, not 3D. The top of the canvas and the whole wide central area between the two garlands, including the window, name plank and parchment panel, are completely empty and fully transparent. Nothing cut off at the canvas edges. Transparent background, front view, no frame, no wood planks, no shield, no bandana, no paw prints, no wings, no halo, no glow, no gems, no animal, no characters, no text, no letters, no numbers.",
+      "destino": "assets/ui/cartas/caramelo/ouro_flora.png",
+      "status": "aprovado",
+      "variacao_aprovada": "art/raw/carta_caramelo_ouro_flora/editImage-2a65be3a-v1.png",
+      "arquivos": [
+        "art/raw/carta_caramelo_ouro_flora/editImage-2a65be3a-v1.png",
+        "art/raw/carta_caramelo_ouro_flora/editImage-2a65be3a-v2.png",
+        "art/raw/carta_caramelo_ouro_flora/editImage-2a65be3a-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "credito_estimado": 1.5,
+      "nota": "[Marco 2026-12-10] aprovado",
+      "variacao_recomendada": "art/raw/carta_caramelo_ouro_flora/editImage-2a65be3a-v1.png"
+    },
+    {
+      "id": "carta_caramelo_platina_cristais",
+      "onda": 8,
+      "estilo": "v3",
+      "categoria": "carta",
+      "comando": "image edit",
+      "tipo_imagem": "ui_asset",
+      "tamanho": "mesma tela da moldura v1 (vertical 3:4)",
+      "n": 3,
+      "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png",
+      "depende_de": "carta_caramelo_moldura (aprovada: createImage-2dd4524e-v1)",
+      "prompt": "Use this card frame only as a guide for size, position and drawing style, then erase the whole frame and paint only separate crystal decorations, each one placed on the frame's outer edge, on the same canvas. At the top center, just below where the red bandana was, on the lower point of the shield: one small pale platinum crest holding a single large faceted honey-amber gem. At the middle of the left side and the middle of the right side: one small cluster of pointed crystals in honey amber and ruby red. At the two bottom corners: one larger cluster of the same crystals with pale platinum filigree curls. A few tiny star-shaped glints right next to the gems. Left and right mirrored. Hand-painted 2D game interface element, gouache and watercolor texture, softly painted highlights, same dark sepia hand-inked outline as the frame, matte painted finish, not 3D, no glossy plastic look. Everything else on the canvas, including the whole window, name plank, parchment panel and center, is completely empty and fully transparent. Nothing cut off at the canvas edges. Transparent background, front view, no frame, no wood, no vines, no flowers, no leaves, no bandana, no paw prints, no wings, no halo, no large glow, no animal, no characters, no text, no letters, no numbers.",
+      "destino": "assets/ui/cartas/caramelo/platina_cristais.png",
+      "status": "aprovado",
+      "variacao_aprovada": "art/raw/carta_caramelo_platina_cristais/editImage-ad0e0300-v1.png",
+      "arquivos": [
+        "art/raw/carta_caramelo_platina_cristais/editImage-ad0e0300-v1.png",
+        "art/raw/carta_caramelo_platina_cristais/editImage-ad0e0300-v2.png",
+        "art/raw/carta_caramelo_platina_cristais/editImage-ad0e0300-v3.png"
+      ],
+      "credito_gasto": 1.5,
+      "credito_estimado": 1.5,
+      "nota": "[Marco 2026-12-10] aprovado",
+      "variacao_recomendada": "art/raw/carta_caramelo_platina_cristais/editImage-ad0e0300-v1.png"
     }
   ]
 }
