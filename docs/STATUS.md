@@ -99,7 +99,7 @@ Dependências "fora da fila" (teste com pessoas, kit de interface do `/gerar-art
   - **P28 — fechamento (2026-12-07):** cartão de uma frase para os 13 guardiões; chave de estrelas por capítulo em `data/capitulos.json` (padrão 0 = como antes); opção de lançamento `caramelo/launch_chapters` (sem capítulo 3, 9 guardiões, Desafio próprio em `data/daily/2027_lancamento.json`, Infinito com 200 fases); comando `daily --check --lancamento`. Gate: 772 testes, `GATE: OK`. Playtest `all` com a opção desligada: 92 fases, 0 falhas; ligada: 50 fases, 0 falhas. Revisor `APROVADO`.
     - Uso de modelos: designer-regras Opus; solver-engineer Sonnet (desceu); test-writer Sonnet; dev-gdscript Sonnet; revisor Opus; doc-keeper Haiku.
 - [x] P29 — Integração da arte e do som na interface (tela inicial v3, kit `ui_*`/`icone_*`, fallback) · depende: P24, P28, kit de interface aprovado (fora da fila) · pré-condição: escopo de arte — concluído 2026-12-09 · pendências: (1) contraste ≥ 4,5:1 não conferido pelo diretor-arte (só estimado); (2) alocação de StyleBoxFlat por quadro em board.gd e token.gd; (3) falta teste do redemoinho nas casas do evento; (4) art_catalog e board_art assumem AtlasTexture; (5) `_draw_sprite` sem guarda de textura nula
-- [x] P30 — Conta de verdade (só design, sem código) · depende: P25, P27 — concluído 2026-12-09 · observações do revisor para o P30b: (1) ordem das versões do perfil com a Coleção (v5) ambígua e `nivel+`; (2) exceção do nível 30 na frase 'todos os erros a favor do jogador'; (3) dizer se perfil.cfg mantém moedas/dicas/fragmentos/nivel ao lado do livro e quem vale na carga; (4) listar por extenso as chaves do settle (moedas±, dicas±, frag±, nivel+)
+- [-] P30 — Conta de verdade (só design, sem código) · substituído em 2026-12-10 pela Fase M (PLANO_PRODUTO §5) · depende: P25, P27 — concluído 2026-12-09 · observações do revisor para o P30b: (1) ordem das versões do perfil com a Coleção (v5) ambígua e `nivel+`; (2) exceção do nível 30 na frase 'todos os erros a favor do jogador'; (3) dizer se perfil.cfg mantém moedas/dicas/fragmentos/nivel ao lado do livro e quem vale na carga; (4) listar por extenso as chaves do settle (moedas±, dicas±, frag±, nivel+)
 - [-] P31 — Rebalancear o Capítulo 1 (c1-01 a c1-15 com mão de 1 ou 2) · substituído em 2026-12-09: absorvido pelo P35 (PLANO_EVOLUCAO D5); texto original guardado em `docs/PROMPTS.md`
 - **Fora da fila (sem agente):** anúncios reais, compras, passe de temporada, loja, consulta a advogado, teste com pessoas, vídeos curtos, APK e Google Play.
 
@@ -154,11 +154,53 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
 Origem: resposta do Marco ao `docs/PLANO_MONETIZACAO.md` em 2026-12-09. Regras em `docs/PROGRESSAO.md` §19 e §20; detalhes e convenções em `docs/PROMPTS.md` (Fase I).
 **Ordem recomendada:** P42 (já pode rodar) → … P37 … → P43 → P43b → P43c → P44 → P45. Sem paradas do Marco pendentes nesta fase.
 - [x] P42 — Energia no Modo Infinito (MD6) · depende: P25, P26 (regra já escrita: PROGRESSAO §19) — concluído 2026-12-09 · pendências opcionais do revisor: (a) comentário em `energy_panel.gd` sobre §19.4 passo 2; (b) painel aberto continua com o título "Sem energia" depois de recarregar +1
-- [ ] P43 — Coleção e nível do herói: texto das regras (C1) · depende: P37 (M9)
+- [ ] P43 — Coleção e nível do herói: texto das regras (C1) · depende: P37 (M9), OK-P46 (a Fase J pode substituir partes da §20; o P46 diz o quê)
 - [ ] P43b — Coleção e nível do herói: regras, perfil e Ajuda (C2 + C3, sem tela nova) · depende: P43
 - [ ] P43c — Calibração do nível e feitos alcançáveis (C4) · depende: P43b
 - [ ] P44 — Tela Coleção (C5) · depende: P43b, P37 (golpe base) · o banco (P39b) não é esperado
 - [ ] P45 — Provas: a habilidade que sobe (C6, piloto do Caramelo) · depende: P44 (piloto antes do banco, OK-P45 dada em 2026-12-09)
+
+## Fase J — Cartas dos Guardiões (aprovada em 2026-12-10)
+
+Origem: `docs/CARTAS_GUARDIOES.md` e protótipo versão 2. Detalhes em `docs/PROMPTS.md` (Fase J). Entregue como "Fase I, P42–P45" e renumerada (P46–P49, PROGRESSAO §22) para não colidir com a Fase I.
+**Decisão do Marco (2026-12-10):** subir estrela gasta fragmentos e isso substitui a PROGRESSAO §20 onde conflitam; o P46 lista o que sai. O P43 da Fase I espera o OK-P46.
+**Prioridade:** a Fase H vem antes; a Fase J só anda quando nenhum prompt da Fase H estiver liberado.
+**Paradas do Marco** (OK-P46, A2, A3): fora da fila; só o Marco troca `[ ]` por `[x]`.
+- [ ] P46 — Estrelas do guardião: especificação (só design; reconcilia com a §20) · depende: P28
+- [ ] OK-P46 — Marco aprova a PROGRESSAO §22, o que sai da §20 e a simulação (parada do Marco, fora da fila) · depende: P46
+- [ ] P46b — Estrelas do guardião: implementação · depende: P46, OK-P46
+- [ ] P47 — Carta animada: componente (protótipo com o Caramelo) · depende: P46b
+- [ ] A2 — Arte da carta do Caramelo e peças comuns pelo /gerar-arte (parada do Marco, fora da fila) · depende: —
+- [ ] P48 — Galeria de Guardiões · depende: P47
+- [ ] A3 — Arte das cartas do elenco em lotes de 3, Saci e Iara primeiro (parada do Marco, fora da fila) · depende: A2
+- [ ] P49 — Cartas do resto do elenco, por lote · depende: P48, A3
+
+## Fase K — Apresentação (PLANO_PRODUTO, 2026-12-10)
+Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver liberado.
+- [ ] P50 — Tipografia e textos do jogo · depende: P29
+- [ ] A4 — Arte de placas, mapa, nós e ícones do objetivo pelo /gerar-arte (parada do Marco, fora da fila) · depende: —
+- [ ] P51 — Tela inicial nova · depende: P50, P48
+- [ ] P52 — Mapa de capítulos em trilha · depende: P51, P32b
+- [ ] P53 — Tabuleiro com menos texto e resultado animado · depende: P36, P50
+- [ ] P54 — Sensação: vibração, transições e partículas · depende: P53, P37
+
+## Fase L — Monetização e retenção (só depois da R2)
+- [ ] P55 — Economia completa: especificação (só design) · depende: R2
+- [ ] OK-P55 — Marco aprova a especificação e registra a consulta jurídica (parada do Marco, fora da fila) · depende: P55
+- [ ] P56 — Recompensas diárias: calendário e missões · depende: P55, OK-P55
+- [ ] P57 — Passe da temporada · depende: P56
+- [ ] P58 — Loja · depende: P57
+- [ ] P61 — Primeira abertura (idade e termos) · depende: P55, OK-P55
+- [ ] L-A — Conta AdMob e blocos de anúncio (parada do Marco, fora da fila) · depende: —
+- [ ] P59 — Anúncios de verdade (AdMob) · depende: P58, P61
+- [ ] L-B — App, pagamentos e produtos no Play Console (parada do Marco, fora da fila) · depende: —
+- [ ] P60 — Compras de verdade (Google Play Billing) · depende: P58, L-B
+- [ ] R3 — Teste fechado na Google Play, 12+ testadores por 14 dias (parada do Marco, fora da fila) · depende: P59, P60
+
+## Fase M — Conta e nuvem (último passo)
+- [ ] M0 — Play Games Services configurado no Play Console (parada do Marco, fora da fila) · depende: L-B
+- [ ] P62 — Play Games: login automático, conquistas e placar · depende: M0
+- [ ] P63 — Progresso salvo na nuvem · depende: P62
 
 ## Notas e pendências
 

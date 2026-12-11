@@ -1961,3 +1961,561 @@ Prova que só quem paga joga; Prova na campanha; Provas de outros guardiões ant
 
 ### Pronto quando
 - [ ] `GATE: OK`; playtest das 3 Provas; revisor `APROVADO`; relatório entregue ao Marco
+
+---
+
+# Fase J — Cartas dos Guardiões (P46–P49)
+
+Origem: protótipo "Carta do Caramelo, versão 2" e `docs/CARTAS_GUARDIOES.md`, **aprovados pelo
+Marco em 2026-12-10**. Norte: a tela Guardiões vira uma coleção de cartas animadas em 2.5D
+(Bronze, Prata, Ouro, Platina, Ultimate), com moldura e cenário próprios de cada guardião.
+(Entregue pelo Marco como "Fase I, P42–P45"; renumerada para não colidir com a Fase I
+existente, que já tem P42–P45, nem com a PROGRESSAO §19–§21.)
+
+**Decisão do Marco (2026-12-10):** a categoria da carta sobe **gastando fragmentos** (esta
+fase), e isso **substitui a PROGRESSAO §20** (nível calculado dos fragmentos, fragmentos nunca
+gastos, ★ da carta da §20.4) nos pontos em que as duas conflitam. O P46 diz exatamente o quê.
+
+**Prioridade:** a Fase H vem antes. A Fase J só anda quando nenhum prompt da Fase H estiver
+liberado (por exemplo, enquanto a fila espera a R1). Nenhum prompt desta fase muda regra do
+puzzle.
+
+**Ordem:** P46 → OK-P46 → P46b → P47 → (A2) → P48 → P49 → (A3, em lotes).
+
+**Paradas do Marco (fora da fila).** O orquestrador nunca executa nem marca estas linhas.
+
+| Id | O que o Marco faz | Libera |
+| --- | --- | --- |
+| OK-P46 | Aprova o texto da PROGRESSAO §22 (estrelas do guardião), o que sai da §20 e os números da simulação | P46b, P43 |
+| A2 | Gera e aprova pelo `/gerar-arte` as peças da carta do Caramelo e as peças comuns (`docs/CARTAS_GUARDIOES.md` §3) | P48 (com arte final) |
+| A3 | Gera e aprova as peças do resto do elenco, em lotes de 3 (Saci e Iara primeiro) | arte final de cada carta |
+
+Convenções da Fase J:
+- Valem as da Fase G e da Fase H. `scripts/rules*.gd`, `docs/RULES.md`, goldens e hash das fases
+  **não mudam**.
+- Arte **nunca** é gerada pela fila: só pelo `/gerar-arte` (paradas A2 e A3). Até a arte chegar,
+  a carta usa o que já existe: `assets/sprites/<id>/<id>_base_v3.png` e
+  `assets/backgrounds/mata/mata_manha_v3.png`; sem nenhum dos dois, o fallback desenhado em código.
+- Nome, nível, estrelas e números são desenhados pelo Godot (nunca pintados na imagem).
+- Desempenho: só a carta aberta em tamanho grande roda o shader completo; a grade usa cartas
+  paradas. Partículas com `CPUParticles2D` (renderizador de compatibilidade).
+- Memória: respeitar a pendência de texturas do P-ARTE (≈100 MB). Cenários das cartas importados
+  com compressão VRAM e no máximo 1024 px.
+
+---
+
+## P46 — Estrelas do guardião: especificação (só design)
+
+**Agentes:** `designer-regras` (Opus) → `solver-engineer` (Sonnet, simulação) → `revisor` (Opus)
+→ `doc-keeper` (Haiku)
+**Depende de:** P28
+
+### Objetivo
+Dar uso aos fragmentos e definir a categoria da carta. **Categoria = estrelas do guardião**
+(campo `estrelas` 1–5 que o perfil já guarda): 1★ Bronze, 2★ Prata, 3★ Ouro, 4★ Platina,
+5★ Ultimate. O **Nível** (1–30, moedas, Poder) continua separado e não muda.
+
+### Tarefas
+1. Nova seção `docs/PROGRESSAO.md` §22 "Estrelas do guardião e categoria da carta":
+   - Custo em fragmentos para subir cada estrela (proposta inicial: 10, 25, 50, 100;
+     ajustar com a simulação). Subir estrela **gasta** fragmentos.
+   - Guardião bloqueado não sobe estrela; o pago (Curupira) só depois de comprado.
+   - Fragmentos também no **Desafio do Dia** e no **Modo Infinito** (hoje só a Progressão dá),
+     porque a campanha é desigual: Caramelo está em 40 fases e o Boto em 5. Definir quantos.
+   - Estrela de guardião **não muda Poder nem regra**: é só coleção e visual.
+   - Se o formato do perfil precisar mudar, dizer qual `FORMAT_VERSION` e a migração.
+2. **Reconciliar com a §20 (decisão do Marco, 2026-12-10: a §22 substitui a §20 onde
+   conflitam).** Listar, item por item, o que da §20 cai (princípio 3 "fragmentos nunca são
+   gastos", 20.1 nível calculado dos fragmentos, 20.4 ★ da carta, `Economy.card_stars`, o que
+   for preciso), o que fica (ex.: habilidade, feitos, Ajuda do M1) e como fica, e o que muda nos
+   prompts antigos P43, P43b, P43c, P44 e P45 da Fase I. Conferir também o §4/§5.3 (fragmentos
+   não gastos no desbloqueio) e a PROPOSTA_EVOLUCAO_COLECAO. Nada disso entra em vigor antes do
+   OK-P46.
+3. Simulação: estender a simulação do §10 (ou criar uma separada, fora do validador) com o
+   jogador sem gastar jogando campanha + 60 dias de Desafio + 100 fases do Infinito. Tabela por
+   guardião: em quantos dias chega a Prata, Ouro, Platina e Ultimate.
+   Meta: Caramelo chega a Ouro na campanha; **todo** guardião chega a Prata; Ultimate leva
+   meses para quem joga todo dia.
+4. Textos exatos de interface em `docs/CARTOES.md` (seção nova): botão "Subir estrela (N)",
+   mensagem de sucesso e falta de fragmentos.
+
+### Não fazer
+Não implementar nada; não mudar custo de Nível, moedas nem dicas; não mexer em `Rules`.
+
+### Pronto quando
+- [ ] PROGRESSAO §22 escrita, com a lista do que sai da §20; tabela da simulação no relatório
+- [ ] Revisor `APROVADO`; linha no STATUS pedindo o OK-P46
+
+---
+
+## P46b — Estrelas do guardião: implementação
+
+**Agentes:** `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` → `revisor`
+(Opus) → `doc-keeper` (Haiku)
+**Depende de:** P46, OK-P46
+
+### Tarefas
+1. `Economy` (funções puras): `card_tier(stars) -> String` ("bronze" … "ultimate"),
+   `star_cost(stars) -> int` (−1 no máximo), fragmentos do Desafio e do Infinito conforme §22.
+2. `Profile.raise_star(gid) -> String` (erro vazio = deu certo), no mesmo estilo de `evolve`.
+3. Migração de perfil, se a §22 pedir.
+4. Tela Guardiões atual ganha só o botão "Subir estrela" (a galeria é o P48).
+
+### Testes exigidos (≥ 12)
+`card_tier` de 1 a 5 e fora da faixa; custos; não sobe com fragmento a menos; não sobe
+bloqueado; pago só depois de comprado; gasta exatamente o custo; Desafio e Infinito dão os
+fragmentos da §22 uma vez só; migração de perfil antigo; modo Teste não altera nada;
+`Rules.resolve`, goldens e hash inalterados.
+
+### Não fazer
+Sem shader nem cena de carta (P47); não mudar Nível, Poder, moedas.
+
+### Pronto quando
+- [ ] `GATE: OK`; revisor `APROVADO`; STATUS e CHANGELOG atualizados
+
+---
+
+## P47 — Carta animada: componente (protótipo com o Caramelo)
+
+**Agentes:** `diretor-arte` (Sonnet, confere camadas contra `docs/CARTAS_GUARDIOES.md`) →
+`test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` → `qa-runner` (Haiku,
+capturas, vídeo e FPS) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P46b
+
+### Objetivo
+Uma cena `scenes/ui/guardian_card.tscn` que mostra qualquer guardião em qualquer categoria,
+igual ao protótipo versão 2.
+
+### Tarefas
+1. Camadas, de trás para frente: aura (só Ultimate), cenário, personagem, primeiro plano,
+   moldura base, peças da categoria (bordas de metal, medalhões, gemas, asas do brasão,
+   ornamento épico), textos do Godot, brilho holográfico.
+2. Textos desenhados pelo Godot: nome na placa de madeira (fonte do título com contorno sépia,
+   como o logo), medalhão de Nível, 5 estrelas lapidadas (cheias e vazias), painel com Poder,
+   Alcance (mini grade do golpe, tirada de `Guardians`) e Fragmentos.
+3. Inclinação 2.5D: shader `canvas_item` de perspectiva; paralaxe entre as camadas; entrada por
+   arrastar e por acelerômetro (`Input.get_accelerometer()`); balanço sozinha quando parada.
+4. Luz por categoria por shader sobre **um** cenário (amanhecer, manhã, tarde dourada, névoa,
+   noite mágica), sem trocar a imagem.
+5. Efeitos por categoria como na tabela §1 do `docs/CARTAS_GUARDIOES.md`, com `CPUParticles2D`.
+6. Dados da carta em `data/cartas.json`: por guardião, os arquivos de cada camada; o que faltar
+   cai no fallback (sprite base, cenário da Mata, moldura desenhada em código).
+7. Dois tamanhos: grande (shader completo) e miniatura (parada, sem shader).
+8. Medir FPS com a carta grande aberta (PC e celular; sem aparelho: `docs/BLOQUEIOS.md`,
+   não bloqueante). Vídeo de 20 s das 5 categorias em `reports/p47/`.
+
+### Testes exigidos (≥ 10)
+categoria certa para estrelas 1–5; textos vindos do perfil (nome, nível, Poder, fragmentos);
+fallback de cada camada ausente; miniatura sem shader; Ultimate com aura e as outras sem;
+alcance da mini grade igual ao de `Guardians` para os 12; `data/cartas.json` válido;
+`Rules.resolve`, goldens e hash inalterados.
+
+### Não fazer
+Não gerar arte; não trocar a tela Guardiões (P48); não mudar regra nem economia.
+
+### Pronto quando
+- [ ] Vídeo e FPS no STATUS; `GATE: OK`; revisor `APROVADO`
+- [ ] Aprovação visual do Marco anotada no STATUS (não bloqueia o gate)
+
+---
+
+## P48 — Galeria de Guardiões
+
+**Agentes:** `designer-regras` (Opus, textos em `docs/CARTOES.md`) → `test-writer` (Sonnet) →
+`dev-gdscript` (Sonnet) → `/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) →
+`doc-keeper` (Haiku)
+**Depende de:** P47
+
+### Tarefas
+1. A tela Guardiões vira uma grade de miniaturas (ordem fixa do §5.4), com as bloqueadas em
+   silhueta e cadeado; o Curupira mostra a carta como prévia, com "Comprar".
+2. Tocar numa carta abre a carta grande com: "Evoluir" (Nível, moedas), "Subir estrela"
+   (fragmentos), e a habilidade real em uma frase (`Cards.text_of`).
+3. Cerimônia ao subir de categoria: a carta vira, a moldura troca, clarão, partículas e a pose
+   parada do personagem. ≤ 2,5 s, com toque para pular.
+4. A mão do tabuleiro continua compacta (sem cartas grandes no jogo).
+5. Cabe em 720×1280 e 1080×2400; alvos de toque ≥ 72 px.
+
+### Testes exigidos (≥ 10)
+grade na ordem fixa; bloqueado sem botões de ação; pago com "Comprar"; abrir e fechar a carta;
+Evoluir e Subir estrela chamam o Profile e salvam; cerimônia só quando a categoria muda; pular
+cerimônia; modo Teste só consulta; versão de lançamento esconde os 3 do Interior.
+
+### Pronto quando
+- [ ] Capturas nos dois tamanhos; `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P49 — Cartas do resto do elenco (integração por lote)
+
+**Agentes:** `diretor-arte` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` →
+`qa-runner` (Haiku) → `doc-keeper` (Haiku)
+**Depende de:** P48 e, para cada lote, a parada A3 daquele lote
+
+### Tarefas
+1. Para cada guardião do lote aprovado, preencher `data/cartas.json` com as peças novas.
+2. Conferir na carta grande: cenário, primeiro plano, moldura e ornamento épico alinhados com a
+   janela em arco; capturas das 5 categorias em `reports/p49/<id>/`.
+
+### Não fazer
+Não gerar arte; não mudar código da carta (bug vai para o BLOQUEIOS e volta ao P47).
+
+### Pronto quando
+- [ ] Capturas de cada guardião do lote; `GATE: OK`; STATUS com o lote marcado
+
+---
+
+# Fase K — Apresentação: textos, menu, mapa e tabuleiro (P50–P54)
+
+(Entregue como "Fases J, K e L, P46–P59" em `docs/FASE_J_K_L.md`; renumerada em 2026-12-10 para não colidir com a Fase I existente e com a Fase J das cartas: Fases K, L, M, P50–P63, paradas OK-P55, L-A, L-B, M0; PROGRESSAO §23–§25.)
+Origem: `docs/PLANO_PRODUTO.md` §1–3. **Nenhuma regra muda.** A Fase K tem a mesma prioridade
+da Fase J: só anda quando nenhum prompt da Fase H estiver liberado.
+Convenções: as da Fase G, H e J. Arte nova só pelo `/gerar-arte` (parada A4). Fontes são arquivo
+de licença OFL, não arte gerada: o `dev-gdscript` pode baixá-las do repositório
+`github.com/google/fonts` e registrar em `art/creditos.csv`.
+
+**Parada do Marco:**
+
+| Id | O que o Marco faz | Libera |
+| --- | --- | --- |
+| A4 | Gera e aprova pelo `/gerar-arte`: placas de madeira (fase, nome), fundo do mapa por capítulo, nós da trilha, ícones do objetivo da fase | arte final de P51–P53 (sem ela, usam fallback) |
+
+---
+
+## P50 — Tipografia e textos do jogo
+
+**Agentes:** `diretor-arte` (Sonnet, tabela de estilos) → `test-writer` (Sonnet) →
+`dev-gdscript` (Sonnet) → `/gate-validacao` → `qa-runner` (Haiku, capturas) → `revisor`
+(Opus) → `doc-keeper` (Haiku)
+**Depende de:** P29
+
+### Objetivo
+Trocar a fonte padrão do Godot (`ThemeDB.fallback_font`) por uma identidade própria, como a do
+logo, sem perder a leitura a 720×1280.
+
+### Tarefas
+1. Fontes: Baloo 2 (ExtraBold, Bold, Medium) e Nunito, com licença OFL, em `assets/fonts/`;
+   créditos em `art/creditos.csv`. Conferir acentos e os símbolos ★ ☆ ✓ ↶ (pendência P18/P19).
+2. `ui_theme.gd`: estilos nomeados da tabela do `PLANO_PRODUTO` §2 (título, placa, flutuante,
+   botão, corpo), com contorno sépia `#3A2A20`.
+3. Título com degradê dourado: shader de texto ou `Label` com material. Usar em nome da fase,
+   "Vitória!", "Derrota" e nome do guardião.
+4. Textos flutuantes do tabuleiro (`board.add_floater`): contorno grosso, cor do guardião que
+   causou, entrada crescendo e saltando (≤ 0,4 s), tamanho maior para dano maior. "Cadeia!"
+   segue o P36.
+5. Nome do guardião na mão sobre uma plaquinha (fallback: painel cor de madeira).
+
+### Testes exigidos (≥ 8)
+fonte carregada e diferente da padrão; estilos existem no tema; acentos e ★ renderizam (largura
+> 0); flutuante usa a cor do guardião do evento; duração do flutuante ≤ 0,4 s em 1× e cortada em
+"Pular"; textos cabem em 720×1280 e 1080×2400; `Rules.resolve`, goldens e hash inalterados.
+
+### Não fazer
+Não mudar textos (só o estilo); não gerar arte; não mudar regra.
+
+### Pronto quando
+- [ ] Capturas antes e depois em `reports/p50/`; `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P51 — Tela inicial nova
+
+**Agentes:** `designer-regras` (Opus, textos em `docs/CARTOES.md`) → `test-writer` (Sonnet) →
+`dev-gdscript` (Sonnet) → `/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) →
+`doc-keeper` (Haiku)
+**Depende de:** P50, P48
+
+### Tarefas
+1. Caramelo animado na tela (sprite `caramelo_idle_v3`), com reação ao toque.
+2. Botão principal "Continuar" com o capítulo e a fase em que o jogador parou.
+3. Faixa do Desafio do Dia: "Feito ★★☆" ou "Novo desafio", e tempo até o próximo.
+4. Três miniaturas de cartas (as de maior categoria) que abrem a Galeria.
+5. Faixa de novidades lida de `data/novidades.json` (local, sem rede); some se estiver vazia.
+6. Barra inferior: Jogar · Guardiões · Loja · Passe. Loja e Passe ficam escondidos até a Fase L
+   ligar (opção `caramelo/loja_ligada`).
+7. Moedas, dicas e fragmentos no topo; "Modo: Progressão" sai do menu e vai para os Ajustes.
+
+### Testes exigidos (≥ 10)
+"Continuar" aponta a fase certa (perfil novo, meio do capítulo, fim do jogo); faixa do Desafio
+nos 3 estados; miniaturas na ordem certa; novidades vazias somem; Loja e Passe escondidos com a
+opção desligada; navegação de cada botão; versão de lançamento; modo Teste.
+
+### Pronto quando
+- [ ] Capturas nos dois tamanhos; `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P52 — Mapa de capítulos em trilha
+
+**Agentes:** `designer-regras` (Opus) → `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) →
+`/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P51, P32b
+
+### Tarefas
+1. A lista de fases vira uma trilha vertical por capítulo, com nós (bloqueada, atual, vencida
+   com 0–3★) sobre o fundo do capítulo; a chave de estrelas (P28) aparece como portão.
+2. Token do Caramelo no nó atual; ao vencer, ele anda até o próximo.
+3. Posições dos nós em `data/mapa.json` (gerado por ferramenta, não à mão para cada fase).
+4. Rolagem até a fase atual ao abrir; o Treino (P32b) fica fora da trilha principal.
+
+### Testes exigidos (≥ 8)
+estado de cada nó vindo do perfil; portão da chave de estrelas; rolagem inicial; andar do token
+só depois de vitória nova; `data/mapa.json` cobre todas as fases de `load_game()`; lançamento.
+
+### Pronto quando
+- [ ] Capturas; `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P53 — Tabuleiro com menos texto e resultado animado
+
+**Agentes:** `designer-regras` (Opus) → `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) →
+`/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P36, P50
+
+### Tarefas
+1. Topo: nome da fase numa placa; o objetivo de estrelas vira ícones (ex.: 3 guardiões, Poder
+   1). O texto completo aparece ao tocar.
+2. O cartão de regra do guardião só aparece ao tocar nele (não fica fixo embaixo).
+3. O tabuleiro ganha a altura liberada; o RESOLVER continua o botão mais forte da tela.
+4. Tela de resultado: estrelas 3D (as mesmas da carta) caem uma a uma; moedas voam até o
+   contador; fragmentos voam até a miniatura da carta do guardião usado. ≤ 2,5 s, tocar pula.
+
+### Testes exigidos (≥ 10)
+ícones do objetivo batem com a fase; texto completo ao tocar; cartão do guardião abre e fecha;
+altura do tabuleiro maior que a de antes em 720×1280; resultado mostra as recompensas que
+`Economy.rewards_for` deu; pular resultado; 2× e "Pular animação"; `Rules.resolve`, goldens e
+hash inalterados.
+
+### Pronto quando
+- [ ] Capturas antes e depois; `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P54 — Sensação: vibração, transições e partículas de vitória
+
+**Agentes:** `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` → `revisor`
+(Opus) → `doc-keeper` (Haiku)
+**Depende de:** P53, P37
+
+### Tarefas
+1. Vibração curta (`Input.vibrate_handheld`) em Bateu, derrota de invasor e vitória; opção nos
+   Ajustes (ligada por padrão); nunca com "Pular animação".
+2. Transição curta entre telas (≤ 0,25 s).
+3. Partículas de vitória com a cor do capítulo (`CPUParticles2D`).
+
+### Pronto quando
+- [ ] `GATE: OK`; revisor `APROVADO`; FPS conferido no relatório
+
+---
+
+# Fase L — Monetização e retenção (P55–P61)
+
+Origem: `docs/PLANO_PRODUTO.md` §4. **Só começa depois da R2.** Até o P59 e o P60, anúncio e
+compra continuam **falsos** (provedores atuais), então tudo é testável no PC.
+Regras fixas: sem sorteio pago ou grátis; nunca vender estrela, vitória nem moedas; nenhuma fase
+exige pagamento; nada de punição por ficar dias sem jogar.
+
+**Paradas do Marco:**
+
+| Id | O que o Marco faz | Libera |
+| --- | --- | --- |
+| OK-P55 | Aprova a especificação (preços, passe, energia, limites de anúncio) e registra a consulta jurídica | P56–P58 |
+| L-A | Cria a conta AdMob e os blocos de anúncio; manda os IDs | P59 (com IDs reais; sem eles, IDs de teste) |
+| L-B | Cria o app no Play Console, o perfil de pagamentos, os produtos e os testadores de licença | P60 |
+| R3 | Teste fechado na Google Play: 12 ou mais testadores por 14 dias seguidos | produção |
+
+---
+
+## P55 — Economia completa: especificação (só design)
+
+**Agentes:** `designer-regras` (Opus) → `solver-engineer` (Sonnet, simulação) → `revisor` (Opus)
+→ `doc-keeper` (Haiku)
+**Depende de:** R2
+
+### Tarefas
+1. `docs/MONETIZACAO.md` a partir do `PLANO_PRODUTO` §4: produtos (id, tipo consumível ou não,
+   preço proposto), regras do intersticial, teto diário de anúncios, Remover anúncios, pacote
+   inicial.
+2. `docs/PROGRESSAO.md` §23 Calendário de 7 dias, §24 Missões diárias (lista fechada de tipos,
+   sorteio **determinístico por data**, sem pagamento), §25 Passe da temporada (XP por ação,
+   30 níveis, trilhas grátis e premium, duração, o que acontece com XP no fim).
+3. Energia: escrever as duas opções do `PLANO_PRODUTO` §3 para o Marco escolher.
+4. Primeira abertura: idade (pergunta neutra), aceite de termos, efeito em anúncios.
+5. Simulação: jogador sem gastar em 30 dias: moedas, dicas, fragmentos, nível do passe grátis.
+   Meta: o passe grátis termina com o guardião da temporada jogando todo dia ~20 min.
+6. Textos exatos em `docs/CARTOES.md`.
+
+### Não fazer
+Não implementar; não mudar regra do puzzle.
+
+### Pronto quando
+- [ ] Documentos e simulação; revisor `APROVADO`; linha no STATUS pedindo o OK-P55
+
+---
+
+## P56 — Recompensas diárias: calendário e missões
+
+**Agentes:** `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` → `revisor`
+(Opus) → `doc-keeper` (Haiku)
+**Depende de:** P55, OK-P55
+
+### Tarefas
+1. Funções puras em `scripts/progress/` (sem `Time` dentro delas: a data entra como parâmetro,
+   como no Desafio).
+2. Perfil v5 (ou o que a §23 disser), com migração.
+3. Tela do calendário e painel de missões, abertos pela tela inicial.
+
+### Testes exigidos (≥ 14)
+dia 1 a 7 e volta; pular dias pausa e não zera; recompensa uma vez por data; mudar o relógio
+para trás não paga de novo; missões iguais para a mesma data; progresso de cada tipo de missão;
+migração; modo Teste não grava.
+
+### Pronto quando
+- [ ] `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P57 — Passe da temporada
+
+**Agentes:** `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `/gate-validacao` → `qa-runner`
+(Haiku) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P56
+
+### Tarefas
+1. Dados da temporada em `data/temporadas/<id>.json` (datas, níveis, recompensas).
+2. XP vindo de fases, Desafio e missões (§25).
+3. Tela do passe: trilha grátis e premium, resgatar, "Liberar premium" pela compra **falsa**.
+4. Cosméticos: bandana do Caramelo e molduras de carta de temporada (camada nova da Fase J).
+
+### Testes exigidos (≥ 12)
+XP por ação; níveis e resgate uma vez só; premium só depois da compra; fim da temporada; tudo
+determinístico pela data; nenhuma recompensa sorteada.
+
+### Pronto quando
+- [ ] `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P58 — Loja
+
+**Agentes:** `designer-regras` (Opus, textos) → `test-writer` (Sonnet) → `dev-gdscript` (Sonnet)
+→ `/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P57
+
+### Tarefas
+1. `PurchaseProvider` passa a vender qualquer produto do `MONETIZACAO.md` (hoje só o guardião);
+   a implementação falsa continua no debug.
+2. Tela Loja: Remover anúncios, pacotes de dicas, pacote inicial (uma vez), passe, Curupira.
+   Preço sempre vindo do provedor (na versão real, da Google Play).
+3. "Restaurar compras" nos Ajustes.
+4. Liga a opção `caramelo/loja_ligada` (P51).
+
+### Testes exigidos (≥ 12)
+cada produto entrega o que promete; não consumível não vende duas vezes; pacote inicial some
+depois de comprado; compra pendente não entrega; restaurar; modo Teste não compra.
+
+### Pronto quando
+- [ ] `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P59 — Anúncios de verdade (AdMob)
+
+**Agentes:** `solver-engineer` (Opus, spike do plugin) → `test-writer` (Sonnet) → `dev-gdscript`
+(Sonnet) → `/gate-validacao` → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P58 (IDs reais só depois da parada L-A)
+
+### Tarefas
+1. Spike: exportar um APK com o plugin de AdMob candidato no Godot 4.7 (há relato de erro de
+   Gradle); registrar a escolha em `docs/DECISOES.md`.
+2. `AdMobAdProvider` (recompensado e intersticial) atrás da interface `AdProvider` que já existe.
+3. Formulário de consentimento da Google (UMP) e configuração por idade da primeira abertura.
+4. Regras do intersticial do `MONETIZACAO.md`; Remover anúncios desliga.
+5. Sem rede ou sem anúncio carregado: o botão some ou avisa, nunca trava.
+
+### Testes exigidos (≥ 10)
+(com provedor simulado) limites e intervalos do intersticial; nunca após derrota nem no Desafio;
+teto diário; Remover anúncios; idade menor → pedido não personalizado; falha de carga.
+
+### Pronto quando
+- [ ] APK de teste com anúncios de teste funcionando; `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P60 — Compras de verdade (Google Play Billing)
+
+**Agentes:** `solver-engineer` (Opus, spike) → `test-writer` (Sonnet) → `dev-gdscript` (Sonnet)
+→ `/gate-validacao` → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P58, L-B
+
+### Tarefas
+1. Plugin oficial `godot-google-play-billing` (ou outro, se o spike mostrar problema), com
+   Billing Library **8 ou mais nova** (exigência da Google desde 31/08/2026).
+2. `GooglePlayPurchaseProvider`: consultar produtos e preços, comprar, reconhecer (acknowledge),
+   consumir os consumíveis, tratar pendentes, restaurar ao abrir o jogo.
+3. Teste com testadores de licença numa faixa de teste interno.
+
+### Pronto quando
+- [ ] Compra de teste de cada produto num aparelho real; `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P61 — Primeira abertura (idade e termos)
+
+**Agentes:** `designer-regras` (Opus, textos) → `test-writer` (Sonnet) → `dev-gdscript` (Sonnet)
+→ `/gate-validacao` → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P55, OK-P55 (precisa estar pronto **antes** do P59)
+
+### Tarefas
+1. Tela única na primeira abertura: pergunta de idade neutra e aceite de termos e política de
+   privacidade (links para o site do Marco).
+2. Resposta salva no perfil; usada pelo P59.
+
+### Pronto quando
+- [ ] `GATE: OK`; revisor `APROVADO`
+
+---
+
+# Fase M — Conta e nuvem (P62–P63), último passo
+
+Origem: `docs/PLANO_PRODUTO.md` §5. Substitui o P30. **Só depois da parada M0.**
+
+| Id | O que o Marco faz | Libera |
+| --- | --- | --- |
+| M0 | Configura o Play Games Services no Play Console (projeto, credenciais com o SHA-1 da chave de upload **e** da chave de assinatura da Google Play, testadores) | P62 |
+
+## P62 — Play Games: login automático, conquistas e placar
+
+**Agentes:** `solver-engineer` (Opus, spike do plugin) → `test-writer` (Sonnet) →
+`dev-gdscript` (Sonnet) → `/gate-validacao` → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** M0
+
+### Tarefas
+1. Plugin `godot-play-game-services` atrás de uma interface `AccountProvider` (falsa no PC).
+2. Login automático ao abrir (Play Games Services v2); sem botão obrigatório; se o automático
+   falhar, botão "Entrar no Play Games" no Perfil.
+3. Tela Perfil: nome e avatar do Play Games, estatísticas, "Salvar agora" (P63).
+4. Conquistas (lista em `docs/CONQUISTAS.md`, feita pelo designer) e placar do Desafio do Dia.
+
+### Pronto quando
+- [ ] Login e uma conquista funcionando em aparelho real pela faixa de teste; `GATE: OK`
+
+## P63 — Progresso salvo na nuvem
+
+**Agentes:** `designer-regras` (Opus, regra de conflito) → `test-writer` (Sonnet) →
+`dev-gdscript` (Sonnet) → `/gate-validacao` → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P62
+
+### Tarefas
+1. Perfil inteiro salvo em "Saved Games" ao vencer fase, ao comprar e ao sair.
+2. Conflito entre aparelho e nuvem: fica o que tem mais progresso (regra exata do designer);
+   compras nunca se perdem (vêm da Google Play).
+3. Sem login: tudo continua local, como hoje.
+
+### Testes exigidos (≥ 10)
+serializar e ler o perfil de volta igual; regra de conflito em casos conhecidos; sem login nada
+quebra; perfil antigo migra antes de subir.
+
+### Pronto quando
+- [ ] Troca de aparelho testada; `GATE: OK`; revisor `APROVADO`
