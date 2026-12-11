@@ -16,6 +16,7 @@ const Terrain = preload("res://scripts/data/terrain.gd")
 const Actions = preload("res://scripts/rules/actions.gd")
 const ArtCatalog = preload("res://scripts/ui/art_catalog.gd")
 const BoardArt = preload("res://scripts/ui/board_art.gd")
+const Signatures = preload("res://scripts/ui/signatures.gd")
 
 const FRAME_PAD := 0.12  # casas reservadas de cada lado para a moldura (o resto sai na margem)
 const FRAME_WOOD := 0.2  # espessura da madeira, em casas
@@ -222,9 +223,10 @@ func _advance_blink(delta: float) -> void:
 # ------------------------------------------------------------------ animação da arte
 # Chamadas pela tela Jogo a partir dos eventos; sem arte não fazem nada.
 
-## `act`: o guardião avança e, se houver, o efeito sai na direção dele. `reached` são as casas
-## do evento: o golpe do Saci (redemoinho) aparece em cada uma, com ou sem invasor.
-func art_act(gid: String, cell: Vector2i, reached: Array = []) -> void:
+## `act`: a assinatura do guardião (ESTILO_ARTE 14.2) e, se houver, o efeito na direção dele.
+## `reached` são as casas do evento (o rastro de quem dispara no `act` cai nelas, nunca na
+## casa de quem age). `peek`: o evento seguinte, quando o rastro vem dele (`charm`, `blaze`).
+func art_act(gid: String, cell: Vector2i, reached: Array = [], peek: Dictionary = {}) -> void:
 	if not _art_on:
 		return
 	var dir := Vector2.ZERO
@@ -236,30 +238,139 @@ func art_act(gid: String, cell: Vector2i, reached: Array = []) -> void:
 			dir = Vector2(Rules.DIRS[d])
 			flip = ArtCatalog.flip_h(false, d)  # MIGRACAO_ARTE §5: esquerda espelha, não gira
 			rot = 0.0 if flip else (d - 1) * PI / 2.0
-	painter.punch(BoardArt.guardian_key(cell), "act", dir)
+	painter.punch(BoardArt.guardian_key(cell), "act", dir, gid)
 	painter.play(BoardArt.guardian_key(cell), gid, ArtCatalog.anim_for("act"))
 	painter.add_effect(art.effect_for("act", gid), Vector2(cell) + dir * 0.7, rot, 1.0, flip)
-	for c in reached:
-		if c != cell:
-			painter.add_effect(art.reach_effect_for(gid), Vector2(c))
+	var tr := Signatures.trail(gid)
+	if tr.get("on", "") == "act":
+		_trail(gid, cell, reached)
+	elif bool(tr.get("peek", false)) and str(peek.get("kind", "")) == str(tr["on"]):
+		art_trail(gid, cell, peek)
 
 
-## `hit`/`drown`/`bump`/`tonto`/`burn`: golpe no invasor mais o efeito parado.
+## Rastro do guardião `gid` disparado pelo evento `ev` (`ricochet`, `gold`, `fire_trail`...).
+func art_trail(gid: String, cell: Vector2i, ev: Dictionary) -> void:
+	if not _art_on:
+		return
+	var tr := Signatures.trail(gid)
+	var cells: Array = []
+	if str(tr.get("cells", "")) == "pos":
+		cells = [ev.get("pos", cell)]
+	elif ev.has("cells"):
+		cells = ev["cells"]
+	else:
+		cells = [ev.get("cell", cell)]
+	_trail(gid, cell, cells)
+
+
+## Curupira (passivo, sem `act`): a assinatura toca no `pegadas` (RULES 4.3).
+func art_pegadas(cell: Vector2i, cells: Array) -> void:
+	if not _art_on:
+		return
+	painter.punch(BoardArt.guardian_key(cell), "act", _facing(cell), "curupira")
+	_trail("curupira", cell, cells)
+
+
+func _facing(cell: Vector2i) -> Vector2:
+	for p in placements:
+		if p["cell"] == cell and Guardians.GUARDIANS[p["type"]]["directional"]:
+			return Vector2(Rules.DIRS[int(p.get("dir", 0))])
+	return Vector2.ZERO
+
+
+## ESTILO_ARTE 14.1/14.2: casas do rastro escalonadas na ordem de `cells`.
+func _trail(gid: String, cell: Vector2i, cells: Array) -> void:
+	var tr := Signatures.trail(gid)
+	var shape := str(tr.get("shape", ""))
+	if shape == "" or shape == "curve":
+		return
+	var list := _trail_cells(str(tr.get("cells", "event")), cell, cells)
+	var start := float(tr.get("start", 0.0))
+	var life := float(tr.get("life", 0.3))
+	var count := int(tr.get("count", 1))
+	if shape in ["heart", "coin"]:  # vários que saem da mesma casa
+		var from := Vector2(cell) if shape == "heart" else Vector2(list[0]) if not list.is_empty() else Vector2(cell)
+		var to := Vector2(list[0]) if not list.is_empty() else from
+		if shape == "heart" and list.is_empty():
+			return
+		for k in count:
+			painter.add_shape(shape, from, start + float(tr["stagger"]) * k, life, _extra(tr, {"to": to, "k": k}))
+		return
+	var st := Signatures.stagger_for(gid, list.size())
+	for i in list.size():
+		var delay := start + st * i
+		if shape == "fx":
+			painter.add_timed_effect(str(tr["fx"]), Vector2(list[i]), delay, life, float(tr.get("scale", 1.0)))
+		else:
+			painter.add_shape(shape, Vector2(list[i]), delay, life, _extra(tr, {}))
+
+
+func _trail_cells(mode: String, cell: Vector2i, cells: Array) -> Array:
+	var out: Array = []
+	match mode:
+		"grid":
+			return [Vector2i.ZERO]
+		"map_river":
+			for y in Rules.SIZE:
+				for x in Rules.SIZE:
+					if Rules.tile(level, Vector2i(x, y)) == Rules.RIO:
+						out.append(Vector2i(x, y))
+			return out
+	for c in cells:
+		var v := Vector2i(c)
+		if v == cell and mode != "pos":
+			continue
+		if mode == "river" and Rules.tile(level, v) != Rules.RIO:
+			continue
+		out.append(v)
+	return out
+
+
+## Campos de desenho do rastro (cor, tamanho...) mais `more`.
+static func _extra(tr: Dictionary, more: Dictionary) -> Dictionary:
+	var out := more.duplicate()
+	for key in ["color", "core", "size", "count", "radius", "arc", "alpha", "rise", "hold"]:
+		if tr.has(key):
+			out[key] = tr[key]
+	return out
+
+
+## `hit`/`drown`/`bump`/`tonto`/`burn`: reação do invasor (14.3; pisca branco) mais o efeito.
 func art_hit(kind: String, id: int) -> void:
 	var e := enemy(id)
 	if not _art_on or e.is_empty():
 		return
-	painter.punch(BoardArt.enemy_key(id), "hit")
+	painter.punch(BoardArt.enemy_key(id), "hit", Vector2.ZERO, kind)
 	painter.add_effect(art.effect_for(kind), e["vis"], 0.0, 0.75 if kind == "hit" else 1.0)
 	art_react(kind, id)
 
 
-## Reação animada do invasor ao evento (`move`/`pull`/`drop`, `drown`, `firm`), se ele tiver.
+## Reação animada do invasor ao evento (`move`/`pull`/`drop`, `drown`, `firm`), se ele tiver,
+## mais a reação por código de 14.3 (corpo em `punches`, anel e fumaça em `effects`).
 ## Quem ficou sem vida para no último quadro até sair.
 func art_react(kind: String, id: int) -> void:
 	var e := enemy(id)
+	if not _art_on or e.is_empty():
+		return
+	painter.play(BoardArt.enemy_key(id), e["type"], ArtCatalog.anim_for(kind), e["hp"] <= 0)
+	var row: Dictionary = Signatures.REACTIONS.get(kind, {})
+	if row.is_empty():
+		return
+	if not Signatures.reaction_body(kind).is_empty():
+		painter.punch(BoardArt.enemy_key(id), "hit", Vector2.ZERO, kind)
+	var fx: Dictionary = row.get("fx", {})
+	if fx.is_empty():
+		return
+	var stagger := float(fx.get("stagger", 0.0))
+	for k in (int(fx.get("count", 1)) if stagger > 0.0 else 1):
+		painter.add_shape(str(fx["shape"]), e["vis"], stagger * k, float(fx["life"]), _extra(fx, {}))
+
+
+## 14.7 item 5: o `defeat` corta a reação e o voo sai de onde a peça está.
+func art_cut(id: int) -> void:
+	var e := enemy(id)
 	if _art_on and not e.is_empty():
-		painter.play(BoardArt.enemy_key(id), e["type"], ArtCatalog.anim_for(kind), e["hp"] <= 0)
+		e["vis"] = Vector2(e["vis"]) + painter.cut(BoardArt.enemy_key(id))
 
 
 func art_effect(kind: String, cell: Vector2) -> void:

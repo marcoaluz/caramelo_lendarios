@@ -1,5 +1,14 @@
 # Changelog
 
+## P37 — Animações por código (2026-12-11)
+- Assinatura por guardião (12 animações, até 0,6 s, dentro dos `punches` do board_art); reações do invasor (pisca branco, firme, escudo, afunda, tonto, fumaça); pausa de impacto de 0,07 s só no Bateu
+- Ritmo novo: STEP 0,32→0,15 s; voo da derrota em paralelo; vitória ≤ 1,2 s (CHEER_TIME 1,0); derrota ≤ 1,0 s. Fase de 4 guardiões c2-20 de 10,58 s para 4,58 s
+- 2× e "Pular" cortam todas as animações; pendências do P36 resolvidas: pulo no pisca-pisca fora da telemetria, mensagem limpa na fase 0 e bola do Batatão no passo a passo
+- Ferramenta nova: `bash tools/godot.sh video <cap> <arquivo.avi> [quadros]`; vídeos de cap1 (mata), cap2 (rio) e cap3 (interior) em `reports/p37/videos/`, fora do git
+- Gate: `GATE: OK` com 1027 testes; playtest all 92 fases com 0 falhas; FPS no PC ~74 (pior quadro 85,6 ms); celular não medido. Aprovação dos vídeos pelo Marco pendente (bloqueia a R2)
+- Pendências não bloqueantes: falta teste da bola no ricochet; faltam testes diretos da trava entre assinaturas e do Resultado sem arte com voo no ar (14.7 itens 3 e 6); aproximações visuais (pegadas do Curupira, rastro da Mula, tonto sem giro, BACK ~10%) — diretor-arte, se o Marco reprovar
+- Modelos: diretor-arte Sonnet (padrão; 2 chamadas: tabela e ritmo); test-writer Sonnet (padrão); dev-gdscript Sonnet (padrão; 2 chamadas: código e ferramenta de vídeo); qa-runner Haiku (padrão); revisor Opus (padrão, APROVADO); doc-keeper Haiku (desceu: mecânico)
+
 ## P36 — Clareza da derrota (2026-12-11)
 - Painel de derrota mostra "Faltou derrubar: <invasor> (N de vida)" e "Faltou T de vida no total."
 - Diagnóstico por sobrevivente (ninguém acertou / o escudo segurou / levou D de V); sobreviventes piscam 0,8 s

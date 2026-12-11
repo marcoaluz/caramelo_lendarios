@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Wrapper do Godot 4.7 para o projeto Caramelo e os Lendários.
-# Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|daily|infinite|golden|bench|hints|determinism|perf|audit|fps|playtest|run|raw> [args...]
+# Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|daily|infinite|golden|bench|hints|determinism|perf|audit|fps|playtest|video|run|raw> [args...]
 # Windows (Git Bash): export GODOT="/c/Godot/Godot_v4.7-stable_win64_console.exe"
 # Teto de tempo: GT segundos (padrão 900; generate usa 86400). Ex.: GT=3600 bash tools/godot.sh generate cap1 --only c1-19
 set -u
@@ -56,7 +56,27 @@ case "$cmd" in
   audit)    GT="${GT:-7200}" headless --script res://tools/audit_levels.gd -- "$@" ;;  # P32: só mede, fora do gate
   fps)      windowed --script res://tools/fps_playtest.gd -- "$@" ;;
   playtest) windowed --script res://tools/playtest.gd -- "$@" ;;
+  video)    # P37: vídeo de ~30 s de um capítulo (Movie Maker, MJPEG em .avi); precisa de janela
+            # Uso: bash tools/godot.sh video <cap1|cap2|cap3> <arquivo.avi> [pasta_quadros_png]
+            if [ $# -lt 2 ]; then echo "Uso: bash tools/godot.sh video <cap1|cap2|cap3> <arquivo.avi> [pasta_quadros]"; exit 2; fi
+            vcap="$1"; vout="$2"; shift 2
+            mkdir -p "$(dirname "$vout")"
+            vout="$(cd "$(dirname "$vout")" && pwd)/$(basename "$vout")"
+            if command -v cygpath >/dev/null 2>&1; then vout="$(cygpath -m "$vout")"; fi
+            vshots=()
+            if [ $# -ge 1 ]; then
+              mkdir -p "$1"; vshots=("$(cd "$1" && pwd)")
+              if command -v cygpath >/dev/null 2>&1; then vshots=("$(cygpath -m "${vshots[0]}")"); fi
+            fi
+            # O Movie Maker usa o window_*_override do projeto (450x800) como tamanho do vídeo e a
+            # janela é cortada à altura do monitor: um override.cfg temporário fixa 720x1280 e o
+            # esticamento "viewport" (a tela é desenhada em 720x1280 exatos). Apagado no fim.
+            if [ -e override.cfg ]; then echo "ERRO: override.cfg já existe; não vou sobrescrever." >&2; exit 2; fi
+            trap 'rm -f override.cfg' EXIT
+            printf '[display]\nwindow/size/window_width_override=720\nwindow/size/window_height_override=1280\nwindow/stretch/mode="viewport"\nwindow/stretch/aspect="keep"\n' > override.cfg
+            GT="${GT:-600}" windowed --resolution 720x1280 --write-movie "$vout" --fixed-fps 30 \
+              --script res://tools/record_demo.gd -- "$vcap" "${vshots[@]}" ;;
   run)      windowed ;;
   raw)      headless "$@" ;;
-  *) echo "Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|daily|infinite|golden|bench|hints|determinism|perf|audit|fps|playtest|run|raw> [args]"; exit 2 ;;
+  *) echo "Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|daily|infinite|golden|bench|hints|determinism|perf|audit|fps|playtest|video|run|raw> [args]"; exit 2 ;;
 esac

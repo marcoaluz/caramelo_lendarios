@@ -4,12 +4,13 @@ extends RefCounted
 ## Tempos em segundos de jogo: Engine.time_scale (velocidade 2×) já vale para o `delta`.
 
 const Token = preload("res://scripts/ui/token.gd")
+const Signatures = preload("res://scripts/ui/signatures.gd")
 
 const GROUND := 0.88       # linha dos pés dentro da casa
 const FPS_REDRAW := 8.0
 const HIT_TIME := 0.3
 const ACT_TIME := 0.35
-const CHEER_TIME := 1.6
+const CHEER_TIME := 1.0  # ESTILO_ARTE 14.6 item 2 (era 1,6)
 const EFFECT_TIME := 0.45
 const RIM_PX := 2.5
 const FADE_FROM := 0.65  # fração da animação em que o efeito começa a sumir
@@ -30,8 +31,8 @@ var catalog: RefCounted:
 		catalog = value
 		_border_box = null
 var clock := 0.0
-var effects: Array = []  # {id, cell: Vector2, t, rot, scale, flip}
-var punches := {}        # chave do personagem -> {kind, t, dir: Vector2}
+var effects: Array = []  # {id, cell: Vector2, t, rot, scale, flip}; formas: {shape, cell, t, life, ...}
+var punches := {}        # chave do personagem -> {kind, t, dir: Vector2, sig}
 var cheer_t := -1.0      # >= 0: guardiões comemorando
 var poses := {}          # chave do personagem -> {id, anim, t, hold}: animação no lugar do parado
 var _textures := {}
@@ -67,10 +68,10 @@ func advance(delta: float) -> bool:
 	var busy := not effects.is_empty() or not punches.is_empty() or cheer_t >= 0.0
 	for f in effects:
 		f["t"] += delta
-	effects = effects.filter(func(f): return f["t"] < _effect_life(f["id"]))
+	effects = effects.filter(func(f): return f["t"] < _life_of(f))
 	for key in punches.keys():
 		punches[key]["t"] += delta
-		if punches[key]["t"] >= (HIT_TIME if punches[key]["kind"] == "hit" else ACT_TIME):
+		if punches[key]["t"] >= punch_time(punches[key]):
 			punches.erase(key)
 	for key in poses.keys():
 		var p: Dictionary = poses[key]
@@ -84,6 +85,13 @@ func advance(delta: float) -> bool:
 		if cheer_t >= CHEER_TIME:
 			cheer_t = -1.0
 	return busy or int(clock * FPS_REDRAW) != tick
+
+
+## Vida de um item de `effects`: a pedida pelo rastro (14.1) ou a do efeito.
+func _life_of(f: Dictionary) -> float:
+	if f.has("life"):
+		return float(f["life"])
+	return _effect_life(f["id"])
 
 
 ## Efeito animado vive a animação inteira; o parado, EFFECT_TIME.
@@ -104,13 +112,86 @@ static func guardian_key(cell: Vector2i) -> String:
 	return "g%d,%d" % [cell.x, cell.y]
 
 
-func punch(key: String, kind: String, dir := Vector2.ZERO) -> void:
-	punches[key] = {"kind": kind, "t": 0.0, "dir": dir}
+## `kind` "act" (guardião) ou "hit" (invasor); `sig` = gid da assinatura (14.2) ou kind da
+## reação (14.3). Sem `sig` conhecida: golpe genérico (ET) ou o pisca branco do `hit`.
+func punch(key: String, kind: String, dir := Vector2.ZERO, sig := "") -> void:
+	punches[key] = {"kind": kind, "t": 0.0, "dir": dir, "sig": sig}
+
+
+func punch_time(p: Dictionary) -> float:
+	var sig: String = p.get("sig", "")
+	if p["kind"] == "act":
+		return float(Signatures.SIGNATURES[sig]["time"]) if Signatures.SIGNATURES.has(sig) else ACT_TIME
+	var row: Dictionary = Signatures.REACTIONS.get(sig, {})
+	return float(row.get("time", HIT_TIME))
+
+
+## Pose do golpe em andamento: {off (casas), rot (rad), scale, mod, a}.
+func punch_pose(p: Dictionary) -> Dictionary:
+	var t: float = p["t"]
+	var dir: Vector2 = p["dir"]
+	var sig: String = p.get("sig", "")
+	var keys: Array = []
+	var trans := Tween.TRANS_SINE
+	var ease := Tween.EASE_IN_OUT
+	var front := Vector2.RIGHT  # invasor olha para a esquerda: +x é para trás (14.3)
+	var spin := 1.0
+	if p["kind"] == "act":
+		if not Signatures.SIGNATURES.has(sig):
+			return _generic_act(t, dir)
+		var row: Dictionary = Signatures.SIGNATURES[sig]
+		var body: Dictionary = row["body"]
+		keys = body["keys"]
+		trans = int(row["trans"])
+		ease = int(row["ease"])
+		front = dir if dir != Vector2.ZERO else Vector2.RIGHT
+		spin = -1.0 if dir.x < 0.0 else 1.0
+	else:
+		var react := Signatures.reaction_body(sig)
+		if react.is_empty():
+			react = Signatures.reaction_body("hit")
+		keys = react["keys"]
+		trans = int(react["trans"])
+		ease = int(react["ease"])
+	var po := Signatures.pose(keys, t, trans, ease)
+	return {"off": front * float(po["f"]) + Vector2(0, -float(po["u"])),
+		"rot": deg_to_rad(float(po["r"])) * spin, "scale": Vector2(float(po["sx"]), float(po["sy"])),
+		"mod": po["m"], "a": float(po["a"])}
+
+
+## Golpe genérico de antes do P37 (guardião sem assinatura: o ET, de temporada).
+func _generic_act(t: float, dir: Vector2) -> Dictionary:
+	var wave: float = sin(PI * t / ACT_TIME)
+	return {"off": dir * 0.14 * wave + Vector2(0, -0.1 * wave), "rot": 0.0,
+		"scale": Vector2(1.0 - 0.06 * wave, 1.0 + 0.1 * wave), "mod": Color(1, 1, 1), "a": 1.0}
+
+
+## ESTILO_ARTE 14.7 item 5: o `defeat` corta a reação; devolve o deslocamento (em casas) em
+## que a peça estava, para o voo começar dali.
+func cut(key: String) -> Vector2:
+	if not punches.has(key):
+		return Vector2.ZERO
+	var off: Vector2 = punch_pose(punches[key])["off"]
+	punches.erase(key)
+	return off
 
 
 func add_effect(id: String, cell: Vector2, rot := 0.0, scale := 1.0, flip := false) -> void:
 	if id != "" and EFFECT_LOOK.has(id):
 		effects.append({"id": id, "cell": cell, "t": 0.0, "rot": rot, "scale": scale, "flip": flip})
+
+
+## Efeito de EFFECT_LOOK que começa `delay` s depois e vive `life` s (rastro escalonado, 14.1).
+func add_timed_effect(id: String, cell: Vector2, delay: float, life: float, scale := 1.0) -> void:
+	if id != "" and EFFECT_LOOK.has(id):
+		effects.append({"id": id, "cell": cell, "t": -delay, "life": life, "rot": 0.0, "scale": scale, "flip": false})
+
+
+## Forma desenhada pelo Godot (rastro 14.2, reação 14.3). `extra` vai junto (cor, destino...).
+func add_shape(shape: String, cell: Vector2, delay: float, life: float, extra: Dictionary = {}) -> void:
+	var f := {"id": "", "shape": shape, "cell": cell, "t": -delay, "life": life}
+	f.merge(extra)
+	effects.append(f)
 
 
 func texture(path: String) -> Texture2D:
@@ -199,18 +280,15 @@ func draw_actor(ci: CanvasItem, id: String, feet: Vector2, cs: float, look: Dict
 	var stretch := Vector2.ONE
 	var color := Color(1, 1, 1, float(look.get("alpha", 1.0)))
 	var key: String = look.get("key", "")
-	if punches.has(key):
-		var p: Dictionary = punches[key]
-		if p["kind"] == "hit":  # golpe: treme, amassa e avermelha
-			var left: float = 1.0 - p["t"] / HIT_TIME
-			offset.x += sin(p["t"] * 55.0) * cs * 0.08 * left
-			stretch = Vector2(1.0 + 0.16 * left, 1.0 - 0.14 * left)
-			color = Color(1.0, 1.0 - 0.45 * left, 1.0 - 0.5 * left, color.a)
-		else:  # ação: avança na direção e dá um salto curto
-			var wave: float = sin(PI * p["t"] / ACT_TIME)
-			var dir: Vector2 = p["dir"]
-			offset += dir * cs * 0.14 * wave + Vector2(0, -cs * 0.1 * wave)
-			stretch = Vector2(1.0 - 0.06 * wave, 1.0 + 0.1 * wave)
+	var spin := 0.0
+	if punches.has(key):  # assinatura (14.2) ou reação (14.3)
+		var pz := punch_pose(punches[key])
+		var off: Vector2 = pz["off"]
+		var mod: Color = pz["mod"]
+		offset += off * cs
+		stretch = pz["scale"]
+		spin = pz["rot"]
+		color = Color(mod.r, mod.g, mod.b, color.a * float(pz["a"]))
 	if cheer_t >= 0.0 and bool(look.get("cheer", false)):
 		var hop := absf(sin(cheer_t * 8.0 + float(look.get("phase", 0.0))))
 		offset.y -= cs * 0.2 * hop
@@ -220,7 +298,7 @@ func draw_actor(ci: CanvasItem, id: String, feet: Vector2, cs: float, look: Dict
 	var scale := Vector2(-stretch.x if mirrored else stretch.x, stretch.y)
 	var half := Vector2(0, catalog.height_cells(id) * cs * 0.5)
 	var xf := Transform2D(0.0, feet + offset - half) \
-		* Transform2D(float(look.get("rot", 0.0)), Vector2.ZERO) * Transform2D(0.0, half) \
+		* Transform2D(float(look.get("rot", 0.0)) + spin, Vector2.ZERO) * Transform2D(0.0, half) \
 		* Transform2D(0.0, scale, 0.0, Vector2.ZERO)
 	ci.draw_set_transform_matrix(xf)
 	if token:
@@ -255,8 +333,15 @@ func _draw_sprite(ci: CanvasItem, id: String, cs: float, color: Color, look: Dic
 ## `o` = canto do grid, `cs` = casa.
 func draw_effects(ci: CanvasItem, o: Vector2, cs: float) -> void:
 	for f in effects:
+		if float(f["t"]) < 0.0:  # rastro escalonado que ainda não começou
+			continue
+		if f.has("shape"):
+			_draw_shape(ci, o, cs, f)
+			continue
 		var id: String = f["id"]
 		var t: float = f["t"]
+		if f.has("life"):  # rastro com vida própria: a animação inteira cabe nela
+			t *= _effect_life(id) / maxf(0.001, float(f["life"]))
 		var tex: Texture2D
 		var region := Rect2()
 		var grow := 1.0
@@ -284,3 +369,89 @@ func draw_effects(ci: CanvasItem, o: Vector2, cs: float) -> void:
 		ci.draw_set_transform(center, float(f["rot"]), Vector2(-1.0 if f["flip"] else 1.0, 1.0))
 		ci.draw_texture_rect_region(tex, Rect2(-size / 2.0, size), region, Color(1, 1, 1, alpha))
 		ci.draw_set_transform(Vector2.ZERO)
+
+
+# ------------------------------------------------------------------ rastros e reações (P37)
+
+const SHIELD_COLOR := Color(0.75, 0.88, 1.0)
+const GRID_CELLS := 6  # Rules.SIZE (o pintor não carrega as regras)
+
+
+## Formas do Godot dos rastros (ESTILO_ARTE 14.2) e das reações (14.3). `x` = 0..1 da vida.
+func _draw_shape(ci: CanvasItem, o: Vector2, cs: float, f: Dictionary) -> void:
+	var x := clampf(float(f["t"]) / maxf(0.001, float(f["life"])), 0.0, 1.0)
+	var cell: Vector2 = f["cell"]
+	var center := o + (cell + Vector2(0.5, 0.5)) * cs
+	var col: Color = f.get("color", Color.WHITE)
+	var hump := sin(PI * x)
+	match str(f["shape"]):
+		"water":  # água sobe na casa
+			var h := lerpf(0.6, 1.0, x) * cs
+			ci.draw_rect(Rect2(o + (cell + Vector2(0, 1)) * cs - Vector2(0, h), Vector2(cs, h)), Color(col, 0.35 * hump))
+		"glow":
+			ci.draw_rect(Rect2(o + cell * cs, Vector2(cs, cs)), Color(col, 0.3 * hump))
+		"fire_in":
+			ci.draw_rect(Rect2(o + cell * cs, Vector2(cs, cs)).grow(-2), Color(col, 0.6 * (1.0 - x)))
+		"night":
+			_draw_night(ci, o, cs, f)
+		"heart":
+			var to: Vector2 = f["to"]
+			var p := o + (cell.lerp(to, x) + Vector2(0.5, 0.5 - 0.3 * hump)) * cs
+			_draw_heart(ci, p, float(f["size"]) * cs, Color(col, 1.0 - maxf(0.0, x - 0.8) / 0.2))
+		"spark":
+			for k in int(f["count"]):
+				var d := Vector2.from_angle(TAU * k / float(f["count"]) - PI / 2.0)
+				ci.draw_circle(center + d * float(f["radius"]) * cs * x, cs * 0.045, Color(col, 1.0 - x))
+		"flame":
+			var r := cs * 0.28 * lerpf(0.7, 1.0, hump)
+			ci.draw_circle(center + Vector2(0, cs * 0.1), r, Color(col, 0.85 * hump))
+			ci.draw_colored_polygon(PackedVector2Array([center + Vector2(-r, cs * 0.1),
+				center + Vector2(0, cs * 0.1 - r * 2.2), center + Vector2(r, cs * 0.1)]), Color(col, 0.85 * hump))
+			ci.draw_circle(center + Vector2(0, cs * 0.12), r * 0.5, Color(f.get("core", Color.YELLOW), hump))
+		"coin":
+			var side := (float(f.get("k", 1)) - 1.0) * 0.15
+			var p := center + Vector2(side * x, -float(f["arc"]) * hump - 0.1 * x) * cs
+			var a := 1.0 - maxf(0.0, x - 0.6) / 0.4
+			ci.draw_circle(p, float(f["size"]) * cs, Color(col, a))
+			ci.draw_arc(p, float(f["size"]) * cs, 0, TAU, 16, Color(0.55, 0.35, 0.1, a), 2.0, true)
+		"footprint":
+			var s := lerpf(0.6, 1.0, x) * cs * 0.72
+			var r := Rect2(center - Vector2(s, s) / 2.0, Vector2(s, s))
+			if catalog == null or not draw_mark(ci, "pegada", r, Color(1, 1, 1, x)):
+				ci.draw_circle(center, s * 0.3, Color(1, 0.62, 0.25, x))
+		"smoke":
+			var p := center + Vector2(0, -0.3 * x) * cs
+			ci.draw_circle(p, cs * 0.15 * lerpf(0.6, 1.2, x), Color(col, 0.5 * (1.0 - x)))
+		"ring_in":
+			var k: float = Tween.interpolate_value(0.0, 1.0, x, 1.0, Tween.TRANS_BACK, Tween.EASE_OUT)
+			ci.draw_arc(center, cs * 0.45 * k, 0, TAU, 40, SHIELD_COLOR, 4.0, true)
+		"ring_pulse":
+			ci.draw_arc(center, cs * 0.45 * (1.0 + 0.1 * hump), 0, TAU, 40, Color(SHIELD_COLOR, 1.0 - 0.4 * hump), 4.0, true)
+		"ring_burst":
+			var k: float = Tween.interpolate_value(0.0, 1.0, x, 1.0, Tween.TRANS_QUAD, Tween.EASE_OUT)
+			ci.draw_arc(center, cs * 0.45 * (1.0 + 0.35 * k), 0, TAU, 40, Color(SHIELD_COLOR, 1.0 - x), 4.0, true)
+			for i in int(f.get("count", 4)):
+				var d := Vector2.from_angle(TAU * i / float(f.get("count", 4)) + PI / 4.0)
+				var a := center + d * cs * (0.45 + float(f.get("radius", 0.25)) * k)
+				ci.draw_line(a, a + d * cs * 0.1, Color(SHIELD_COLOR, 1.0 - x), 3.0, true)
+
+
+## Tela escurece: sobe em `rise`, segura `hold`, volta no resto (Lobisomem, 14.2).
+func _draw_night(ci: CanvasItem, o: Vector2, cs: float, f: Dictionary) -> void:
+	var t: float = f["t"]
+	var rise := float(f.get("rise", 0.05))
+	var hold := float(f.get("hold", 0.1))
+	var fall := maxf(0.001, float(f["life"]) - rise - hold)
+	var k := 1.0
+	if t < rise:
+		k = t / rise
+	elif t > rise + hold:
+		k = 1.0 - (t - rise - hold) / fall
+	var col: Color = f["color"]
+	ci.draw_rect(Rect2(o, Vector2(cs, cs) * GRID_CELLS), Color(col, float(f.get("alpha", 0.25)) * clampf(k, 0.0, 1.0)))
+
+
+static func _draw_heart(ci: CanvasItem, p: Vector2, s: float, col: Color) -> void:
+	ci.draw_circle(p + Vector2(-s * 0.5, -s * 0.2), s * 0.55, col)
+	ci.draw_circle(p + Vector2(s * 0.5, -s * 0.2), s * 0.55, col)
+	ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-s * 1.0, 0), p + Vector2(s * 1.0, 0), p + Vector2(0, s * 1.1)]), col)

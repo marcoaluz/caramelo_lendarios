@@ -42,3 +42,14 @@ reports/p29_playtest/
 reports/auditoria/*.translation
 reports/auditoria/*.import
 reports/auditoria/*.uid
+# Saídas de playtest e vídeos por prompt (P36+): capturas e .avi ficam fora do git
+reports/p3[6-9]/**
+!reports/p36/720x1280/c1-05falha_*.png
+!reports/p36/720x1280/09_resultado_derrota_*.png
+!reports/p36/1080x2400/c1-05falha_*.png
+!reports/p36/1080x2400/09_resultado_derrota_*.png
+reports/p4[0-9]/**
+reports/p5[0-9]/**
+reports/p6[0-9]/**
+# Override temporário do comando video (tools/godot.sh)
+override.cfg
