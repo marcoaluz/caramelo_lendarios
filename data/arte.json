@@ -175,8 +175,8 @@
       "pivo": [256, 425], "altura": 0.9,
       "estilo": "v3"
     },
-    "negrinho_pastoreiro": {
-      "arquivo": "res://assets/sprites/negrinho_pastoreiro/negrinho_pastoreiro_montado_base_v3.png",
+    "negrinho_pastoreio": {
+      "arquivo": "res://assets/sprites/negrinho_pastoreio/negrinho_pastoreio_montado_base_v3.png",
       "quadro": [502, 512], "quadros": 1,
       "pivo": [250, 485], "altura": 1.0,
       "estilo": "v3"

@@ -1536,7 +1536,7 @@
       "arquivo_escolhido": "art/raw/boi_bumba_base/createImage-d88fb089-v3.png"
     },
     {
-      "id": "negrinho_pastoreiro_lado_base",
+      "id": "negrinho_pastoreio_lado_base",
       "onda": 6,
       "estilo": "v3",
       "categoria": "guardiao",
@@ -1547,19 +1547,19 @@
       "art_style": "Hand-Painted",
       "n": 2,
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, thick organic hand-inked warm dark sepia brown outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, visible watercolor paint texture with soft pigment granulation inside every color area, matte storybook finish, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, feet on a level ground line, transparent background, no text, game sprite, original character design, a young Black herder boy drawn with dignity and affection, natural respectful facial features, short curly hair, wearing a clean cream long-sleeved shirt, a warm red neckerchief, sturdy brown trousers, leather boots and a wide-brimmed leather hat, standing proudly beside his bay horse with black mane and tail, one hand resting gently on the horse's neck, serene confident smile, warm companionship, both complete inside the frame, no ground line drawn, no shadow",
-      "destino": "assets/sprites/negrinho_pastoreiro/negrinho_pastoreiro_lado_base_v3.png",
+      "destino": "assets/sprites/negrinho_pastoreio/negrinho_pastoreio_lado_base_v3.png",
       "nota": "[diretor-arte 2026-12-09] Personagem novo a pedido do Marco, versão ao lado do cavalo (2 variações; o Marco escolhe UMA entre esta e a montada). Figura sensível: dignidade e afeto. Reprovar se houver qualquer caricatura nos traços, roupa rasgada, pés descalços, corrente, ferimento, tristeza ou violência. Descrição a incluir no ESTILO_ARTE §5 depois da escolha.",
       "status": "descartado",
       "credito_estimado": 1,
       "arquivos": [
-        "art/raw/negrinho_pastoreiro_lado_base/createImage-f8197e3c-v1.png",
-        "art/raw/negrinho_pastoreiro_lado_base/createImage-f8197e3c-v2.png"
+        "art/raw/negrinho_pastoreio_lado_base/createImage-f8197e3c-v1.png",
+        "art/raw/negrinho_pastoreio_lado_base/createImage-f8197e3c-v2.png"
       ],
       "credito_gasto": 1.0,
       "nota_status": "Descartado em favor da versão montada (Marco, 2026-12-09)."
     },
     {
-      "id": "negrinho_pastoreiro_montado_base",
+      "id": "negrinho_pastoreio_montado_base",
       "onda": 6,
       "estilo": "v3",
       "categoria": "guardiao",
@@ -1570,16 +1570,16 @@
       "art_style": "Hand-Painted",
       "n": 2,
       "prompt": "hand-painted 2D animation character art, traditional cel animation look, thick organic hand-inked warm dark sepia brown outline with gentle line weight variation, bolder clean outer silhouette line, two-tone cel shading with softly painted edges, visible watercolor paint texture with soft pigment granulation inside every color area, matte storybook finish, natural vibrant colors, soft diffused sunlight from the upper left with cool soft shadows, stylized harmonious anatomy, expressive face with clear readable eyes of moderate size, large readable shapes, full body in side profile view facing right, transparent background, no text, game sprite, original character design, a young Black herder boy drawn with dignity and affection, natural respectful facial features, short curly hair, wearing a clean cream long-sleeved shirt, a warm red neckerchief, sturdy brown trousers, leather boots and a wide-brimmed leather hat, riding upright and at ease on his bay horse with black mane and tail, a simple saddle and soft reins, serene confident smile, the horse walking calmly with its hooves on a level ground line, both complete inside the frame, no ground line drawn, no shadow",
-      "destino": "assets/sprites/negrinho_pastoreiro/negrinho_pastoreiro_montado_base_v3.png",
+      "destino": "assets/sprites/negrinho_pastoreio/negrinho_pastoreio_montado_base_v3.png",
       "nota": "[diretor-arte 2026-12-09] Personagem novo a pedido do Marco, versão montada (2 variações). Mesmas regras de reprovação da versão ao lado do cavalo; conferir também perna do menino coerente na sela e cavalo com 4 patas, sem chicote.",
       "status": "aprovado",
       "credito_estimado": 1,
       "arquivos": [
-        "art/raw/negrinho_pastoreiro_montado_base/createImage-b86f0c1b-v1.png",
-        "art/raw/negrinho_pastoreiro_montado_base/createImage-b86f0c1b-v2.png"
+        "art/raw/negrinho_pastoreio_montado_base/createImage-b86f0c1b-v1.png",
+        "art/raw/negrinho_pastoreio_montado_base/createImage-b86f0c1b-v2.png"
       ],
       "credito_gasto": 1.0,
-      "arquivo_escolhido": "art/raw/negrinho_pastoreiro_montado_base/createImage-b86f0c1b-v1.png"
+      "arquivo_escolhido": "art/raw/negrinho_pastoreio_montado_base/createImage-b86f0c1b-v1.png"
     },
     {
       "id": "turista_base",

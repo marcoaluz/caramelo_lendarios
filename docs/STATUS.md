@@ -126,7 +126,7 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
 - [ ] P39b — Treino de equipe: 6 fases-piloto fora da campanha, validador por equipe · depende: P39, OK-P39
 - [ ] P40 — Chefes (Etapa 6) — bloqueado até aprovação do Marco após a rodada 2 · depende: R2, OK-E6
 - [ ] P41 — Expansão (Etapa 7) — bloqueado até aprovação do Marco após a rodada 2 · depende: R2, OK-E7
-- **Arte (fora da fila):** os ids `negrinho_pastoreiro` (manifesto, créditos, sprites, `tests/test_arte.gd`, `tools/preview_elenco.gd`) estão com a grafia errada; a lenda é "do Pastoreio" (D9). Corrigir na próxima rodada de arte.
+- **Arte (fora da fila):** ids `negrinho_pastoreiro` corrigidos para `negrinho_pastoreio` (D9) em 2026-12-10.
 
 ## Notas e pendências
 
