@@ -5334,12 +5334,14 @@
       "imagem_estilo": "art/referencias/estilo_v3_cenario.png",
       "prompt": "Hand-painted background, traditional 2D animation look, gouache and watercolor painting, soft warm light, matte painted finish, not 3D. Brazilian landscape: a calm river pool in the rainforest, clear turquoise water with gentle reflections, smooth rounded mossy rocks at the left and right sides, a few large round giant water lily pads with small pink and white blossoms, and a soft white waterfall falling between lush green trees in the distance, with pale mist and golden light rays. A flat smooth rock just above the water in the center foreground, empty, where a character will sit, depth with three planes: darker leaves and rocks in front, detailed water in the midground, hazy waterfall and forest behind. Tall vertical portrait composition with the main interest around the middle height, painted edge to edge, calm low-detail center. No characters, no people, no animals, no text, no letters.",
       "destino": "assets/ui/cartas/iara/cenario.png",
-      "status": "gerado",
+      "status": "aprovado",
       "arquivos": ["art/raw/carta_iara_cenario/createImage-83e337cd-v1.png", "art/raw/carta_iara_cenario/createImage-83e337cd-v2.png", "art/raw/carta_iara_cenario/createImage-83e337cd-v3.png"],
       "credito_gasto": 1.5,
       "nota_execucao": "[arte-runner 2026-12-11] Executado com --image-type fixed_background (o valor 'background' não existe no CLI). Saída 1168x2032 RGB sem alfa (fundo opaco, como previsto).",
       "credito_estimado": 1.5,
-      "nota": "[diretor-arte 2026-12-11] Carta da Iara, sublote A. Pedra lisa vazia no centro para ela sentar sobre a cauda. A luz por categoria é shader no Godot."
+      "nota": "[diretor-arte 2026-12-11] Carta da Iara, sublote A. Pedra lisa vazia no centro para ela sentar sobre a cauda. A luz por categoria é shader no Godot. [Marco 2026-12-11] aprovado",
+      "nota_revisao": "[diretor-arte 2026-12-11] Sem personagem e sem texto nas 3. Recomendada v1 (centro calmo e claro, pedra vazia). v3 é alternativa. v2 tem a pedra pequena e alta.",
+      "variacao_aprovada": "createImage-83e337cd-v1.png"
     },
     {
       "id": "carta_iara_primeiro_plano",
@@ -5354,12 +5356,14 @@
       "imagem_estilo": "art/referencias/estilo_v3_cenario.png",
       "prompt": "hand-painted 2D animation foreground overlay, gouache and watercolor painting, soft warm light, matte painted finish, not 3D. A narrow band of clear turquoise river water only along the bottom edge of the image, with giant round water lily pads and a few white and pink water lily flowers clustered in the bottom left and bottom right corners, only very low flat water and a faint soft reflection in the bottom middle so a character's tail stays visible, a few small water drops and glints. Large readable shapes, dark sepia outlines, organic brush strokes. The upper two thirds of the image are completely empty and fully transparent. Transparent background, no sky, no rocks above the water, no characters, no animals, no text, no letters.",
       "destino": "assets/ui/cartas/iara/primeiro_plano.png",
-      "status": "gerado",
+      "status": "aprovado",
       "arquivos": ["art/raw/carta_iara_primeiro_plano/createImage-77444fef-v1.png", "art/raw/carta_iara_primeiro_plano/createImage-77444fef-v2.png", "art/raw/carta_iara_primeiro_plano/createImage-77444fef-v3.png"],
       "credito_gasto": 1.5,
       "nota_execucao": "[arte-runner 2026-12-11] Executado com --image-type sprite e --aspect-ratio ar_3_4. Saída 640x864 RGBA; alfa parcial (68-81% transparente). Sem remove-background.",
       "credito_estimado": 1.5,
-      "nota": "[diretor-arte 2026-12-11] Carta da Iara, sublote A. Lírios d'água e reflexo só embaixo, baixo no meio para não cobrir a cauda."
+      "nota": "[diretor-arte 2026-12-11] Carta da Iara, sublote A. Lírios d'água e reflexo só embaixo, baixo no meio para não cobrir a cauda. [Marco 2026-12-11] aprovado",
+      "nota_revisao": "[diretor-arte 2026-12-11] Recomendada v3 (a mais baixa no meio), apagando por script a faixa creme sob a água (visível também na v1). v2 não mostra a faixa, mas a água é alta e precisa ser deslocada para baixo. Alfa conferido só visualmente.",
+      "variacao_aprovada": "createImage-77444fef-v2.png"
     },
     {
       "id": "carta_iara_pose",
@@ -5373,12 +5377,14 @@
       "n": 4,
       "prompt": "Redraw this exact girl, the same character in the same hand-drawn 2D drawing style, in a new full-body pose for a children's collectible card: sitting upright on her curled fish tail, body in three-quarter view turned toward the viewer, head slightly tilted, warm gentle smile with closed mouth, bright kind eyes with a small highlight, one hand raised beside her face in a friendly little wave, the other hand resting on her tail. The tail curls in front of her and the whole tail fin is visible. She is a mermaid with one single fish tail from the waist down. Keep unchanged: young Indigenous Brazilian river mermaid child, same face and child proportions, same warm brown skin, same long straight black hair, the same single red flower in her hair, the same necklace of red seeds, exactly the same top of green leaves, the same little green leaves at her waist, the same emerald green tail with painted scales and light green fins. Wholesome, cheerful, child-friendly. Organic hand-inked dark sepia outline with a bolder outer silhouette line, two-tone cel shading with softly painted edges, subtle watercolor texture, soft warm light from the upper left, matte finish, 2D drawing, not 3D, not photorealistic. Whole body inside the canvas with empty margin around it, on the same empty background as the source image. Only the character: no water, no rock, no ground, no shadow, no text, no other characters.",
       "destino": "assets/ui/cartas/iara/pose_carta.png",
-      "status": "gerado",
+      "status": "aprovado",
       "arquivos": ["art/raw/carta_iara_pose/editImage-ca1a376a-v1.png", "art/raw/carta_iara_pose/editImage-ca1a376a-v2.png", "art/raw/carta_iara_pose/editImage-ca1a376a-v3.png", "art/raw/carta_iara_pose/editImage-ca1a376a-v4.png"],
       "credito_gasto": 2,
       "nota_execucao": "[arte-runner 2026-12-11] image edit sobre assets/sprites/iara/iara_base_v3.png, --image-type sprite. Saída 544x544 RGBA com alfa (71-77% transparente). Sem recusa de moderação. Sem remove-background.",
       "credito_estimado": 2,
-      "nota": "[diretor-arte 2026-12-11] Carta da Iara, sublote A. Edição sobre iara_base_v3 aprovada; roupa e cauda iguais à base. Sem pedido de fundo transparente (image edit). Atenção: em 2026-12-07 a moderação de uma animação recusou esta base."
+      "nota": "[diretor-arte 2026-12-11] Carta da Iara, sublote A. Edição sobre iara_base_v3 aprovada; roupa e cauda iguais à base. Sem pedido de fundo transparente (image edit). Atenção: em 2026-12-07 a moderação de uma animação recusou esta base. [Marco 2026-12-11] aprovado",
+      "nota_revisao": "[diretor-arte 2026-12-11] Recomendada v1 (rosto, cabelo e cores mais fiéis à base, uma cauda, sem pernas, mãos corretas). v3 é alternativa opaca, com pele e contorno mais escuros que a base. v2 e v4 parecem semitransparentes. Normalizar o alfa da escolhida.",
+      "variacao_aprovada": "editImage-ca1a376a-v1.png"
     },
     {
       "id": "carta_iara_pose_ultimate",
@@ -5392,12 +5398,14 @@
       "n": 4,
       "prompt": "Redraw this exact girl, the same character in the same hand-drawn 2D drawing style, in a heroic joyful pose for a children's collectible card: rising upright and tall on her fish tail, which sweeps below her in one big graceful S curve with the fin lifted to one side, body in three-quarter view turned toward the viewer, both arms opened wide and raised, singing happily with a confident bright face, her long hair and the red flower flowing up and to one side. She is a mermaid with one single fish tail from the waist down. Keep unchanged: young Indigenous Brazilian river mermaid child, same face and child proportions, same warm brown skin, same long straight black hair, the same single red flower, the same necklace of red seeds, exactly the same top of green leaves, the same little green leaves at her waist, the same emerald green tail with painted scales and light green fins. Wholesome, brave, child-friendly. Organic hand-inked dark sepia outline with a bolder outer silhouette line, two-tone cel shading with softly painted edges, subtle watercolor texture, soft warm light from the upper left, matte finish, 2D drawing, not 3D, not photorealistic. Whole body, both hands and the whole tail fin inside the canvas with empty margin around them, on the same empty background as the source image. Only the character: no water, no splash, no wings, no aura, no ground, no shadow, no text, no other characters.",
       "destino": "assets/ui/cartas/iara/pose_ultimate.png",
-      "status": "gerado",
+      "status": "aprovado",
       "arquivos": ["art/raw/carta_iara_pose_ultimate/editImage-e859b5ce-v1.png", "art/raw/carta_iara_pose_ultimate/editImage-e859b5ce-v2.png", "art/raw/carta_iara_pose_ultimate/editImage-e859b5ce-v3.png", "art/raw/carta_iara_pose_ultimate/editImage-e859b5ce-v4.png"],
       "credito_gasto": 2,
       "nota_execucao": "[arte-runner 2026-12-11] image edit sobre assets/sprites/iara/iara_base_v3.png, --image-type sprite. Saída 544x544 RGBA com alfa (74-77% transparente). Sem recusa de moderação. Sem remove-background.",
       "credito_estimado": 2,
-      "nota": "[diretor-arte 2026-12-11] Carta da Iara, sublote A. Água, aura e asas ficam em camadas separadas."
+      "nota": "[diretor-arte 2026-12-11] Carta da Iara, sublote A. Água, aura e asas ficam em camadas separadas. [Marco 2026-12-11] aprovado",
+      "nota_revisao": "[diretor-arte 2026-12-11] Recomendada v1 (cores fiéis e opacas, uma cauda inteira, sem pernas, mãos corretas). Barriga mais à mostra pela pose (a base já foi aceita assim): Marco confirma. v2, v3 e v4 semitransparentes/desbotadas.",
+      "variacao_aprovada": "editImage-e859b5ce-v1.png"
     },
     {
       "id": "carta_iara_moldura",
@@ -5411,12 +5419,14 @@
       "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png",
       "prompt": "Repaint this card frame with a new material and new details, on the same canvas, keeping exactly the same layout: same outer size and position, the arched window with the same shape, size and place, the wide name plank in the same place below the window, the parchment panel in the same place at the bottom, and the shield crest at the top center. New frame material: pale sun-bleached driftwood washed smooth by the river, light sandy beige wood with soft flowing grain, with a thin inner edge of small overlapping jade green fish scales carved into the wood. Remove every flower, every paw print, every leaf and every vine. In the two upper corners, where the paw prints were, one small scallop shell carved into the wood, with a few green fish scales and two or three small water drops beside it. The shield crest is clean and smooth, made of the same pale wood, with only one shallow scallop shell engraved into its surface; nothing hangs on it, sits on it or covers it. The name plank is a smooth plain pale driftwood board and the parchment panel stays blank. The middle of each side is plain and straight. Hand-painted 2D game interface element, gouache and watercolor texture, warm soft light, dark sepia hand-inked outline, organic brush strokes, matte painted finish, not 3D. The inside of the arched window and the area around the frame stay completely empty, exactly as in the source image. Front view, whole frame inside the canvas, no gems, no text, no letters, no numbers, no animals, no characters.",
       "destino": "assets/ui/cartas/iara/moldura.png",
-      "status": "gerado",
+      "status": "aprovado",
       "arquivos": ["art/raw/carta_iara_moldura/editImage-10257a7b-v1.png", "art/raw/carta_iara_moldura/editImage-10257a7b-v2.png", "art/raw/carta_iara_moldura/editImage-10257a7b-v3.png", "art/raw/carta_iara_moldura/editImage-10257a7b-v4.png"],
       "credito_gasto": 2,
       "nota_execucao": "[arte-runner 2026-12-11] image edit sobre assets/ui/cartas/caramelo/moldura.png, --image-type ui_asset. Saída 640x864 RGBA (64-65% transparente, janela em arco incluída). Sem remove-background.",
       "credito_estimado": 2,
-      "nota": "[diretor-arte 2026-12-11] Carta da Iara, sublote A. Base: moldura do Caramelo (laterais lisas; a do Saci tem varas de bambu salientes que passariam para a Iara). Janela em arco 191,165-450,466; placa e pergaminho no mesmo lugar."
+      "nota": "[diretor-arte 2026-12-11] Carta da Iara, sublote A. Base: moldura do Caramelo (laterais lisas; a do Saci tem varas de bambu salientes que passariam para a Iara). Janela em arco 191,165-450,466; placa e pergaminho no mesmo lugar. [Marco 2026-12-11] aprovado",
+      "nota_revisao": "[diretor-arte 2026-12-11] As 4 têm janela vazia, layout no lugar (conferência visual) e brasão só com concha entalhada. Recomendada v2 (opaca, madeira clara; defeitos leves: folhas nos cantos, gotas só à direita). v1 segue melhor o prompt, mas é semitransparente. v3 desbotada e pergaminho manchado. v4 tem placa escura e mancha de escamas solta na borda de baixo.",
+      "variacao_aprovada": "editImage-10257a7b-v2.png"
     },
     {
       "id": "carta_iara_ornamento_epico",
@@ -5431,9 +5441,13 @@
       "depende_de": "carta_iara_moldura (o Marco precisa escolher a variação)",
       "prompt": "Use this card frame only as a guide for size, position and drawing style, then erase the whole frame and paint only the epic legendary ornament that will stand behind it, on the same canvas. A magnificent magical waterfall: broad glowing curtains of turquoise water and white foam arching together above the top and pouring down along both sides, spreading wide almost to the left and right edges of the canvas, ending in two great curling splashes at the bottom corners, with large water drops, round water lily blossoms, a few pearly shells, bright star-shaped glints and golden light. Grand, joyful and magical, the most spectacular reward, with soft glow and rich detail. Hand-painted 2D animation look, gouache and watercolor texture, same dark sepia hand-inked outline as the frame, matte painted finish, not 3D. Left and right balanced. The whole tall central area where the frame stood, including the window, name plank and parchment panel, stays completely empty with nothing painted there. Nothing cut off at the canvas edges. No card, no frame, no wood, no face, no eyes, no animal, no fish, no tail, no characters, no text, no letters, no numbers.",
       "destino": "assets/ui/cartas/iara/ornamento_epico.png",
-      "status": "pendente",
+      "status": "aprovado",
       "credito_estimado": 1.5,
-      "nota": "[diretor-arte 2026-12-11] Sublote B: só gerar depois de o Marco escolher a moldura. Fica atrás da carta, sem corpo de animal."
+      "nota": "[diretor-arte 2026-12-11] Sublote B: só gerar depois de o Marco escolher a moldura. Fica atrás da carta, sem corpo de animal. [arte-runner 2026-12-11] Sublote B gerado sobre assets/ui/cartas/iara/moldura.png (image edit, --image-type ui_asset, n=3). Sem remove-background; aguarda escolha do Marco.",
+      "arquivos": ["art/raw/carta_iara_ornamento_epico/editImage-e2c72bad-v1.png", "art/raw/carta_iara_ornamento_epico/editImage-e2c72bad-v2.png", "art/raw/carta_iara_ornamento_epico/editImage-e2c72bad-v3.png"],
+      "credito_gasto": 1.5,
+      "nota_revisao": "[diretor-arte 2026-12-11] Recomendada v1 (anel de água limpo, centro vazio). Imagem quadrada 864x864: desenhar sem distorcer em Rect2(-70,30,780,780) no canvas 640x864, atrás da carta. v2 é mais cheia, mas tem névoa pintada no centro com buraco irregular. v3 tem pontas laterais que lembram orelhas. Sem texto. Alfa conferido só visualmente.",
+      "variacao_aprovada": "editImage-e2c72bad-v1.png"
     },
     {
       "id": "carta_iara_prata_motivo",
@@ -5448,9 +5462,13 @@
       "depende_de": "carta_iara_moldura (o Marco precisa escolher a variação)",
       "prompt": "Use this card frame only as a guide for size, position and drawing style, then erase the whole frame and paint only two small separate decorations, each one exactly over the carved shell in the upper corners, on the same canvas. One round silver medallion on the upper left and one on the upper right, a little larger than the original carving, embossed with a simple scallop shell and ringed by tiny silver fish scales. Nothing else, modest and elegant, left and right balanced. Hand-painted 2D game interface element, gouache and watercolor texture, warm soft light, same dark sepia hand-inked outline as the frame, matte painted finish, not 3D. Everything else on the canvas, including the top center, the whole window, the sides, the lower half and the center, stays completely empty with nothing painted there. Front view, no frame, no wood, no name plank, no parchment, no glow, no gems, no animal, no characters, no text, no letters, no numbers.",
       "destino": "assets/ui/cartas/iara/prata_motivo.png",
-      "status": "pendente",
+      "status": "aprovado",
       "credito_estimado": 1.5,
-      "nota": "[diretor-arte 2026-12-11] Sublote B: só gerar depois de o Marco escolher a moldura."
+      "nota": "[diretor-arte 2026-12-11] Sublote B: só gerar depois de o Marco escolher a moldura. [arte-runner 2026-12-11] Sublote B gerado sobre assets/ui/cartas/iara/moldura.png (image edit, --image-type ui_asset, n=3). Sem remove-background; aguarda escolha do Marco.",
+      "arquivos": ["art/raw/carta_iara_prata_motivo/editImage-8c11fc1b-v1.png", "art/raw/carta_iara_prata_motivo/editImage-8c11fc1b-v2.png", "art/raw/carta_iara_prata_motivo/editImage-8c11fc1b-v3.png"],
+      "credito_gasto": 1.5,
+      "nota_revisao": "[diretor-arte 2026-12-11] Recomendada v2 (só os dois medalhões). Recortes circulares Rect2(123,50,105,106) e Rect2(409,51,106,106), reduzidos para 74x74 em (126,146) e (440,141), sobre as conchas dos cantos. v1 e v3 pintaram um pergaminho de fundo. Sem texto.",
+      "variacao_aprovada": "editImage-8c11fc1b-v2.png"
     },
     {
       "id": "carta_iara_ouro_flora",
@@ -5465,9 +5483,13 @@
       "depende_de": "carta_iara_moldura (o Marco precisa escolher a variação)",
       "prompt": "Use this card frame only as a guide for size, position and drawing style, then erase the whole frame and paint only two tall garlands of river plants running along where its left and right outer sides were, on the same canvas. Each garland is a narrow vertical arrangement from the middle of the window down to the bottom corner: slender reeds, small round water lily pads, white and pink water lily blossoms and curling green water stems, fuller at the bottom corner and thinner toward the top, spreading slightly outward and only barely overlapping the frame edge. The two garlands mirror each other and do not connect. Lush but narrow. Hand-painted 2D game interface element, gouache and watercolor texture, warm golden afternoon light, same dark sepia hand-inked outline as the frame, matte painted finish, not 3D. The top of the canvas and the whole wide central area between the two garlands, including the window, name plank and parchment panel, stay completely empty with nothing painted there. Nothing cut off at the canvas edges. Front view, no frame, no shield, no wings, no halo, no glow, no gems, no animal, no characters, no text, no letters, no numbers.",
       "destino": "assets/ui/cartas/iara/ouro_flora.png",
-      "status": "pendente",
+      "status": "aprovado",
       "credito_estimado": 1.5,
-      "nota": "[diretor-arte 2026-12-11] Sublote B: só gerar depois de o Marco escolher a moldura."
+      "nota": "[diretor-arte 2026-12-11] Sublote B: só gerar depois de o Marco escolher a moldura. [arte-runner 2026-12-11] Sublote B gerado sobre assets/ui/cartas/iara/moldura.png (image edit, --image-type ui_asset, n=3). Sem remove-background; aguarda escolha do Marco.",
+      "arquivos": ["art/raw/carta_iara_ouro_flora/editImage-c43fd604-v1.png", "art/raw/carta_iara_ouro_flora/editImage-c43fd604-v2.png", "art/raw/carta_iara_ouro_flora/editImage-c43fd604-v3.png"],
+      "credito_gasto": 1.5,
+      "nota_revisao": "[diretor-arte 2026-12-11] Recomendada v3 (guirlandas mais finas e limpas, janela livre). As 3 copiaram placa e pergaminho: omitir Rect2(150,482,335,382), ou seja, desenhar só Rect2(0,0,640,482), Rect2(0,482,150,382) e Rect2(485,482,155,382). Conferir no Godot flores cortadas na emenda e halo claro nas folhas. v1 é larga e carregada; v2 copia também a madeira de baixo. Sem texto.",
+      "variacao_aprovada": "editImage-c43fd604-v3.png"
     },
     {
       "id": "carta_iara_platina_cristais",
@@ -5482,9 +5504,13 @@
       "depende_de": "carta_iara_moldura (o Marco precisa escolher a variação)",
       "prompt": "Use this card frame only as a guide for size, position and drawing style, then erase the whole frame and paint only separate crystal decorations, each one placed on the frame's outer edge, on the same canvas. At the top center, where the shield crest was: one single small aquamarine gem set flat and flush, like an inlay carved into the shield, well inside the shield outline. At the middle of the left side and the middle of the right side: one small cluster of pointed crystals in aquamarine and jade green. At the two bottom corners: one larger cluster of the same crystals with pale platinum filigree shaped like little waves and a single pearl. A few tiny star-shaped glints right next to the gems. Left and right mirrored. Hand-painted 2D game interface element, gouache and watercolor texture, softly painted highlights, same dark sepia hand-inked outline as the frame, matte painted finish, not 3D, no glossy plastic look. Everything else on the canvas, including the whole window, name plank, parchment panel and center, stays completely empty with nothing painted there. Nothing cut off at the canvas edges. Front view, no frame, no wood, no leaves, no wings, no halo, no large glow, no animal, no characters, no text, no letters, no numbers.",
       "destino": "assets/ui/cartas/iara/platina_cristais.png",
-      "status": "pendente",
+      "status": "aprovado",
       "credito_estimado": 1.5,
-      "nota": "[diretor-arte 2026-12-11] Sublote B: só gerar depois de o Marco escolher a moldura. Gema do brasão embutida, para não parecer colada."
+      "nota": "[diretor-arte 2026-12-11] Sublote B: só gerar depois de o Marco escolher a moldura. Gema do brasão embutida, para não parecer colada. [arte-runner 2026-12-11] Sublote B gerado sobre assets/ui/cartas/iara/moldura.png (image edit, --image-type ui_asset, n=3). Sem remove-background; aguarda escolha do Marco.",
+      "arquivos": ["art/raw/carta_iara_platina_cristais/editImage-3eec85e4-v1.png", "art/raw/carta_iara_platina_cristais/editImage-3eec85e4-v2.png", "art/raw/carta_iara_platina_cristais/editImage-3eec85e4-v3.png"],
+      "credito_gasto": 1.5,
+      "nota_revisao": "[diretor-arte 2026-12-11] Recomendada v2 (a mais limpa). Usar o brasão com gema Rect2(264,42,112,140) no mesmo lugar; cristais de baixo Rect2(30,655,160,170) deslocado (-6,+4) e Rect2(435,655,165,170) deslocado (+6,+4); omitir os cristais do meio (flutuam fora da moldura e disputam com a flora). v1 tem o brasão vazado; v3 é alternativa mais ornamentada. Sem texto.",
+      "variacao_aprovada": "editImage-3eec85e4-v2.png"
     }
   ]
 }
