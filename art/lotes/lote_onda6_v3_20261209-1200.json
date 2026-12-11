@@ -22,7 +22,7 @@
     { "id": "cuca_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
     { "id": "caipora_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
     { "id": "boi_bumba_base", "comando": "image create", "n": 4, "credito_estimado": 2, "max_credits": 4 },
-    { "id": "negrinho_pastoreiro_lado_base", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 },
-    { "id": "negrinho_pastoreiro_montado_base", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 }
+    { "id": "negrinho_pastoreio_lado_base", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 },
+    { "id": "negrinho_pastoreio_montado_base", "comando": "image create", "n": 2, "credito_estimado": 1, "max_credits": 2 }
   ]
 }

@@ -120,7 +120,7 @@ const STILLS := {
 const PREVIEW_ONLY := {
 	"cuca": "cuca/cuca_base_v3", "caipora": "caipora/caipora_base_v3",
 	"boi_bumba": "boi_bumba/boi_bumba_base_v3",
-	"negrinho_pastoreiro": "negrinho_pastoreiro/negrinho_pastoreiro_montado_base_v3",
+	"negrinho_pastoreio": "negrinho_pastoreio/negrinho_pastoreio_montado_base_v3",
 }
 const MARKS := {
 	"rio_sujo": "res://assets/tiles/rio_sujo/rio_sujo_v3.png",

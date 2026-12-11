@@ -9,11 +9,11 @@ const BoardScript = preload("res://scripts/board.gd")
 const BoardArt = preload("res://scripts/ui/board_art.gd")
 const ArtCatalog = preload("res://scripts/ui/art_catalog.gd")
 const SIZE := Vector2i(720, 1280)
-const NEW_FIVE := ["et_varginha", "cuca", "caipora", "boi_bumba", "negrinho_pastoreiro"]
+const NEW_FIVE := ["et_varginha", "cuca", "caipora", "boi_bumba", "negrinho_pastoreio"]
 const NAMES := {
 	"caramelo": "Caramelo", "lenhador": "Lenhador", "et_varginha": "ET de Varginha",
 	"cuca": "Cuca", "caipora": "Caipora", "boi_bumba": "Boi-bumbá",
-	"negrinho_pastoreiro": "Negrinho",
+	"negrinho_pastoreio": "Negrinho",
 }
 
 
