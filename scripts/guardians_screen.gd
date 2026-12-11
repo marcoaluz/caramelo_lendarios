@@ -11,6 +11,8 @@ const Cards = preload("res://scripts/ui/cards.gd")
 const Kit = preload("res://scripts/ui/ui_kit.gd")
 const Token = preload("res://scripts/ui/token.gd")
 
+const SILHOUETTE := Color(0.07, 0.05, 0.04)  # retrato de guardião bloqueado
+
 var profile: Profile
 var save: Callable
 var view_only := false  # PROGRESSAO §12: no modo Teste a tela é só de consulta
@@ -84,21 +86,26 @@ func _row(gid: String) -> Control:
 	return card
 
 
-## Com arte: medalhão com o retrato aprovado (ou a sigla), com cadeado enquanto bloqueado.
+## Com arte: medalhão com o retrato aprovado (ou a sigla). Bloqueado: o retrato vira
+## silhueta preta, com um cadeado no meio.
 ## Sem arte: quadrado na cor do guardião com a letra.
 func _portrait(gid: String, locked: bool) -> Control:
 	if not Kit.art_on():
 		return _plain_portrait(gid)
-	var holder := Token.medal(gid, 96, Kit.portrait(gid))
+	var picture := Kit.portrait(gid)
+	var holder := Token.medal(gid, 96, picture)
 	holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if locked:
-		holder.modulate = Color(0.72, 0.72, 0.72)
+		if picture == null:
+			holder.modulate = Color(0.45, 0.45, 0.45)
+		else:
+			picture.modulate = SILHOUETTE
 		var lock := Kit.image("ui_cadeado", Vector2.ZERO)
-		lock.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		lock.offset_left = -32
-		lock.offset_top = -36
-		lock.offset_right = 4
-		lock.offset_bottom = 2
+		lock.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		lock.offset_left = -22
+		lock.offset_top = -22
+		lock.offset_right = 22
+		lock.offset_bottom = 22
 		holder.add_child(lock)
 	return holder
 

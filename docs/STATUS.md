@@ -145,7 +145,7 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
   - Gate: `GATE: OK` com 1027 testes; playtest all 92 fases com 0 falhas.
   - Tempos: c2-20 (4 guardiões) 4,58 s em 1×, teto 5 s; em 2× é a metade. 2× e Pular cortam tudo.
   - FPS no PC ~74 (cap1, pior quadro 85,6 ms). Celular não medido (sem aparelho); não bloqueante.
-  - Vídeos em `reports/p37/videos/` (cap1_mata.avi, cap2_rio.avi, cap3_interior.avi, ~30 s, fora do git). **Aprovação dos vídeos pelo Marco PENDENTE — bloqueia a R2.**
+  - Vídeos em `reports/p37/videos/` (cap1_mata.avi, cap2_rio.avi, cap3_interior.avi, ~30 s, fora do git). **Vídeos aprovados pelo Marco em 2026-12-11.**
   - Revisor: APROVADO. Ajustes já aplicados: `_flying` zerado em `_begin_anim`, limpeza da telemetria da demo, `override.cfg` e `reports/p36`–`p69` no `.gitignore`, §14.2 Boto `charm.pos`, exceção do `burn` na §14.1.
   - Pendências não bloqueantes: (1) falta teste da bola no ricochet do passo a passo; (2) faltam testes diretos da trava entre assinaturas e do Resultado sem arte com voo no ar (14.7 itens 3 e 6); (3) aproximações visuais (pegadas do Curupira crescem, rastro da Mula aparece de uma vez + clarão, tonto sem giro, BACK ~10%) — dívida para o diretor-arte se o Marco reprovar nos vídeos.
 - [ ] A1 — Sessão de escuta + sons, música e um ambiente por capítulo gerados na ElevenLabs e aprovados (parada do Marco, fora da fila) · depende: —
