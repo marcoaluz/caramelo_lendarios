@@ -40,6 +40,7 @@ const GAME_SCRIPT := "res://scripts/ui/game_screen.gd"
 const BoardArtScript = preload("res://scripts/ui/board_art.gd")
 const SettingsScript = preload("res://scripts/ui/settings.gd")
 const Guardians = preload("res://scripts/data/guardians.gd")
+const CardData = preload("res://scripts/ui/guardian_card_data.gd")
 
 const PROFILE := "user://teste_p29_perfil.cfg"
 const SETTINGS := "user://teste_p29_ajustes.cfg"
@@ -198,11 +199,26 @@ func test_tela_guardioes_mostra_os_retratos_aprovados() -> void:
 	var app := _app()
 	app.set_mode("progressao")
 	app.open_guardians()
-	var shown := _sprite_images(app.screens["guardians"])
-	shown.sort()
-	var expected: Array = PORTRAITS.map(func(id): return _portrait_file(id))
-	expected.sort()
-	eq(shown, expected, "um retrato para cada um; o ET fica na ficha do kit")
+	# P48 (CARTOES §8.8): o retrato de cada guardião é a camada Personagem da carta na miniatura,
+	# igual à `pose_carta` resolvida do P47 (cai no mesmo `_base_v3.png` sem pose própria).
+	var scr: Control = app.guardians_screen
+	if not ("tiles" in scr):
+		ok(false, "falta a grade de miniaturas (tiles) na tela Guardiões")
+	else:
+		var ids: Array = scr.tiles.keys()
+		ids.sort()
+		var wanted: Array = PORTRAITS.duplicate()
+		wanted.sort()
+		eq(ids, wanted, "uma miniatura para cada um; o ET não entra na grade")
+		for id in PORTRAITS:
+			var tile: Node = scr.tiles.get(id)
+			var mini: Node = tile.get_node_or_null("Miniatura") if tile != null else null
+			if mini == null or not mini.has_method("layer_source"):
+				ok(false, id + ": miniatura sem a carta P47")
+				continue
+			var expected: String = str(CardData.resolve_layers(id, CardData.entry_of(id))["pose_carta"])
+			ok(expected != "", id + ": pose_carta resolvida")
+			eq(str(mini.call("layer_source", "Personagem")), expected, id + ": retrato = pose_carta")
 	_close(app)
 	_end()
 

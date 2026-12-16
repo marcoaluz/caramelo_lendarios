@@ -1,5 +1,12 @@
 # Changelog
 
+## P48 — Galeria de Guardiões (2026-12-16)
+- Galeria em grade de 3 colunas com miniaturas da carta P47; bloqueado em silhueta com cadeado, pago como prévia com etiqueta `Emprestado`
+- Carta grande como página por cima da grade, com botões e mensagens de hoje; bloqueado vira linha de texto `Bloqueado` (sem botão desativado)
+- Cerimônia de `Subir estrela` (2,30 s, toque pula, sem Tween); `tests/test_estrelas.gd`, `test_guardiao_pago`, `test_clareza` e `test_p29_ajustes` reescritos só no caminho até o nó
+- Ajustes do revisor: cores claras forçadas nos textos da tela e rolagem oculta com a carta aberta
+- Gate e playtest ainda não fechados: P48 fica `[ ]` até o orquestrador concluir
+
 ## P38 — Etapa 4b: áudio (2026-12-16)
 - Tabela kind→som e voz por guardião (12 vozes aprovadas no A1); música do menu e uma por capítulo (Treino usa a da Mata); ambiente por capítulo, um por vez; música e ambiente abaixam na resolução
 - Volumes separados Música (padrão 70) e Efeitos, com migração do `volume` antigo; ícone `icone_musica`; "Pular animação" corta os sons da cadeia; arquivo ausente = silêncio

@@ -362,10 +362,13 @@ func _all_screens(out: String, tag: String) -> void:
 	DirAccess.rename_absolute(out + "/tela_cartao.png", "%s/12_jogo_mao_grande_%s.png" % [out, tag])
 	main.open_guardians()
 	await shot.call("13_guardioes")
-	var scroll: ScrollContainer = main.guardians_screen.list_box.get_parent()
-	scroll.scroll_vertical = int(main.guardians_screen.list_box.size.y)
+	var scroll: ScrollContainer = main.guardians_screen.grid.get_parent()
+	scroll.scroll_vertical = int(main.guardians_screen.grid.size.y)
 	await shot.call("14_guardioes_fim")
 	scroll.scroll_vertical = 0
+	main.guardians_screen.open_card("caramelo")
+	await shot.call("14b_guardioes_carta")
+	main.guardians_screen.close_card()
 	main.go_back()
 	main.open_settings()
 	await shot.call("15_configuracoes")
@@ -527,11 +530,16 @@ func _screen_shots(out: String) -> void:
 	main.open_guardians()
 	await _frames(10)
 	await _shot(out + "/guardioes_1.png")
-	var scroll: ScrollContainer = main.guardians_screen.list_box.get_parent()
-	scroll.scroll_vertical = int(main.guardians_screen.list_box.size.y)
+	var scroll: ScrollContainer = main.guardians_screen.grid.get_parent()
+	scroll.scroll_vertical = int(main.guardians_screen.grid.size.y)
 	await _frames(10)
 	await _shot(out + "/guardioes_1_fim.png")
 	scroll.scroll_vertical = 0
+	await _shot(out + "/guardioes_grade.png")
+	main.guardians_screen.open_card("caramelo")  # CARTOES 8.9: carta grande do Caramelo
+	await _frames(10)
+	await _shot(out + "/guardioes_carta.png")
+	main.guardians_screen.close_card()
 	for i in 3:
 		main.guardians_screen.evolve("caramelo")
 	var blocked := ""

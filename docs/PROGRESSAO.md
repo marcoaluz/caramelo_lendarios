@@ -470,6 +470,10 @@ em c2-19, não em c2-09; só informativo (§11 item 7: a checagem 10.6 não repr
     `Bloqueado`, `Máximo`, `Comprar` ou `Emprestado`). Tocar não chama `evolve` nem a compra,
     não gasta moedas e não salva nada.
   - **Guardião pago não comprado** (Curupira): linha própria, §15.6.
+  - **P48 (Galeria)**: a lista de linhas vira grade de miniaturas + página da carta grande
+    (`docs/CARTOES.md` §8). Dados, botões, mensagens e o modo Teste continuam os deste item, do
+    §15.6 e do §22.7; só o bloqueado perde o botão desativado `Bloqueado`, que vira uma linha de
+    texto `Bloqueado` na carta (DECISOES 2026-12-16).
 
 ## 13. Dicas (P25)
 
