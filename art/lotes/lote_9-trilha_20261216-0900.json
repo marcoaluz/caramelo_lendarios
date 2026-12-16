@@ -1,0 +1,48 @@
+{
+  "lote": "lote_9-trilha_20261216-0900",
+  "onda": "9 (trilha de lançamento, sublote A: faixas da Mata e do Rio + nós)",
+  "criado_em": "2026-12-16",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "plano": "docs/analise/C_proposta_trilha.md (§6.3)",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 469.01,
+  "credito_estimado_total": 12,
+  "credito_pior_caso_proposta": 25.2,
+  "autorizacao": "12 créditos (pior caso 25): abaixo de 80 e de 30% do saldo; sem aprovação de orçamento. Estimativa pelo histórico de creditos.csv (create n=3 = 1.5); a proposta usa 3.6 por faixa. Conforme R14: gerar uma faixa primeiro, medir e recalcular.",
+  "reaproveitado_0_credito": ["assets/backgrounds/mata/mata_manha_v3.png (faixa 1 da Mata)", "assets/backgrounds/rio/rio_tarde_v3.png (faixa 2 do Rio)", "assets/tiles/trilha/trilha_1_v3.png", "caramelo_idle_v3", "ui_cadeado, estrelas, botão redondo, painel"],
+  "por_codigo_sem_arte": ["estados bloqueada/atual/disponível (dessaturação, anel, cadeado)", "névoa de emenda", "pontinhos do caminho", "hora do dia (modulate)", "nó de Treino (pedra reduzida + marco)"],
+  "ordem_execucao": [
+    "1. trilha_mata_f2 (faixa piloto: medir crédito real e emenda com mata_manha_v3)",
+    "2. trilha_rio_f1",
+    "3. trilha_mata_f3",
+    "4. trilha_rio_f3",
+    "5. trilha_no_pedra",
+    "6. trilha_no_musgo",
+    "7. trilha_marco",
+    "8. trilha_no_prova"
+  ],
+  "fora_deste_lote": {
+    "sublote_B_manifesto_pendente": ["icone_pegada_atual (1.5)", "icone_lanterna_desafio (1.5)"],
+    "prio1_sem_item_no_manifesto_aguardando_decisao": ["trilha_portal_mata", "trilha_portal_rio", "trilha_cipo_fechado", "trilha_adornos_mata", "trilha_adornos_rio", "trilha_particulas"],
+    "prio2_fora_do_lancamento": ["Interior: faixas f1-f3, portal, adornos"],
+    "nao_e_arte_nova": ["placas de fase e de capítulo (painel.png existente + Token.medal)", "ícones do objetivo (faixa do P53 já existe)"]
+  },
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' do comando; usar os nomes de flag do --help.",
+    "Faixas: image create, --image-type fixed_background, imagem de estilo = a indicada no item (a faixa aprovada vizinha), Hand-Painted. Saída 1168x2032 opaca.",
+    "Nós: image create --image-type sprite, imagem de estilo estilo_v3_ui.png; PNG com alfa; reduzir só depois da escolha do Marco.",
+    "Copiar o campo 'prompt' do manifesto sem alterar. Uma tentativa por item, max_credits do item.",
+    "Saída em art/raw/<id>/. Nada vai para assets/ sem aprovação do Marco."
+  ],
+  "itens": [
+    { "id": "trilha_mata_f2", "comando": "image create", "tipo_imagem": "background", "n": 3, "imagem_estilo": "assets/backgrounds/mata/mata_manha_v3.png", "saida": "art/raw/trilha_mata_f2/", "credito_estimado": 1.5, "max_credits": 4, "atencao": "Terços de cima/baixo em névoa; sem trilha desenhada; sem texto." },
+    { "id": "trilha_rio_f1", "comando": "image create", "tipo_imagem": "background", "n": 3, "imagem_estilo": "assets/backgrounds/rio/rio_tarde_v3.png", "saida": "art/raw/trilha_rio_f1/", "credito_estimado": 1.5, "max_credits": 4, "atencao": "Sem cachoeira (a cachoeira é a f2 aprovada)." },
+    { "id": "trilha_mata_f3", "comando": "image create", "tipo_imagem": "background", "n": 3, "imagem_estilo": "assets/backgrounds/mata/mata_manha_v3.png", "saida": "art/raw/trilha_mata_f3/", "credito_estimado": 1.5, "max_credits": 4, "atencao": "Fim de tarde laranja-suave, clareira no centro; sem trator." },
+    { "id": "trilha_rio_f3", "comando": "image create", "tipo_imagem": "background", "n": 3, "imagem_estilo": "assets/backgrounds/rio/rio_tarde_v3.png", "saida": "art/raw/trilha_rio_f3/", "credito_estimado": 1.5, "max_credits": 4, "atencao": "Crepúsculo azul-lilás, lua nascendo, nada assustador." },
+    { "id": "trilha_no_pedra", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/trilha_no_pedra/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Topo liso e vazio; sem musgo; fundo transparente." },
+    { "id": "trilha_no_musgo", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/trilha_no_musgo/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Anel de musgo e flores com centro vazio; sem pedra." },
+    { "id": "trilha_marco", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/trilha_marco/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Placa em branco; nenhuma letra." },
+    { "id": "trilha_no_prova", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/trilha_no_prova/", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Pedra grande com arco de raízes; sem silhueta de personagem." }
+  ]
+}

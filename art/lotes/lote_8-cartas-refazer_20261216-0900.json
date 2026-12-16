@@ -1,0 +1,32 @@
+{
+  "lote": "lote_8-cartas-refazer_20261216-0900",
+  "onda": "8 (cartas: refação, tentativa 2 de Curupira pose, pose ultimate, moldura e Batatão moldura)",
+  "criado_em": "2026-12-16",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 469.01,
+  "credito_estimado_total": 8,
+  "credito_minimo_se_pose_falhar": 2,
+  "autorizacao": "Abaixo de 80 créditos e de 30% do saldo: sem aprovação de orçamento.",
+  "ordem_execucao": [
+    "1. carta_curupira_pose (testa os pés; revisar antes de seguir)",
+    "2. carta_curupira_pose_ultimate: SÓ se a pose passou nos pés",
+    "3. carta_curupira_moldura e carta_batatao_moldura (independentes, podem ir em qualquer ordem)"
+  ],
+  "regra_bloqueio": "Se a pose do Curupira falhar nos pés de novo (2º fracasso), marcar carta_curupira_pose e carta_curupira_pose_ultimate como 'bloqueado' e não gastar mais; Marco decide (usar a própria base v5-pes como pose da carta, ou correção local do pé por script, 0 crédito). Molduras: se falharem de novo, também 'bloqueado' (tentativa 3 só com novo prompt do Opus).",
+  "observacoes_runner": [
+    "Copiar o campo 'prompt' do manifesto sem alterar. Não rodar a Ludo fora do arte-runner.",
+    "Saída em art/raw/<id>_t2/ para não sobrescrever a tentativa 1.",
+    "Poses: image edit sobre assets/sprites/curupira/curupira_base_v3.png (é a v5-pes, de pés virados), --image-type sprite. Risco registrado: a Ludo já falhou em virar pés (base).",
+    "Molduras: image edit sobre assets/ui/cartas/caramelo/moldura.png, --image-type ui_asset.",
+    "Conferir alfa (inclusive dentro da janela em arco). Não rodar remove-background antes de o Marco escolher.",
+    "Depois: status 'gerado', arquivos, credito_gasto e linha em art/creditos.csv."
+  ],
+  "itens": [
+    { "id": "carta_curupira_pose", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "assets/sprites/curupira/curupira_base_v3.png", "saida": "art/raw/carta_curupira_pose_t2/", "credito_estimado": 2, "max_credits": 2, "atencao": "Corpo em perfil p/ direita, só rosto em 3/4; dedos dos dois pés para a esquerda; fundo transparente." },
+    { "id": "carta_curupira_pose_ultimate", "condicional": "só se a pose passar nos pés", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "assets/sprites/curupira/curupira_base_v3.png", "saida": "art/raw/carta_curupira_pose_ultimate_t2/", "credito_estimado": 2, "max_credits": 2, "atencao": "Mesmos pés; sem aura/fogo no corpo; sem fundo bege opaco." },
+    { "id": "carta_curupira_moldura", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 4, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_curupira_moldura_t2/", "credito_estimado": 2, "max_credits": 2, "atencao": "Medalhões lisos, sem pegada/símbolo; chama só no brasão; cipó mínimo." },
+    { "id": "carta_batatao_moldura", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 4, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_batatao_moldura_t2/", "credito_estimado": 2, "max_credits": 2, "atencao": "Medalhões lisos sem chama/brasa; fogo só no brasão." }
+  ]
+}
