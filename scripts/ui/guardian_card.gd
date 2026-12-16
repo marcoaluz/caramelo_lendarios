@@ -586,6 +586,9 @@ func _build_frame(card: Node2D, style: Dictionary) -> void:
 		_register("Brilho", shine)
 	var flora := _art("ouro_flora")
 	if _category >= Styles.Category.OURO and flora:
+		var clear: Rect2 = _guardian.get("flora_clear", Rect2())
+		if clear.has_area():
+			flora = _carve(flora, clear, 22.0)
 		_register("OuroFlora", _sprite(card, flora, full), "ouro_flora")
 	var crystals := _art("platina_cristais")
 	if _category >= Styles.Category.PLATINA and crystals:
@@ -615,6 +618,31 @@ func _build_pieces(card: Node2D, texture: Texture2D, pieces: Array) -> Node2D:
 		else:
 			_sprite(group, texture, rect, region)
 	return group
+
+
+## Apaga a textura dentro de um retângulo, com borda suave de `feather` px (a guirlanda não
+## cruza o painel de textos). Resultado em cache.
+func _carve(texture: Texture2D, hole: Rect2, feather: float) -> ImageTexture:
+	var key := "carve:%s:%s" % [texture.resource_path, hole]
+	if _round_cache.has(key):
+		return _round_cache[key]
+	var image := texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	image.clear_mipmaps()
+	var area := hole.grow(feather).intersection(Rect2(Vector2.ZERO, Vector2(image.get_size())))
+	for y in range(int(area.position.y), int(area.end.y)):
+		for x in range(int(area.position.x), int(area.end.x)):
+			var dx := maxf(maxf(hole.position.x - x, x - hole.end.x), 0.0)
+			var dy := maxf(maxf(hole.position.y - y, y - hole.end.y), 0.0)
+			var keep := clampf(Vector2(dx, dy).length() / feather, 0.0, 1.0)
+			var color := image.get_pixel(x, y)
+			color.a *= keep
+			image.set_pixel(x, y, color)
+	image.generate_mipmaps()
+	_round_cache[key] = ImageTexture.create_from_image(image)
+	return _round_cache[key]
 
 
 ## Recorte circular (com borda suave) de uma região da textura.

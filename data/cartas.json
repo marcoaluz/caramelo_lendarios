@@ -39,6 +39,45 @@
         "ouro_flora": "res://assets/ui/cartas/iara/ouro_flora.png",
         "platina_cristais": "res://assets/ui/cartas/iara/platina_cristais.png"
       }
+    },
+    "curupira": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/curupira/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/curupira/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/curupira/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/curupira/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/curupira/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/curupira/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/curupira/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/curupira/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/curupira/platina_cristais.png"
+      }
+    },
+    "batatao": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/batatao/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/batatao/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/batatao/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/batatao/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/batatao/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/batatao/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/batatao/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/batatao/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/batatao/platina_cristais.png"
+      }
+    },
+    "boitata": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/boitata/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/boitata/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/boitata/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/boitata/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/boitata/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/boitata/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/boitata/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/boitata/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/boitata/platina_cristais.png"
+      }
     }
   }
 }

@@ -1,0 +1,26 @@
+{
+  "lote": "lote_8-curupira-inteiro_20261216-1600",
+  "onda": "8 (cartas: Curupira por inteiro, rosto fiel, pes para tras)",
+  "criado_em": "2026-12-16",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "credito_estimado_total": 8,
+  "teto_pedido": 15,
+  "pre_passo": {
+    "descricao": "Sem credito. Cria a entrada em tela transparente larga (+50% da largura e +15% da altura em CADA lado, personagem centrado).",
+    "comando": "bash tools/godot.sh raw --script res://tools/pad_image.gd -- assets/sprites/curupira/curupira_base_v3.png art/raw/entrada_pad/curupira_base_pad.png 0.5 0.15",
+    "saida": "art/raw/entrada_pad/curupira_base_pad.png"
+  },
+  "observacoes_runner": [
+    "Rodar o pre-passo ANTES; abrir o PNG de saida e confirmar: transparente, base intacta no centro, largura ~2x a original. Se o executavel precisar da variavel GODOT, usar: \"$GODOT\" --headless --path . --script res://tools/pad_image.gd -- <entrada> <saida> 0.5 0.15",
+    "Enviar a imagem PADDED (art/raw/entrada_pad/curupira_base_pad.png) como imagem de entrada dos dois itens; nunca a t3/t4 (rosto alterado).",
+    "Copiar o campo 'prompt' do manifesto sem alterar. Nao rodar a Ludo fora do arte-runner. Sem remove-background.",
+    "Se a Ludo devolver tela de outro tamanho/proporcao, registrar o tamanho no manifesto; nao cortar.",
+    "Depois: status 'gerado', arquivos, credito_gasto e linha em art/creditos.csv. Nada aprovado."
+  ],
+  "itens": [
+    { "id": "carta_curupira_pose", "tentativa": 4, "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "art/raw/entrada_pad/curupira_base_pad.png", "saida": "art/raw/carta_curupira_pose_t4/", "credito_estimado": 4, "max_credits": 4, "atencao": "Corpo inteiro com margem 15%; rosto igual ao da base; dedos para a ESQUERDA; mao erguida inteira." },
+    { "id": "carta_curupira_pose_ultimate", "tentativa": 5, "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "art/raw/entrada_pad/curupira_base_pad.png", "saida": "art/raw/carta_curupira_pose_ultimate_t5/", "credito_estimado": 4, "max_credits": 4, "atencao": "Bracos em V, as duas maos inteiras; rosto igual ao da base; dedos para a ESQUERDA; fundo transparente (nao bege)." }
+  ]
+}

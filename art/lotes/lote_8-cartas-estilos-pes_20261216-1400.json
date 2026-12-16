@@ -1,0 +1,42 @@
+{
+  "lote": "lote_8-cartas-estilos-pes_20261216-1400",
+  "onda": "8 (cartas: Curupira pose e pose ultimate tentativa 3 + sublote B de Curupira, Batatao e Boitata)",
+  "criado_em": "2026-12-16",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "credito_estimado_total": 26,
+  "credito_estimado_parte_1_poses": 8,
+  "credito_estimado_parte_2_sublote_b": 18,
+  "autorizacao": "Marco autorizou o gasto; total abaixo de 80 creditos, sem nova aprovacao de orcamento.",
+  "ordem_execucao": [
+    "1. carta_curupira_pose (testa os pes; REVISAR antes de seguir)",
+    "2. carta_curupira_pose_ultimate (depois de revisar a pose normal)",
+    "3. Sublote B: os 12 itens sao independentes entre si e das poses; podem rodar em qualquer ordem, ate em paralelo com 1 e 2"
+  ],
+  "molduras": "carta_curupira_moldura (t2) e carta_batatao_moldura (t2) ja foram refeitas e revisadas OK; nao entram neste lote. Aguardam so a escolha do Marco. O sublote B usa a variacao recomendada como guia de layout (mesma tela).",
+  "regra_bloqueio": "Poses do Curupira: se a tentativa 3 tambem falhar nos pes, aplicar o PLANO B por script (0 credito) em vez de gerar de novo; se nem assim, 'bloqueado' para o Marco decidir.",
+  "observacoes_runner": [
+    "Copiar o campo 'prompt' do manifesto sem alterar. Nao rodar a Ludo fora do arte-runner.",
+    "Poses: image edit sobre assets/sprites/curupira/curupira_base_v3.png (v5-pes, pes ja para tras), --image-type sprite, n=4. Saida em art/raw/carta_curupira_pose_t3/ e art/raw/carta_curupira_pose_ultimate_t3/. Na t2 o n=4 cobrou 4,0: conferir max_credits.",
+    "Sublote B: image edit, --image-type ui_asset, n=3, imagem_entrada = a variacao de moldura listada em cada item (caminho em art/raw/). Saida em art/raw/<id>/. Sem remove-background (o Marco escolhe antes).",
+    "Conferir alfa (inclusive dentro da janela em arco da moldura de entrada). Se a entrada vier opaca na janela, avisar o diretor-arte antes de gastar.",
+    "Depois: status 'gerado', arquivos, credito_gasto e linha em art/creditos.csv."
+  ],
+  "itens": [
+    { "id": "carta_curupira_pose", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "assets/sprites/curupira/curupira_base_v3.png", "saida": "art/raw/carta_curupira_pose_t3/", "credito_estimado": 4, "max_credits": 4, "atencao": "Edicao minima: so braco e expressao. Pes: dedos para a ESQUERDA, calcanhares para a direita, corpo em perfil. Plano B: colar metade de baixo da base." },
+    { "id": "carta_curupira_pose_ultimate", "condicional": "depois de revisar a pose normal", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "assets/sprites/curupira/curupira_base_v3.png", "saida": "art/raw/carta_curupira_pose_ultimate_t3/", "credito_estimado": 4, "max_credits": 4, "atencao": "Mesmos pes; sem aura/fogo no corpo; fundo transparente (nao bege)." },
+    { "id": "carta_curupira_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_curupira_moldura_t2/editImage-f567da19-v2.png", "saida": "art/raw/carta_curupira_ornamento_epico/", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Chamas, raizes, folhas laranja; centro vazio." },
+    { "id": "carta_curupira_prata_motivo", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_curupira_moldura_t2/editImage-f567da19-v2.png", "saida": "art/raw/carta_curupira_prata_motivo/", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "So dois medalhoes de prata com pegada; nada de pergaminho de fundo." },
+    { "id": "carta_curupira_ouro_flora", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_curupira_moldura_t2/editImage-f567da19-v2.png", "saida": "art/raw/carta_curupira_ouro_flora/", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Duas guirlandas laterais; omitir placa e pergaminho copiados." },
+    { "id": "carta_curupira_platina_cristais", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_curupira_moldura_t2/editImage-f567da19-v2.png", "saida": "art/raw/carta_curupira_platina_cristais/", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Ambar e esmeralda; gema do brasao embutida." },
+    { "id": "carta_batatao_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_batatao_moldura_t2/editImage-dcd8a534-v1.png", "saida": "art/raw/carta_batatao_ornamento_epico/", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Bolas de fogo SEM rosto orbitando; centro vazio." },
+    { "id": "carta_batatao_prata_motivo", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_batatao_moldura_t2/editImage-dcd8a534-v1.png", "saida": "art/raw/carta_batatao_prata_motivo/", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Dois medalhoes de prata com chama; nada mais." },
+    { "id": "carta_batatao_ouro_flora", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_batatao_moldura_t2/editImage-dcd8a534-v1.png", "saida": "art/raw/carta_batatao_ouro_flora/", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Taboas e juncos com faiscas; omitir placa e pergaminho copiados." },
+    { "id": "carta_batatao_platina_cristais", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_batatao_moldura_t2/editImage-dcd8a534-v1.png", "saida": "art/raw/carta_batatao_platina_cristais/", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Opala de fogo, ambar e coral." },
+    { "id": "carta_boitata_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_boitata_moldura/editImage-af3dd1cf-v1.png", "saida": "art/raw/carta_boitata_ornamento_epico/", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Fitas de chama em S, sem cabeca de cobra; centro vazio." },
+    { "id": "carta_boitata_prata_motivo", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_boitata_moldura/editImage-af3dd1cf-v1.png", "saida": "art/raw/carta_boitata_prata_motivo/", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Dois medalhoes de prata com espiral de chama sobre as espirais dos cantos." },
+    { "id": "carta_boitata_ouro_flora", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_boitata_moldura/editImage-af3dd1cf-v1.png", "saida": "art/raw/carta_boitata_ouro_flora/", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Samambaias escuras com bordas laranja; omitir placa e pergaminho copiados." },
+    { "id": "carta_boitata_platina_cristais", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_boitata_moldura/editImage-af3dd1cf-v1.png", "saida": "art/raw/carta_boitata_platina_cristais/", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Granada e ouro escuro." }
+  ]
+}
