@@ -376,7 +376,10 @@ func go_back() -> void:
 	match current:
 		"home":
 			home.energy_panel.close()
-		"chapters","guardians", "settings", "about":
+		"guardians":
+			if not guardians_screen.handle_back():  # CARTOES 8.3: primeiro fecha a carta
+				open_home()
+		"chapters", "settings", "about":
 			open_home()
 		"levels":
 			open_chapters()

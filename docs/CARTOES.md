@@ -841,3 +841,397 @@ Arte desligada, vitória c1-05: painel como hoje (título `★★★`, sem chip 
 (`to_dict()`) depois de vencer com e sem pular a animação é o mesmo; os testes do P28
 (`test_clareza`), P29 (`test_p29_ajustes`), P36 e P50 passam sem mudança. Limites de 5.7
 conferidos de novo com os textos dentro dos balões (cartão ≤ 2 linhas, `band_label` ≤ 2 linhas).
+
+## 8. Galeria de Guardiões (P48)
+
+Só interface. **Nenhuma regra muda**: `docs/RULES.md`, `scripts/rules*.gd`, goldens, hash de
+`determinism`, fases, `Profile.evolve`/`raise_star`/`buy_guardian` e a `Economy` ficam
+intocados. A tela Guardiões (PROGRESSAO §12, §15.6, §22.7) troca a lista de linhas por uma
+**grade de miniaturas** e uma **página da carta grande**; os dados, botões e mensagens são os
+de hoje, só mudam de lugar. Única mudança de comportamento visível: o guardião bloqueado perde o
+botão desativado `Bloqueado` (vira uma linha de texto, 8.3). Escrito em 2026-12-16, conferido
+contra `scripts/guardians_screen.gd`, `scripts/ui/guardian_card*.gd` (P47) e `main.gd`.
+
+**Componentes que já existem (nada novo de arte)**: carta do P47
+(`scenes/ui/guardian_card.tscn` + `guardian_card.gd`: `miniature`, `set_card`, `category()`,
+`layer()`, `layer_source()`, `follow_pointer`, `tilt`); `guardian_card_data.gd`
+(`from_profile`, `entry_of`, `resolve_layers`); `Kit` (`frame`, `header`, `button`, `label`,
+`coins_box`, `image("ui_cadeado")`, `texture("icone_fragmento")`, `art_on`, `TOUCH`, `MARGIN`,
+`PRIMARY`, `WARN`); `ArtCatalog` (por dentro do `Kit`); `Cards.text_of`; `Econ.visible_guardians`
+(que já lê `LevelLoader.is_launch()`), `is_paid`, `card_tier`, `tier_name`, `star_cost`,
+`level_cost`, `PRICE_LABELS`; `Sfx` (autoload, som `estrela`); `CPUParticles2D` e `ColorRect`
+do Godot. Nenhum texto desta seção fala de dinheiro além do que o §15.6 já mostra no Debug.
+Nenhuma linha desta seção começa com pipe + espaço + crase (o `test_clareza` lê só as 13 da §2).
+
+### 8.1 Contratos (nomes fixos; código em inglês)
+
+- `scripts/ui/card_ceremony.gd` (**novo**, `extends RefCounted`, só `static`, puro, sem `Time`
+  nem `randi`): constantes de 8.4, `should_play(before_stars: int, after_stars: int) -> bool`,
+  `total() -> float`, `flip_scale(t: float) -> float`, `swapped(t: float) -> bool`,
+  `flash_alpha(t: float) -> float`, `burst_on(t: float) -> bool`.
+- `scripts/guardians_screen.gd` (alterado). Continuam com o mesmo nome e comportamento:
+  `closed`, `setup(...)`, `refresh()`, `evolve(gid)`, `raise_star(gid)`, `buy(gid)`,
+  `coins_label`, `test_label`, `msg_label`, `SILHOUETTE`. Saem: `list_box` e `_row`. Novos:
+  - Grade: `GRID_COLUMNS := 3`, `TILE_SIZE := Vector2(220, 318)`, `grid: GridContainer`,
+    `tiles: Dictionary` (gid → `Button`), `grid_ids() -> Array`,
+    `tile_state(gid) -> String` (`"aberto"`, `"bloqueado"`, `"pago"`; `""` fora da grade).
+  - Carta grande: `card_view: Control`, `card_gid: String` (`""` fechada), `big_card: Control`
+    (a carta P47; `null` sem arte), `card_title: Label`, `card_coins_label: Label`,
+    `card_text: Label`, `card_info: VBoxContainer`, `card_actions: HBoxContainer`,
+    `card_status: Label`, `card_msg: Label`, `open_card(gid)`, `close_card()`,
+    `handle_back() -> bool`.
+  - Cerimônia: `ceremony_fx: Control`, `ceremony_running: bool`, `ceremony_t: float`,
+    `ceremony_from: int`, `ceremony_to: int` (categorias 0–4), `advance_ceremony(dt: float)`,
+    `skip_ceremony()`.
+- `scripts/main.gd`: `go_back()` no caso `"guardians"` chama primeiro
+  `guardians_screen.handle_back()`; se devolver `true`, para aí (não vai à Início).
+
+### 8.2 Grade de miniaturas
+
+- **Ordem**: `grid_ids()` = `Econ.visible_guardians()`, na ordem fixa da PROGRESSAO §5.4. Fora
+  do lançamento, os 12; no lançamento (`LevelLoader.is_launch()`), os 9 sem Mula, Lobisomem e
+  Mãe-de-Ouro (§18.2). O ET nunca aparece (não está em `GUARDIAN_ORDER`). Os filhos de `grid`
+  seguem a mesma ordem; `tiles` tem só esses gids.
+- **Colunas**: `grid.columns = 3` em 720×1280 **e** em 1080×2400. Motivo: com `stretch
+  canvas_items` + `aspect expand` a largura lógica é sempre 720 (5.7); a área útil é
+  720 − 2·`Kit.MARGIN` = 684; 3 × 220 + 2 × 12 (`h_separation`) = 684. `v_separation` 12.
+- **Rolagem**: a grade fica num `ScrollContainer` (rolagem horizontal desligada), abaixo do
+  cabeçalho `Guardiões` (Voltar, título, moedas), de `test_label` e de `msg_label` (como hoje).
+  12 miniaturas = 4 fileiras (4 × 318 + 3 × 12 = 1.308 px): rola em 720×1280 (sobra ≈ 1.100),
+  cabe inteira em 720×1600 (sobra ≈ 1.420). No lançamento, 3 fileiras (978 px): cabe nas duas.
+- **Miniatura** (`tiles[gid]`): `Kit.button("", open_card.bind(gid), 0, 220)` com
+  `flat = true`, `custom_minimum_size = TILE_SIZE` (alvo de toque 220×318, bem acima de
+  `Kit.TOUCH` = 72), `focus_mode = NONE`. Filhos (todos `mouse_filter = IGNORE`, para o toque
+  ser do botão), com estes nomes:
+  - `Miniatura`: com arte, a carta P47 com `miniature = true` **antes** de
+    `set_card(Data.from_profile(profile, gid))` (categoria = estrelas − 1, parada, sem shader e
+    sem partículas) e `custom_minimum_size = Vector2(200, 270)` **depois** do `set_card`. Sem
+    arte (`Kit.art_on()` falso): o quadrado com a letra de hoje (`_plain_portrait`).
+  - `Nome`: `Guardians.GUARDIANS[gid]["name"]`, 22, `CardTitle`, uma linha, `font_color` = `TEXT_LIGHT` (forçado na tela: o estilo é pensado para a face da carta, ilegível sobre o fundo escuro).
+  - `Etiqueta` (só no estado pago): `Emprestado`, 20, `CardNote`, `font_color` = `TEXT_SOFT` (forçado, mesmo motivo).
+  - `Cadeado` (só no estado bloqueado): `Kit.image("ui_cadeado", Vector2(56, 56))`, centro no
+    ponto (0,5; 0,4) do retângulo da `Miniatura` (invisível sem arte, como todo `Kit.image`).
+
+| Estado | Condição (perfil) | Miniatura | Por cima | Embaixo |
+| --- | --- | --- | --- | --- |
+| aberto | `unlocked` | carta da categoria atual | — | Nome |
+| bloqueado | não `unlocked` e não `is_paid` | carta com a camada `Personagem` em `modulate = SILHOUETTE`; sem arte, o quadrado em `modulate` (0,45; 0,45; 0,45) | Cadeado | Nome |
+| pago | não `unlocked` e `is_paid` (Curupira) | carta normal (é a prévia, sem silhueta) | — | Nome + Etiqueta |
+
+- A miniatura não tem texto de preço nem botão próprio: `Comprar` fica na carta grande (8.3).
+- Tocar qualquer miniatura (inclusive bloqueada e no modo Teste) abre a carta grande dela.
+- `refresh()` refaz a grade inteira (moedas, estados, categorias) e, se `card_view` estiver
+  aberta, preenche de novo a página da carta **sem fechá-la** (8.3).
+
+### 8.3 Carta grande (`card_view`)
+
+- **Página por cima da grade**: `card_view` é filho da tela Guardiões, montado com
+  `Kit.frame(card_view, 12)` (fundo opaco, mesmo das outras telas) e `visible = false`. De cima
+  para baixo:
+  1. `Kit.header(col, <Nome>, close_card, chip)`: o `Voltar` do cabeçalho **fecha a carta**;
+     `card_title` = o título; o chip é `Kit.coins_box(24)` com `card_coins_label` (mesmo texto
+     de `coins_label`: `<N>` com arte, `Moedas: <N>` sem arte).
+  2. `big_card`: a carta P47 **grande** (`miniature = false`), `set_card(Data.from_profile(
+     profile, gid))`, `size_flags_vertical = EXPAND_FILL`, `mouse_filter = STOP` (tocar na
+     carta não fecha nada; ela inclina como no P47). Bloqueado: depois de cada `set_card`,
+     `big_card.layer("Personagem").modulate = SILHOUETTE` (se a camada existir) e um
+     `Kit.image("ui_cadeado", Vector2(96, 96))` no ponto (0,5; 0,4) do retângulo da carta. Sem
+     arte: `big_card = null` e nada no lugar (a página fica só com os textos e botões).
+  3. `card_info` (`VBoxContainer`, separação 6), nesta ordem, os textos de hoje da linha:
+     `card_text` = `Cards.text_of(gid)` (a habilidade em uma frase; 22, `CardText`, quebra
+     ligada, até 2 linhas; vazio → `visible = false`); a linha de dados (`_stats_text`, §12/§15.6:
+     `Nv 1 · Poder 1 · Fragmentos 4/10`); a categoria (`<S>★ <Categoria>`, §6); só no pago, a
+     linha de empréstimo (`_lent_text`, §15.6). Cor forçada na tela, pelo mesmo motivo da
+     miniatura: `card_text` = `TEXT_LIGHT`; linha de dados, categoria e empréstimo = `TEXT_SOFT`
+     (`scripts/guardians_screen.gd:22-23`). Os estilos `CardText`/`CardNote` ficam só para a face.
+  4. `card_actions` (`HBoxContainer` centrado, separação 12): os botões de hoje, lado a lado,
+     cada um `custom_minimum_size` (300, 80), fonte 24; ativo = `Kit.PRIMARY`:
+
+| Estado | 1º botão | 2º botão | `card_status` |
+| --- | --- | --- | --- |
+| dono, Nv < 30, ★ < 5 | Evoluir (C), C = `level_cost(Nv)` | Subir estrela (C), C = `star_cost(★)` | invisível |
+| dono, Nv 30 | Máximo (desativado) | como acima | invisível |
+| dono, 5★ | Evoluir (C) ou Máximo | Ultimate (desativado) | invisível |
+| pago, provedor disponível | Comprar (ativo só na Progressão) | — | invisível |
+| pago, sem provedor | Emprestado (desativado) | — | invisível |
+| bloqueado | — | — | `Bloqueado` (22, `SoftLabel`), visível |
+
+**Bloqueado não tem nenhum `Button` em `card_actions`** (antes era o botão desativado
+`Bloqueado`). No modo Teste, todo botão que existe fica **desativado com o mesmo texto**.
+
+  5. `card_msg` (24, `MsgLabel`, quebra ligada, altura mínima 64 = 2 linhas): toda mensagem vai
+     para `card_msg` **e** para `msg_label`, com o mesmo texto e a mesma variação (`Kit.WARN` no
+     erro). Ao abrir uma carta, `card_msg.text = ""`.
+- **Botões**: chamam as funções de hoje da tela, sem mudança: `evolve(gid)` (→
+  `Profile.evolve`, mensagem do §6, `save.call()` se deu certo), `raise_star(gid)` (→
+  `Profile.raise_star`, mensagem do §22.3/§6, salva se deu certo), `buy(gid)` (→
+  `provider.purchase` → `Profile.buy_guardian`, §15.6, salva se deu certo). No modo Teste as
+  três voltam logo no começo (nada chama o `Profile` nem o provedor, nada gasta, nada salva).
+  Depois de qualquer sucesso: `refresh()` (grade e página); a carta grande recebe os dados novos
+  (`set_card`) na hora, **salvo** quando a cerimônia começa (8.4).
+- **Abrir** (`open_card(gid)`): só se `gid` está em `grid_ids()` (senão não faz nada; no
+  lançamento `open_card("mula")` não abre). `card_gid = gid`, preenche tudo, `_scroll.visible =
+  false` (a rolagem da grade some), `card_view.visible = true`. Motivo: a face da miniatura usa
+  `z_index = 1` (`scripts/ui/guardian_card.gd:304`) e desenharia por cima da página mesmo com
+  fundo opaco. Abrir outra com uma aberta troca o conteúdo (uma página só).
+- **Fechar** (`close_card()`): `Voltar` do cabeçalho da página, botão Voltar do Android / Esc
+  (`handle_back()`), sair da tela (`closed`) e `setup` (reabrir a tela). Com a cerimônia
+  rodando, aplica antes o estado final **sem** tocar o som que faltava. `card_gid = ""`,
+  `card_view.visible = false`, `_scroll.visible = true` (a grade volta). `handle_back()` =
+  `true` se havia carta aberta (e fechou), `false` se não havia (aí o `main` volta à Início, como hoje).
+- O cabeçalho da grade (`Voltar`, título, moedas) fica coberto pela página enquanto ela está
+  aberta. Não há "tocar fora para fechar": a página ocupa a tela.
+
+### 8.4 Cerimônia de categoria
+
+**Quando**: só depois de `raise_star` dar certo, com a carta grande daquele guardião aberta,
+com arte (`big_card != null`) e `CardCeremony.should_play(antes, depois)` verdadeiro, onde
+`should_play(a, b) = Econ.card_tier(a) != Econ.card_tier(b)`. **Nunca** em `Evoluir` (o Nível
+não muda a categoria), em `Comprar` (`buy_guardian` não mexe em estrelas), em erro
+(`Faltam N fragmentos.`, `Já é Ultimate.`), no modo Teste (nada sobe) nem sem arte (só a
+mensagem). Observação: hoje a categoria **é** a estrela (PROGRESSAO §22.1: 1★ Bronze … 5★
+Ultimate), então toda estrela subida muda a categoria e tem cerimônia; a condição é escrita pela
+categoria para continuar certa se um dia houver estrela dentro da mesma categoria.
+
+**Linha do tempo** (segundos, t = 0 no toque que subiu a estrela; constantes em
+`card_ceremony.gd`):
+
+```gdscript
+const FLIP_OUT := 0.35      # a carta fecha (escala x 1 → 0), ainda na categoria antiga
+const FLIP_IN := 0.35       # abre (0 → 1) já na nova: a moldura troca na virada
+const FLASH_AT := 0.70      # clarão começa
+const FLASH_RISE := 0.10
+const FLASH_FALL := 0.40
+const FLASH_ALPHA := 0.85
+const BURST_AT := 0.70      # partículas: um estouro
+const BURST_LIFE := 1.0
+const BURST_AMOUNT := 24
+const HOLD_END := 2.30      # fim da pose parada = total
+const CEREMONY_MAX := 2.5
+```
+
+- `total()` = `HOLD_END` = 2,30 ≤ 2,5.
+- `flip_scale(t)`: t < 0 → 1; 0 ≤ t < 0,35 → `cos(t / 0,35 · π/2)`; 0,35 ≤ t < 0,70 →
+  `sin((t − 0,35) / 0,35 · π/2)`; t ≥ 0,70 → 1. No nó: `big_card.pivot_offset = size / 2`,
+  `big_card.scale.x = maxf(flip_scale(t), 0.01)` (**a carta vira**).
+- `swapped(t)` = `t ≥ FLIP_OUT`. Na primeira vez que fica verdadeiro: `big_card.set_card(dados
+  depois)` (**a moldura troca**: metal, ornamentos, luz e, na Ultimate, a `pose_ultimate`) e
+  toca `Sfx.play("estrela")` uma vez (som que já existe; sem som novo).
+- `flash_alpha(t)`: 0 antes de 0,70; sobe linear até 0,85 em 0,80; desce linear até 0 em 1,20;
+  0 depois. No nó: um `ColorRect` (1,0; 0,97; 0,85) do tamanho do `big_card`, por cima dele,
+  com `color.a = flash_alpha(t)` (**clarão**).
+- `burst_on(t)` = `0,70 ≤ t < 1,70`. Em 0,70: um `CPUParticles2D` (`one_shot`,
+  `explosiveness = 1`, `amount = BURST_AMOUNT`, `lifetime = BURST_LIFE`, textura
+  `Kit.texture("icone_fragmento")`, saindo do centro da carta para todos os lados, com
+  gravidade para baixo, cor = metal da categoria nova da `guardian_card_styles.gd`; na Ultimate,
+  (0,82; 0,55; 1,0) como o `card_preview`) (**partículas**: os fragmentos gastos viram brilho).
+  Removido em 1,70 ou no pular.
+- **Pose parada**: do início ao fim, `big_card.follow_pointer = false` e `big_card.tilt =
+  Vector2.ZERO` (de novo depois do `set_card` da virada); a carta não balança e o personagem
+  fica parado na pose da categoria nova. De 1,20 a 2,30 nada mais anima por cima (só os efeitos
+  próprios da categoria do P47). No fim: `follow_pointer = true`.
+- **Estado antes**: os dados de antes (`Data.from_profile` tirado **antes** de chamar
+  `raise_star`) ficam na carta até a virada; textos, botões, `card_msg` (`Saci agora é Prata
+  (2★)!`), grade e arquivo salvo já estão no estado novo desde o toque.
+- `ceremony_from` / `ceremony_to` = `big_card.category()` antes / depois (estrelas − 1).
+- **Relógio**: sem nó `Tween` (como P37 §14 e 7.5): `_process(delta)` chama
+  `advance_ceremony(delta)` quando `ceremony_running`; soma em `ceremony_t` e desenha tudo pela
+  linha do tempo; com `ceremony_t ≥ total()`, chama `skip_ceremony()`. Velocidade fixa 1× (o
+  1×/2× é da resolução); não mexe em `Engine.time_scale`.
+- **Pular**: `ceremony_fx` é um `Control` do tamanho de `card_view`, por cima de tudo, com
+  `mouse_filter = STOP` enquanto roda e `IGNORE` depois. Qualquer toque nele (botão esquerdo ou
+  toque de tela, `pressed`) é **engolido** (nenhum botão da página recebe) e chama
+  `skip_ceremony()`: escala 1, `set_card(depois)` se ainda não virou, clarão 0, partículas
+  removidas, `follow_pointer = true`, `ceremony_running = false`, `ceremony_fx.mouse_filter =
+  IGNORE`. Se o `estrela` ainda não tinha tocado, toca agora (total sempre 1). Os botões voltam
+  a funcionar a partir do toque seguinte.
+- **Voltar / sair** no meio: estado final sem o som que faltava, e a carta fecha (8.3).
+- **Reduzir movimento**: o projeto **não tem** esse ajuste (`settings.gd`: velocidade, alcance,
+  debug, arrastar, tremor, volumes, mudo, arte, telemetria, vibrar) e o P48 não cria. `tremor`
+  é o tremor da tela no tabuleiro e não vale aqui. Quem desliga a `arte` não vê carta nem
+  cerimônia. Se um ajuste de movimento entrar no futuro, a cerimônia passa direto ao estado
+  final (como o pular), sem mudar o resto desta seção.
+
+### 8.5 Mão do tabuleiro continua compacta
+
+A carta P47 (grande ou miniatura) **só** aparece na tela Guardiões (e no `card_preview` de
+desenvolvimento). A tela de jogo não muda: mão com as fichas de hoje, balão do guardião de texto
+(7.3), `Cards.text_of` no `card_label`. `game_screen.gd` e `board.gd` não citam
+`guardian_card`. Nada do P48 muda o tamanho do tabuleiro (7.4 continua valendo).
+
+### 8.6 Textos (lista final, todos já existem)
+
+Nenhum texto novo. A tela usa, sem mudar palavra:
+
+| Onde | Texto | Origem |
+| --- | --- | --- |
+| Cabeçalho da grade | Guardiões · Voltar · moedas | §12 |
+| Linha do Teste | Modo Teste: evoluir só na Progressão. | §12 |
+| Miniatura | nome do guardião; Emprestado (pago) | guardians.gd; §15.6 |
+| Cabeçalho da carta | nome do guardião · Voltar · moedas | guardians.gd; Kit |
+| Habilidade | a frase da §2 | Cards.text_of |
+| Dados | Nv N · Poder P · Fragmentos F (ou F/10) | §12, §15.6 |
+| Categoria | S★ Categoria | §6 |
+| Empréstimo | Emprestado nas fases · R$ 4,90 (compra de teste) / Emprestado nas fases | §15.6 |
+| Botões | Evoluir (C) · Máximo · Subir estrela (C) · Ultimate · Comprar · Emprestado | §12, §15.6, §6 |
+| Bloqueado | Bloqueado (agora linha de texto, não botão) | §12 |
+| Mensagens | as do §6 (evoluir), §15.4/§15.6 (comprar), §22.3 e §6 desta CARTOES (estrela) | — |
+| Face da carta | nome, nível, PODER, ALCANCE, FRAGMENTOS, categoria | P47 |
+
+Maior título de página: `Mula sem Cabeça` (15) na placa de 336 px, uma linha. Maior mensagem:
+`O Curupira está emprestado: só sobe de estrela quando for seu.` (62, até 2 linhas no
+`card_msg`). Conferir em 720×1280 e 720×1600 como na 5.7.
+
+### 8.7 Tamanhos (720×1280 e 720×1600)
+
+- Miniatura 220×318; botões da página ≥ 300×80; `Voltar` 164×72 (Kit). Todo alvo ≥ 72 px.
+- `big_card.size.y ≥ 560` em 720×1280 (sobra ≈ 800 depois de cabeçalho, textos, botões e
+  mensagem) e **maior** em 720×1600 (limitado pela largura de 684). O `card_info`, os botões e o
+  `card_msg` ficam inteiros dentro da tela nas duas; `card_text` ≤ 2 linhas para os 12 cartões da galeria.
+- O ornamento épico da Ultimate pode passar da borda da carta (`BLEED` do P47); por isso
+  `card_info` e os botões vêm **depois** do `big_card` na árvore (desenham por cima).
+
+### 8.8 Testes existentes reescritos (sem apagar caso, sem afrouxar; registrar em DECISOES)
+
+Só muda **como chegar** ao nó: `_row(app, nome)` passa a ser `open_card(gid)` e ler
+`card_title` + `card_info` + `card_actions` + `card_status`; os textos esperados não mudam.
+- `tests/test_guardiao_pago.gd`: `_row`, `_row_button`, `_check_button` (o 1º botão de
+  `card_actions`); `_check_no_money` continua varrendo a tela inteira (grade + página).
+- `tests/test_estrelas.gd`: `_row`, `_buttons`. **Única expectativa que muda**: Iara bloqueada
+  `["Bloqueado"]` → botões `[]` e `card_status.text == "Bloqueado"` visível.
+- `tests/test_clareza.gd`: `test_tela_guardioes_mostra_o_cartao_de_cada_um` (para cada gid,
+  `open_card(gid)` e `card_text.text == Cards.text_of(gid)`); `_body_screens` (nomes pelos
+  `Nome` das miniaturas; os 3 escondidos fora de `tiles` e `open_card` sem efeito).
+- `tests/test_p29_ajustes.gd::test_tela_guardioes_mostra_os_retratos_aprovados`: com arte, a
+  `Miniatura` de cada gid tem `layer_source("Personagem")` igual à `pose_carta` resolvida do P47
+  (`resolve_layers(gid, entry_of(gid))["pose_carta"]`, que cai no mesmo `_base_v3.png` quando o
+  guardião não tem pose própria). `test_arte_desligada_nao_mostra_retrato` não muda.
+- `tools/playtest.gd`: rola `grid` no lugar de `list_box`; capturas `guardioes_grade` e
+  `guardioes_carta` (Caramelo aberto) nos dois tamanhos.
+- Não mudam: `test_navegacao`, `test_salvar_carregar` (chama `evolve` direto),
+  `test_interface_arte` (miniaturas são `Button` planos com o estilo do tema, ≥ 72 px),
+  `test_energia`.
+
+### 8.9 Casos de teste (P48, ≥ 10)
+
+Notação: `G[gid] = (dono?, ★, fragmentos, Nv)`; perfil novo = só o Caramelo dono. Telas em
+720×1280 e 720×1600, Progressão e arte ligada, salvo quando dito. `launch_override` volta para
+−1 no fim de cada caso que o muda.
+
+**P48-01 · Grade na ordem fixa**
+Perfil novo, `launch_override = 0`, abrir Guardiões. `grid_ids()` == `["caramelo", "saci",
+"iara", "curupira", "batatao", "boitata", "cobra", "boto", "galafuz", "mula", "lobisomem",
+"mae_de_ouro"]`; os filhos de `grid` na mesma ordem; `grid.columns == 3` nos dois tamanhos;
+cada `tiles[gid]` com `size` ≥ (220, 318) e o `Nome` certo; nenhum `et_varginha`.
+
+**P48-02 · Lançamento esconde os 3 do Interior**
+`launch_override = 1`. `grid_ids()` == os 9 sem `mula`, `lobisomem`, `mae_de_ouro`, na ordem
+fixa; nenhum `Label` da tela com `Mula sem Cabeça`, `Lobisomem`, `Mãe-de-Ouro` nem com o cartão
+deles; `open_card("mula")` → `card_view.visible == false`, `card_gid == ""`.
+
+**P48-03 · Estados das miniaturas**
+Perfil novo. `tile_state`: caramelo `aberto`, saci `bloqueado`, curupira `pago`, `"x"` → `""`.
+Saci: tem `Cadeado` visível, `Miniatura.layer("Personagem").modulate == SILHOUETTE`, sem
+`Etiqueta`. Curupira: sem `Cadeado`, `Personagem` sem silhueta, `Etiqueta` = `Emprestado`.
+Caramelo: sem `Cadeado` nem `Etiqueta`; `Miniatura.category() == 0`. Com `G[saci] = (sim, 3,
+0, 1)`, depois de `refresh()`: saci `aberto`, `category() == 2`.
+
+**P48-04 · Bloqueado sem botões de ação**
+`G[iara] = (não, 1, 4, 1)`. `open_card("iara")`: `card_view.visible`, `card_title.text ==
+"Iara"`, `card_text.text == Cards.text_of("iara")`, `card_info` contém `Nv 1 · Poder 1 ·
+Fragmentos 4/10` e `1★ Bronze`; `card_actions` sem nenhum `Button`; `card_status` visível com
+`Bloqueado`; `big_card.layer("Personagem").modulate == SILHOUETTE`. `to_dict()` igual antes e
+depois; o arquivo do perfil não foi regravado.
+
+**P48-05 · Pago com "Comprar" (Debug, build de debug, provedor espião respondendo `true`)**
+`G[curupira] = (não, 1, 4, 1)`, 100 moedas. `open_card("curupira")`: `card_info` contém `Nv 1 ·
+Poder 1 · Fragmentos 4` e `Emprestado nas fases · R$ 4,90 (compra de teste)`; botões ==
+`["Comprar"]`, ativo. Tocar: espião chamado 1 vez com `curupira`; `unlocked == true`; moedas 100;
+`card_msg.text == msg_label.text == "O Curupira agora é seu! Já pode evoluir."`; a página continua
+aberta com botões `["Evoluir (25)", "Subir estrela (10)"]`; `tile_state("curupira") == "aberto"`;
+perfil salvo com `desbloqueado=true`; `ceremony_running == false`.
+Sem Debug: botões == `["Emprestado"]` desativado; nenhum `Label`/`Button` da tela (grade e
+página) com `R$`, `Comprar` ou `compra`.
+
+**P48-06 · Abrir e fechar a carta**
+`open_card("caramelo")`: `card_gid == "caramelo"`, `big_card` é a carta P47 com `miniature ==
+false` e `category() == 0`; `card_msg.text == ""`. `open_card("saci")` com ela aberta → `card_gid
+== "saci"`, uma página só. `Voltar` da página → `card_view.visible == false`, `card_gid == ""`,
+`app.current == "guardians"`. Abrir de novo e `app.go_back()` → fecha a carta e continua em
+`guardians`; outro `app.go_back()` → `home`. Tocar no `big_card` não fecha. `tiles["iara"]`
+`pressed.emit()` → abre a Iara.
+
+**P48-07 · Evoluir chama o Profile e salva**
+`G[saci] = (sim, 1, 0, 1)`, 100 moedas, `open_card("saci")`, tocar `Evoluir (25)`: Nv 2, 75
+moedas, `card_msg.text == msg_label.text == "Saci subiu para o Nv 2."`, botões ==
+`["Evoluir (<level_cost(2)>)", "Subir estrela (10)"]`, `card_coins_label` e `coins_label` com 75,
+arquivo com `nivel=2`; `ceremony_running == false`; `big_card.texts()["level"] == "2"`.
+Com 10 moedas: `Faltam 15 moedas.` em `Kit.WARN`; `to_dict()` e arquivo iguais.
+
+**P48-08 · Subir estrela chama o Profile, salva e faz a cerimônia**
+`G[saci] = (sim, 1, 14, 1)`, `open_card("saci")`, tocar `Subir estrela (10)`: perfil
+`(sim, 2, 4, 1)`; `card_msg.text == "Saci agora é Prata (2★)!"`; arquivo com `estrelas=2`,
+`fragmentos=4`; `card_info` com `2★ Prata`, botões `["Evoluir (25)", "Subir estrela (30)"]`
+logo no toque; `tile_state` aberto com `Miniatura.category() == 1`. Cerimônia:
+`ceremony_running`, `ceremony_from == 0`, `ceremony_to == 1`, `big_card.category() == 0`,
+`big_card.follow_pointer == false`. `advance_ceremony(0.20)` → ainda 0, `scale.x ≈ cos(0.2 /
+0.35 · π/2)`; `advance_ceremony(0.16)` → `category() == 1`, `Sfx.spy_log` ganhou 1 `estrela`;
+`advance_ceremony(2.0)` → `ceremony_running == false`, `scale.x == 1`, `follow_pointer == true`,
+nenhum `CPUParticles2D` em `ceremony_fx`, 1 `estrela` no total.
+
+**P48-09 · Cerimônia só quando a categoria muda**
+Puro: `should_play(1, 2)`, `(2, 3)`, `(4, 5)` → `true`; `(2, 2)`, `(5, 5)`, `(1, 1)` → `false`.
+Tela: `Evoluir` com sucesso → `ceremony_running == false`; `Subir estrela` com
+`G[saci] = (sim, 2, 3, 1)` → `Faltam 27 fragmentos.`, sem cerimônia, nada salvo; `G[boitata] =
+(sim, 5, 999, 1)` → botão `Ultimate` desativado (tocar não faz nada); `Comprar` com sucesso →
+sem cerimônia; arte desligada e estrela subida com sucesso → mensagem e salvamento iguais,
+`big_card == null`, `ceremony_running == false`.
+
+**P48-10 · Pular cerimônia**
+Mesmo começo do P48-08; `advance_ceremony(0.10)`; um clique em cima do botão `Subir estrela (30)`
+(evento pelo `ceremony_fx`): `ceremony_running == false`, `category() == 1`, escala 1, clarão 0,
+sem partículas, 1 `estrela` no total, perfil `(sim, 2, 4, 1)` (o clique **não** subiu outra
+estrela), `card_view` aberta. O clique seguinte no `Subir estrela (30)` mostra `Faltam 26
+fragmentos.` Com `app.go_back()` no meio de outra cerimônia: estado final, carta fechada, 0
+`estrela` a mais além das que já tinham tocado.
+
+**P48-11 · Linha do tempo (puro)**
+`total() == 2.30` (±0,001) e `≤ CEREMONY_MAX`; `flip_scale`: 0 → 1; 0,175 → 0,7071; 0,35 → 0;
+0,525 → 0,7071; 0,70 → 1; 3,0 → 1. `swapped(0.34) == false`, `swapped(0.35) == true`.
+`flash_alpha`: 0,69 → 0; 0,80 → 0,85; 1,00 → 0,425; 1,20 → 0; 2,0 → 0. `burst_on`: 0,69 →
+falso; 0,70 → verdadeiro; 1,69 → verdadeiro; 1,70 → falso. Mesma entrada = mesma saída;
+`card_ceremony.gd` sem `Time`, `randi`, `randf`.
+
+**P48-12 · Modo Teste só consulta**
+`set_mode("teste")`, provedor espião disponível; `G[saci] = (sim, 1, 40, 1)`, `G[curupira] =
+(não, 1, 4, 1)`, 500 moedas. `test_label` visível. `open_card("saci")`: botões `Evoluir (25)` e
+`Subir estrela (10)` **desativados**; `pressed.emit()` em cada um e chamadas diretas a
+`evolve("saci")` e `raise_star("saci")` → `to_dict()` e arquivo iguais, sem mensagem, sem
+cerimônia. `open_card("curupira")`: `Comprar` desativado; tocar → espião com 0 chamadas.
+`open_card("iara")` (bloqueada) → sem botões, `Bloqueado`.
+
+**P48-13 · Mão do tabuleiro continua compacta**
+Abrir Guardiões, abrir a carta do Caramelo, voltar e jogar a c1-05: nenhum nó da subárvore de
+`app.game` usa o script `guardian_card.gd`; `game_screen.gd` e `board.gd` sem a palavra
+`guardian_card`; `board.cell_size() ≥ 108` (P53-07) e `card_label.text` ainda é texto
+(`Cards.text_of`) ao selecionar.
+
+**P48-14 · Tamanhos nos dois formatos**
+720×1280 e 720×1600, perfil com Saci dono: todo `Button` visível da grade e da página com
+`get_combined_minimum_size()` ≥ 72 × 72; `big_card.size.y ≥ 560` em 720×1280 e maior em
+720×1600; `card_actions` e `card_msg` inteiros dentro da tela; para os 12 gids, `card_text`
+com `get_line_count() ≤ 2` e `get_visible_line_count() == get_line_count()`; `card_msg` com a
+mensagem do Curupira emprestado em ≤ 2 linhas.
+
+**P48-15 · Sem arte**
+`Kit.art_on()` falso: cada `Miniatura` é o quadrado com a letra (nenhum nó com o script da carta
+na tela), bloqueado em cinza, sem `Cadeado` visível; `open_card("saci")` com `big_card == null`,
+`card_info` e botões como no P48-07; `Evoluir` e `Subir estrela` funcionam e salvam; nenhuma
+cerimônia.
+
+**P48-16 · Nada muda fora da interface**
+Para o mesmo perfil, `to_dict()` depois de `Subir estrela` pela página == `to_dict()` depois de
+`profile.raise_star(gid)` direto (idem `Evoluir`/`evolve` e `Comprar`/`buy_guardian`);
+`profile.gd`, `economy.gd`, `scripts/rules*.gd` e `guardian_card*.gd` sem diferença no diff;
+goldens e hash de `determinism` iguais; os testes da 8.8 passam com as expectativas de hoje
+(menos a do `Bloqueado`, escrita lá).

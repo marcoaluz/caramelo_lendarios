@@ -11,14 +11,15 @@ extends "res://tests/base_test.gd"
 ##            is_available() -> bool (false) · purchase(gid: String, on_done: Callable)
 ##   scripts/purchases/fake_purchase_provider.gd class_name FakePurchaseProvider: var debug
 ##   main.gd: var purchase_provider: PurchaseProvider (FakePurchaseProvider)
-##   Os testes de interface leem as linhas em `app.guardians_screen.list_box` (um filho por
-##   guardião) e procuram Labels e Buttons por texto.
+##   Os testes de interface abrem a carta (`app.guardians_screen.open_card(gid)`, P48) e leem
+##   `card_info` (textos) e `card_actions` (botões).
 
 const PROFILE_PATH := "res://scripts/progress/profile.gd"
 const ECON_PATH := "res://scripts/progress/economy.gd"
 const BASE_PATH := "res://scripts/purchases/purchase_provider.gd"
 const FAKE_PATH := "res://scripts/purchases/fake_purchase_provider.gd"
 const UiDriver = preload("res://tools/ui_driver.gd")
+const Guardians = preload("res://scripts/data/guardians.gd")
 const ARQ := "user://test_guardiao_pago_%s.cfg"
 const NAV_PROFILE := "user://teste_pago_perfil.cfg"
 const NAV_SETTINGS := "user://teste_pago_ajustes.cfg"
@@ -310,12 +311,33 @@ func _walk(n: Node, out: Array) -> void:
 		_walk(c, out)
 
 
+## P48 (CARTOES §8.8): a linha virou a página da carta grande. `_row` abre a carta do guardião
+## e devolve o `card_info` (dados, categoria e linha de empréstimo); os botões vêm de `card_actions`.
+func _gid_of(name: String) -> String:
+	for gid in Guardians.GUARDIANS:
+		if Guardians.GUARDIANS[gid]["name"] == name:
+			return gid
+	return ""
+
+
+func _open_card(app: Control, name: String) -> bool:
+	var scr: Control = app.guardians_screen
+	if not scr.has_method("open_card") or not ("card_info" in scr):
+		ok(false, "falta a página da carta (open_card/card_info) na tela Guardiões")
+		return false
+	var gid := _gid_of(name)
+	if scr.get("card_gid") != gid:
+		scr.call("open_card", gid)
+	if scr.get("card_gid") != gid:
+		ok(false, "carta de %s não abriu" % name)
+		return false
+	return true
+
+
 func _row(app: Control, name: String) -> Node:
-	for row in app.guardians_screen.list_box.get_children():
-		if not row.is_queued_for_deletion() and _labels(row).has(name):
-			return row
-	ok(false, "linha de %s não achada" % name)
-	return null
+	if not _open_card(app, name):
+		return null
+	return app.guardians_screen.card_info
 
 
 func _labels(root: Node) -> Array:
@@ -329,15 +351,14 @@ func _labels(root: Node) -> Array:
 
 
 func _row_button(app: Control, name: String) -> Button:
-	var row := _row(app, name)
-	if row == null:
+	if not _open_card(app, name):
 		return null
 	var all: Array = []
-	_walk(row, all)
+	_walk(app.guardians_screen.card_actions, all)
 	for n in all:
 		if n is Button:
 			return n
-	ok(false, "linha de %s sem botão" % name)
+	ok(false, "carta de %s sem botão" % name)
 	return null
 
 

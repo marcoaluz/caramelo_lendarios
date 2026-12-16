@@ -433,21 +433,37 @@ func _labels(root: Node) -> Array:
 	return out
 
 
+## P48 (CARTOES §8.8): a linha virou a página da carta grande. `_row` abre a carta do guardião e
+## devolve o `card_info` (dados e categoria); `_buttons` lê os botões de `card_actions`.
+func _open_card(app: Control, nome: String) -> bool:
+	var scr: Control = app.guardians_screen
+	if not scr.has_method("open_card") or not ("card_info" in scr):
+		ok(false, "falta a página da carta (open_card/card_info) na tela Guardiões")
+		return false
+	var gid := ""
+	for g_id in Guardians.GUARDIANS:
+		if Guardians.GUARDIANS[g_id]["name"] == nome:
+			gid = g_id
+	if scr.get("card_gid") != gid:
+		scr.call("open_card", gid)
+	if scr.get("card_gid") != gid:
+		ok(false, "carta de %s não abriu" % nome)
+		return false
+	return true
+
+
 func _row(app: Control, nome: String) -> Node:
-	for row in app.guardians_screen.list_box.get_children():
-		if not row.is_queued_for_deletion() and _labels(row).has(nome):
-			return row
-	ok(false, "linha de %s não achada" % nome)
-	return null
+	if not _open_card(app, nome):
+		return null
+	return app.guardians_screen.card_info
 
 
-## Botões da linha do guardião, na ordem da árvore.
+## Botões da carta do guardião, na ordem da árvore (`card_actions`).
 func _buttons(app: Control, nome: String) -> Array:
-	var row := _row(app, nome)
-	if row == null:
+	if not _open_card(app, nome):
 		return []
 	var all: Array = []
-	_walk(row, all)
+	_walk(app.guardians_screen.card_actions, all)
 	return all.filter(func(n): return n is Button and (n as Button).visible)
 
 
@@ -493,7 +509,11 @@ func test_tela_guardioes_mostra_a_categoria_e_o_botao_so_para_o_dono() -> void:
 		ok(sem_saldo.custom_minimum_size.y >= 72, "alvo de toque >= 72 px")
 		sem_saldo.pressed.emit()
 		eq(app.guardians_screen.msg_label.text, MSG_MANY % COSTS[1], "tocar sem saldo explica")
-	eq(_textos_dos_botoes(app, "Iara"), ["Bloqueado"], "bloqueado não tem segundo botão")
+	# P48 (CARTOES §8.8): o botão desativado "Bloqueado" virou o texto `card_status`.
+	eq(_textos_dos_botoes(app, "Iara"), [], "bloqueado não tem botão nenhum")
+	var status: Variant = app.guardians_screen.get("card_status")
+	ok(status != null and (status as Label).visible and (status as Label).text == "Bloqueado",
+		"bloqueado mostra o texto 'Bloqueado' em card_status")
 	eq(_textos_dos_botoes(app, "Curupira"), ["Emprestado"], "pago não comprado não tem segundo botão")
 	_close(app)
 

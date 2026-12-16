@@ -190,7 +190,11 @@ Origem: `docs/CARTAS_GUARDIOES.md` e protótipo versão 2. Detalhes em `docs/PRO
   - Pendências não bloqueantes: (1) `tools/simulate_stars.gd` `_can_raise` e `_star_cost` duplicam `raise_star` de propósito, para comparar custos; (2) `infinite.gd` só chama `apply_unlocks` quando há fragmentos, diferente do texto da §22.5; (3) `_star_ready_lines` em `game_screen.gd` usa o perfil do momento em que o painel aparece.
 - [x] P47 — Carta animada: componente (protótipo com o Caramelo) · depende: P46b — concluído 2026-12-11
 - [x] A2 — Arte da carta do Caramelo e peças comuns pelo /gerar-arte (parada do Marco, fora da fila) · depende: — — concluído 2026-12-11: arte aprovada pelo Marco e carta montada na prévia (`scenes/preview/card_preview.tscn`); bandana retirada do brasão a pedido dele
-- [ ] P48 — Galeria de Guardiões · depende: P47
+- [x] P48 — Galeria de Guardiões · depende: P47 — concluído 2026-12-16
+  - Grade de miniaturas (3 colunas, ordem fixa, bloqueadas em silhueta + cadeado, Curupira com 'Emprestado'), carta grande com Evoluir e Subir estrela, cerimônia de categoria de 2,30 s com toque para pular (`card_ceremony.gd`, puro), versão de lançamento esconde os 3 do Interior, modo Teste só consulta, mão do tabuleiro intacta
+  - Gate: `GATE: OK`; `test_galeria` 16 casos; playtest `all` 92 fases, 0 falhas (720x1280); determinismo OK (hash dos goldens inalterado); capturas em `reports/shots/guardioes_*.png` e `reports/shots_tall/` (1080x2400)
+  - Revisor: 1ª volta REPROVADO só por documentação (cores de texto e grade oculta ao abrir a carta), corrigida em CARTOES §8 e DECISOES
+  - Pendência não bloqueante: `refresh()` recria as 12 cartas a cada Evoluir/Subir estrela (conferir engasgo no aparelho); validar a cerimônia no celular (Marco)
 - [ ] A3 — Arte das cartas do elenco em lotes de 3, Saci e Iara primeiro (parada do Marco, fora da fila) · depende: A2
   - Em andamento: cartas do Saci e da Iara aprovadas pelo Marco e montadas na prévia (2026-12-11). Faltam os outros guardiões, em lotes de 3.
 - [ ] P49 — Cartas do resto do elenco, por lote · depende: P48, A3

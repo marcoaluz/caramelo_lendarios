@@ -282,10 +282,17 @@ func test_tocar_no_et_posicionado_reabre_o_alvo_e_mostra_o_cartao() -> void:
 func test_tela_guardioes_mostra_o_cartao_de_cada_um() -> void:
 	var app := _app()
 	app.open_guardians()
-	var texts := _labels(app.guardians_screen.list_box)
+	var scr: Control = app.guardians_screen
 	var cards := _cards()
+	# P48 (CARTOES §8.8): o cartão agora aparece na página da carta (`card_text`) de cada guardião.
+	if not scr.has_method("open_card") or not ("card_text" in scr):
+		ok(false, "falta a página da carta (open_card/card_text) na tela Guardiões")
+		_close(app)
+		return
 	for gid in _econ().get_script_constant_map()["GUARDIAN_ORDER"]:
-		ok(cards.has(gid) and texts.has(cards[gid]), "tela Guardiões sem o cartão de %s" % gid)
+		scr.call("open_card", gid)
+		ok(cards.has(gid) and scr.get("card_gid") == gid and scr.card_text.text == cards[gid],
+			"tela Guardiões sem o cartão de %s" % gid)
 	_close(app)
 
 
@@ -468,12 +475,27 @@ func _body_screens() -> void:
 	eq(app.chapter_last_ids(), ["p10", "c1-20", "c2-20"], "última fase de cada capítulo")
 	eq(app.game_count, 50, "50 fases no jogo")
 	app.open_guardians()
-	var texts := _labels(app.guardians_screen.list_box)
+	var scr: Control = app.guardians_screen
 	var cards := _cards()
+	# P48 (CARTOES §8.8): nomes pelos `Nome` das miniaturas; os 3 escondidos ficam fora de `tiles`
+	# e `open_card` neles não faz nada.
+	if not ("tiles" in scr) or not scr.has_method("open_card"):
+		ok(false, "falta a grade de miniaturas (tiles/open_card) na tela Guardiões")
+		_close(app)
+		return
+	var names: Array = []
+	for gid in scr.tiles:
+		var nome: Node = (scr.tiles[gid] as Node).get_node_or_null("Nome")
+		if nome is Label:
+			names.append((nome as Label).text)
 	for gid in NINE:
-		ok(texts.has(Guardians.GUARDIANS[gid]["name"]), "mostra " + gid)
+		ok(names.has(Guardians.GUARDIANS[gid]["name"]), "mostra " + gid)
 	for gid in HIDDEN:
-		ok(not texts.has(Guardians.GUARDIANS[gid]["name"]), "esconde " + gid)
+		ok(not names.has(Guardians.GUARDIANS[gid]["name"]), "esconde " + gid)
+		ok(not scr.tiles.has(gid), "fora da grade " + gid)
+		scr.call("open_card", gid)
+		eq(scr.get("card_gid"), "", "open_card sem efeito em " + gid)
+		var texts := _labels(scr)
 		ok(not texts.has(cards.get(gid, "-")), "sem cartão de " + gid)
 	for gid in HIDDEN:
 		app.profile.guardians[gid]["fragments"] = 10
