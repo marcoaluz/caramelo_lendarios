@@ -36,7 +36,7 @@ func _run() -> void:
 		nomes.sort()
 		for n in nomes:
 			var caso = script.new()
-			caso.call(n)
+			await caso.call(n)  # aceita teste com await (P38: animação real)
 			var erros: Array = caso.erros
 			if erros.is_empty() and caso.checks > 0:
 				ok += 1

@@ -559,6 +559,7 @@ func _daily_title(lv: Dictionary) -> void:
 
 func leave() -> void:
 	app.telemetry.leave()
+	_duck(false)  # P38: sair no meio da resolução não deixa a música abaixada
 	_cancel_hand_drag()
 	_stop_steps()
 	board.blink_ids = []  # CARTOES §5.1: ao sair, nada pisca
@@ -576,6 +577,7 @@ func leave() -> void:
 ## Parte comum a campanha, desafio e Infinito: tabuleiro, dica, faixa do período, mão.
 func _show_level(lv: Dictionary) -> void:
 	level = lv
+	_set_audio_scene()
 	_clear_result_fx()
 	_close_balloons()
 	overlay.visible = false
@@ -598,6 +600,34 @@ func _show_level(lv: Dictionary) -> void:
 	_rebuild_hand()
 	_apply_mode_ui()
 	_refresh()
+
+
+## P38: música e ambiente do modo (campanha por capítulo; Desafio e Infinito provisórios).
+func _set_audio_scene() -> void:
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx == null:
+		return
+	if infinite_mode:
+		sfx.call("set_scene", "infinito")
+	elif daily_mode or daily_saved:
+		sfx.call("set_scene", "desafio")
+	else:
+		sfx.call("set_scene", "campanha", int(level.get("book", 1)))
+
+
+func _play_voice(gid: String) -> void:
+	if skipping:
+		return
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx != null:
+		sfx.call("play_voice", gid)
+
+
+## P38: música e ambiente abaixam durante a resolução e voltam no fim.
+func _duck(on: bool) -> void:
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx != null:
+		sfx.call("duck", on)
 
 
 func _show_backdrop() -> void:
@@ -1580,6 +1610,7 @@ func _records() -> bool:
 
 
 func _begin_anim() -> void:
+	_duck(true)
 	busy = true
 	skipping = instant
 	_events_done = false
@@ -1596,6 +1627,7 @@ func _begin_anim() -> void:
 
 
 func _end_anim() -> void:
+	_duck(false)
 	busy = false
 	_was_skipping = skipping  # CARTOES §7.5: o Resultado abre no estado final
 	skipping = false
@@ -1657,6 +1689,7 @@ func _animate(events: Array) -> void:
 		match kind:
 			"act":
 				_play_sounds(EventFx.sound_of(ev))
+				_play_voice(str(ev["guardian"]))
 				var next: Dictionary = events[i + 1] if i + 1 < events.size() else {}
 				await _on_act(ev, str(next.get("kind", "")) in ["charm", "abduct"], next)
 			"hit", "drown", "bump", "tonto", "burn":
@@ -1698,6 +1731,7 @@ func _animate(events: Array) -> void:
 					_floater(EventFx.text_for(ev), Vector2(c), kind, str(turns[i]), int(ev.get("dmg", 0)))
 				await _pace(STEP * (0.6 if kind == "dirty" else 1.0))
 			"pegadas":
+				_play_voice("curupira")
 				board.active_cell = ev["cell"]
 				var none := (ev["cells"] as Array).is_empty()
 				_floater("Sem pegadas!" if none else EventFx.text_for(ev), Vector2(ev["cell"]), kind, str(turns[i]), int(ev.get("dmg", 0)))

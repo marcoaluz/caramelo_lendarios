@@ -148,8 +148,12 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
   - Vídeos em `reports/p37/videos/` (cap1_mata.avi, cap2_rio.avi, cap3_interior.avi, ~30 s, fora do git). **Vídeos aprovados pelo Marco em 2026-12-11.**
   - Revisor: APROVADO. Ajustes já aplicados: `_flying` zerado em `_begin_anim`, limpeza da telemetria da demo, `override.cfg` e `reports/p36`–`p69` no `.gitignore`, §14.2 Boto `charm.pos`, exceção do `burn` na §14.1.
   - Pendências não bloqueantes: (1) falta teste da bola no ricochet do passo a passo; (2) faltam testes diretos da trava entre assinaturas e do Resultado sem arte com voo no ar (14.7 itens 3 e 6); (3) aproximações visuais (pegadas do Curupira crescem, rastro da Mula aparece de uma vez + clarão, tonto sem giro, BACK ~10%) — dívida para o diretor-arte se o Marco reprovar nos vídeos.
-- [ ] A1 — Sessão de escuta + sons, música e um ambiente por capítulo gerados na ElevenLabs e aprovados (parada do Marco, fora da fila) · depende: — · andamento (2026-12-11): sons gerados na ElevenLabs (música do menu, uma música por capítulo, ambientes e vozes dos 12 guardiões), aguardando o Marco ouvir e aprovar
-- [ ] P38 — Etapa 4b: áudio (sons próprios, música, ambiente por capítulo, volumes separados) · depende: P37, A1
+- [x] A1 — Sessão de escuta + sons, música e um ambiente por capítulo gerados na ElevenLabs e aprovados (parada do Marco, fora da fila) · depende: — · andamento (2026-12-11): sons gerados na ElevenLabs (música do menu, uma música por capítulo, ambientes e vozes dos 12 guardiões), música, ambientes e vozes aprovados pelo Marco em 2026-12-11 (escolhas em `art/audio_aprovados.json`: música do menu A, uma música por capítulo, 4 ambientes e as 12 vozes); os efeitos refeitos seguem aguardando a escolha do Marco
+- [x] P38 — Etapa 4b: áudio (sons próprios, música, ambiente por capítulo, volumes separados) · depende: P37, A1 — concluído 2026-12-16
+  - Entregue: tabela kind→som e voz por guardião (12 vozes aprovadas no A1); música do menu e uma por capítulo (Treino usa a da Mata); ambiente por capítulo (um por vez); música e ambiente abaixam na resolução; volumes separados Música (padrão 70) e Efeitos (migração do `volume` antigo); ícone `icone_musica`; "Pular animação" corta os sons da cadeia; arquivo ausente = silêncio
+  - Filtro: só toca o que está aprovado em `data/audio_aprovados.json` (filtro em `Sfx.play`); `leave()` solta o abaixar; música não reinicia ao voltar do mudo; pular no meio da cadeia testado
+  - Gate: `GATE: OK` com 1182 testes (rodado antes da última correção; os testes de áudio P38 agora são 31). Playtest `all`: 92 fases, 0 falhas (720x1280), 350 s, sem erro de áudio. Revisor APROVADO na 2ª volta (a 1ª reprovou: efeitos não aprovados tocavam)
+  - Pendências: (a) Marco ouviu uma cadeia por capítulo com música e ambiente — AINDA NÃO FEITO, pendente de validação do Marco; (b) os 10 efeitos refeitos (botao, estrela, combo, impacto, splash, derrota_invasor, vitoria, derrota, abducao, fogo) aguardam a escolha do Marco, por isso NENHUM efeito sonoro toca hoje no jogo (só voz, música e ambiente); para liberar, mover o id de `pendentes` para `sfx` em `data/audio_aprovados.json` e marcar `sfx_<id>` como aprovado no `art/manifesto.json`; (c) Desafio do Dia e Infinito usam cap1_mata + vento_leve provisoriamente
 - [ ] R2 — Rodada 2 do teste humano, 4 pessoas: portão para ampliar escopo (parada do Marco, fora da fila) · depende: P35, P36, P37 (vídeos aprovados), P38
 - [ ] P39 — Monte a equipe: especificação e protótipo de papel (Etapa 5, só design) · depende: R2
 - [ ] OK-P39 — Marco aprova a especificação do banco e o resultado do papel (parada do Marco, fora da fila) · depende: P39
@@ -408,3 +412,12 @@ Gate: 249 s.
 | dev-gdscript | Sonnet | padrão |
 | revisor | Opus | padrão |
 | doc-keeper | Haiku | padrão |
+
+### P38 — uso de modelos
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| test-writer | Sonnet | padrão |
+| dev-gdscript | Sonnet | padrão (3 chamadas) |
+| revisor | Opus | padrão (2 voltas: 1ª REPROVADO, 2ª APROVADO) |
+| qa-runner | Haiku | padrão; gate 1 estourou o tempo (código 124) por contenção de processos Godot, não por falha de teste |

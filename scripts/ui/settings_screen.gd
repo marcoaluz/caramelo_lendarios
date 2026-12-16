@@ -15,6 +15,7 @@ var drag_btn: Button
 var shake_btn: Button
 var vibrate_btn: Button
 var volume_label: Label
+var music_label: Label
 var mute_btn: Button
 var art_btn: Button
 var telemetry_btn: Button
@@ -80,6 +81,19 @@ func _build_comfort_cards(list: VBoxContainer) -> void:
 	vrow.add_child(vminus)
 	vrow.add_child(volume_label)
 	vrow.add_child(vplus)
+	var mrow := _choice_row(box)
+	var mminus := Kit.button("−", func(): change_music_volume(-Settings.VOLUME_STEP), 36, 120)
+	var mplus := Kit.button("+", func(): change_music_volume(Settings.VOLUME_STEP), 36, 120)
+	music_label = Kit.label("", 28, "CardText")
+	music_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	music_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var micon := Kit.icon(Kit.button("", func(): pass, 26), "icone_musica")
+	micon.flat = true
+	micon.focus_mode = Control.FOCUS_NONE
+	mrow.add_child(micon)
+	mrow.add_child(mminus)
+	mrow.add_child(music_label)
+	mrow.add_child(mplus)
 	mute_btn = _switch(box, _on_mute)
 
 	box = _card(list, "Ritmo")
@@ -172,7 +186,8 @@ func refresh() -> void:
 	drag_btn.text = "Arrastar para posicionar: " + ("ligado" if app.settings.arrastar else "desligado")
 	shake_btn.text = "Tremor da tela: " + ("ligado" if app.settings.tremor else "desligado")
 	vibrate_btn.text = "Vibração: " + ("ligada" if app.settings.vibrar else "desligada")
-	volume_label.text = "Volume: %d%%" % app.settings.volume
+	volume_label.text = "Efeitos: %d%%" % app.settings.volume
+	music_label.text = "Música: %d%%" % app.settings.musica
 	mute_btn.text = "Som: " + ("mudo" if app.settings.mudo else "ligado")
 	art_btn.text = "Arte: " + ("ligada" if app.settings.arte else "desligada")
 	telemetry_btn.text = "Registrar dados do teste: " + ("ligado" if app.settings.telemetria else "desligado")
@@ -275,6 +290,14 @@ func change_volume(delta: int) -> void:
 	var sfx: Node = get_node_or_null("/root/Sfx")
 	if sfx != null:
 		sfx.call("play", "botao")
+	refresh()
+
+
+## P38: soma `delta` ao volume da Música (0..100) e aplica no Sfx.
+func change_music_volume(delta: int) -> void:
+	app.settings.musica = clampi(app.settings.musica + delta, 0, 100)
+	app.apply_audio()
+	app.save_settings()
 	refresh()
 
 

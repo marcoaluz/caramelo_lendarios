@@ -261,6 +261,9 @@ func advance_transition(dt: float) -> void:
 func open_home() -> void:
 	home.energy_panel.close()
 	home.refresh()
+	var sfx: Node = get_node_or_null("/root/Sfx")
+	if sfx != null:
+		sfx.call("set_scene", "menu")  # P38
 	_show("home")
 
 
@@ -428,6 +431,7 @@ func apply_audio() -> void:
 	if sfx != null:
 		sfx.set("volume", settings.volume)
 		sfx.set("muted", settings.mudo)
+		sfx.set("music_volume", settings.musica)
 
 
 func save_settings() -> void:

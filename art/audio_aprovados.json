@@ -1,0 +1,50 @@
+{
+  "data": "2026-12-11",
+  "quem": "Marco",
+  "musica": {
+    "menu": "musica_menu_a",
+    "cap1": "musica_cap1_mata",
+    "cap2": "musica_cap2_rio",
+    "cap3": "musica_cap3_interior"
+  },
+  "ambiente": [
+    "ambiente_mata",
+    "ambiente_rio",
+    "ambiente_interior",
+    "vento_leve"
+  ],
+  "vozes": {
+    "caramelo": "voz_caramelo_b",
+    "saci": "voz_saci_b",
+    "iara": "voz_iara_a",
+    "curupira": "voz_curupira_b",
+    "batatao": "voz_batatao_b",
+    "boitata": "voz_boitata_b",
+    "boto": "voz_boto_a",
+    "galafuz": "voz_galafuz_b",
+    "mula": "voz_mula_b",
+    "cobra_grande": "voz_cobra_grande_d",
+    "lobisomem": "voz_lobisomem_e",
+    "mae_de_ouro": "voz_mae_de_ouro_d"
+  },
+  "pendente": [],
+  "nota": "Mãe-de-Ouro: sem relato de som nas fontes; o Marco deixou a escolha com o Claude (D: voz chamando na água, distinta dos 3 sons de fogo).",
+  "efeitos": {
+    "mantidos": [
+      "latido",
+      "redemoinho"
+    ],
+    "refeitos_aguardando_escolha": [
+      "botao",
+      "estrela",
+      "combo",
+      "impacto",
+      "splash",
+      "derrota_invasor",
+      "vitoria",
+      "derrota",
+      "abducao",
+      "fogo"
+    ]
+  }
+}
