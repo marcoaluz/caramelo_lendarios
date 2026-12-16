@@ -12,6 +12,7 @@ var debug: bool = false     # libera todas as fases e o sandbox
 var arrastar: bool = false  # P23: arrastar o guardião para posicionar (o toque-toque sempre vale)
 var tremor: bool = true     # P23: tremor da tela nos acertos
 var volume: int = 80        # P24: 0..100 em passos de VOLUME_STEP
+var musica: int = 70        # P38: 0..100, música e ambiente (`volume` = Efeitos)
 var mudo: bool = false      # P24: padrão = som ligado
 var arte: bool = true       # P-ARTE: sprites e pisos pintados (fases com o pacote completo)
 var telemetria: bool = true # P27: registrar dados do teste (só no aparelho)
@@ -41,6 +42,9 @@ static func load_from(path: String) -> RefCounted:
 	var vol: Variant = cf.get_value("ajustes", "volume", 80)
 	if vol is int:
 		s.volume = clampi(vol, 0, 100)
+	var mus: Variant = cf.get_value("ajustes", "musica", 70)
+	if mus is int:
+		s.musica = clampi(mus, 0, 100)
 	var mute: Variant = cf.get_value("ajustes", "mudo", false)
 	if mute is bool:
 		s.mudo = mute
@@ -64,6 +68,7 @@ func save_to(path: String) -> Error:
 	cf.set_value("ajustes", "arrastar", arrastar)
 	cf.set_value("ajustes", "tremor", tremor)
 	cf.set_value("ajustes", "volume", volume)
+	cf.set_value("ajustes", "musica", musica)
 	cf.set_value("ajustes", "mudo", mudo)
 	cf.set_value("ajustes", "arte", arte)
 	cf.set_value("ajustes", "telemetria", telemetria)

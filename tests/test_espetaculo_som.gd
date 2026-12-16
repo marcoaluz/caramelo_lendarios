@@ -192,10 +192,10 @@ func test_tabela_de_act_cobre_os_13_guardioes() -> void:
 	eq(Guardians.GUARDIANS.size(), 13, "pré-condição: 13 guardiões")
 	for gid in Guardians.GUARDIANS:
 		ok(t.has(gid), "SOUND_BY_ACT tem '%s' (som ou \"\" explícito)" % gid)
+	# P38: a voz é o som do act; só o E.T. (sem voz) mantém "abducao" (DECISOES 2026-12-11).
 	var esperado := {
-		"caramelo": "latido", "saci": "redemoinho", "iara": "redemoinho",
-		"galafuz": "redemoinho", "cobra": "redemoinho", "boto": "redemoinho",
-		"batatao": "fogo", "boitata": "fogo", "mula": "fogo", "et_varginha": "abducao",
+		"caramelo": "", "saci": "", "iara": "", "galafuz": "", "cobra": "", "boto": "",
+		"batatao": "", "boitata": "", "mula": "", "et_varginha": "abducao",
 	}
 	for gid in esperado:
 		eq(t.get(gid, "?"), esperado[gid], "som de act do '%s'" % gid)
@@ -231,14 +231,14 @@ func test_resolucao_conhecida_gera_a_sequencia_esperada_de_ids() -> void:
 		var k: String = ev["kind"]
 		if k == "act":
 			ok(ev["guardian"] == "caramelo", "só o Caramelo age")
-			esperado.append("latido")
+			pass  # P38: a voz é o som do act; sem id de efeito
 		elif por_kind.has(k):
 			esperado.append(por_kind[k])
 		if k in ["hit", "drown", "bump", "tonto", "burn"]:
 			combo += 1
 			if combo >= 2:
 				esperado.append("combo")
-	ok(esperado.has("latido") and esperado.has("splash"), "pré-condição: sequência tem latido e splash")
+	ok(esperado.has("splash"), "pré-condição: sequência tem splash")
 	var veio: Variant = scr.call("sounds_for", r["events"])
 	eq(var_to_str(veio), var_to_str(esperado), "ids na ordem dos eventos")
 
@@ -257,7 +257,7 @@ func test_combo_x2_e_x3_tocam_combo_uma_vez_por_valor_novo() -> void:
 		{"kind": "defeat", "id": 0},
 	]
 	var veio: Variant = scr.call("sounds_for", evs)
-	eq(var_to_str(veio), var_to_str(["fogo", "impacto", "impacto", "combo", "fogo", "combo", "fogo",
+	eq(var_to_str(veio), var_to_str(["impacto", "impacto", "combo", "fogo", "combo", "fogo",
 		"derrota_invasor"]), "combo x2 e x3 uma vez cada, depois do som do golpe")
 	var so_um: Variant = scr.call("sounds_for", evs.slice(0, 2))
 	ok(so_um is Array and not (so_um as Array).has("combo"), "combo x1 não toca combo")
@@ -489,14 +489,14 @@ func test_mesmo_id_no_mesmo_quadro_toca_uma_vez_e_assume_o_volume_novo() -> void
 	s.set("volume", 50)
 	s.set("play_count", {})
 	s.set("_last_frame", {})
-	s.play("botao")
+	s.play("latido")
 	s.set("volume", 90)
-	s.play("botao")
+	s.play("latido")
 	var pc: Dictionary = s.get("play_count")
-	eq(pc.get("botao", 0), 1, "mesmo id no mesmo quadro toca uma vez")
+	eq(pc.get("latido", 0), 1, "mesmo id no mesmo quadro toca uma vez")
 	var vo: Dictionary = s.get("_voice_of")
-	var p: AudioStreamPlayer = vo.get("botao")
-	ok(p != null, "player do botao registrado")
+	var p: AudioStreamPlayer = vo.get("latido")
+	ok(p != null, "player do latido registrado")
 	if p != null:
 		ok(absf(p.volume_db - linear_to_db(0.9)) < 0.01, "o som que já tocou assume o volume novo")
 	s.call("stop_all")

@@ -448,7 +448,7 @@ func test_cadeia_nao_em_dois_alvos_separados() -> void:  # P36-08
 	var r := _r(_c08())
 	eq(kinds(r), ["act", "hit", "hit"], "eventos")
 	eq(r["combo"], 2, "combo = 2 (o antigo COMBO x2)")
-	eq(EventFx.sounds_for(r["events"]), ["redemoinho", "impacto", "impacto", "combo"], "som do combo não muda (P38)")
+	eq(EventFx.sounds_for(r["events"]), ["impacto", "impacto", "combo"], "som do combo não muda (P38)")
 	var ch: Variant = _chain(r["events"])
 	if ch != null:
 		eq(ch, [], "nenhum Cadeia!")

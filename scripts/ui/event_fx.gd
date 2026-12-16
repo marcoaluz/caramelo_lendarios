@@ -3,6 +3,7 @@ extends RefCounted
 ## `text` pode ter um %d (dano do evento). `act` usa o grito do guardião no lugar do texto.
 
 const Guardians = preload("res://scripts/data/guardians.gd")
+const SfxTable = preload("res://scripts/ui/audio.gd")
 
 const FX := {
 	"pegadas": {"text": "Pegadas!", "color": Color(0.95, 0.75, 0.55), "size": 30},
@@ -41,13 +42,14 @@ const SOUND_BY_KIND := {
 	"abduct": "abducao", "defeat": "derrota_invasor",
 }
 
-# P24: som do `act` por guardião. Curupira (só pegadas passivas, sem golpe), Lobisomem e
+# P24/P38: som do `act` por guardião. P38: a voz (assets/audio/voz) é o som próprio do `act`; só o
+# E.T. (sem voz) mantém "abducao". Antes: Curupira (só pegadas passivas, sem golpe), Lobisomem e
 # Mãe-de-Ouro: "" explícito, pois o barulho já vem dos eventos que eles causam (hit, drown...);
 # um som extra no `act` duplicaria o impacto.
 const SOUND_BY_ACT := {
-	"caramelo": "latido", "saci": "redemoinho", "iara": "redemoinho", "galafuz": "redemoinho",
-	"cobra": "redemoinho", "boto": "redemoinho", "batatao": "fogo", "boitata": "fogo",
-	"mula": "fogo", "et_varginha": "abducao",
+	"caramelo": "", "saci": "", "iara": "", "galafuz": "",
+	"cobra": "", "boto": "", "batatao": "", "boitata": "",
+	"mula": "", "et_varginha": "abducao",
 	"curupira": "", "lobisomem": "", "mae_de_ouro": "",
 }
 
@@ -89,6 +91,19 @@ static func sounds_for(events: Array) -> Array:
 			combo += 1
 			if combo >= 2:
 				out.append("combo")
+	return out
+
+
+## P38: arquivos de voz (um por `act`, na ordem). Guardião sem voz ou id desconhecido = nada.
+static func voices_for(events: Array) -> Array:
+	var out: Array = []
+	for ev: Dictionary in events:
+		var kind := str(ev["kind"])
+		if kind == "act" or kind == "pegadas":  # pegadas = voz do Curupira
+			var gid := "curupira" if kind == "pegadas" else str(ev.get("guardian", ""))
+			var f := str(SfxTable.VOICE_BY_GUARDIAN.get(gid, ""))
+			if f != "":
+				out.append(f)
 	return out
 
 

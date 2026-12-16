@@ -1,5 +1,12 @@
 # Changelog
 
+## P38 — Etapa 4b: áudio (2026-12-16)
+- Tabela kind→som e voz por guardião (12 vozes aprovadas no A1); música do menu e uma por capítulo (Treino usa a da Mata); ambiente por capítulo, um por vez; música e ambiente abaixam na resolução
+- Volumes separados Música (padrão 70) e Efeitos, com migração do `volume` antigo; ícone `icone_musica`; "Pular animação" corta os sons da cadeia; arquivo ausente = silêncio
+- Efeitos só tocam se aprovados em `data/audio_aprovados.json` (filtro em `Sfx.play`); os 10 efeitos refeitos seguem pendentes, então nenhum efeito sonoro toca hoje
+- Gate: `GATE: OK` com 1182 testes; testes de áudio P38 com 31. Playtest `all`: 92 fases, 0 falhas (720x1280), 350 s, sem erro de áudio
+- Revisor APROVADO na 2ª volta (a 1ª reprovou os efeitos não aprovados que tocavam)
+
 ## P47 — Carta animada: componente (2026-12-11)
 - Carta animada como componente em `scenes/ui/guardian_card.tscn`, com dados em `data/cartas.json`
 - Arte própria para Caramelo, Saci e Iara; os outros 9 guardiões usam fallback
