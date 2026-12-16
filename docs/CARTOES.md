@@ -1235,3 +1235,495 @@ Para o mesmo perfil, `to_dict()` depois de `Subir estrela` pela página == `to_d
 `profile.gd`, `economy.gd`, `scripts/rules*.gd` e `guardian_card*.gd` sem diferença no diff;
 goldens e hash de `determinism` iguais; os testes da 8.8 passam com as expectativas de hoje
 (menos a do `Bloqueado`, escrita lá).
+
+## 9. Tela inicial (P51)
+
+Só interface. **Nenhuma regra muda**: `docs/RULES.md`, `scripts/rules*.gd`, goldens, hash de
+`determinism`, fases, `Profile`, `Economy`, `Daily`, `Infinite`, `Energy` e a tela de jogo ficam
+intocados. A Início **só lê** o perfil: nunca chama `save`, `record_result`, `ensure_open`,
+`open_chapters`, `spend_*` (o gasto de energia continua só em `main.open_infinite`, §19.7). Escrito
+em 2026-12-16, conferido contra `scripts/ui/home_screen.gd`, `scripts/main.gd`,
+`scripts/ui/chapters_screen.gd`, `scripts/guardians_screen.gd` (P48) e os testes que leem a Início.
+Fica aqui (e não na PROGRESSAO) porque é tela, como as §7 e §8; a "fase atual" é uma **leitura**
+derivada do perfil, sem regra de progressão nova. PROGRESSAO §16.1/§19.7 e DESAFIO §7 só apontam
+para cá. Nenhuma linha desta seção começa com pipe + espaço + crase (o `test_clareza` lê só a §2).
+
+**Arte**: nada novo. Usa `caramelo_idle_v3` e `caramelo_comemora_v3` (entrada `caramelo` de
+`data/arte.json`, pelo `ArtCatalog` do `Kit.catalog()`), o pacote de interface (P29) e a carta P47
+na miniatura (P48). Sem arte (`Kit.art_on()` falso ou sem `has_art("caramelo")`): formas e texto
+(9.2, 9.6). A arte A4 (placas) não é pré-requisito.
+
+### 9.1 Contratos (nomes fixos; código em inglês)
+
+- `scripts/map/trail_state.gd` (**novo**, `extends RefCounted`, só `static`, puro: sem `Node`,
+  `Time`, `randi`, `randf`, arquivo nem `ProjectSettings`). O P52 acrescenta as funções da trilha
+  neste mesmo arquivo. `static func continue_target(levels: Array, profile: Profile, mode: String,
+  launch: bool) -> Dictionary` (9.3).
+- `scripts/ui/home_data.gd` (**novo**, `extends RefCounted`, só `static`, puro salvo
+  `shop_enabled`): `top_cards(guardians: Dictionary, ids: Array) -> Array` (9.7),
+  `fragment_total(guardians: Dictionary, ids: Array) -> int` (9.8), `wait_text(seconds_of_day:
+  int) -> String`, `daily_strip(date: String, level_error: String, saved: Dictionary,
+  seconds_of_day: int) -> Dictionary` (9.4), `news_items(raw: String, today: String) -> Array`
+  (9.9), `continue_lines(target: Dictionary, chapter_names: Array, missing_stars: int) -> Array`
+  (9.3), `mode_text(testing: bool, debug: bool) -> String` (9.8), `const SHOP_SETTING :=
+  "caramelo/loja_ligada"`, `static var shop_override := -1`, `shop_enabled() -> bool` (9.10).
+- `scripts/ui/card_tile.gd` (**novo**, `extends RefCounted`, só `static`): a miniatura do P48
+  **extraída** de `guardians_screen.gd` (`_tile`, `_miniature`, `_plain_portrait`, `_silhouette`,
+  `_place`, `_ignore_mouse`), sem mudar nada do desenho: `make(profile: Profile, gid: String,
+  tile_size: Vector2, mini_rect: Rect2, name_font: int, cb: Callable) -> Button` (filhos
+  `Miniatura`, `Nome`, `Etiqueta`, `Cadeado` como na 8.2) e `state_of(profile, gid) -> String`
+  (`"aberto"`/`"bloqueado"`/`"pago"`). Posições derivadas: `Miniatura` em `mini_rect`; `Nome` em
+  `Rect2(0, mini_rect.end.y, tile_size.x, 28)`; `Etiqueta` em `Rect2(0, tile_size.y − 24,
+  tile_size.x, 24)`; `Cadeado` com lado `L = min(56, mini_rect.size.x · 0,35)`, centro no ponto
+  (0,5; 0,4) de `mini_rect`. Com os valores do P48 (`TILE_SIZE` 220×318, `MINI_RECT` (10, 2, 200,
+  270), fonte 22) dá exatamente as posições de hoje (272, 294, 56): a Galeria passa a chamar
+  `make` e os testes do P48 passam sem mudança.
+- `scripts/main.gd` (alterado; nada muda no que existe): `var clock_override := -1` (segundos
+  desde a meia-noite local; −1 = relógio), `func seconds_of_day() -> int` (único lugar novo que lê
+  o relógio: `Time.get_time_dict_from_system()`, `h·3600 + m·60 + s`; com `clock_override ≥ 0`,
+  devolve ele), `var news_path := "res://data/novidades.json"`, `func continue_game()` (9.3),
+  `func open_gallery(gid: String)` = `open_guardians()` e depois
+  `guardians_screen.open_card(gid)`.
+- `scripts/ui/home_screen.gd` (reescrito). Continuam com o mesmo nome e o mesmo comportamento:
+  `setup`, `refresh`, `set_msg`, `update_energy`, `msg_label`, `coins_label`, `mode_label`,
+  `quit_btn`, `sound_btn`, `energy_panel`, `MSG_ENERGY_GAINED`, `ENERGY_TICK` e o **único** `Timer`
+  de 30 s (o `test_energia` conta exatamente um). Saem: `WIDTH`, `_build_menu`, `_menu_button`,
+  `_energy_plate`, `_energy_label`. Novos: `hints_label`, `frags_label`, `mode_plate`, `hero_row`,
+  `caramelo_btn`, `caramelo_view`, `caramelo_plain`, `caramelo_reacting`, `caramelo_t`,
+  `caramelo_react_t`, `poke_caramelo()`, `advance_caramelo(dt: float)`, `continue_btn`,
+  `continue_label`, `continue_target`, `daily_btn`, `daily_label`, `daily_state`, `update_daily()`,
+  `infinite_btn`, `infinite_label`, `top_cards`, `top_ids`, `top_tiles`, `news_strip`,
+  `news_label`, `settings_btn`, `about_btn`, `bottom_bar`, `play_btn`, `guardians_btn`, `shop_btn`,
+  `pass_btn`; constantes `REACT_FALLBACK := 0.6`, `REACT_SCALE := 0.12`,
+  `MINI_TILE := Vector2(140, 198)`, `MINI_RECT := Rect2(7, 2, 126, 168)`.
+
+### 9.2 Leiaute (de cima para baixo, na coluna de `Kit.frame(self, 10)`)
+
+| # | Nó (`name`) | O quê | Altura (720×1280) |
+| --- | --- | --- | --- |
+| 1 | `Recursos` (HBox, à esquerda) | chips `Moedas`, `Dicas`, `Fragmentos` (9.8); o `sound_btn` (`Som`) continua sobreposto no canto de cima à direita, 88×88, **último botão visível** da árvore, como hoje (o `energy_panel`, fechado, vem depois) | 88 |
+| 2 | `mode_plate` (`Modo`) | só em Teste ou Debug (9.8) | 40 (só se visível) |
+| 3 | `hero_row` (`Destaque`, HBox) | `caramelo_btn` (200 de largura) à esquerda; à direita o logo `logo_titulo_v3` (com arte) ou o título `Caramelo\ne os Lendários` (sem arte, 48, estilo `title`, meta `plain_only`; o nó existe nos dois modos, como hoje) | ≥ 200, cresce (razão 1) |
+| 4 | espaçador A | `EXPAND_FILL`, razão 1 | sobra |
+| 5 | `continue_btn` (`Continuar`) | 9.3 | 124 |
+| 6 | `daily_btn` (`Desafio do Dia`) | 9.4 | 92 |
+| 7 | `infinite_btn` (`Modo Infinito`) | 9.5 | 92 |
+| 8 | `msg_label` | `MsgLabel`, 22, quebra ligada; `visible = text != ""` (`set_msg` liga/desliga) | 0 ou ≤ 60 |
+| 9 | `top_cards` (`Cartas`, HBox centrado, separação 24) | 3 miniaturas (9.7) | 198 |
+| 10 | `news_strip` (`Novidades`, `Plate`) | 9.9; some se não houver item | 0 ou ≤ 60 |
+| 11 | espaçador B | `EXPAND_FILL`, razão 1 | sobra |
+| 12 | `Rodapé` (HBox centrado, separação 14) | `settings_btn` `Configurações` (`icone_config`), `about_btn` `Sobre o jogo`, `quit_btn` `Sair` (`Kit.DANGER`, `icone_fechar`; escondido em iOS/web como hoje); fonte 24, altura 72 | 72 |
+| 13 | `bottom_bar` (`BarraInferior`, HBox, separação 10) | 9.10 | 96 |
+
+- Botões com rótulo de estado (`continue_btn`, `daily_btn`, `infinite_btn`): o título é o `text`
+  do botão; a linha de estado é um `Label` **filho** do botão (`mouse_filter = IGNORE`, o toque é
+  do botão), ancorado embaixo (`anchor_top = anchor_bottom = 1`, `offset_top = −36`,
+  `offset_bottom = −8`, largura toda), e os `StyleBox` do botão ganham `content_margin_bottom +=
+  30` para o título subir (mesma técnica do `chapters_screen._decorate`). Largura: toda a coluna
+  (684). Título 40 (`continue_btn`, `Kit.PRIMARY`) ou 28; linha de estado 26 (`continue_label`) ou
+  20 (`CardNote`).
+- Soma fixa em 720×1280 (10 filhos visíveis, contando os 2 espaçadores com 0): 88 + 200 + 124
+  + 92 + 92 + 198 + 72 + 96 + 9 × 10 = 1.052 de 1.244 úteis (1.280 − 2 × 18). Com **todos** os
+  opcionais visíveis (modo 40, mensagem de 2 linhas 60, novidade de 2 linhas 60, cada um + 10 de
+  separação) = 1.052 + 190 = 1.242: cabe. A sobra vai 1/3 para o `hero_row` e 1/3 para cada
+  espaçador.
+- **Tamanhos** (como a 8.7: `stretch canvas_items` + `aspect expand`, largura lógica sempre 720):
+  720×1280 e 1080×2400 (= 720×1600 lógicos). Em 720×1600 o `hero_row` fica **mais alto** que em
+  720×1280. Todo `Button` visível com `get_combined_minimum_size()` ≥ 72×72; nenhum nó visível da
+  coluna passa da borda (largura ≤ 684, fundo ≤ altura − 18).
+
+### 9.3 "Continuar" — `TrailState.continue_target` e o botão
+
+**Decisão (PROGRESSAO §21):** o Treino é opcional e fora do caminho principal; perfil novo
+**começa em `c1-01`**, nunca em `p01`. "Fase atual" segue a A §3.4, só nos capítulos de `book ≥ 1`.
+
+`continue_target(levels, profile, mode, launch)` — lê só `lv["id"]`, `lv["book"]`,
+`lv["number"]`, `profile.liberadas` e `profile.stars`; não muda nada (nem o perfil):
+
+1. `n = LevelLoader.LAUNCH_CHAPTERS` (3) se `launch`, senão `LevelLoader.GAME_CHAPTERS.size()` (4)
+   (constantes; a função não chama `is_launch`). **Candidatas** = as fases de `levels` com
+   `1 ≤ book < n`, na ordem de `levels`. Ficam de fora o Treino (`book` 0), o sandbox
+   (`book ≥ n`, que o `main` põe no fim) e, com `launch`, O Interior.
+2. **continue**: a primeira candidata com `id` em `liberadas` e `stars.get(id, 0) == 0`.
+3. Senão, **gate**: o menor `b` em `2 … n − 1` cuja primeira fase **não** está em `liberadas` e
+   cuja última fase de `b − 1` tem `stars ≥ 1` (só a chave de estrelas segura o capítulo, §17.2).
+   Alvo = a primeira fase de `b − 1` com `stars < 3`; `gate_book = b`.
+4. Senão, **replay**: a última candidata (na ordem) com `stars ≥ 1` ("tudo vencido").
+5. Senão, **none** (lista vazia ou perfil sem nada aberto nos capítulos).
+
+Devolve `{"index": int, "id": String, "book": int, "number": int, "kind": "continue" | "gate" |
+"replay" | "none", "gate_book": int}`; `index` = posição em `levels`; no `none`, `index = −1`,
+`id = ""`, `book = −1`, `number = 0`; `gate_book = −1` fora do `gate`.
+
+- **`mode` não muda o alvo.** Teste e Debug usam o mesmo progresso salvo que a Progressão
+  (`liberadas`/`stars` não mudam no Teste, §12): o alvo nunca é "a primeira das abertas" do
+  Teste/Debug. `mode` fica na assinatura porque o P52 usa o mesmo contrato para o estado dos nós;
+  valor desconhecido = Progressão.
+- **Lançamento**: o `main` passa `LevelLoader.is_launch()`. Com `launch`, uma fase de O Interior
+  em `liberadas` (perfil vindo do build completo) é ignorada.
+- **Portão**: a função **não abre** capítulo (não chama `open_chapters`); com todos os mínimos 0
+  (hoje), o passo 3 nunca acontece.
+
+`continue_lines(target, chapter_names, missing_stars) -> [título, linha]` (`chapter_names` =
+`name` de `LevelLoader.game_chapters()`, por `book`):
+
+| Tipo (`kind`) | Título (`continue_btn.text`) | Linha (`continue_label.text`) |
+| --- | --- | --- |
+| continue | Continuar | `<capítulo> · Fase <number>` (ex.: `A Mata · Fase 7`) |
+| replay | Rejogar | `<capítulo> · Fase <number>` (ex.: `O Interior · Fase 20`) |
+| gate | Rejogar | `<capítulo> · Fase <number> · faltam <N> ★ para <capítulo de gate_book>`; com `N ≤ 0`, só `<capítulo> · Fase <number>` |
+| none | Jogar | `""` (o rótulo some) |
+
+`N` = `missing_stars`, que a Início calcula por `app.chapter_key(gate_book)`: `need − have`.
+
+**Tocar** (`main.continue_game()`): recalcula o alvo; `index ≥ 0` e `is_open(index)` →
+`play_level(index)` (abre o tabuleiro direto: 1 toque, B §2.2); senão `open_chapters()`. Não
+gasta energia, não salva. `Voltar` da fase vai para a lista de fases do capítulo, como hoje.
+Depois do P52, o mesmo alvo serve ao foco da trilha (C §7.4); o P51 não depende disso.
+
+### 9.4 Faixa do Desafio do Dia (`daily_btn`)
+
+`text = "Desafio do Dia"`, `icone_calendario` (como hoje). `daily_label` =
+`daily_strip(...)["line"]`; `daily_state` = `["state"]`. A Início chama `Daily.level_for(date)` só
+quando `date` muda (guarda o erro da data) e passa `level_error = str(lv.get("error", ""))` e
+`saved = profile.daily.get(date, {})`; `date = app.today()`, `seconds_of_day =
+app.seconds_of_day()`.
+
+`daily_strip(date, level_error, saved, s)`, nesta ordem:
+
+| Estado (`state`) | Quando | Linha (`line`) | Botão |
+| --- | --- | --- | --- |
+| feito | `saved` não vazio | `Feito <★★☆> · próximo em <T>` (estrelas = `saved["stars"]` de 0 a 3; derrota `☆☆☆`) | ativo: abre o painel de já jogado (DESAFIO §7) |
+| fora | `level_error != ""`, data antes de `2027-01-01` | `Começa em 01/01/2027` | **desativado** |
+| fora | `level_error != ""`, outros casos | `Sem desafio hoje · atualize o jogo` | **desativado** |
+| novo | o resto | `Novo desafio · acaba em <T>` | ativo: abre o desafio |
+
+`wait_text(s)` (`<T>`), com `s` saturado em 0–86.399: `min = ceil((86.400 − s) / 60)` (1 a
+1.440), `h = min / 60`, `m = min % 60`: `h > 0` e `m > 0` → `<h> h <m> min`; `m = 0` → `<h> h`;
+`h = 0` → `<m> min`. Ex.: 18:48:00 → `5 h 12 min`; 23:59:30 → `1 min`; 00:00:00 → `24 h`.
+
+- A data e a hora vêm do `main` (`today()`, `seconds_of_day()`, trocáveis nos testes); a
+  `home_data.gd` não lê relógio. O `Timer` de 30 s que já existe chama `update_energy()` **e**
+  `update_daily()`; virar o dia troca o estado no próximo tique.
+- `open_daily()` não muda (os erros dele continuam iguais). Nenhuma trava nova para o jogador
+  novo (o B §7 P1 fica para o PX1 e o Marco).
+- Antes de 01/01/2027 a R1 vê `Começa em 01/01/2027` na faixa, sem precisar tocar (B §5.4 item 8).
+
+### 9.5 Modo Infinito (`infinite_btn`)
+
+`text = "Modo Infinito"`, `icone_tentar_de_novo`, tocar = `app.open_infinite()` sem mudança
+(§16.1, §19.7: mensagens, painel `Sem energia`, gasto). `infinite_label` (a linha de estado):
+
+- Infinito aberto (`Infinite.lock_message(profile, inf_current, app.chapter_last_ids()) == ""`):
+  `EnergyPanel.energy_text(profile, app.now())` — `Energia N/5` ou `Energia N/5 · +1 em M min`,
+  igual à linha de hoje; atualiza ao mostrar a Início e no tique de 30 s.
+- Trancado: o próprio `lock_message` (ex.: `Vença A Mata na campanha para abrir o Modo
+  Infinito.`). **Mudança visível**: antes a linha só sumia; a linha de energia continua sumindo.
+- A linha fica depois do `infinite_btn` e antes do `guardians_btn` na árvore (o `test_energia`
+  confere a ordem).
+
+### 9.6 Caramelo animado (`caramelo_btn`)
+
+- `caramelo_btn` = `Kit.button("", poke_caramelo, 0, 200)`, `flat = true`, `focus_mode = NONE`,
+  `custom_minimum_size = (200, 200)`, `size_flags_vertical = EXPAND_FILL`; filhos com
+  `mouse_filter = IGNORE`.
+- **Com arte** (`Kit.art_on()` e `Kit.catalog().has_art("caramelo")`): `caramelo_view` =
+  `TextureRect` (`EXPAND_IGNORE_SIZE`, `STRETCH_KEEP_ASPECT_CENTERED`, tela cheia do botão) com um
+  `AtlasTexture`. Parado: atlas = `texture_path("caramelo")` (`caramelo_idle_v3.png`), região =
+  `frame_region("caramelo", caramelo_t)` (12 quadros, 8 fps, em laço). `caramelo_plain = null`.
+- **Sem arte**: `caramelo_view = null`; `caramelo_plain` = o quadrado da cor do Caramelo com a
+  letra `C` (o `_plain_portrait` do P48, via `card_tile.gd`), 160×160 no centro do botão.
+- **Relógio** sem `Tween` (como 8.4): `_process(delta)` chama `advance_caramelo(delta)` só com a
+  Início visível. `advance_caramelo(dt)`: `caramelo_t += dt`; reagindo, `caramelo_react_t += dt` e,
+  com `caramelo_react_t ≥ duração`, `caramelo_reacting = false` (volta ao parado).
+- **Toque** (`poke_caramelo()`): reagindo → **nada** (sem voz repetida). Senão
+  `caramelo_reacting = true`, `caramelo_react_t = 0` e `Sfx.play_voice("caramelo")` (respeita
+  mudo e volume; com o espião, registra `voz_caramelo`). Duração = `anim_duration("caramelo",
+  "comemora")` se > 0, senão `REACT_FALLBACK` (0,6 s).
+  - Com arte e a animação `comemora` existindo: desenha `pose("caramelo", "comemora",
+    caramelo_react_t, caramelo_t)` (sem laço, para no último quadro até acabar).
+  - Sem arte, ou sem `comemora`: pulinho no nó desenhado (`caramelo_plain` ou `caramelo_view`),
+    `pivot_offset = size / 2`, `scale = Vector2.ONE * (1 + REACT_SCALE · sin(π · t / duração))`;
+    no fim, escala 1.
+- Não navega, não salva, não mexe no perfil. Ligar/desligar a arte (`apply_art` → `refresh`) troca
+  `caramelo_view`/`caramelo_plain` na hora.
+
+### 9.7 Três cartas (`top_cards`)
+
+`top_ids = HomeData.top_cards(profile.guardians, Econ.visible_guardians())`:
+
+1. **Donos**: os `gid` de `ids` com `unlocked == true`, em ordem de `stars` (1–5, saturado)
+   **decrescente**; empate = posição em `ids` (a ordem fixa da PROGRESSAO §5.4). Até 3.
+2. Menos de 3 donos → completa com os **bloqueados não pagos** (`not unlocked` e
+   `not Econ.is_paid(gid)`), na ordem de `ids`, até 3. O Curupira emprestado nunca entra (B §5.4
+   item 9); comprado, é dono e entra pelo passo 1.
+3. `gid` fora de `ids` (os 3 escondidos no lançamento) ou fora de `guardians` nunca entra.
+
+- Perfil novo → `["caramelo", "saci", "iara"]` (Saci e Iara em silhueta com cadeado).
+- Cada miniatura: `top_tiles[gid] = CardTile.make(profile, gid, MINI_TILE, MINI_RECT, 18,
+  app.open_gallery.bind(gid))` (alvo 140×198; cadeado 44); mesmo desenho da Galeria (categoria, silhueta,
+  cadeado; sem arte, o quadrado com a letra). Filhos de `top_cards` na ordem de `top_ids`.
+- Tocar → `app.open_gallery(gid)`: Galeria aberta **com a carta grande daquele guardião**. Voltar
+  segue o P48 (fecha a carta; outro Voltar → Início). No modo Teste a Galeria abre só para consulta
+  (§12, 8.3).
+- `refresh()` refaz as 3 (estrelas novas, desbloqueios, arte ligada/desligada).
+
+### 9.8 Topo e modo
+
+- Chips (`Kit.panel("Chip")`, como o `coins_box`), da esquerda: `Moedas` (`icone_moeda`,
+  `coins_label`), `Dicas` (`icone_dica`, `hints_label`), `Fragmentos` (`icone_fragmento`,
+  `frags_label`). Com arte, só o número; sem arte: `Moedas: <N>`, `Dicas: <N>`, `Fragmentos: <N>`.
+  Fonte 24 (com arte) / 22 (sem arte); ícones 36. Não são botões (tocar não faz nada).
+- `<N>` das dicas = `profile.hints`; dos fragmentos = `HomeData.fragment_total(profile.guardians,
+  Econ.visible_guardians())` = soma de `guardians[gid]["fragments"]` dos `gid` de `ids` (ausente
+  conta 0; inclui bloqueados e o pago, que juntam fragmentos).
+- **Modo**: a plaqueta `Modo: Progressão` **sai** da Início. `mode_text(testing, debug)`:
+  Progressão sem Debug → `""` (`mode_plate` invisível); Teste → `Modo Teste: tudo aberto, nada é
+  salvo.` (+ ` · debug` com Debug); Progressão com Debug → `Modo: Progressão · debug`.
+- A escolha do modo continua no cartão `Modo de jogo` das Configurações, **sempre visível** (hoje
+  não é só no Debug, e continua assim; nada muda em `settings_screen.gd`).
+
+### 9.9 Novidades (`news_strip`) — `data/novidades.json`
+
+Arquivo local, sem rede. Formato 1:
+
+```json
+{"format": 1, "itens": [
+  {"id": "galeria", "texto": "Nova Galeria de Guardiões: toque nas cartas!", "de": "2026-12-16", "ate": "2027-01-31"}
+]}
+```
+
+`news_items(raw, today) -> Array` (os `texto` ativos, na ordem do arquivo):
+
+- `raw` vazio, JSON inválido (lido com `JSON.new().parse`, que não imprime erro), raiz que não é
+  objeto, `format != 1` ou `itens` que não é lista → `[]`.
+- Item vale se: é objeto; `texto` é `String` com 1 a 80 caracteres depois de `strip_edges()`, sem
+  `\n`; `de` e `ate`, quando existem, são `String` com `Calendar.is_valid`. Item inválido é pulado
+  (os outros continuam). `id` e chaves desconhecidas são ignorados.
+- Ativo: `de` ausente ou `de ≤ today`, **e** `ate` ausente ou `today ≤ ate` (comparação de texto
+  `AAAA-MM-DD`, inclusiva).
+- A Início lê `app.news_path` (arquivo ausente → `raw = ""`), mostra **só o primeiro** ativo em
+  `news_label` (22, `CardText`, quebra ligada, até 2 linhas) e `news_strip.visible = not
+  itens.is_empty()`. Sem erro, sem aviso no log, sem toque (não é botão).
+- Arquivo inicial do P51: `{"format": 1, "itens": []}` (a faixa não aparece). O texto das
+  novidades é do Marco.
+
+### 9.10 Barra inferior (`bottom_bar`)
+
+Botões em ordem: `play_btn` `Jogar` (`icone_velocidade`) → `app.open_chapters()`;
+`guardians_btn` `Guardiões` (`icone_fragmento`) → `app.open_guardians()` (grade, sem carta
+aberta); `shop_btn` `Loja` (`icone_moeda`); `pass_btn` `Passe` (`ui_estrela_cheia`). Cada um
+`EXPAND_FILL` (larguras iguais), altura 96, fonte 22, ícone **acima** do texto
+(`vertical_icon_alignment = TOP`, `icon_alignment = CENTER`, `icon_max_width` 40). Com 4
+visíveis: (684 − 30) / 4 = 163 ≥ 72.
+
+- `shop_btn` e `pass_btn` existem sempre e têm `visible = HomeData.shop_enabled()`.
+- **Onde mora a opção**: configuração de projeto `caramelo/loja_ligada` (bool, **padrão `false`**;
+  ausente do `project.godot` = `false`), não um ajuste do jogador. `shop_enabled()`:
+  `shop_override ≥ 0` → `shop_override == 1` (só testes e playtest mudam, e voltam para −1);
+  senão `ProjectSettings.get_setting(SHOP_SETTING, false)`. Nenhum outro arquivo lê a opção. A
+  Fase L liga (PROMPTS).
+- Ligada, antes da Fase L: tocar `Loja` ou `Passe` → `set_msg("Em breve.")`; fica na Início, nada
+  muda. Nenhum texto de preço, moeda real ou compra na Início.
+
+### 9.11 Onde ficaram os botões da Início antiga
+
+| Antes | Agora |
+| --- | --- |
+| Jogar (grande) | `Continuar` (grande, 9.3) + `Jogar` na barra inferior (Capítulos) |
+| Desafio do Dia | faixa `daily_btn` (9.4), mesmo texto e ícone |
+| Modo Infinito + linha de energia | `infinite_btn` com a linha de estado (9.5), mesmo texto e ícone |
+| Guardiões | barra inferior + as 3 cartas (9.7) |
+| Configurações, Sobre o jogo, Sair | fileira `Rodapé` (9.2), mesmos textos, ícones e regras (Sair só onde o sistema deixa) |
+| botão de som | igual, sobreposto no canto, último botão visível |
+| plaqueta `Modo: …` | só em Teste ou Debug (9.8); escolha nas Configurações |
+| linha de mensagem `msg_label` (altura fixa 64) | some quando vazia (9.2) |
+
+### 9.12 Textos (lista final)
+
+| Onde | Texto exato | Novo? |
+| --- | --- | --- |
+| Continuar | Continuar · Rejogar · Jogar | novo |
+| Linha do Continuar | `<capítulo> · Fase <n>`; `<capítulo> · Fase <n> · faltam <N> ★ para <capítulo>` | novo |
+| Faixa do Desafio | Desafio do Dia | já existe |
+| Estado do Desafio | `Novo desafio · acaba em <T>` · `Feito <★★☆> · próximo em <T>` · `Começa em 01/01/2027` · `Sem desafio hoje · atualize o jogo` | novo |
+| Tempo `<T>` | `<h> h <m> min` · `<h> h` · `<m> min` | novo |
+| Infinito | Modo Infinito; `Energia N/5` / `Energia N/5 · +1 em M min` (§19.7); as mensagens de `Infinite.lock_message` | já existem |
+| Topo (sem arte) | `Moedas: <N>` · `Dicas: <N>` · `Fragmentos: <N>` | `Dicas:` e `Fragmentos:` novos |
+| Modo | `Modo Teste: tudo aberto, nada é salvo.` (§12) · ` · debug` · `Modo: Progressão · debug` | já existem |
+| Título sem arte | `Caramelo\ne os Lendários` | já existe |
+| Miniatura | nome do guardião; `Emprestado` nunca aparece aqui (9.7) | já existe |
+| Rodapé | Configurações · Sobre o jogo · Sair | já existem |
+| Barra | Jogar · Guardiões · Loja · Passe | Loja e Passe novos |
+| Loja/Passe ligados | Em breve. | novo |
+| Som (sem arte) | Som: ligado · Som: mudo | já existem |
+| Mensagens da Início | as de hoje (perfil, Infinito, energia, Desafio) | já existem |
+
+Maior linha do Continuar: `O Interior · Fase 20` (20) ou, no portão, `O Rio · Fase 20 · faltam
+40 ★ para O Interior` (45; no portão todas as fases de `b − 1` já têm ≥ 1★, então N ≤ 40) em 26:
+cabe em 684 numa linha. Maior estado do Desafio: `Sem desafio hoje ·
+atualize o jogo` (34) em 20: uma linha.
+
+### 9.13 Testes existentes que mudam (sem apagar caso, sem afrouxar; registrar em DECISOES)
+
+- `tests/test_interface_arte.gd`: comentário do item 5 do cabeçalho; `HOME_TEXTS` e
+  `test_inicio_tem_os_8_botoes_na_ordem_nos_dois_modos` → **expectativa nova** (lista da P51-12:
+  13 botões visíveis no perfil novo, desktop, loja desligada; o último continua sendo o
+  `sound_btn`, `""` com arte e texto sem arte). Não mudam (mesmo texto e mesmo nó):
+  `test_configuracoes_e_o_unico_nome_no_botao_e_no_titulo`, `test_sair_*`,
+  `test_sobre_o_jogo_*`, `test_botao_de_som_*`, `test_icones_nos_botoes_com_arte`
+  (`Configurações`, `Desafio do Dia`, som), `test_arte_ligada_poe_fundo_logo_*`, `_tour`.
+- `tests/test_infinito.gd::test_botao_modo_infinito_fica_entre_desafio_e_guardioes` → a mesma
+  lista nova (`Modo Infinito` continua depois de `Desafio do Dia` e antes de `Guardiões`).
+- **Não mudam**: `test_energia` (`Modo Infinito`, `Jogar`, `Desafio do Dia` com o mesmo texto;
+  `Energia …` depois de `Modo Infinito` e antes de `Guardiões`; um só `Timer` de 30 s;
+  `msg_label`; painel), `test_navegacao`, `test_clareza` (não lê a Início), `test_treino`,
+  `test_salvar_carregar`, `test_tipografia` (acha o título pelo texto), `test_sensacao`,
+  `test_audio_p38`, `test_galeria` e os outros testes do P48 (a `card_tile.gd` mantém o desenho).
+- `tools/playtest.gd`: `find_child("Modo Infinito")` continua valendo; capturas novas `inicio`
+  (perfil novo) e `inicio_meio` (meio da Mata, Desafio feito, novidade de teste por `news_path`)
+  em 720×1280 e 1080×2400.
+
+### 9.14 Casos de teste (P51, ≥ 10)
+
+Notação: `L` = `liberadas`, `S` = `stars`; índices de `app.levels` fora do lançamento: `p01`–`p10`
+= 0–9, `c1-01` = 10, `c1-07` = 16, `c2-01` = 30, `c2-20` = 49, `c3-01` = 50, `c3-20` = 69, sandbox
+a partir de 70. `app.today_override = "2027-01-04"` e `app.clock_override = 67.680` (18:48:00)
+salvo quando dito. `launch_override` e `shop_override` voltam para −1 no fim de cada caso.
+
+**P51-01 · Continuar no perfil novo**
+Abrir o jogo sem arquivos (`L = ["p01", "c1-01"]`). `continue_target(app.levels, app.profile,
+"progressao", false)` == `{"index": 10, "id": "c1-01", "book": 1, "number": 1, "kind":
+"continue", "gate_book": -1}`; `continue_btn.text == "Continuar"`, `continue_label.text == "A Mata
+· Fase 1"`. Tocar: `app.current == "game"`, `game.level["id"] == "c1-01"`; `app.go_back()` →
+`levels`. `to_dict()` e bytes do arquivo do perfil iguais antes e depois de `open_home()`.
+
+**P51-02 · Meio do capítulo (e o Treino não conta)**
+(a) `L = [p01, c1-01..c1-07]`, `S = {p01: 2, c1-01..c1-06: 3}` → `c1-07`, `index` 16, `A Mata ·
+Fase 7`. (b) `L = [p01..p05, c1-01]`, `S = {p01..p04: 3}` → `c1-01` (o Treino no meio não
+muda). (c) `L = [p01, c1-01..c1-05]`, `S = {c1-01: 3, c1-02: 3, c1-04: 2}` → `c1-03` (a primeira
+aberta sem estrela). (d) A Mata inteira com ≥ 1★ e `c2-01` em `L` → `c2-01`, `O Rio · Fase 1`.
+
+**P51-03 · Fim do jogo**
+`L` = os 70 ids, `S` = 1★ em todos → `{"index": 69, "id": "c3-20", "book": 3, "number": 20,
+"kind": "replay", "gate_book": -1}`; `continue_btn.text == "Rejogar"`, `continue_label.text ==
+"O Interior · Fase 20"`; tocar abre `c3-20`. Com Debug ligado (sandbox em `levels`, aberto e sem
+estrela): o mesmo resultado (sandbox nunca).
+
+**P51-04 · Versão de lançamento**
+Puro: `levels` de `load_game()` com `launch_override = 0` (70); `L` = todos de `book` 1 e 2 +
+`c3-01`, `S` = 2★ em `c1-*` e `c2-*`. `launch = true` → `replay`, `c2-20`, `index` 49; `launch =
+false` → `continue`, `c3-01`, `index` 50. Tela com `launch_override = 1` e o mesmo perfil:
+`Rejogar` / `O Rio · Fase 20`; nenhum texto da Início com `O Interior`.
+
+**P51-05 · Portão de estrelas**
+`app.min_stars = [0, 0, 50, 0]`; `L = [p01, c1-01..c1-20]`, `S` = 2★ em `c1-01..c1-20` (40). →
+`{"index": 10, "id": "c1-01", "book": 1, "number": 1, "kind": "gate", "gate_book": 2}`;
+`continue_lines(...)` == `["Rejogar", "A Mata · Fase 1 · faltam 10 ★ para O Rio"]`. Com `S[c1-01]
+= 3` → `c1-02` e `faltam 9 ★`. A função não acrescenta `c2-01` a `L`. Com `app.min_stars =
+[0, 0, 0, 0]` e `app.open_due_chapters()`, `c2-01` entra em `L` e o alvo vira `continue`
+`c2-01` (`index` 30).
+
+**P51-06 · Modo Teste e Debug só consultam**
+Perfil do P51-02(a). `continue_target` com `mode` `"teste"`, `"progressao"` e `"xyz"` → os três
+iguais (`c1-07`), embora `app.is_open(17)` seja verdadeiro no Teste. Depois de
+`set_mode("teste")`, guardar `to_dict()` e os bytes do arquivo; `open_home()`, tique do `Timer`,
+`poke_caramelo()` e `advance_caramelo(1.0)` → os dois iguais; `mode_label.text == "Modo Teste:
+tudo aberto, nada é salvo."`, `mode_plate` visível. Tocar na 1ª miniatura → `guardians`,
+`card_gid == "caramelo"`, `test_label` visível, `Evoluir (25)` e `Subir estrela (10)` desativados.
+Progressão sem Debug: `mode_plate` invisível e nenhum `Label`/`Button` visível da Início contém
+`Modo:` nem `Progressão`. Progressão com Debug: `Modo: Progressão · debug`. Perfil novo no
+Teste: alvo `c1-01`.
+
+**P51-07 · Faixa do Desafio nos 3 estados (puro)**
+`s = 67.680`. `daily_strip("2027-01-04", "", {}, s)` == `{"state": "novo", "line": "Novo desafio
+· acaba em 5 h 12 min"}`; com `saved = {"won": true, "stars": 2, "combo": 3, "text": "x"}` →
+`{"state": "feito", "line": "Feito ★★☆ · próximo em 5 h 12 min"}`; `saved` de derrota (`stars`
+0) → `Feito ☆☆☆ · próximo em 5 h 12 min`; `("2026-12-16", "O Desafio do Dia começa em
+01/01/2027.", {}, s)` → `{"state": "fora", "line": "Começa em 01/01/2027"}`; `("2027-04-01",
+"Ainda não há desafio para 01/04/2027. Atualize o jogo.", {}, s)` → `{"state": "fora", "line":
+"Sem desafio hoje · atualize o jogo"}`; `saved` não vazio **e** erro → `feito`. `wait_text`: 0 →
+`24 h`; 43.201 → `12 h`; 82.800 → `1 h`; 86.339 → `2 min`; 86.370 → `1 min`; 86.399 → `1 min`;
+−5 → `24 h`; 90.000 → `1 min`. Mesma entrada = mesma saída; `home_data.gd` e `trail_state.gd`
+sem `Time`, `randi`, `randf`.
+
+**P51-08 · Faixa do Desafio na tela**
+Perfil novo: `daily_label.text == "Novo desafio · acaba em 5 h 12 min"`, `daily_state == "novo"`,
+`daily_btn.disabled == false`; tocar → `game` com `daily_mode`. Vencer com 2★, `go_back()` →
+`Feito ★★☆ · próximo em 5 h 12 min`; tocar → painel de já jogado. `clock_override = 86.370` e
+emitir o `timeout` do `Timer` de 30 s → `Feito ★★☆ · próximo em 1 min`. `today_override =
+"2027-01-05"`, `clock_override = 0`, tique → `Novo desafio · acaba em 24 h`. `today_override =
+"2026-12-16"`, `open_home()` → `Começa em 01/01/2027`, `daily_btn.disabled == true`,
+`daily_btn.text == "Desafio do Dia"`.
+
+**P51-09 · Três cartas na ordem certa**
+Puro, `ids = GUARDIAN_ORDER`: perfil novo → `["caramelo", "saci", "iara"]`; donos caramelo 1★,
+saci 3★, iara 2★, boto 3★ e cobra 5★ **bloqueada** → `["saci", "boto", "iara"]`; todos os 12
+donos em 5★ → `["caramelo", "saci", "iara"]`; só Caramelo dono e Curupira bloqueado (pago) →
+`["caramelo", "saci", "iara"]`; Curupira dono 4★ → `["curupira", "caramelo", "saci"]`; com
+`ids = visible_guardians()` no lançamento e a Mula dona em 5★ → a Mula não entra. Tela: `top_ids`
+igual ao puro; filhos de `top_cards` na mesma ordem; perfil novo com `Cadeado` visível em saci e
+iara e nenhum `Etiqueta`; cada tile ≥ 140×198. Tocar `top_tiles["saci"]` → `app.current ==
+"guardians"`, `card_gid == "saci"`; `go_back()` → fecha a carta; `go_back()` → `home`.
+
+**P51-10 · Novidades**
+Puro (`today = "2027-01-04"`): `""`, `"{"`, `"[]"`, `{"format": 2, "itens": []}`, `{"format": 1,
+"itens": {}}`, `{"format": 1, "itens": []}` → `[]`. Itens `[{"texto": "Oi"}, {"texto": "Fim",
+"ate": "2027-01-01"}, {"texto": "Depois", "de": "2027-02-01"}, {"texto": ""}, {"texto": 5},
+{"texto": "a\nb"}, {"texto": <81 letras "a">}, {"texto": "Data ruim", "de": "2027-13-01"}, 7]` →
+`["Oi"]`; mesmo arquivo com `today = "2026-12-20"` → `["Oi", "Fim"]`; com `"2027-02-01"` →
+`["Oi", "Depois"]`. Tela: `news_path` = arquivo que não existe → `news_strip.visible == false` e
+nenhum erro; arquivo `{"format": 1, "itens": [{"texto": "Oi"}, {"texto": "Tchau"}]}` →
+visível, `news_label.text == "Oi"`; arquivo inválido → invisível. `data/novidades.json` do jogo
+existe e tem `format` 1.
+
+**P51-11 · Loja e Passe**
+`shop_override = -1` (sem a opção no projeto) e `= 0`: `shop_btn` e `pass_btn` existem com
+`visible == false`; botões visíveis de `bottom_bar` == `["Jogar", "Guardiões"]`; nenhum nó
+visível da Início com `Loja`, `Passe`, `R$` ou `compra`. `shop_override = 1`, `open_home()`:
+`["Jogar", "Guardiões", "Loja", "Passe"]`, cada um ≥ 72×72 em 720×1280 e 720×1600; tocar
+`Loja` → `msg_label.text == "Em breve."`, `app.current == "home"`, `to_dict()` igual; idem
+`Passe`.
+
+**P51-12 · Navegação de cada botão**
+Perfil novo, desktop (`feature_check` falso), arte ligada. Botões visíveis na ordem da árvore
+(textos): `["", "Continuar", "Desafio do Dia", "Modo Infinito", "", "", "", "Configurações",
+"Sobre o jogo", "Sair", "Jogar", "Guardiões", ""]` (Caramelo, 3 cartas e som sem texto; sem arte
+o último é `Som: ligado`). Cada um: `Caramelo` → continua em `home`, `caramelo_reacting`;
+`Continuar` → `game` (`c1-01`); `Desafio do Dia` → `game`; `Modo Infinito` → `home` com
+`Vença A Mata na campanha para abrir o Modo Infinito.` em `msg_label` (e em `infinite_label`);
+carta → `guardians` com carta; `Configurações` → `settings`; `Sobre o jogo` → `about`; `Sair` →
+`quit_handler` chamado 1 vez; `Jogar` → `chapters`; `Guardiões` → `guardians` com `card_gid ==
+""`; som → `settings.mudo` alterna e salva. De cada tela, `go_back()` volta a `home` (do jogo do
+`Continuar`, como hoje: `levels` → `chapters` → `home`).
+
+**P51-13 · Topo**
+`coins = 125`, `hints = 4`, fragmentos saci 7, iara 3, mula 5. Com arte: `coins_label.text ==
+"125"`, `hints_label.text == "4"`, `frags_label.text == "15"`; sem arte: `Moedas: 125`, `Dicas:
+4`, `Fragmentos: 15`. `launch_override = 1` → `10`. `fragment_total({}, ids) == 0`.
+
+**P51-14 · Caramelo e reação ao toque**
+`Sfx.spy = true`. Com arte: `caramelo_view.texture.atlas.resource_path ==
+Kit.catalog().texture_path("caramelo")`; região em `caramelo_t = 0` ≠ região depois de
+`advance_caramelo(0.125)` (quadro 1). `poke_caramelo()` → `caramelo_reacting`, 1
+`voz_caramelo` no `spy_log`; outro `poke_caramelo()` logo depois → ainda 1; `advance_caramelo`
+até passar `anim_duration("caramelo", "comemora")` → `caramelo_reacting == false` e o atlas de
+novo é o `caramelo_idle_v3.png`. Sem arte: nenhum `TextureRect` com textura de
+`res://assets/sprites/` na Início; `caramelo_plain` visível com a letra `C`; `poke_caramelo()`,
+`advance_caramelo(0.3)` → `caramelo_plain.scale.x ≈ 1.12`; `advance_caramelo(0.4)` → escala 1,
+não reagindo; 1 `voz_caramelo`. Com `settings.mudo`: 0 vozes. Ligar a arte em Configurações e
+voltar: `caramelo_view` existe e `caramelo_plain == null`.
+
+**P51-15 · Tamanhos**
+720×1280 e 720×1600, perfil do P51-06 no Teste com Debug, `msg_label` com `Fase 101 do Infinito:
+vença O Rio na campanha para seguir.`, novidade de 80 letras e `shop_override = 1` (todos os
+opcionais): todo `Button` visível ≥ 72×72; todo nó visível de `Kit.frame` dentro da tela
+(`get_global_rect()` com x ≥ 18, fim x ≤ 702 e fim y ≤ altura − 18); `continue_label`,
+`daily_label`, `infinite_label` com `get_line_count() == 1`; `news_label` e `msg_label` com ≤ 2
+linhas; `hero_row.size.y ≥ 200` nas duas e maior em 720×1600.
+
+**P51-16 · Nada muda fora da interface**
+`profile.gd`, `economy.gd`, `daily.gd`, `infinite.gd`, `energy.gd`, `scripts/rules*.gd`,
+`game_screen.gd`, `settings_screen.gd` sem diferença no diff; goldens e hash de `determinism`
+iguais; os testes da 9.13 que "não mudam" passam sem edição; a Galeria com `card_tile.gd` passa os
+P48-01..P48-16 sem mudança.

@@ -749,7 +749,7 @@ func _jogada_perdedora(lv: Dictionary) -> Array:
 
 func test_botao_modo_infinito_fica_entre_desafio_e_guardioes() -> void:
 	var app := _app()
-	eq(_textos(app.home), ["Jogar", "Desafio do Dia", "Modo Infinito", "Guardiões", "Configurações", "Sobre o jogo", "Sair", ""], "botões da Início")
+	eq(_textos(app.home), ["", "Continuar", "Desafio do Dia", "Modo Infinito", "", "", "", "Configurações", "Sobre o jogo", "Sair", "Jogar", "Guardiões", ""], "botões da Início")
 	_close(app)
 
 

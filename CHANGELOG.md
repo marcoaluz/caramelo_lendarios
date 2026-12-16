@@ -1,5 +1,13 @@
 # Changelog
 
+## P51 — Tela inicial nova (2026-12-16)
+- Nova `home_screen` com `continue_target` (calculado em `scripts/map/trail_state.gd`), que leva o jogador direto à próxima fase pendente
+- `card_tile.gd` extraído da Galeria e reutilizado na tela inicial
+- Desvios da spec registrados em `docs/DECISOES.md`
+- Testes em `tests/test_tela_inicial.gd`
+- Gate: `GATE: OK` com 1219 testes; playtest e determinismo OK
+- Revisor reprovou só por documentação; corrigido e revisão refeita
+
 ## P48 — Galeria de Guardiões (2026-12-16)
 - Galeria em grade de 3 colunas com miniaturas da carta P47; bloqueado em silhueta com cadeado, pago como prévia com etiqueta `Emprestado`
 - Carta grande como página por cima da grade, com botões e mensagens de hoje; bloqueado vira linha de texto `Bloqueado` (sem botão desativado)

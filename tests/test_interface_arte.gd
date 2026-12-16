@@ -63,8 +63,10 @@ const PACK_IDS := [
 	"icone_calendario", "icone_video_anuncio", "icone_check", "icone_tentar_de_novo",
 	"icone_velocidade",
 ]
-const HOME_TEXTS := ["Jogar", "Desafio do Dia", "Modo Infinito", "Guardiões",
-	"Configurações", "Sobre o jogo", "Sair"]
+## P51 (CARTOES 9.14, P51-12): perfil novo, desktop, loja desligada. O Caramelo, as 3 cartas e o
+## som não têm texto; o último é o som (texto só sem arte).
+const HOME_TEXTS := ["", "Continuar", "Desafio do Dia", "Modo Infinito", "", "", "", "Configurações",
+	"Sobre o jogo", "Sair", "Jogar", "Guardiões", ""]
 
 
 # ------------------------------------------------------------------ apoio
@@ -429,10 +431,11 @@ func test_inicio_tem_os_8_botoes_na_ordem_nos_dois_modos() -> void:
 	for art in [true, false]:
 		var app := _app(art)
 		var list := _buttons(app.home)
-		eq(list.size(), 8, "arte=%s: 8 botões" % art)
-		eq(list.slice(0, 7).map(func(b): return b.text), HOME_TEXTS, "arte=%s: ordem" % art)
+		var n := HOME_TEXTS.size()
+		eq(list.size(), n, "arte=%s: %d botões" % [art, n])
+		eq(list.slice(0, n - 1).map(func(b): return b.text), HOME_TEXTS.slice(0, n - 1), "arte=%s: ordem" % art)
 		var snd: Variant = app.home.get("sound_btn")
-		ok(snd is Button and list.size() == 8 and list[7] == snd, "arte=%s: o 8º é o de som" % art)
+		ok(snd is Button and list.size() == n and list[n - 1] == snd, "arte=%s: o último é o de som" % art)
 		if snd is Button:
 			eq((snd as Button).text == "", art, "arte=%s: som é ícone com arte, texto sem arte" % art)
 		_close(app)

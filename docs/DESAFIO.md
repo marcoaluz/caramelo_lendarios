@@ -183,7 +183,9 @@ de 2027-01-01 (`n` 1, sexta) a 2027-03-31 (`n` 90).
 ## 7. Interface (sem arte)
 
 - **Botão `Desafio do Dia`** na barra do topo da tela de jogo, ao lado de `Guardiões` (ainda
-  não há tela inicial separada; quando houver, o botão vai para ela).
+  não há tela inicial separada; quando houver, o botão vai para ela). Hoje fica na Início; desde
+  o P51 é a faixa com o estado do dia (`Novo desafio`, `Feito ★★☆`, fora do período) e o tempo
+  até o próximo (CARTOES §9.4). O toque continua sendo o desta seção.
 - **Data de hoje**: só `main.gd` lê o relógio: `Time.get_date_string_from_system()` (data
   local do aparelho, `"AAAA-MM-DD"`), passada para `daily.gd`.
 - Ao tocar:

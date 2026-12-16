@@ -210,7 +210,7 @@ Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver libe
   - Revisor APROVADO na 2ª volta (1ª: degradê faltando em 3 lugares, título desalinhado ao trocar de modo, fonte da plaquinha sem cache)
   - Pendências não bloqueantes: (1) "4 ObjectDB instances leaked" ao fim de `test tipografia` (test-writer investigar); (2) "Cadeia!" cobre "Fuuu!" no tabuleiro (já era antes do P50; olhar no P53); (3) flutuante rasteriza vários tamanhos na entrada, conferir engasgo no aparelho
 - [ ] A4 — Arte de placas, mapa, nós e ícones do objetivo pelo /gerar-arte (parada do Marco, fora da fila) · depende: —
-- [ ] P51 — Tela inicial nova · depende: P50, P48
+- [x] P51 — Tela inicial nova · depende: P50, P48 — concluído 2026-12-16
 - [ ] P52 — Mapa de capítulos em trilha · depende: P51, P32b
 - [x] P53 — Tabuleiro com menos texto e resultado animado · depende: P36, P50 — concluído 2026-12-11
   - Gate: `GATE: OK` com 1097 testes (test_tabuleiro_limpo 42); playtest all 92 fases com 0 falhas (720x1280); cap1 em 1080x2400 sem erro; capturas antes/depois em `reports/p53/` (fora do git)

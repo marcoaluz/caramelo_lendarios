@@ -15,6 +15,7 @@ const SettingsScreen = preload("res://scripts/ui/settings_screen.gd")
 const GameScreen = preload("res://scripts/ui/game_screen.gd")
 const AboutScreen = preload("res://scripts/ui/about_screen.gd")
 const Kit = preload("res://scripts/ui/ui_kit.gd")
+const TrailState = preload("res://scripts/map/trail_state.gd")
 const Telemetry = preload("res://scripts/ui/telemetry.gd")
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 
@@ -35,6 +36,8 @@ var legacy_path := Profile.LEGACY_PATH
 var settings: Settings
 var settings_path := Settings.DEFAULT_PATH
 var today_override := ""    # DESAFIO §7: data fixa só para playtest e testes
+var clock_override := -1    # CARTOES 9.4: segundos desde a meia-noite local; -1 = relógio (só testes e playtest)
+var news_path := "res://data/novidades.json"  # CARTOES 9.9: novidades da Início
 var art_catalog_path := "res://data/arte.json"  # P29: catálogo do kit de interface
 var telemetry_path := ""    # P27: vazio = deriva de settings_path (testes ficam isolados)
 var telemetry: Telemetry    # P27: dados do teste, só no aparelho
@@ -286,6 +289,22 @@ func play_level(i: int) -> void:
 	_show("game")
 
 
+## CARTOES 9.3: o alvo do Continuar (lê o perfil, não muda nada).
+func trail_target() -> Dictionary:
+	return TrailState.continue_target(levels, profile, profile.mode, LevelLoader.is_launch())
+
+
+## CARTOES 9.3: abre a fase do Continuar direto; sem fase aberta, a lista de capítulos.
+## Não gasta energia e não salva.
+func continue_game() -> void:
+	var target := trail_target()
+	var index := int(target["index"])
+	if index >= 0 and is_open(index):
+		play_level(index)
+	else:
+		open_chapters()
+
+
 ## DESAFIO §7: abre o desafio de hoje; se já foi jogado, só o painel com o resultado.
 func open_daily() -> void:
 	var date := today()
@@ -342,6 +361,12 @@ func _start_infinite(lv: Dictionary) -> void:
 	home.set_msg("")
 	game.start_infinite(lv)
 	_show("game")
+
+
+## CARTOES 9.7: a Galeria já com a carta grande de `gid` aberta.
+func open_gallery(gid: String) -> void:
+	open_guardians()
+	guardians_screen.open_card(gid)
 
 
 func open_guardians() -> void:
@@ -468,6 +493,14 @@ func today() -> String:
 	if today_override != "":
 		return today_override
 	return Time.get_date_string_from_system()
+
+
+## CARTOES 9.4: segundos desde a meia-noite local; o único lugar que lê a hora do dia.
+func seconds_of_day() -> int:
+	if clock_override >= 0:
+		return clock_override
+	var t := Time.get_time_dict_from_system()
+	return int(t["hour"]) * 3600 + int(t["minute"]) * 60 + int(t["second"])
 
 
 ## PROGRESSAO §19: instante atual em segundos Unix, para a recarga da energia.

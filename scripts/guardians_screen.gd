@@ -11,16 +11,16 @@ const Cards = preload("res://scripts/ui/cards.gd")
 const Kit = preload("res://scripts/ui/ui_kit.gd")
 const Data = preload("res://scripts/ui/guardian_card_data.gd")
 const Styles = preload("res://scripts/ui/guardian_card_styles.gd")
+const CardTile = preload("res://scripts/ui/card_tile.gd")
 const Ceremony = preload("res://scripts/ui/card_ceremony.gd")
 const CardScene = preload("res://scenes/ui/guardian_card.tscn")
 
-const SILHOUETTE := Color(0.07, 0.05, 0.04)  # retrato de guardião bloqueado
 const GRID_COLUMNS := 3
 const TILE_SIZE := Vector2(220, 318)  # CARTOES 8.2
 const MINI_RECT := Rect2(10, 2, 200, 270)
 const ULTIMATE_SPARK := Color(0.82, 0.55, 1.0)
-const TEXT_LIGHT := Color(1.0, 0.94, 0.78)  # texto sobre o fundo escuro da floresta
-const TEXT_SOFT := Color(0.86, 0.80, 0.66)
+const TEXT_LIGHT := CardTile.TEXT_LIGHT  # texto sobre o fundo escuro da floresta
+const TEXT_SOFT := CardTile.TEXT_SOFT
 const FLASH_COLOR := Color(1.0, 0.97, 0.85)
 
 var profile: Profile
@@ -116,7 +116,7 @@ func grid_ids() -> Array:
 func tile_state(gid: String) -> String:
 	if not tiles.has(gid):
 		return ""
-	return _state_of(gid)
+	return CardTile.state_of(profile, gid)
 
 
 func refresh() -> void:
@@ -126,7 +126,7 @@ func refresh() -> void:
 	_clear(grid)
 	tiles.clear()
 	for gid: String in grid_ids():
-		var tile := _tile(gid)
+		var tile := CardTile.make(profile, gid, TILE_SIZE, MINI_RECT, 22, open_card.bind(gid))
 		tiles[gid] = tile
 		grid.add_child(tile)
 	if card_gid != "":
@@ -140,105 +140,6 @@ func _clear(node: Node) -> void:
 	for c in node.get_children():
 		node.remove_child(c)
 		c.queue_free()
-
-
-func _tile(gid: String) -> Button:
-	var state := _state_of(gid)
-	var tile := Kit.button("", open_card.bind(gid), 0, int(TILE_SIZE.x))
-	tile.flat = true
-	tile.custom_minimum_size = TILE_SIZE
-	tile.focus_mode = Control.FOCUS_NONE
-	var mini := _miniature(gid, state == "bloqueado")
-	tile.add_child(mini)
-	var name_label := Kit.label(Guardians.GUARDIANS[gid]["name"], 22, "CardTitle", false)
-	name_label.name = "Nome"
-	name_label.clip_text = true
-	name_label.add_theme_color_override("font_color", TEXT_LIGHT)
-	_place(name_label, Rect2(0, 272, TILE_SIZE.x, 28))
-	tile.add_child(name_label)
-	if state == "pago":
-		var tag := Kit.label("Emprestado", 20, "CardNote", false)
-		tag.name = "Etiqueta"
-		tag.add_theme_color_override("font_color", TEXT_SOFT)
-		_place(tag, Rect2(0, 294, TILE_SIZE.x, 24))
-		tile.add_child(tag)
-	if state == "bloqueado":
-		var lock := Kit.image("ui_cadeado", Vector2(56, 56))
-		lock.name = "Cadeado"
-		var center := MINI_RECT.position + MINI_RECT.size * Vector2(0.5, 0.4)
-		_place(lock, Rect2(center - Vector2(28, 28), Vector2(56, 56)))
-		tile.add_child(lock)
-	_ignore_mouse(tile)
-	return tile
-
-
-func _state_of(gid: String) -> String:
-	if bool(profile.guardians[gid]["unlocked"]):
-		return "aberto"
-	return "pago" if Econ.is_paid(gid) else "bloqueado"
-
-
-func _place(c: Control, rect: Rect2) -> void:
-	c.anchor_left = 0.0
-	c.anchor_top = 0.0
-	c.anchor_right = 0.0
-	c.anchor_bottom = 0.0
-	c.offset_left = rect.position.x
-	c.offset_top = rect.position.y
-	c.offset_right = rect.end.x
-	c.offset_bottom = rect.end.y
-
-
-## Os filhos da miniatura não pegam o toque: ele é do botão.
-func _ignore_mouse(node: Node) -> void:
-	for c in node.get_children():
-		if c is Control:
-			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_ignore_mouse(c)
-
-
-func _miniature(gid: String, locked: bool) -> Control:
-	var mini: Control
-	if Kit.art_on():
-		var card: Control = CardScene.instantiate()
-		card.miniature = true
-		card.set_card(Data.from_profile(profile, gid))
-		card.custom_minimum_size = MINI_RECT.size
-		if locked:
-			_silhouette(card)
-		mini = card
-	else:
-		mini = _plain_portrait(gid)
-		if locked:
-			mini.modulate = Color(0.45, 0.45, 0.45)
-	mini.name = "Miniatura"
-	_place(mini, MINI_RECT)
-	return mini
-
-
-func _silhouette(card: Control) -> void:
-	var body: CanvasItem = card.call("layer", "Personagem")
-	if body != null:
-		body.modulate = SILHOUETTE
-
-
-## Sem arte: quadrado na cor do guardião com a letra.
-func _plain_portrait(gid: String) -> Control:
-	var data: Dictionary = Guardians.GUARDIANS[gid]
-	var holder := Control.new()
-	var square := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = data["color"]
-	sb.set_corner_radius_all(14)
-	square.add_theme_stylebox_override("panel", sb)
-	square.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var letter := Kit.label(data["letter"], 72, "CardText", false)
-	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	letter.add_theme_color_override("font_color", Color(0.08, 0.1, 0.07))
-	square.add_child(letter)
-	holder.add_child(square)
-	holder.custom_minimum_size = Vector2(MINI_RECT.size.x, MINI_RECT.size.x)
-	return holder
 
 
 # ------------------------------------------------------------------ carta grande
@@ -384,7 +285,7 @@ func _fill_card() -> void:
 			big_card.set_card(Data.from_profile(profile, gid))
 		var locked := not unlocked and not lent
 		if locked:
-			_silhouette(big_card)
+			CardTile.silhouette(big_card)
 		_big_lock.visible = locked and Kit.art_on()
 		_place_lock()
 

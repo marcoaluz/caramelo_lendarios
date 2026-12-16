@@ -20,6 +20,7 @@ config/icon="res://assets/ui/icone_app_v3.png"
 [caramelo]
 
 launch_chapters=false
+loja_ligada=false
 
 [autoload]
 

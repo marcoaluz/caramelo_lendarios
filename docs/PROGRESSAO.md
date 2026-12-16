@@ -731,6 +731,10 @@ ativo. Ao tocar, nesta ordem:
 A partir do P42, entre os passos 2 e 3 entra o gasto de 1 energia por entrada (§19.7); os
 passos 1 e 2 nunca gastam.
 
+P51 (CARTOES §9): a Início muda de forma; o botão continua `Modo Infinito`, com os passos acima
+sem mudança, logo depois da faixa `Desafio do Dia` e antes de `Guardiões` (agora na barra de
+baixo). Trancado, a linha de estado do botão mostra o `lock_message` (CARTOES §9.5).
+
 ### 16.2 Tela de jogo no Infinito
 
 - Título: `Infinito · Fase N` (N = número da fase aberta).
@@ -1004,7 +1008,8 @@ muda o resultado final.
 `Energia N/5 · +1 em M min` (M = `ceil(seconds_to_next / 60)`, de 1 a 30). A linha some
 enquanto o Infinito está trancado (`lock_message ≠ ""`). Atualiza ao mostrar a Início e a cada
 30 s (um `Timer` da interface). Texto parado: sem segundos, sem vermelho, sem piscar, sem som,
-sem notificação e sem selo no ícone do app.
+sem notificação e sem selo no ícone do app. Desde o P51 a linha é o rótulo de estado dentro do
+botão `Modo Infinito` (CARTOES §9.5); o mesmo `Timer` também atualiza a faixa do Desafio.
 
 **Tocar em `Modo Infinito`** (§16.1), nesta ordem:
 1. `lock_message ≠ ""` → como hoje; **não gasta**.
