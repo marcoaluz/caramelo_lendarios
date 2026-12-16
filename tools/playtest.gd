@@ -25,10 +25,12 @@ extends SceneTree
 const Rules = preload("res://scripts/rules.gd")
 const UiDriver = preload("res://tools/ui_driver.gd")
 const HintExamples = preload("res://scripts/ui/hint_examples.gd")
+const HomeData = preload("res://scripts/ui/home_data.gd")
 const INFINITE_PHASES := [1, 30, 60, 90, 120, 150, 180, 220, 260, 300]
 const PROFILE_PATH := "user://playtest_perfil.cfg"
 const SETTINGS_PATH := "user://playtest_ajustes.cfg"
 const LEGACY_PATH := "user://playtest_sem_legado.cfg"  # nunca existe: sem migração
+const NEWS_PATH := "user://playtest_novidades.json"
 const BASE := Vector2i(720, 1280)
 
 var main: Control
@@ -505,8 +507,61 @@ func _unlock(id: String) -> void:
 		main.profile.liberadas.append(id)
 
 
+## P51 (CARTOES 9): a Início do perfil novo (`inicio.png`) e a do meio da Mata, com o Desafio feito,
+## uma novidade e a Loja ligada (`inicio_meio.png`). O perfil do playtest volta ao que era.
+func _home_shots(out: String) -> void:
+	var p: Profile = main.profile
+	var saved := [p.liberadas.duplicate(), p.stars.duplicate(), p.daily.duplicate(true), p.coins, p.hints,
+		p.guardians.duplicate(true), main.today_override, main.news_path, main.clock_override]
+	main.today_override = "2027-01-04"
+	main.clock_override = 67680  # 18:48:00
+	p.liberadas = ["p01", "c1-01"]
+	p.stars = {}
+	p.daily = {}
+	p.coins = 0
+	p.hints = 3
+	main.open_home()
+	await _frames(10)
+	await _shot(out + "/inicio.png")
+	var lv: Array = main.levels
+	var ids: Array = []
+	for i in range(10, 17):
+		ids.append(str(lv[i]["id"]))
+	p.liberadas = ["p01"] + ids
+	p.stars = {"p01": 2}
+	for i in range(0, 6):
+		p.stars[ids[i]] = 3
+	p.daily = {"2027-01-04": {"won": true, "stars": 2, "combo": 3, "text": "x"}}
+	p.coins = 480
+	p.guardians["saci"]["unlocked"] = true
+	p.guardians["saci"]["stars"] = 3
+	p.guardians["saci"]["fragments"] = 7
+	p.guardians["iara"]["fragments"] = 3
+	var f := FileAccess.open(NEWS_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"format": 1, "itens": [{"texto": "Nova Galeria de Guardiões: toque nas cartas!"}]}))
+	f.close()
+	main.news_path = NEWS_PATH
+	main.home.set_msg("Você ganhou 1 energia. Toque em Modo Infinito para jogar.")
+	HomeData.shop_override = 1
+	main.open_home()
+	await _frames(10)
+	await _shot(out + "/inicio_meio.png")
+	HomeData.shop_override = -1
+	main.home.set_msg("")
+	main.news_path = saved[7]
+	main.today_override = saved[6]
+	main.clock_override = saved[8]
+	p.liberadas = saved[0]
+	p.stars = saved[1]
+	p.daily = saved[2]
+	p.coins = saved[3]
+	p.hints = saved[4]
+	p.guardians = saved[5]
+
+
 ## Capturas das telas de menu e da tela Guardiões (antes e depois de evoluir o Caramelo).
 func _screen_shots(out: String) -> void:
+	await _home_shots(out)
 	main.open_home()
 	await _frames(10)
 	await _shot(out + "/tela_inicio.png")
@@ -587,7 +642,7 @@ func _card_shot(out: String) -> void:
 
 
 func _clean() -> void:
-	for f in [PROFILE_PATH, SETTINGS_PATH]:
+	for f in [PROFILE_PATH, SETTINGS_PATH, NEWS_PATH]:
 		if FileAccess.file_exists(f):
 			DirAccess.remove_absolute(f)
 
