@@ -33,6 +33,7 @@ O executável vem da variável `GODOT` (no Windows, a versão *console* do Godot
 | Criar e ajustar fases | `level-designer` | Sonnet |
 | Rodar gate, playtest e relatar | `qa-runner` | Haiku |
 | STATUS, CHANGELOG, README | `doc-keeper` | Haiku |
+| Analisar um pedido, separar em atividades e definir agente/modelo/esforço (`/tarefa`) | `gerente` | Opus |
 | Preparar lotes de arte e revisar imagens (Ludo) | `diretor-arte` | Sonnet |
 | Gerar, baixar e importar arte (CLI `ludo`) | `arte-runner` | Haiku |
 
@@ -40,6 +41,9 @@ O executável vem da variável `GODOT` (no Windows, a versão *console* do Godot
 O modelo padrão de cada agente está no arquivo dele. Só passe o parâmetro `model` quando a
 skill `roteador-modelo` mandar descer (atividade mecânica) ou subir (falhas repetidas ou
 atividade difícil).
+Comando `/tarefa <pedido>`: o `gerente` (Opus, só planeja) separa o pedido em atividades e
+define agente, modelo e esforço de cada uma; a sessão executa o plano. Vale também para
+vários pedidos de uma vez e para códigos de prompt (`/tarefa P52`).
 Regra de economia: escolha sempre o agente mais barato capaz da tarefa. A sessão
 principal (orquestrador) roda em Sonnet e não escreve código grande: delega.
 
