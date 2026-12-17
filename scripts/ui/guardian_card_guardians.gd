@@ -111,7 +111,7 @@ const TABLE := {
 		],
 		# O escudo traz a gema embutida; só os cristais de baixo (os do meio flutuam).
 		"platinum": [
-			{"region": Rect2(258, 70, 128, 132), "at": Vector2(264, 44), "size": Vector2(112, 116)},
+			{"region": Rect2(258, 70, 128, 132), "at": Vector2(250, 42), "size": Vector2(147, 152)},
 			{"region": Rect2(40, 612, 230, 205)},
 			{"region": Rect2(372, 612, 230, 205)},
 		],
