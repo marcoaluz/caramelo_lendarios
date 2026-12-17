@@ -197,6 +197,7 @@ Origem: `docs/CARTAS_GUARDIOES.md` e protótipo versão 2. Detalhes em `docs/PRO
   - Pendência não bloqueante: `refresh()` recria as 12 cartas a cada Evoluir/Subir estrela (conferir engasgo no aparelho); validar a cerimônia no celular (Marco)
 - [ ] A3 — Arte das cartas do elenco em lotes de 3, Saci e Iara primeiro (parada do Marco, fora da fila) · depende: A2
   - Em andamento: cartas do Saci e da Iara aprovadas pelo Marco e montadas na prévia (2026-12-11). Faltam os outros guardiões, em lotes de 3.
+  - Cartas: lote 1 (Cobra Grande, Boto, Galafuz) montado com estilos recomendados (aguardam o Marco conferir); lote 2 (Mula, Lobisomem, Mãe-de-Ouro) com peças-base geradas e recomendadas em `art/STATUS_ARTE.md`, aguardando aprovação do Marco; falta etapa 2 do lote 2 e montagem.
 - [ ] P49 — Cartas do resto do elenco, por lote · depende: P48, A3
 
 ## Fase K — Apresentação (PLANO_PRODUTO, 2026-12-10)
@@ -211,9 +212,9 @@ Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver libe
   - Pendências não bloqueantes: (1) "4 ObjectDB instances leaked" ao fim de `test tipografia` (test-writer investigar); (2) "Cadeia!" cobre "Fuuu!" no tabuleiro (já era antes do P50; olhar no P53); (3) flutuante rasteriza vários tamanhos na entrada, conferir engasgo no aparelho
 - [ ] A4 — Arte de placas, mapa, nós e ícones do objetivo pelo /gerar-arte (parada do Marco, fora da fila) · depende: —
 - [x] P51 — Tela inicial nova · depende: P50, P48 — concluído 2026-12-16
-- [ ] P52 — Mapa de capítulos em trilha · depende: P51, P32b — implementado 2026-12-16, GATE OK (1233 testes, playtest 92 fases, determinismo OK), revisor APROVADO; aguardando autorização de commit do Marco
-  - **P52 — estado (2026-12-17):** 7 peças da trilha aprovadas pelo Marco e ligadas no `TrailArt.SLOTS`; revisor APROVADO; ajustes do revisor em `trail_screen.gd` aplicados; `GATE: OK` (1233 testes, test trilha 14 ok). Pendências de arte da trilha em `art/STATUS_ARTE.md`. Continua `[ ]`: aguarda autorização de commit do Marco.
-  - **P52 — pendências abertas (2026-12-17):** R-A1 (5 divergências de texto em `docs/TESTE_HUMANO.md`, linhas 28–31, 107, 191, 196) não aplicado: aguarda o Marco dizer se o P52 entra no build do teste.
+- [x] P52 — Mapa de capítulos em trilha · depende: P51, P32b — implementado 2026-12-16, GATE OK (1233 testes, playtest 92 fases, determinismo OK), revisor APROVADO — concluído 2026-12-17 (commit 8cd023d, sem push)
+  - **P52 — estado (2026-12-17):** 7 peças da trilha aprovadas pelo Marco e ligadas no `TrailArt.SLOTS`; revisor APROVADO; ajustes do revisor em `trail_screen.gd` aplicados; `GATE: OK` (1233 testes, test trilha 14 ok). Pendências de arte da trilha em `art/STATUS_ARTE.md`. Concluído em 2026-12-17 com commit 8cd023d (sem push).
+  - **P52 — pendências (2026-12-17):** R-A1 (5 divergências de texto em `docs/TESTE_HUMANO.md`, linhas 28–31, 107, 191, 196) aplicada em 2026-12-17. Continua para o Marco: decidir se o P52 entra no build do teste.
 - [x] P53 — Tabuleiro com menos texto e resultado animado · depende: P36, P50 — concluído 2026-12-11
   - Gate: `GATE: OK` com 1097 testes (test_tabuleiro_limpo 42); playtest all 92 fases com 0 falhas (720x1280); cap1 em 1080x2400 sem erro; capturas antes/depois em `reports/p53/` (fora do git)
   - Revisor APROVADO na 2ª volta (1ª: toque contado duas vezes no Android fechava o balão do guardião, corrigido com teste de regressão; sons das estrelas ao sair, corrigido)
@@ -459,3 +460,35 @@ Estado ao fim do pedido: P52 segue `[ ]` (aguarda autorização de commit do Mar
 | qa-runner (A8 gate) | Haiku | padrão |
 
 Opus: 4 chamadas (gerente 3, revisor 1). O limite de 3 por pedido do roteador foi excedido em 1 chamada. Motivo: planos separados de 3 pedidos do Marco no mesmo turno.
+
+### Pedido 2026-12-17, 2ª parte — uso de modelos
+
+Créditos Ludo gastos em 2026-12-17: lote 10 7,5; lote 11 18; lote 11b 9; lote 12 18 + refações 3 + 1,5 (Platina da Cobra, 2ª refação) = 22,5; lote 13 27. Total 84. Saldo atual 325,51.
+
+Pendências do Marco (não marcadas pelo doc-keeper):
+- conferir os 12 estilos do lote 1 no teste (recomendados, não aprovados);
+- aprovar as 15 peças-base do lote 2 (folhas `reports/cartas_lote13_poses.png` e `reports/cartas_lote13_ultimates.png`);
+- decidir o P52 no build de teste;
+- R1, P35 e R2 (não marcados);
+- escolher os 10 efeitos sonoros;
+- ouvir uma corrente por capítulo (P38).
+
+Nits do revisor, registrados como pendência técnica (não bloqueante):
+- `tests/test_trilha.gd:1101` não cobre os 5 arquivos novos aprovados no laço "arquivo existe";
+- o cipó não tem teste de ligação;
+- `scripts/ui/trail_screen.gd:623` e `:669`: portal fechado sem arte de cipó faz o cipó sumir no código;
+- `portal_rio_v3` com escala não uniforme de cerca de 10%.
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| gerente (planejamento do pedido; 1 chamada) | Opus | padrão |
+| revisor (trilha; APROVADO; 1 chamada) | Opus | padrão |
+| qa-runner (gate e playtest) | Haiku | padrão |
+| doc-keeper (README e trocas de texto) | Haiku | padrão |
+| doc-keeper (folha de campo) | Sonnet | subiu: síntese de várias fontes |
+| diretor-arte (lotes 12 e 13 e revisões) | Sonnet | padrão |
+| arte-runner (lote 12 e refações) | Haiku | padrão |
+| arte-runner (limpezas por script e lote 13) | Sonnet | subiu pelo script de imagem |
+| dev-gdscript (ligar 5 peças da trilha; montar lote 1 das cartas) | Sonnet | padrão |
+
+Opus: 2 chamadas (gerente 1, revisor 1), dentro do limite de 3 por pedido.

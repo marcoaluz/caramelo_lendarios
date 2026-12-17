@@ -1,5 +1,16 @@
 # Changelog
 
+## Trilha: portais, cipó e ícones ligados (2026-12-17)
+- Portais de rio e de mata, cipó fechado e ícones de pegada atual e lanterna do desafio ligados na trilha (`TrailArt.SLOTS`)
+- Arte aprovada da trilha entra no build de teste apenas com a decisão do Marco sobre o P52
+- Pendências técnicas do revisor registradas em `docs/STATUS.md` (cobertura do teste de arquivos, cipó sem teste de ligação, escala do portal do rio)
+
+## Cartas do lote 1: Cobra Grande, Boto e Galafuz (2026-12-17)
+- Cartas do lote 1 montadas com os estilos recomendados (Épico, Prata, Ouro e Platina)
+- Refação da Platina da Cobra Grande (2ª refação) incluída no lote 12
+- Estilos aguardam conferência do Marco no teste; nada aprovado ainda por este registro
+- Lote 2 (Mula, Lobisomem, Mãe-de-Ouro) com peças-base geradas, aguardando aprovação
+
 ## Arte da trilha e cartas (2026-12-17) — sem Pxx
 - Sete peças da trilha aprovadas pelo Marco e ligadas em `TrailArt.SLOTS` (rio_f1, rio_f3, mata_f2 com tom verde, no_pedra, no_musgo com miolo limpo por `tools/clear_center.gd`, no_prova, marco)
 - Ajustes do revisor em `trail_screen.gd`: textura da prova lida uma vez, "20" da prova bloqueada sobe 8 px, cadeado com radius+30

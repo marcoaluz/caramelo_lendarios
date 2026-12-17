@@ -1,0 +1,53 @@
+{
+  "lote": "lote_11b-cartas-l1-cenarios",
+  "onda": "8 (cartas dos guardioes: lote 1 = Cobra Grande, Boto e Galafuz, ETAPA 1b = cenarios e primeiros planos; substitui os 6 itens correspondentes do lote_11)",
+  "criado_em": "2026-12-17",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "plano": "docs/CARTAS_GUARDIOES.md (§2 ficha, §3 pecas)",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "substitui": "lote_11-cartas-l1-base (somente os 6 itens *_cenario e *_primeiro_plano, que o arte-runner bloqueou sem gasto em 2026-12-17)",
+  "saldo_ludo_antes": 384.01,
+  "credito_estimado_total": 9,
+  "credito_maximo_total": 12,
+  "credito_pior_caso_com_1_refazer_por_item": 18,
+  "teto_80": 80,
+  "teto_30_por_cento_do_saldo": 115.2,
+  "autorizacao": "Abaixo de 80 e de 30% do saldo (115,20): nao exige parada de orcamento. Autorizacao A3 (Marco, 2026-12-16) do lote 1 de cartas continua valendo.",
+  "causa_do_bloqueio": "O lote_11 mandava tipo_imagem 'background' (valor que o ludo image create recusa; o valido e fixed_background) e imagem de estilo (art/referencias/estilo_v3_cenario.png), que o image create tambem nao aceita. O mesmo copy-paste do lote_11 foi herdado do lote_8.",
+  "como_o_curupira_batatao_boitata_geraram": {
+    "evidencia": [
+      "Arquivos em art/raw/carta_{curupira,batatao,boitata}_{cenario,primeiro_plano}/createImage-<hash>-v1..v3.png: prefixo 'createImage' = comando image create (os de generate-with-style vem como 'generateWithStyle-...').",
+      "art/creditos.csv: carta_{curupira,batatao,boitata}_{cenario,primeiro_plano} = 'image create', 1,5 credito cada (n=3).",
+      "lote_8-cartas_20261215-1000.json, observacoes_runner: cenario com --image-type fixed_background ('background' nao existe no CLI); primeiro plano com --image-type sprite e --aspect-ratio ar_3_4; --art-style Hand-Painted. A imagem de estilo do manifesto nunca foi enviada (o prompt ja e autossuficiente)."
+    ],
+    "cenario": "ludo image create --image-type fixed_background --aspect-ratio ar_9_16 --art-style Hand-Painted -n 3 (sem imagem de estilo)",
+    "primeiro_plano": "ludo image create --image-type sprite --aspect-ratio ar_3_4 --art-style Hand-Painted -n 3 (sem imagem de estilo)",
+    "custo": "1,5 credito por item (n=3), igual aos 6 itens aprovados dos outros guardioes"
+  },
+  "alternativa_se_o_estilo_desviar": "Se a revisao achar que o estilo fugiu dos cenarios aprovados (Curupira/Batatao/Boitata), refazer UM item com 'ludo image generate-with-style' + art/referencias/estilo_v3_cenario.png (precedente: trilha_mata_f2 e outros, 1,5 credito, n=3, saida generateWithStyle-*). Nao usar de partida, para manter a receita dos cenarios ja aprovados.",
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' (saldo esperado ~384,01) e 'ludo image create --help'; usar os nomes de flag do --help (--image-type, --aspect-ratio, --art-style, numero de imagens). Se --art-style nao existir, seguir sem ele (o prompt ja diz Hand-painted).",
+    "Copiar o campo 'prompt' do manifesto SEM alterar. NAO enviar imagem de estilo. Nenhum item recebe remove-background (o Marco escolhe antes).",
+    "Cenarios: --image-type fixed_background, vertical 9:16 (saida ~1080x1920 ou 1168x2032, opaca). Anotar o tamanho real no manifesto.",
+    "Primeiros planos: --image-type sprite, vertical 3:4, n=3. Conferir se o fundo saiu transparente (alfa) e anotar os opacos; a faixa clara/bege sob a base e limpada por script depois, nao refazer por isso.",
+    "Saida em art/raw/<id>/. Nada vai para assets/ sem aprovacao do Marco.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv (image create, 1.5). Uma tentativa por item, no max_credits.",
+    "Se a moderacao recusar um item, nao repetir: anotar o erro e seguir."
+  ],
+  "riscos": [
+    "Cenario do Boto: bandeirinhas podem sair com letras ou pessoas na festa; revisar com cuidado.",
+    "Cenario da Cobra: pode aparecer uma cobra/barco no centro; o prompt proibe, a revisao confere.",
+    "Cenario do Galafuz: centro precisa ficar escuro e vazio (a chama do personagem e azul clara); chamas azuis so pequenas e distantes.",
+    "Primeiro plano do Galafuz: nevoa semitransparente pode virar mancha opaca clara (limpar por script, como na Iara).",
+    "Primeiros planos: elementos flutuando acima da borda de baixo exigem reposicionar (licao do Curupira)."
+  ],
+  "itens": [
+    { "guardiao": "cobra", "id": "carta_cobra_cenario", "comando": "image create", "tipo_imagem": "fixed_background", "aspect_ratio": "ar_9_16", "art_style": "Hand-Painted", "n": 3, "imagem_estilo": null, "saida": "art/raw/carta_cobra_cenario/", "destino": "assets/ui/cartas/cobra/cenario.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Igarape sob lua cheia, centro de agua calma e vazio; sem cobra, barco, pessoa ou texto." },
+    { "guardiao": "cobra", "id": "carta_cobra_primeiro_plano", "comando": "image create", "tipo_imagem": "sprite", "aspect_ratio": "ar_3_4", "art_style": "Hand-Painted", "n": 3, "imagem_estilo": null, "saida": "art/raw/carta_cobra_primeiro_plano/", "destino": "assets/ui/cartas/cobra/primeiro_plano.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Raizes de mangue e vitorias-regias so embaixo; 2/3 de cima transparente." },
+    { "guardiao": "boto", "id": "carta_boto_cenario", "comando": "image create", "tipo_imagem": "fixed_background", "aspect_ratio": "ar_9_16", "art_style": "Hand-Painted", "n": 3, "imagem_estilo": null, "saida": "art/raw/carta_boto_cenario/", "destino": "assets/ui/cartas/boto/cenario.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Beira-rio ao entardecer com bandeirinhas LISAS (sem letras) e lanternas; sem pessoas; centro de agua calma." },
+    { "guardiao": "boto", "id": "carta_boto_primeiro_plano", "comando": "image create", "tipo_imagem": "sprite", "aspect_ratio": "ar_3_4", "art_style": "Hand-Painted", "n": 3, "imagem_estilo": null, "saida": "art/raw/carta_boto_primeiro_plano/", "destino": "assets/ui/cartas/boto/primeiro_plano.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Vitorias-regias e flores so embaixo; 2/3 de cima transparente." },
+    { "guardiao": "galafuz", "id": "carta_galafuz_cenario", "comando": "image create", "tipo_imagem": "fixed_background", "aspect_ratio": "ar_9_16", "art_style": "Hand-Painted", "n": 3, "imagem_estilo": null, "saida": "art/raw/carta_galafuz_cenario/", "destino": "assets/ui/cartas/galafuz/cenario.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Rio escuro a noite, chamas azuis pequenas e distantes; centro escuro e vazio; sem barco, pessoa ou texto." },
+    { "guardiao": "galafuz", "id": "carta_galafuz_primeiro_plano", "comando": "image create", "tipo_imagem": "sprite", "aspect_ratio": "ar_3_4", "art_style": "Hand-Painted", "n": 3, "imagem_estilo": null, "saida": "art/raw/carta_galafuz_primeiro_plano/", "destino": "assets/ui/cartas/galafuz/primeiro_plano.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Juncos e nevoa so embaixo; 2/3 de cima transparente; sem mancha clara opaca." }
+  ]
+}

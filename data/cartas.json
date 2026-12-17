@@ -78,6 +78,45 @@
         "ouro_flora": "res://assets/ui/cartas/boitata/ouro_flora.png",
         "platina_cristais": "res://assets/ui/cartas/boitata/platina_cristais.png"
       }
+    },
+    "cobra": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/cobra/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/cobra/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/cobra/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/cobra/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/cobra/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/cobra/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/cobra/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/cobra/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/cobra/platina_cristais.png"
+      }
+    },
+    "boto": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/boto/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/boto/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/boto/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/boto/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/boto/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/boto/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/boto/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/boto/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/boto/platina_cristais.png"
+      }
+    },
+    "galafuz": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/galafuz/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/galafuz/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/galafuz/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/galafuz/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/galafuz/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/galafuz/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/galafuz/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/galafuz/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/galafuz/platina_cristais.png"
+      }
     }
   }
 }

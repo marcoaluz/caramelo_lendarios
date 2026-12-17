@@ -1,0 +1,78 @@
+{
+  "lote": "lote_11-cartas-l1-base",
+  "onda": "8 (cartas dos guardiões: lote 1 = Cobra Grande, Boto e Galafuz, ETAPA 1 = peças-base)",
+  "criado_em": "2026-12-16",
+  "criado_por": "diretor-arte",
+  "atualizacao_2026-12-17": "Os 6 itens carta_{cobra,boto,galafuz}_{cenario,primeiro_plano} deste lote NAO devem ser gerados daqui (tipo 'background' invalido e imagem_estilo nao aceita pelo image create): usar art/lotes/lote_11b-cartas-l1-cenarios.json. Poses e molduras (18 creditos) ja foram geradas e revisadas.",
+  "manifesto": "art/manifesto.json",
+  "plano": "docs/CARTAS_GUARDIOES.md (§2 ficha, §3 peças)",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 402.01,
+  "credito_estimado_total": 27,
+  "credito_maximo_total": 34.5,
+  "credito_pior_caso_com_1_refazer_por_pose_e_moldura": 45,
+  "teto_80": 80,
+  "teto_30_por_cento_do_saldo": 120.6,
+  "autorizacao": "A3, 2026-12-16 (Marco: 'pode fazer o resto das cartas e chamar /gerar-arte'); escolha das variações recomendadas já delegada. Etapa de 27 créditos (pior caso 45): abaixo de 80 e de 30% do saldo (120,60); NÃO exige parada de orçamento.",
+  "custo_real_base": "CSV (art/creditos.csv): image create n=3 = 1,5; image edit n=3 = 1,5; image edit n=4 = 2,0 (ui_asset ou sprite). Os 'credito_estimado: 4' das poses do Curupira no manifesto eram folga, o gasto real foi 2 por tentativa.",
+  "etapa": 1,
+  "so_etapa_1": "Esta etapa NÃO gera os 4 estilos (ornamento_epico, prata_motivo, ouro_flora, platina_cristais). Eles já estão no manifesto como 'pendente' (etapa 2) e só entram num lote próximo, depois de o Marco aprovar as peças-base de cada guardião (moldura aprovada = entrada do épico e da prata).",
+  "pre_passos_sem_credito": {
+    "descricao": "Ampliar a tela de entrada das POSES (a Ludo devolve ~640x640 e estoura a borda se a base for justa; lição do Curupira). Um pad por guardião, usado pelos DOIS itens de pose. Rodar ANTES da Ludo; abrir o PNG de saída e confirmar: transparente, base intacta no centro, tela perto de quadrada (razão 0,9 a 1,1). Se a razão ficar fora, ajustar folga_x/folga_y e refazer o pad (0 crédito). Os tamanhos das bases abaixo são aproximados (lidos na pré-visualização); o pad imprime o tamanho real.",
+    "comandos": [
+      { "guardiao": "cobra", "comando": "bash tools/godot.sh raw --script res://tools/pad_image.gd -- assets/sprites/cobra_grande/cobra_grande_base_v3.png art/raw/entrada_pad/cobra_base_pad.png 0.3 0.5", "saida": "art/raw/entrada_pad/cobra_base_pad.png", "motivo": "base larga e baixa (~520x340): folga maior em cima porque o pescoço sobe nas duas poses" },
+      { "guardiao": "boto", "comando": "bash tools/godot.sh raw --script res://tools/pad_image.gd -- assets/sprites/boto/boto_base_v3.png art/raw/entrada_pad/boto_base_pad.png 0.35 0.2", "saida": "art/raw/entrada_pad/boto_base_pad.png", "motivo": "base quase quadrada (~460x510): o salto maior e as gotas pedem folga nos quatro lados" },
+      { "guardiao": "galafuz", "comando": "bash tools/godot.sh raw --script res://tools/pad_image.gd -- assets/sprites/galafuz/galafuz_base_v3.png art/raw/entrada_pad/galafuz_base_pad.png 0.5 0.15", "saida": "art/raw/entrada_pad/galafuz_base_pad.png", "motivo": "base alta e estreita (~320x520), como o Curupira: a chama maior e a ponta curvada para a esquerda precisam de largura" }
+    ],
+    "sem_pad": ["carta_*_cenario (image create, sem entrada)", "carta_*_primeiro_plano (image create, sem entrada)", "carta_*_moldura (entrada = assets/ui/cartas/caramelo/moldura.png, já na tela 3:4)"],
+    "nunca_enviar": "a imagem original sem pad para as poses; nem t3/t4 de outro guardião; nem sprite *_parado (é folha de quadros)."
+  },
+  "ordem_execucao": [
+    "0. Pre-passos de pad (0 crédito) e conferência dos 3 PNGs.",
+    "1. Independentes entre si, em qualquer ordem (até em paralelo): os 3 cenários, os 3 primeiros planos e as 3 molduras.",
+    "2. As 3 poses normais (carta_cobra_pose, carta_boto_pose, carta_galafuz_pose). PARAR e REVISAR antes da etapa 3.",
+    "3. Só para o guardião cuja pose normal passou no rosto e nos limites: a pose_ultimate dele (condicional; se a normal falhou nos critérios, não gastar a ultimate)."
+  ],
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' de 'image create' e 'image edit'; usar os nomes de flag do --help. Conferir o saldo (402,01).",
+    "Copiar o campo 'prompt' do manifesto SEM alterar. Nenhum item recebe remove-background (o Marco escolhe antes; poses saem com alfa).",
+    "Cenários: image create, --image-type background, art/referencias/estilo_v3_cenario.png, Hand-Painted, n=3, vertical 9:16. Primeiros planos: image create, --image-type sprite, mesma imagem de estilo, n=3, vertical 3:4.",
+    "Poses: image edit sobre a imagem PADDED do guardião (campo imagem_entrada do manifesto), --image-type sprite, n=4. Se a Ludo devolver tela de outro tamanho/proporção, registrar o tamanho no manifesto; não cortar.",
+    "Molduras: image edit sobre assets/ui/cartas/caramelo/moldura.png, --image-type ui_asset, n=4, mantendo 3:4 (640x864). Conferir por bytes o alfa DENTRO da janela em arco; se vier opaco, avisar o diretor-arte antes de seguir.",
+    "Saída em art/raw/<id>/ (poses: art/raw/<id>/ da primeira tentativa; refazer vira _t2, _t3). Nada vai para assets/ sem aprovação do Marco.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv. Uma tentativa por item, no max_credits.",
+    "Se a moderação recusar um item, não repetir: anotar o erro e seguir."
+  ],
+  "riscos": [
+    "Poses: a Ludo pode mudar o rosto ou os traços da base (Boto sem a fita do chapéu, olhos do Galafuz, cobra com 2 cabeças). Critério de reprovação no 'atencao' de cada item.",
+    "Galafuz e Boto: a pose quase não difere da base (sem membros para mudar); é aceitável, como o Batatão.",
+    "Molduras: a 1ª tentativa de Curupira e Batatão falhou (símbolos nos medalhões, cipó demais). Os prompts já vêm na versão t2; ainda pode precisar de 1 refazer (+2 créditos cada).",
+    "Cenário do Boto: bandeirinhas podem sair com letras ou pessoas na festa; revisar com cuidado.",
+    "Primeiro plano do Galafuz: névoa semitransparente pode virar mancha opaca clara (limpar por script)."
+  ],
+  "itens": [
+    { "guardiao": "cobra", "id": "carta_cobra_cenario", "comando": "image create", "tipo_imagem": "background", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "saida": "art/raw/carta_cobra_cenario/", "destino": "assets/ui/cartas/cobra/cenario.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Igarapé sob lua cheia, centro de água calma e vazio; sem cobra, barco, pessoa ou texto." },
+    { "guardiao": "cobra", "id": "carta_cobra_primeiro_plano", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "saida": "art/raw/carta_cobra_primeiro_plano/", "destino": "assets/ui/cartas/cobra/primeiro_plano.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Raízes de mangue e vitórias-régias só embaixo; 2/3 de cima transparente." },
+    { "guardiao": "cobra", "id": "carta_cobra_pose", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "art/raw/entrada_pad/cobra_base_pad.png", "saida": "art/raw/carta_cobra_pose/", "destino": "assets/ui/cartas/cobra/pose_carta.png", "credito_estimado": 2, "max_credits": 2.5, "depende_de_pad": true, "atencao": "Uma só cabeça e uma só ponta de rabo; cabeça/olho amarelo iguais à base; perfil; sem presas/língua; margem 15% e nada cortado." },
+    { "guardiao": "cobra", "id": "carta_cobra_pose_ultimate", "condicional": "depois de revisar a pose normal da cobra", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "art/raw/entrada_pad/cobra_base_pad.png", "saida": "art/raw/carta_cobra_pose_ultimate/", "destino": "assets/ui/cartas/cobra/pose_ultimate.png", "credito_estimado": 2, "max_credits": 2.5, "depende_de_pad": true, "atencao": "Pescoço bem alto, cabeça igual à base; sem anel, sem olhos brilhando; fundo transparente (não bege)." },
+    { "guardiao": "cobra", "id": "carta_cobra_moldura", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 4, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_cobra_moldura/", "destino": "assets/ui/cartas/cobra/moldura.png", "credito_estimado": 2, "max_credits": 2.5, "atencao": "Madeira de canoa; medalhões de canto lisos (sem símbolo); um só ornamento: espiral no brasão; janela/placa/pergaminho no lugar." },
+
+    { "guardiao": "boto", "id": "carta_boto_cenario", "comando": "image create", "tipo_imagem": "background", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "saida": "art/raw/carta_boto_cenario/", "destino": "assets/ui/cartas/boto/cenario.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Beira-rio ao entardecer com bandeirinhas LISAS (sem letras) e lanternas; sem pessoas; centro de água calma." },
+    { "guardiao": "boto", "id": "carta_boto_primeiro_plano", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "saida": "art/raw/carta_boto_primeiro_plano/", "destino": "assets/ui/cartas/boto/primeiro_plano.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Vitórias-régias e flores só embaixo; 2/3 de cima transparente." },
+    { "guardiao": "boto", "id": "carta_boto_pose", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "art/raw/entrada_pad/boto_base_pad.png", "saida": "art/raw/carta_boto_pose/", "destino": "assets/ui/cartas/boto/pose_carta.png", "credito_estimado": 2, "max_credits": 2.5, "depende_de_pad": true, "atencao": "Chapéu branco com fita azul-esverdeada no lugar; animal sem braços/pernas/dentes; olho, bico e sorriso da base; sem superfície de água." },
+    { "guardiao": "boto", "id": "carta_boto_pose_ultimate", "condicional": "depois de revisar a pose normal do boto", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "art/raw/entrada_pad/boto_base_pad.png", "saida": "art/raw/carta_boto_pose_ultimate/", "destino": "assets/ui/cartas/boto/pose_ultimate.png", "credito_estimado": 2, "max_credits": 2.5, "depende_de_pad": true, "atencao": "Salto alto em arco; chapéu firme; sem coroa de respingo/aura; fundo transparente (não bege)." },
+    { "guardiao": "boto", "id": "carta_boto_moldura", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 4, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_boto_moldura/", "destino": "assets/ui/cartas/boto/moldura.png", "credito_estimado": 2, "max_credits": 2.5, "atencao": "Madeira de cais pintada (coral/azul-petróleo); medalhões lisos; um só ornamento: onda no brasão; sem chapéu." },
+
+    { "guardiao": "galafuz", "id": "carta_galafuz_cenario", "comando": "image create", "tipo_imagem": "background", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "saida": "art/raw/carta_galafuz_cenario/", "destino": "assets/ui/cartas/galafuz/cenario.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Rio escuro à noite, chamas azuis pequenas e distantes; centro escuro e vazio; sem barco, pessoa ou texto." },
+    { "guardiao": "galafuz", "id": "carta_galafuz_primeiro_plano", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_cenario.png", "saida": "art/raw/carta_galafuz_primeiro_plano/", "destino": "assets/ui/cartas/galafuz/primeiro_plano.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Juncos e névoa só embaixo; 2/3 de cima transparente; sem mancha clara opaca." },
+    { "guardiao": "galafuz", "id": "carta_galafuz_pose", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "art/raw/entrada_pad/galafuz_base_pad.png", "saida": "art/raw/carta_galafuz_pose/", "destino": "assets/ui/cartas/galafuz/pose_carta.png", "credito_estimado": 2, "max_credits": 2.5, "depende_de_pad": true, "atencao": "Gota de fogo azul; os dois olhos iguais aos da base; contorno sépia presente; sem braços/pernas/boca; uma só chama." },
+    { "guardiao": "galafuz", "id": "carta_galafuz_pose_ultimate", "condicional": "depois de revisar a pose normal do galafuz", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "art/raw/entrada_pad/galafuz_base_pad.png", "saida": "art/raw/carta_galafuz_pose_ultimate/", "destino": "assets/ui/cartas/galafuz/pose_ultimate.png", "credito_estimado": 2, "max_credits": 2.5, "depende_de_pad": true, "atencao": "Chama maior com ponta em S; mesmos olhos; sem anel/aura; fundo transparente (não bege)." },
+    { "guardiao": "galafuz", "id": "carta_galafuz_moldura", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 4, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_galafuz_moldura/", "destino": "assets/ui/cartas/galafuz/moldura.png", "credito_estimado": 2, "max_credits": 2.5, "atencao": "Madeira de barco antigo escura; cor azul só no brasão (gota); medalhões lisos, sem brilho." }
+  ],
+  "plano_proximas_etapas": {
+    "etapa_2_lote_1": { "condicao": "Marco aprova as peças-base de cada guardião (a moldura aprovada vira a entrada do épico e da prata); ouro_flora e platina_cristais usam o conjunto da Iara como entrada e podem sair antes.", "ids": ["carta_cobra_ornamento_epico", "carta_cobra_prata_motivo", "carta_cobra_ouro_flora", "carta_cobra_platina_cristais", "carta_boto_ornamento_epico", "carta_boto_prata_motivo", "carta_boto_ouro_flora", "carta_boto_platina_cristais", "carta_galafuz_ornamento_epico", "carta_galafuz_prata_motivo", "carta_galafuz_ouro_flora", "carta_galafuz_platina_cristais"], "credito_estimado": 18 },
+    "etapa_1_lote_2": { "condicao": "Lote 2 (Mula, Lobisomem, Mãe-de-Ouro; escondidos no lançamento). Mula é RISCO ALTO (cabeça).", "ids": ["carta_mula_*", "carta_lobisomem_*", "carta_mae_de_ouro_*", "só cenário, primeiro plano, pose, pose_ultimate e moldura"], "credito_estimado": 27, "pads": ["mula 0.3 0.3", "lobisomem 0.5 0.15", "mae_de_ouro 0.5 0.15"] },
+    "etapa_2_lote_2": { "credito_estimado": 18 },
+    "total_54_itens_sem_refazer": 90
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "lote": "lote_12-cartas-l1-estilos",
+  "onda": "8 (cartas dos guardioes: lote 1 = Cobra Grande, Boto e Galafuz, ETAPA 2 = 4 estilos: Epico, Prata, Ouro, Platina)",
+  "criado_em": "2026-12-17",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "plano": "docs/CARTAS_GUARDIOES.md (§2 ficha, §3 pecas)",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 375.01,
+  "credito_estimado_total": 18,
+  "credito_maximo_total": 18,
+  "credito_pior_caso_com_1_refazer_por_item": 36,
+  "teto_do_lote": 20,
+  "teto_80": 80,
+  "autorizacao": "Marco, 2026-12-17: aprovou as 15 pecas-base da etapa 1 e autorizou ~18 creditos na etapa 2. Estimativa 18 <= 20 (teto do lote) e < 80: sem nova aprovacao.",
+  "custo_real_base": "CSV (art/creditos.csv): image edit n=3 = 1,5 por item (precedente: lote 8, sublote B). 12 itens x 1,5 = 18.",
+  "aviso_dependencia_externa": "A Ultimate do Galafuz LIMPA sera criada por outro agente em art/raw/carta_galafuz_pose_ultimate/ com sufixo -limpo (caminho esperado: art/raw/carta_galafuz_pose_ultimate/editImage-c3c584e3-v4-limpo.png; confirmar o nome real). Ela NAO e entrada de nenhum dos 12 itens (os estilos sao editados a partir de moldura/Iara); so entra como referencia na REVISAO. Nao bloqueia a geracao.",
+  "entradas": {
+    "epico_e_prata": "Moldura aprovada de cada guardiao (variacao recomendada v2 das tres, preenchida em imagem_entrada no manifesto): cobra = art/raw/carta_cobra_moldura/editImage-e6b46a0e-v2.png; boto = art/raw/carta_boto_moldura/editImage-728589aa-v2.png; galafuz = art/raw/carta_galafuz_moldura/editImage-5abf023b-v2.png. Usadas so como guia de layout (mesma tela 3:4).",
+    "ouro_e_platina": "Conjunto aprovado da Iara: assets/ui/cartas/iara/ouro_flora.png e assets/ui/cartas/iara/platina_cristais.png (guia de layout; prompts ja mandam remover tudo da Iara)."
+  },
+  "referencias_para_revisao": {
+    "cobra": ["art/raw/carta_cobra_pose/editImage-a5e75990-v2.png", "art/raw/carta_cobra_pose_ultimate/editImage-a23755c9-v4.png", "art/raw/carta_cobra_primeiro_plano/createImage-b699efb9-v1-limpo.png", "art/raw/carta_cobra_cenario/createImage-4266f46e-v1.png"],
+    "boto": ["art/raw/carta_boto_pose/editImage-918610b9-v1.png", "art/raw/carta_boto_pose_ultimate/editImage-52bf8d51-v1-limpo.png", "art/raw/carta_boto_primeiro_plano/createImage-5e6d7490-v1.png", "art/raw/carta_boto_cenario/createImage-5d95a958-v1.png"],
+    "galafuz": ["art/raw/carta_galafuz_pose/editImage-c119525d-v1.png", "art/raw/carta_galafuz_pose_ultimate/editImage-c3c584e3-v4-limpo.png (a criar por outro agente; fallback: editImage-c3c584e3-v4.png)", "art/raw/carta_galafuz_primeiro_plano/createImage-74d86c53-v2-limpo.png", "art/raw/carta_galafuz_cenario/createImage-d78d5a13-v1.png"],
+    "nota": "As variacoes de pose/cenario acima sao as recomendadas pelo diretor-arte; trocar na revisao se o Marco aprovou outra (conferir no manifesto, campo variacao_recomendada/aprovada). Nao ha cenario nem primeiro plano nos 12 itens: nenhum usa tipo_imagem background."
+  },
+  "ordem_execucao": [
+    "Os 12 itens sao independentes entre si e podem rodar em qualquer ordem (ate em paralelo).",
+    "Sugestao: 1 guardiao por vez (epico, prata, ouro, platina), revisando cada um antes do proximo, para ajustar os prompts do seguinte se a Ludo desviar.",
+    "Prata e Platina costumam precisar de reposicionamento por script (0 credito); epico e ouro costumam acertar de primeira."
+  ],
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' (saldo esperado ~375,01) e '--help' de 'image edit'; usar os nomes de flag do --help.",
+    "Copiar o campo 'prompt' do manifesto SEM alterar. image edit, --image-type ui_asset, n=3, imagem de entrada = campo imagem_entrada do manifesto. Sem remove-background (o Marco escolhe antes).",
+    "Saida em art/raw/<id>/. Nada vai para assets/ sem aprovacao do Marco.",
+    "Conferir o alfa por bytes (fora e DENTRO da janela central). Se a entrada de epico/prata vier opaca na janela, avisar o diretor-arte antes de gastar o resto.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv. Uma tentativa por item, no max_credits (1,5).",
+    "Se a moderacao recusar um item, nao repetir: anotar o erro e seguir."
+  ],
+  "riscos": [
+    "Epico da Cobra: pode nascer uma cabeca/olhos nas voltas do corpo (prompt proibe); reprovar se aparecer segunda serpente.",
+    "Epico do Boto: pode nascer golfinho na onda; reprovar se aparecer animal.",
+    "Epico do Galafuz: chamas com rosto/olhos; e nao pode parecer o Batatao (gotas azuis, sem rosto).",
+    "Prata (3): medalhoes podem sair no centro da tela ou com simbolos diferentes entre os lados; reposicionar por script.",
+    "Ouro (3): placa e pergaminho copiados da entrada; a Iara tem flores rosa, o Boto as quer (diferenciar pelas lanterninhas), Cobra e Galafuz nao.",
+    "Platina (3): cores devem diferir da Iara (agua-marinha/jade) e do Curupira (ambar/esmeralda): Cobra = esmeralda + pedra-da-lua azul-prateada (pedir mais azul se ficar verde igual), Boto = turmalina rosa + coral, Galafuz = safira + ciano. A Platina da Cobra e as Platinas em geral podem lembrar as da Iara/Curupira/Batatao no desenho (autorizado), nao nas cores."
+  ],
+  "itens": [
+    { "guardiao": "cobra", "id": "carta_cobra_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_cobra_moldura/editImage-e6b46a0e-v2.png", "saida": "art/raw/carta_cobra_ornamento_epico/", "destino": "assets/ui/cartas/cobra/ornamento_epico.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Voltas de corpo verde com manchas e faixas creme, SEM cabeca, rabo ou olhos; centro vazio; nada cortado na borda." },
+    { "guardiao": "cobra", "id": "carta_cobra_prata_motivo", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_cobra_moldura/editImage-e6b46a0e-v2.png", "saida": "art/raw/carta_cobra_prata_motivo/", "destino": "assets/ui/cartas/cobra/prata_motivo.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "So dois medalhoes de prata com espiral, centros a 25%/75% da largura e 22% da altura; nada de pergaminho ou moldura. Pode lembrar a Prata da Iara/Curupira/Batatao." },
+    { "guardiao": "cobra", "id": "carta_cobra_ouro_flora", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/ouro_flora.png", "saida": "art/raw/carta_cobra_ouro_flora/", "destino": "assets/ui/cartas/cobra/ouro_flora.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Duas guirlandas de mangue e vitorias-regias, sem flor rosa; omitir placa e pergaminho copiados; nada cruzando o meio." },
+    { "guardiao": "cobra", "id": "carta_cobra_platina_cristais", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/platina_cristais.png", "saida": "art/raw/carta_cobra_platina_cristais/", "destino": "assets/ui/cartas/cobra/platina_cristais.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Esmeralda e pedra-da-lua azul-prateada; escudinho com uma gema embutida; filigrana em voltas; se o verde ficar igual ao da Iara/Curupira, refazer pedindo mais azul-prateado." },
+
+    { "guardiao": "boto", "id": "carta_boto_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_boto_moldura/editImage-728589aa-v2.png", "saida": "art/raw/carta_boto_ornamento_epico/", "destino": "assets/ui/cartas/boto/ornamento_epico.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Onda rosa de espuma arqueando sobre o topo, vitorias-regias nos cantos de baixo; SEM golfinho, rosto ou animal; centro vazio." },
+    { "guardiao": "boto", "id": "carta_boto_prata_motivo", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_boto_moldura/editImage-728589aa-v2.png", "saida": "art/raw/carta_boto_prata_motivo/", "destino": "assets/ui/cartas/boto/prata_motivo.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Dois medalhoes de prata com onda em curva; nada mais; posicao explicita (25%/75%, 22%)." },
+    { "guardiao": "boto", "id": "carta_boto_ouro_flora", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/ouro_flora.png", "saida": "art/raw/carta_boto_ouro_flora/", "destino": "assets/ui/cartas/boto/ouro_flora.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Vitorias-regias, lirios rosa e brancos e lanterninhas douradas SEM texto; omitir placa e pergaminho copiados; diferente da Iara pelas lanternas." },
+    { "guardiao": "boto", "id": "carta_boto_platina_cristais", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/platina_cristais.png", "saida": "art/raw/carta_boto_platina_cristais/", "destino": "assets/ui/cartas/boto/platina_cristais.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Turmalina rosa e coral; filigrana em ondas e uma perola; sem folhas, sem animal." },
+
+    { "guardiao": "galafuz", "id": "carta_galafuz_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_galafuz_moldura/editImage-5abf023b-v2.png", "saida": "art/raw/carta_galafuz_ornamento_epico/", "destino": "assets/ui/cartas/galafuz/ornamento_epico.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Chamas em gota ciano/azul SEM rosto, olhos ou boca; diferente do Batatao; centro vazio; nada cortado na borda." },
+    { "guardiao": "galafuz", "id": "carta_galafuz_prata_motivo", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_galafuz_moldura/editImage-5abf023b-v2.png", "saida": "art/raw/carta_galafuz_prata_motivo/", "destino": "assets/ui/cartas/galafuz/prata_motivo.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Dois medalhoes de prata com gota de chama gravada; nada mais; posicao explicita (25%/75%, 22%)." },
+    { "guardiao": "galafuz", "id": "carta_galafuz_ouro_flora", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/ouro_flora.png", "saida": "art/raw/carta_galafuz_ouro_flora/", "destino": "assets/ui/cartas/galafuz/ouro_flora.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Juncos escuros, nevoa azul-palida e faiscas ciano; sem flor rosa; omitir placa e pergaminho copiados; nada cruzando o meio." },
+    { "guardiao": "galafuz", "id": "carta_galafuz_platina_cristais", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/platina_cristais.png", "saida": "art/raw/carta_galafuz_platina_cristais/", "destino": "assets/ui/cartas/galafuz/platina_cristais.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Safira e ciano; filigrana em chamas; escudinho com uma gema embutida; sem folhas." }
+  ]
+}
