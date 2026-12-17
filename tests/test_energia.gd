@@ -902,7 +902,7 @@ func test_campanha_treino_e_desafio_nunca_gastam_nem_com_energia_zero() -> void:
 	_energia(app, 0)
 	var ancora: int = app.profile.get("energy_anchor")
 	_tocar(app.home, "Jogar")
-	eq(app.current, "chapters", "Jogar abre os capítulos")
+	eq(app.current, "trail", "Jogar abre a trilha")
 	var i: int = app.chapter_range(1)[0]
 	app.profile.liberadas.append(str(app.levels[i]["id"]))
 	app.play_level(i)

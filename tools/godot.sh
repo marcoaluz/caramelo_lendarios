@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Wrapper do Godot 4.7 para o projeto Caramelo e os Lendários.
-# Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|daily|infinite|golden|bench|hints|determinism|perf|stars|audit|fps|playtest|video|run|raw> [args...]
+# Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|daily|infinite|golden|bench|hints|determinism|perf|stars|audit|fps|playtest|video|mapa|run|raw> [args...]
 # Windows (Git Bash): export GODOT="/c/Godot/Godot_v4.7-stable_win64_console.exe"
 # Teto de tempo: GT segundos (padrão 900; generate usa 86400). Ex.: GT=3600 bash tools/godot.sh generate cap1 --only c1-19
 set -u
@@ -48,6 +48,7 @@ case "$cmd" in
   generate) GT="${GT:-86400}" headless --script res://tools/generate_levels.gd -- "$@" ;;
   daily)    GT="${GT:-86400}" headless --script res://tools/generate_daily.gd -- "$@" ;;
   infinite) GT="${GT:-86400}" headless --script res://tools/generate_infinite.gd -- "$@" ;;
+  mapa)     headless --script res://tools/gen_mapa.gd -- "$@" ;;  # P52: grava data/mapa.json (PROGRESSAO §23.9); --check só confere
   golden)   headless --script res://tools/make_golden.gd -- "$@" ;;
   bench)    headless --script res://tools/bench_solver.gd -- "$@" ;;
   hints)    headless --script res://tools/make_hints.gd -- "$@" ;;
@@ -79,5 +80,5 @@ case "$cmd" in
               --script res://tools/record_demo.gd -- "$vcap" "${vshots[@]}" ;;
   run)      windowed ;;
   raw)      headless "$@" ;;
-  *) echo "Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|daily|infinite|golden|bench|hints|determinism|perf|stars|audit|fps|playtest|video|run|raw> [args]"; exit 2 ;;
+  *) echo "Uso: bash tools/godot.sh <import|test|validate|margin|check|generate|daily|infinite|golden|bench|hints|determinism|perf|stars|audit|fps|playtest|video|mapa|run|raw> [args]"; exit 2 ;;
 esac

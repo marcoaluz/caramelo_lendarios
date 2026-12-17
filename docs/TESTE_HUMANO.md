@@ -25,10 +25,8 @@ problema visto em **2 ou mais pessoas é real**; em 1, é hipótese.
 Uma vez por rodada:
 1. Mesmo build para as 4 pessoas; anotar o commit e a data. Celular Android (preferido) ou PC em
    janela 720x1280.
-2. Ensaio sozinho num perfil zerado: o jogo abre; em `Jogar`, o primeiro botão (o destacado) é
-   `Cap. 1 · A Mata` e a 1ª fase oferecida é c1-01; o `Treino` aparece aberto no fim da lista
-   (PROGRESSAO §21); Exportar dados do teste funciona. Se o 1º botão não for o Cap. 1, o build é
-   anterior ao P32b: não comece. Depois, zerar de novo.
+2. Ensaio sozinho num perfil zerado: o jogo abre; o Início mostra `Continuar` com `A Mata · Fase 1`;
+   `Jogar` abre a `Trilha`; Exportar dados do teste funciona. Depois, zerar de novo.
 3. Só na R2: preparar o **perfil pronto em c2-01**: num perfil zerado (sem `debug`), **sem jogar
    o Treino**, vencer
    c1-01 a c1-20 com 3★ até o Cap. 2 abrir e a próxima fase ser c2-01; guardar uma cópia de
@@ -104,7 +102,7 @@ Anotar as respostas **literais**; corrigir depois, não na hora.
 ## 5. Exportar a telemetria (P27)
 
 Formato e linhas: "Telemetria local: formato exato", T1 e T7, abaixo.
-1. Logo que a pessoa parar: Início → Ajustes → **`Exportar dados do teste`**. O texto vai para a
+1. Logo que a pessoa parar: Início → Configurações → cartão `Dados do teste` → **`Exportar dados do teste`**. O texto vai para a
    área de transferência e aparece num painel.
 2. Cole, sem editar, num arquivo de texto UTF-8 `R<rodada>_P<n>.txt` (sessão 2 da R2:
    `R2_P<n>_s2.txt`). Android: cole numa nota ou mensagem para você mesmo e passe para o PC.
@@ -188,12 +186,12 @@ pessoal. Interface, não regra: `scripts/ui/telemetry.gd` (nada em `scripts/rule
 
 ### T1. Como exportar (quem conduz)
 
-1. Ajustes → `Exportar dados do teste`. O texto é copiado (`DisplayServer.clipboard_set`) e
+1. Configurações → cartão `Dados do teste` → `Exportar dados do teste`. O texto é copiado (`DisplayServer.clipboard_set`) e
    aparece num painel rolável com a linha `Copiado para a área de transferência.` acima dele
    (essa linha não faz parte do texto copiado).
 2. Cole o texto numa mensagem/arquivo com o código da pessoa (ex.: `P3`). O jogo não pede nem guarda
    o código.
-3. Antes da próxima pessoa: Ajustes → `Apagar dados do teste` → confirmação
+3. Antes da próxima pessoa: Configurações → `Apagar dados do teste` → confirmação
    `Apagar os dados do teste? O progresso do jogo não muda.` com `Apagar` e `Cancelar`.
 4. No PC o arquivo fica em `%APPDATA%\Godot\app_userdata\Caramelo e os Lendários\telemetria.cfg`.
 
@@ -466,3 +464,105 @@ Se não atingir, não ajuste as fases sem registrar em `docs/DECISOES.md` o que 
 | 5 | | | | | | | |
 
 Resultado: pedem mais fases ____ de 5 · voltam por 3★ ____ de 5 · critério atingido? (sim/não)
+
+---
+
+## Folha de campo: R1, P35, R2 e conferências do Marco (2026-12-17)
+
+> Folha curta para aplicar os testes com pessoas. Não substitui as seções 1 a 7 acima (roteiro,
+> perguntas, tabelas e metas continuam valendo); só diz o que montar, em que ordem e o que o Marco
+> precisa validar. **R1, R2 e P35 só o Marco marca no `docs/STATUS.md`.** Se um texto acima
+> divergir do jogo atual (o P52 mudou a navegação para a Trilha), vale o que o jogo mostra; a
+> correção dos textos antigos aguarda o Marco (pendência R-A1 no STATUS).
+
+### A. Montar antes (vale para R1 e R2)
+
+1. **Build do teste.** Não existe `export_presets.cfg`: o build não sai pronto. Escolha um commit
+   explícito (de preferência com o gate em `GATE: OK`), exporte a partir dele e anote o hash e a
+   data na coluna `Build` da Tabela A. Mesmo build para as 4 pessoas da rodada.
+2. **Perfil limpo antes de cada pessoa.** Android: Configurações → Apps → Caramelo e os Lendários →
+   Armazenamento → Limpar dados. PC: com o jogo fechado, apagar `perfil.cfg`, `progresso.cfg`,
+   `ajustes.cfg` e `telemetria.cfg` em `%APPDATA%\Godot\app_userdata\Caramelo e os Lendários\`.
+   Não abra o jogo antes da pessoa chegar (a sessão 1 da telemetria começa ao abrir).
+3. **Telemetria ligada.** O padrão já é ligado e sem `debug` depois de limpar. Confira em
+   Configurações: `Registrar dados do teste: ligado`.
+4. **Como exportar.** Assim que a pessoa parar, antes das perguntas: Configurações → cartão
+   `Dados do teste` → `Exportar dados do teste`. Cole sem editar em `R<rodada>_P<n>.txt` (sessão 2
+   da R2: `R2_P<n>_s2.txt`), confira que começa com `Caramelo e os Lendários · dados do teste` e
+   termina em `fim`, e guarde em `reports/teste_humano/`. Só depois limpe o perfil.
+5. **Ensaio sozinho** antes da rodada: o jogo abre, o Início mostra `Continuar` com
+   `A Mata · Fase 1`, `Jogar` abre a Trilha e Exportar dados do teste funciona. Depois, limpe de novo.
+6. Gravação de tela e das mãos (com consentimento), cronômetro e as tabelas A, B e C (seção 6).
+
+### B. R1 (4 pessoas: perfis C, C, E, F; códigos P1 a P4)
+
+Pré-condição: P32b concluído (o jogo novo começa em c1-01).
+
+1. Faça a montagem da parte A e limpe o perfil.
+2. Consentimento para gravar; abra o jogo na tela inicial, entregue e diga só: **"É um jogo. Joga
+   aí."** Inicie o cronômetro.
+3. Não explique nada. Pergunta da pessoa: "Joga aí como você achar melhor."
+4. Intervenção só se ela ficar 3 min sem tocar ou disser que vai parar por não entender: **"Toque
+   num guardião e veja o que ele faria."** Anote minuto, fase e motivo (a ou b), uma linha por vez.
+5. Aos 15:00 diga **"Pode parar quando quiser."** e anote o minuto em que ela para (teto de 30:00).
+6. Ao parar: exporte a telemetria (A.4), depois faça as 5 perguntas da seção 4, com respostas literais.
+7. Preencha as Tabelas A, B e C da pessoa e limpe o perfil para a próxima.
+8. Ao fim das 4: faça a leitura em "x de 4" da seção 7 (só leitura) e copie, para cada fase onde
+   alguém travou, a linha de `reports/auditoria/audit.csv`. Entregue o relatório da R1 (problemas
+   vistos em 2+ pessoas e a telemetria). Quem marca R1 no STATUS é o Marco.
+
+### C. Dados da R1 que alimentam o P35 (c1-12, c1-15, c1-17, c1-20)
+
+O P35 lê o relatório da R1: problema em 2+ pessoas ordena o lote; fase em que 2+ pessoas travaram
+entra no lote. Para isso, anote por fase (c1-12, c1-15, c1-17, c1-20 e qualquer outra com trava):
+
+1. **Quem travou e onde:** coluna `Travou` da Tabela A (fase; mais de 3 min parado ou mais de 5
+   derrotas) e a linha `travou (mais de 5 derrotas):` da Tabela C.
+2. **Derrotas e tempo:** a linha `fase c1-NN:` do texto exportado (tentativas, derrotas, segundos,
+   dicas, tentar de novo), colada ao lado da fase.
+3. **O que sobrou:** as linhas `derrota na tentativa N:` daquela fase.
+4. **O que a pessoa disse** na pergunta 1 ("O que aconteceu aí?") sobre a derrota e nas
+   perguntas 4 (pensou e acertou / sorte ou conta): fases citadas, literal.
+5. **Auditoria:** a linha da fase em `reports/auditoria/audit.csv` (`soma`, `chute_pct`,
+   `empurrao_muda`, `avisos`).
+6. **Fase com tempo alto ou trava na c1-01 a c1-15:** destaque; o P35 só mexe em mão e tempo onde a
+   R1 mostrar trava ou tempo alto, e c1-09 só com trava em 2+ pessoas.
+7. Quem executa o P35 é o fluxo normal (level-designer); o Marco só entrega o relatório e marca
+   P35 quando concluir.
+
+### D. R2 (4 pessoas: perfis C, E, E, F; códigos P5 a P8)
+
+Pré-condições: P35 e P38 concluídos e A1 aprovado; vídeos do P37 aprovados (já estão). Mesmo
+roteiro e mesmas tabelas da R1, com duas sessões por pessoa.
+
+1. **Perfil pronto em c2-01.** Não existe ferramenta que gere esse perfil. Num perfil limpo, sem
+   `debug` e **sem jogar o Treino**, jogue o Capítulo 1 inteiro (c1-01 a c1-20) com 3★ até o Cap. 2
+   abrir e a próxima fase ser c2-01. Copie `perfil.cfg` (e `progresso.cfg`, se existir) para uma
+   pasta `perfil_c2/`. Não copie `ajustes.cfg` nem `telemetria.cfg`.
+2. **Sessão 1** (perfil limpo): igual à R1, passos B.2 a B.7, até 15:00 e perguntas 1 a 5.
+3. **Pausa de até 5 min.** Feche o jogo, coloque a cópia de `perfil_c2/` no lugar do perfil (PC:
+   copiar para a pasta do `user://`; Android: só com build de teste e `adb`; se não der, a sessão 2
+   é no PC) e apague `telemetria.cfg` se existir.
+4. **Sessão 2:** abra o jogo, entregue e diga só **"Joga aí."** Itens 3 a 7 da seção 3 iguais;
+   exportar como `R2_P<n>_s2.txt`; perguntas 1, 3 (com um guardião do Cap. 2 que ela usou), 4 e 5.
+5. Ao fim das 4 pessoas: conta das 8 pessoas (sessão 1 de R1 e R2) com as metas da seção 7;
+   preencha a linha "Resultado" e as fases com trava em 2+ pessoas. Sem bater as metas, o plano
+   volta às Etapas 2 a 4 antes de banco e chefes. Quem marca R2 é o Marco.
+
+### E. Lista de conferência do Marco (o que só ele valida)
+
+- [ ] **P38, música e ambiente:** ouvir uma cadeia por capítulo (Mata, Rio, Interior) com música e
+  ambiente. Hoje não foi feito.
+- [ ] **P38, efeitos sonoros:** escolher os 10 efeitos pendentes (botao, estrela, combo, impacto,
+  splash, derrota_invasor, vitoria, derrota, abducao, fogo). **Nenhum efeito toca hoje**; só voz,
+  música e ambiente. Para liberar cada um: mover o id de `pendentes` para `sfx` em
+  `data/audio_aprovados.json` e marcar `sfx_<id>` como aprovado em `art/manifesto.json`.
+- [ ] **Desafio do Dia e Infinito:** usam `cap1_mata` + `vento_leve` provisoriamente; decidir se
+  ficam assim ou ganham música e ambiente próprios.
+- [ ] **Cartas e cerimônia no celular (P48):** abrir a Galeria de Guardiões no aparelho, tocar em
+  Evoluir e Subir estrela, ver a cerimônia de categoria (2,30 s, toque para pular) e conferir se
+  `refresh()` engasga ao recriar as cartas.
+- [ ] **Cartas novas do lote 1 (Cobra Grande, Boto, Galafuz):** ver cada uma nos estilos Épico,
+  Prata, Ouro e Platina (12 combinações) e aprovar ou apontar ajustes.
+- [ ] **Antes da R1:** decidir se o P52 (Trilha) entra no build do teste e, se entrar, autorizar o
+  commit e aplicar a correção R-A1 nos textos antigos acima.

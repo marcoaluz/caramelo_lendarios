@@ -211,7 +211,9 @@ Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver libe
   - Pendências não bloqueantes: (1) "4 ObjectDB instances leaked" ao fim de `test tipografia` (test-writer investigar); (2) "Cadeia!" cobre "Fuuu!" no tabuleiro (já era antes do P50; olhar no P53); (3) flutuante rasteriza vários tamanhos na entrada, conferir engasgo no aparelho
 - [ ] A4 — Arte de placas, mapa, nós e ícones do objetivo pelo /gerar-arte (parada do Marco, fora da fila) · depende: —
 - [x] P51 — Tela inicial nova · depende: P50, P48 — concluído 2026-12-16
-- [ ] P52 — Mapa de capítulos em trilha · depende: P51, P32b
+- [ ] P52 — Mapa de capítulos em trilha · depende: P51, P32b — implementado 2026-12-16, GATE OK (1233 testes, playtest 92 fases, determinismo OK), revisor APROVADO; aguardando autorização de commit do Marco
+  - **P52 — estado (2026-12-17):** 7 peças da trilha aprovadas pelo Marco e ligadas no `TrailArt.SLOTS`; revisor APROVADO; ajustes do revisor em `trail_screen.gd` aplicados; `GATE: OK` (1233 testes, test trilha 14 ok). Pendências de arte da trilha em `art/STATUS_ARTE.md`. Continua `[ ]`: aguarda autorização de commit do Marco.
+  - **P52 — pendências abertas (2026-12-17):** R-A1 (5 divergências de texto em `docs/TESTE_HUMANO.md`, linhas 28–31, 107, 191, 196) não aplicado: aguarda o Marco dizer se o P52 entra no build do teste.
 - [x] P53 — Tabuleiro com menos texto e resultado animado · depende: P36, P50 — concluído 2026-12-11
   - Gate: `GATE: OK` com 1097 testes (test_tabuleiro_limpo 42); playtest all 92 fases com 0 falhas (720x1280); cap1 em 1080x2400 sem erro; capturas antes/depois em `reports/p53/` (fora do git)
   - Revisor APROVADO na 2ª volta (1ª: toque contado duas vezes no Android fechava o balão do guardião, corrigido com teste de regressão; sons das estrelas ao sair, corrigido)
@@ -425,3 +427,35 @@ Gate: 249 s.
 | dev-gdscript | Sonnet | padrão (3 chamadas) |
 | revisor | Opus | padrão (2 voltas: 1ª REPROVADO, 2ª APROVADO) |
 | qa-runner | Haiku | padrão; gate 1 estourou o tempo (código 124) por contenção de processos Godot, não por falha de teste |
+
+### P52 — uso de modelos
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| gerente (/tarefa, planejamento) | Opus | padrão |
+| designer-regras (spec P52 e esclarecimento; 2 chamadas) | Opus | padrão |
+| test-writer | Sonnet | padrão |
+| dev-gdscript (3 chamadas) | Sonnet | padrão |
+| revisor | Opus | padrão |
+| qa-runner/gate (com playtest) | Haiku | padrão |
+| doc-keeper | Haiku | padrão |
+| doc-keeper (comparar fontes e sintetizar decisões, A9 e A11) | Sonnet | subiu: síntese de fontes |
+| diretor-arte | Sonnet | padrão |
+
+Opus: 4 chamadas (gerente 1, designer-regras 2, revisor 1). O limite de 3 por pedido foi excedido em 1 chamada.
+
+### Pedido 2026-12-17 — uso de modelos
+
+Estado ao fim do pedido: P52 segue `[ ]` (aguarda autorização de commit do Marco). R1, R2, P35, OK-P39, OK-E6 e OK-E7 seguem `[ ]`: só o Marco marca. Arte da trilha, cartas e créditos em `art/STATUS_ARTE.md`.
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| gerente (planejamento: aprovação e cartas; R2; próxima atividade; 3 chamadas) | Opus | padrão |
+| revisor (trilha; APROVADO, 1 chamada) | Opus | padrão |
+| dev-gdscript (A2 ligar peças; R-A1 conferência do roteiro; correção de 2 nits) | Sonnet | padrão |
+| arte-runner (A1 limpeza e aprovação) | Sonnet | subiu de Haiku pelo script de imagem |
+| arte-runner (A4 lote 10; A7a lote 11; A7c lote 11b) | Haiku | padrão |
+| diretor-arte (A3 preparar; A5 revisar; A6 criar 54 itens; A7b e A7d revisar) | Sonnet | padrão |
+| qa-runner (A8 gate) | Haiku | padrão |
+
+Opus: 4 chamadas (gerente 3, revisor 1). O limite de 3 por pedido do roteador foi excedido em 1 chamada. Motivo: planos separados de 3 pedidos do Marco no mesmo turno.

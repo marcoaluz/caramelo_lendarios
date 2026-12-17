@@ -1,0 +1,490 @@
+{
+  "format": 1,
+  "generator": "tools/gen_mapa.gd",
+  "width": 720,
+  "top_pad": 220,
+  "training": {
+    "book": 0,
+    "x": 360,
+    "up": 110,
+    "ids": [
+      "p01",
+      "p02",
+      "p03",
+      "p04",
+      "p05",
+      "p06",
+      "p07",
+      "p08",
+      "p09",
+      "p10"
+    ]
+  },
+  "chapters": [
+    {
+      "book": 1,
+      "dir": "cap1_mata",
+      "base": 200,
+      "banner": {
+        "x": 360,
+        "up": 280
+      },
+      "nodes": [
+        {
+          "id": "c1-01",
+          "number": 1,
+          "x": 360,
+          "up": 430,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-02",
+          "number": 2,
+          "x": 480,
+          "up": 580,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-03",
+          "number": 3,
+          "x": 530,
+          "up": 730,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-04",
+          "number": 4,
+          "x": 480,
+          "up": 880,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-05",
+          "number": 5,
+          "x": 360,
+          "up": 1030,
+          "kind": "marco"
+        },
+        {
+          "id": "c1-06",
+          "number": 6,
+          "x": 240,
+          "up": 1180,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-07",
+          "number": 7,
+          "x": 190,
+          "up": 1330,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-08",
+          "number": 8,
+          "x": 240,
+          "up": 1480,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-09",
+          "number": 9,
+          "x": 360,
+          "up": 1630,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-10",
+          "number": 10,
+          "x": 480,
+          "up": 1780,
+          "kind": "marco"
+        },
+        {
+          "id": "c1-11",
+          "number": 11,
+          "x": 530,
+          "up": 1930,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-12",
+          "number": 12,
+          "x": 480,
+          "up": 2080,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-13",
+          "number": 13,
+          "x": 360,
+          "up": 2230,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-14",
+          "number": 14,
+          "x": 240,
+          "up": 2380,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-15",
+          "number": 15,
+          "x": 190,
+          "up": 2530,
+          "kind": "marco"
+        },
+        {
+          "id": "c1-16",
+          "number": 16,
+          "x": 240,
+          "up": 2680,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-17",
+          "number": 17,
+          "x": 360,
+          "up": 2830,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-18",
+          "number": 18,
+          "x": 480,
+          "up": 2980,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-19",
+          "number": 19,
+          "x": 530,
+          "up": 3130,
+          "kind": "comum"
+        },
+        {
+          "id": "c1-20",
+          "number": 20,
+          "x": 480,
+          "up": 3280,
+          "kind": "prova"
+        }
+      ],
+      "portal": {
+        "x": 360,
+        "up": 3480
+      }
+    },
+    {
+      "book": 2,
+      "dir": "cap2_rio",
+      "base": 3620,
+      "banner": {
+        "x": 360,
+        "up": 3700
+      },
+      "nodes": [
+        {
+          "id": "c2-01",
+          "number": 1,
+          "x": 360,
+          "up": 3850,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-02",
+          "number": 2,
+          "x": 480,
+          "up": 4000,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-03",
+          "number": 3,
+          "x": 530,
+          "up": 4150,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-04",
+          "number": 4,
+          "x": 480,
+          "up": 4300,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-05",
+          "number": 5,
+          "x": 360,
+          "up": 4450,
+          "kind": "marco"
+        },
+        {
+          "id": "c2-06",
+          "number": 6,
+          "x": 240,
+          "up": 4600,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-07",
+          "number": 7,
+          "x": 190,
+          "up": 4750,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-08",
+          "number": 8,
+          "x": 240,
+          "up": 4900,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-09",
+          "number": 9,
+          "x": 360,
+          "up": 5050,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-10",
+          "number": 10,
+          "x": 480,
+          "up": 5200,
+          "kind": "marco"
+        },
+        {
+          "id": "c2-11",
+          "number": 11,
+          "x": 530,
+          "up": 5350,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-12",
+          "number": 12,
+          "x": 480,
+          "up": 5500,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-13",
+          "number": 13,
+          "x": 360,
+          "up": 5650,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-14",
+          "number": 14,
+          "x": 240,
+          "up": 5800,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-15",
+          "number": 15,
+          "x": 190,
+          "up": 5950,
+          "kind": "marco"
+        },
+        {
+          "id": "c2-16",
+          "number": 16,
+          "x": 240,
+          "up": 6100,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-17",
+          "number": 17,
+          "x": 360,
+          "up": 6250,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-18",
+          "number": 18,
+          "x": 480,
+          "up": 6400,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-19",
+          "number": 19,
+          "x": 530,
+          "up": 6550,
+          "kind": "comum"
+        },
+        {
+          "id": "c2-20",
+          "number": 20,
+          "x": 480,
+          "up": 6700,
+          "kind": "prova"
+        }
+      ],
+      "portal": {
+        "x": 360,
+        "up": 6900
+      }
+    },
+    {
+      "book": 3,
+      "dir": "cap3_interior",
+      "base": 7040,
+      "banner": {
+        "x": 360,
+        "up": 7120
+      },
+      "nodes": [
+        {
+          "id": "c3-01",
+          "number": 1,
+          "x": 360,
+          "up": 7270,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-02",
+          "number": 2,
+          "x": 480,
+          "up": 7420,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-03",
+          "number": 3,
+          "x": 530,
+          "up": 7570,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-04",
+          "number": 4,
+          "x": 480,
+          "up": 7720,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-05",
+          "number": 5,
+          "x": 360,
+          "up": 7870,
+          "kind": "marco"
+        },
+        {
+          "id": "c3-06",
+          "number": 6,
+          "x": 240,
+          "up": 8020,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-07",
+          "number": 7,
+          "x": 190,
+          "up": 8170,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-08",
+          "number": 8,
+          "x": 240,
+          "up": 8320,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-09",
+          "number": 9,
+          "x": 360,
+          "up": 8470,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-10",
+          "number": 10,
+          "x": 480,
+          "up": 8620,
+          "kind": "marco"
+        },
+        {
+          "id": "c3-11",
+          "number": 11,
+          "x": 530,
+          "up": 8770,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-12",
+          "number": 12,
+          "x": 480,
+          "up": 8920,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-13",
+          "number": 13,
+          "x": 360,
+          "up": 9070,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-14",
+          "number": 14,
+          "x": 240,
+          "up": 9220,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-15",
+          "number": 15,
+          "x": 190,
+          "up": 9370,
+          "kind": "marco"
+        },
+        {
+          "id": "c3-16",
+          "number": 16,
+          "x": 240,
+          "up": 9520,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-17",
+          "number": 17,
+          "x": 360,
+          "up": 9670,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-18",
+          "number": 18,
+          "x": 480,
+          "up": 9820,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-19",
+          "number": 19,
+          "x": 530,
+          "up": 9970,
+          "kind": "comum"
+        },
+        {
+          "id": "c3-20",
+          "number": 20,
+          "x": 480,
+          "up": 10120,
+          "kind": "prova"
+        }
+      ],
+      "portal": {
+        "x": 360,
+        "up": 10320
+      }
+    }
+  ]
+}

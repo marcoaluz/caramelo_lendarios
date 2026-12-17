@@ -1,7 +1,7 @@
 extends Control
 ## Raiz do jogo (P19): carrega fases, perfil e ajustes e troca de tela.
-## Telas: Início → Capítulos → Fases → Jogo (com o painel de Resultado); Guardiões;
-## Configurações; Sobre o jogo.
+## Telas: Início → Trilha (capítulos 1 a 3, P52) → Jogo (com o painel de Resultado); Treino e
+## Sandbox pela lista de fases; Guardiões; Configurações; Sobre o jogo.
 ## Desafio do Dia e Modo Infinito abrem o Jogo no modo deles. Nenhuma regra mora aqui.
 
 const Econ = preload("res://scripts/progress/economy.gd")
@@ -9,7 +9,7 @@ const Daily = preload("res://scripts/daily/daily.gd")
 const Settings = preload("res://scripts/ui/settings.gd")
 const GuardiansScreen = preload("res://scripts/guardians_screen.gd")
 const HomeScreen = preload("res://scripts/ui/home_screen.gd")
-const ChaptersScreen = preload("res://scripts/ui/chapters_screen.gd")
+const TrailScreen = preload("res://scripts/ui/trail_screen.gd")
 const LevelsScreen = preload("res://scripts/ui/levels_screen.gd")
 const SettingsScreen = preload("res://scripts/ui/settings_screen.gd")
 const GameScreen = preload("res://scripts/ui/game_screen.gd")
@@ -49,7 +49,8 @@ var purchase_provider: PurchaseProvider = FakePurchaseProvider.new()  # PROGRESS
 var current := ""           # nome da tela visível
 var screens := {}           # nome -> Control
 var home: Control
-var chapters: Control
+var trail: Control
+var trail_walk_from := ""   # PROGRESSAO §23.5: 1ª vitória da fase (só em memória); a trilha consome e zera
 var level_list: Control
 var game: Control
 var guardians_screen: Control
@@ -189,12 +190,12 @@ func is_open(i: int) -> bool:
 
 func _build_screens() -> void:
 	home = HomeScreen.new()
-	chapters = ChaptersScreen.new()
+	trail = TrailScreen.new()
 	level_list = LevelsScreen.new()
 	settings_screen = SettingsScreen.new()
 	game = GameScreen.new()
 	about_screen = AboutScreen.new()
-	for pair in [["home", home], ["chapters", chapters], ["levels", level_list],
+	for pair in [["home", home], ["trail", trail], ["levels", level_list],
 			["settings", settings_screen], ["game", game], ["about", about_screen]]:
 		var scr: Control = pair[1]
 		add_child(scr)
@@ -270,13 +271,25 @@ func open_home() -> void:
 	_show("home")
 
 
+## PROGRESSAO §23.1: a antiga tela Capítulos virou a trilha; o nome fica para quem já chama.
 func open_chapters() -> void:
-	chapters.refresh()
-	_show("chapters")
+	open_trail()
 
 
+## A trilha com a rolagem no `focus_id` (uma fase) ou, sem ele, no token do Caramelo.
+func open_trail(focus_id := "") -> void:
+	trail.refresh(focus_id)
+	_show("trail")
+	trail.apply_focus()
+
+
+## Capítulos 1 a 3 abrem a trilha; o Treino (book 0) e o Sandbox, a lista de fases.
 func open_levels(book: int) -> void:
 	if book < 0 or book >= chapter_count():
+		return
+	if book >= 1 and book < game_chapter_count():
+		var r: Array = chapter_range(book)
+		open_trail(str(levels[int(r[0])]["id"]) if int(r[1]) > int(r[0]) else "")
 		return
 	level_list.show_book(book)
 	_show("levels")
@@ -404,10 +417,10 @@ func go_back() -> void:
 		"guardians":
 			if not guardians_screen.handle_back():  # CARTOES 8.3: primeiro fecha a carta
 				open_home()
-		"chapters", "settings", "about":
+		"trail", "settings", "about":
 			open_home()
 		"levels":
-			open_chapters()
+			open_trail()
 		"game":
 			if game.busy:
 				return
@@ -419,7 +432,11 @@ func go_back() -> void:
 				open_home()
 			else:
 				game.leave()
-				open_levels(int(levels[game.level_index]["book"]))
+				var book := int(levels[game.level_index]["book"])
+				if book >= 1 and book < game_chapter_count():  # PROGRESSAO §23.1
+					open_trail(str(levels[game.level_index]["id"]))
+				else:
+					open_levels(book)
 
 
 # ------------------------------------------------------------------ perfil, modo e ajustes

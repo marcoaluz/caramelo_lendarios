@@ -1379,7 +1379,9 @@ Devolve `{"index": int, "id": String, "book": int, "number": int, "kind": "conti
 **Tocar** (`main.continue_game()`): recalcula o alvo; `index ≥ 0` e `is_open(index)` →
 `play_level(index)` (abre o tabuleiro direto: 1 toque, B §2.2); senão `open_chapters()`. Não
 gasta energia, não salva. `Voltar` da fase vai para a lista de fases do capítulo, como hoje.
-Depois do P52, o mesmo alvo serve ao foco da trilha (C §7.4); o P51 não depende disso.
+Depois do P52, o mesmo alvo serve ao foco da trilha (C §7.4); o P51 não depende disso. Desde o
+P52: sem fase aberta, `open_chapters()` abre a trilha, e o `Voltar` da fase volta para a trilha
+com foco nela (PROGRESSAO §23.10).
 
 ### 9.4 Faixa do Desafio do Dia (`daily_btn`)
 
@@ -1727,3 +1729,52 @@ linhas; `hero_row.size.y ≥ 200` nas duas e maior em 720×1600.
 `game_screen.gd`, `settings_screen.gd` sem diferença no diff; goldens e hash de `determinism`
 iguais; os testes da 9.13 que "não mudam" passam sem edição; a Galeria com `card_tile.gd` passa os
 P48-01..P48-16 sem mudança.
+
+## 10. Mapa em trilha (P52) — textos
+
+A especificação da tela (estados, portão, token, rolagem, `data/mapa.json`, arte, testes) está na
+PROGRESSAO §23; aqui ficam só os textos, com o mesmo padrão da 9.12. Escrito em 2026-12-16.
+Regras: português do Brasil, sem emoji, nenhum texto dentro de imagem, nenhum nome de lugar ou
+capítulo escrito à mão no código (vem de `LevelLoader.game_chapters()`), nenhuma linha desta seção
+começa com pipe + espaço + crase (o `test_clareza` lê só a §2). Nenhum texto novo cita O Interior,
+loja, preço ou data.
+
+### 10.1 Textos (lista final)
+
+| Onde | Texto exato | Novo? |
+| --- | --- | --- |
+| Título da tela (cabeçalho) | Trilha | novo |
+| Faixa do capítulo aberto | `Cap. <b> · <nome>\n<D>/<T> fases · <S>/<3T> ★` (ex.: `Cap. 1 · A Mata\n7/20 fases · 18/60 ★`) | já existe (botão da tela Capítulos) |
+| Faixa do capítulo fechado | `Cap. <b> · <nome>\nbloqueado` · `Cap. <b> · <nome>\n★ <X>/<Y> para abrir` (§17.4) | já existem |
+| Treino (pé da trilha) | `Treino\n<D>/10 fases · <S>/30 ★` (§21.2) | já existe |
+| Sandbox (cabeçalho, só Debug) | Sandbox | já existe |
+| Nó | o número da fase (`1` a `20`); estrelas: com arte, as 3 do kit; sem arte, `Kit.stars_text` (`★★☆`, `☆☆☆`) | já existem |
+| Marco (fases 5, 10, 15) | `<S>/<M> ★` (ex.: `12/15 ★`) | novo |
+| Placa do portal com capítulo vencido | `A mata está a salvo!` · `O rio está a salvo!` · `O interior está a salvo!` (o `win` de cada capítulo) | já existem |
+| Placa do portal preso pela chave | `★ <X>/<Y>` (ex.: `★ 40/50`) | novo |
+| Placa do fim da trilha no lançamento | Em breve. (com o `win` de O Rio na linha de cima quando `c2-20` está vencida) | já existe (P51, 9.10) |
+| Toque em nó bloqueado ou portal fechado | Vença as fases anteriores para abrir. | novo |
+| Toque em nó ou portal preso pela chave | `Faltam <N> ★ em <capítulo b − 1> para abrir <capítulo b>.` (§17.4) | já existe |
+| Botão "Fase atual" sem arte (com arte é só a pata) | Fase atual | novo |
+| Botão do resultado de fase de capítulo (era `Lista de fases`) | Trilha | novo |
+| Botão do resultado no Treino e no Sandbox | Lista de fases | já existe |
+
+Textos que **não** aparecem na trilha: `Capítulos` (a tela sai), `Protótipo`, `Treino de equipe`,
+qualquer frase de introdução de capítulo (a proposta C §4.2 fica para o P52b, com aprovação do
+Marco), `Capítulo aberto: <nome>!` (continua só no resultado, §17.4).
+
+### 10.2 Tamanhos (720×1280 e 720×1600; largura lógica 720)
+
+| Peça | Fonte | Caixa | Maior texto | Cabe |
+| --- | --- | --- | --- | --- |
+| Faixa do capítulo | 26 (`CardTitle`; `GoldLabel` no capítulo do token), 2 linhas | 480×100 | `Cap. 3 · O Interior` (19) / `20/20 fases · 60/60 ★` (21) | 1 linha cada |
+| Treino | 22, 2 linhas | 320×100 | `10/10 fases · 30/30 ★` (21) | 1 linha cada |
+| Número do nó | 34 (`prova` 40) | disco 104 (144) | `20` | sim |
+| Marco | 18 | placa 72×36 | `45/45 ★` (7) | 1 linha |
+| Placa do portal | 22 (`CardText`), até 2 linhas | 240 de largura | `O interior está a salvo!` (24) | até 2 linhas |
+| Mensagem (`msg_label`) | 22 (`MsgLabel`), até 2 linhas | largura da coluna (684) | `Faltam 40 ★ em O Rio para abrir O Interior.` (44) | 1 linha |
+| Fase atual (sem arte) | 22 | 160×72 | `Fase atual` (10) | 1 linha |
+
+Todo `Button` visível ≥ 72×72 (`Kit.TOUCH`); nós ≥ 104×104. Os testes P52-11 e P52-13
+(PROGRESSAO §23.14) conferem os textos desta lista; um texto novo aqui só entra com caso de
+teste.

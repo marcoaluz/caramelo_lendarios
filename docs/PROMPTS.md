@@ -1344,7 +1344,7 @@ opcional fora do caminho principal. Nenhuma regra de resolução muda.
 - Perfis antigos: quem venceu ou está no meio do Protótipo não perde estrela, moeda nem
   desbloqueio; migração silenciosa se precisar.
 - Build de lançamento (`launch_chapters`): o Treino entra ou não.
-- Nome: "Treino" (Protótipo) e "Treino de equipe" (P39) não podem se confundir; fixar os dois
+- Nome: "Treino" (Protótipo) e "Monte a equipe" (P39) não podem se confundir; fixar os dois
   nomes agora.
 - **MUDANÇA DE REGRA (progressão/interface)** em DECISOES, com os testes afetados
   (`test_capitulos`, `test_navegacao`, progressão, playtest `all`).
@@ -1362,7 +1362,7 @@ desligado; goldens e hash do cap0 inalterados.
 
 ### Não fazer
 Não alterar nem apagar fase do Protótipo; não refazer p08/p10 (lote B); não mexer em
-`scripts/rules*.gd`; não criar o "Treino de equipe" (P39).
+`scripts/rules*.gd`; não criar o "Monte a equipe" (P39).
 
 ### Pronto quando
 - [ ] Seção "Treino" em `docs/PROGRESSAO.md`; MUDANÇA DE REGRA em `docs/DECISOES.md`
@@ -1661,7 +1661,7 @@ DECISOES o plano de correção (voltar às Etapas 2–4) antes de banco e chefes
 
 ---
 
-## P39 — Treino de equipe: especificação e protótipo de papel (Etapa 5, só design)
+## P39 — Monte a equipe: especificação e protótipo de papel (Etapa 5, só design)
 
 **Agentes:** `designer-regras` (Opus) → `solver-engineer` (Opus, custo do validador por equipe)
 → `revisor` (Opus, leitura) → `doc-keeper` (Haiku)
@@ -1684,7 +1684,7 @@ Nada de código; banco fora da campanha, do Desafio e do Infinito.
 
 ---
 
-## P39b — Treino de equipe: piloto jogável
+## P39b — Monte a equipe: piloto jogável
 
 **Agentes:** `designer-regras` (Opus, copia o texto aprovado) → `test-writer` (Sonnet) →
 `solver-engineer` (Opus, validador por equipe) → `dev-gdscript` (Sonnet, tela de escolha e dica
@@ -1768,7 +1768,7 @@ Convenções da Fase I:
 
 ### Objetivo
 Energia "de forma correta": só a **entrada** no Modo Infinito gasta 1; campanha, Treino,
-Treino de equipe, Provas e Desafio do Dia nunca gastam. Máx. 5, +1 a cada 30 min, anúncio falso
+Monte a equipe, Provas e Desafio do Dia nunca gastam. Máx. 5, +1 a cada 30 min, anúncio falso
 +1 (2 por data). Nenhuma regra de tabuleiro muda.
 
 ### Tarefas
@@ -1806,7 +1806,7 @@ contagem em segundos; entrar sozinho no Infinito depois do anúncio; sincronizar
 ## P43 — Coleção e nível do herói: texto das regras (C1)
 
 **Agentes:** `designer-regras` (Opus) → `revisor` (Opus, leitura) → `doc-keeper` (Haiku)
-**Depende de:** P37 (M9) · base: PROPOSTA_EVOLUCAO_COLECAO §4 e §6, PROGRESSAO §20
+**Depende de:** P37 (M9), OK-P46 · base: PROPOSTA_EVOLUCAO_COLECAO §4 e §6, PROGRESSAO §20
 
 ### Objetivo
 Pôr em texto de regra o que foi aprovado (M1, M4, M6–M8, M10) com o nível do herói e a

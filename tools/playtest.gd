@@ -16,6 +16,10 @@ extends SceneTree
 ## `telas <pasta> [sem_arte] [tamanho LxA]`: uma captura de cada tela e estado da interface (P29).
 ## `infinito <pasta> [tamanho LxA]`: com os três capítulos vencidos no perfil de teste, entra pelo
 ## botão "Modo Infinito" da Início e joga as fases de INFINITE_PHASES com o meta.example.
+## `trilha <pasta> [sem_arte] [lancamento] [tamanho LxA]` (P52, PROGRESSAO §23): abre a trilha com perfis
+##   sintéticos e salva `NN_<estado>_<tamanho>.png` (começo, meio e fim do capítulo, portão, transição
+##   entre capítulos, nós bloqueado/atual/vencido, token andando, "Fase atual", fim da trilha).
+##   Ex.: bash tools/godot.sh playtest trilha reports/shots/p52 ; ... trilha reports/shots/p52 tamanho 1080x2400
 ## Joga no modo Progressão com perfil e ajustes isolados (apagados no começo e no fim): nunca
 ## toca em user://perfil.cfg nem user://ajustes.cfg. Fase avulsa, capítulo avulso e o sandbox
 ## ligam o debug (libera as fases); all-chapters/cap0 jogam só o que a Progressão libera.
@@ -71,6 +75,13 @@ func _run() -> void:
 		var dir: String = args[1] if args.size() > 1 else "user://"
 		DirAccess.make_dir_recursive_absolute(dir)
 		await _all_screens(dir, "%dx%d%s" % [px.x, px.y, "_sem_arte" if sem_arte else ""])
+		_finish(0)
+		return
+	if alvo == "trilha":
+		var pasta_trilha: String = args[1] if args.size() > 1 else "user://"
+		DirAccess.make_dir_recursive_absolute(pasta_trilha)
+		var tag_trilha := "%dx%d%s%s" % [px.x, px.y, "_sem_arte" if sem_arte else "", "_lancamento" if LevelLoader.is_launch() else ""]
+		await _trail_shots(pasta_trilha, tag_trilha)
 		_finish(0)
 		return
 	if alvo == "daily":
@@ -330,9 +341,9 @@ func _all_screens(out: String, tag: String) -> void:
 		_unlock(main.levels[i]["id"])
 	main.profile.stars[main.levels[10]["id"]] = 2
 	main.open_chapters()
-	await shot.call("03_capitulos")
-	main.open_levels(1)
-	await shot.call("04_fases")
+	await shot.call("03_trilha")
+	main.open_levels(0)  # P52: a lista de fases só existe para o Treino e o Sandbox
+	await shot.call("04_fases_treino")
 	main.play_level(0)
 	await shot.call("05_jogo_inicio")
 	var sol: Array = Rules.solve(main.levels[0], 1)["example"]
@@ -559,6 +570,100 @@ func _home_shots(out: String) -> void:
 	p.guardians = saved[5]
 
 
+## Ids de `main.levels` de `from` até `to` (exclusivo).
+func _ids(from: int, to: int) -> Array:
+	var out: Array = []
+	for i in range(from, mini(to, main.game_count)):
+		out.append(str(main.levels[i]["id"]))
+	return out
+
+
+## Perfil sintético da trilha: `won` com `stars` estrelas, `open` só liberadas (sem estrela).
+func _trail_profile(won: Array, open: Array, stars := 2) -> void:
+	var p: Profile = main.profile
+	p.liberadas = ["p01"]
+	p.liberadas.append_array(won)
+	p.liberadas.append_array(open)
+	p.stars = {}
+	for id in won:
+		p.stars[id] = stars
+
+
+func _trail_shot(out: String, name: String, tag: String) -> void:
+	await _frames(8)
+	main.advance_transition(1.0)  # o fade da troca de tela não entra na captura
+	await _frames(2)
+	await _shot("%s/%s_%s.png" % [out, name, tag])
+
+
+## P52: a trilha em cada estado que a spec descreve. Os relógios da trilha ficam parados e são
+## avançados à mão (`advance_trail`), para a captura sair sempre no mesmo quadro.
+func _trail_shots(out: String, tag: String) -> void:
+	var trail: Control = main.trail
+	trail.set_process(false)
+	var saved_min: Array = main.min_stars.duplicate()
+	main.settings.debug = false
+	# 01: perfil novo (token em c1-01, Treino no pé, resto bloqueado)
+	_trail_profile([], ["c1-01"])
+	main.open_trail()
+	await _trail_shot(out, "01_comeco", tag)
+	# 02: meio do capítulo (vencidas com 1 a 3 estrelas, atual, bloqueada, marco 5)
+	_trail_profile(_ids(10, 16), ["c1-07"], 2)
+	main.profile.stars["c1-02"] = 1
+	main.profile.stars["c1-04"] = 3
+	main.open_trail()
+	await _trail_shot(out, "02_meio", tag)
+	# 03: fim do capítulo (prova c1-20 e portal fechado)
+	_trail_profile(_ids(10, 28), ["c1-19"], 2)
+	main.open_trail("c1-20")
+	await _trail_shot(out, "03_fim_do_capitulo", tag)
+	# 04: portão (40 de 50 estrelas: o portal fica preso pela chave)
+	main.min_stars = [0, 0, 50, 0]
+	_trail_profile(_ids(10, 30), [], 2)
+	main.open_trail()
+	await _trail_shot(out, "04_portao_da_chave", tag)
+	trail.press_portal(1)
+	await _trail_shot(out, "05_portao_mensagem", tag)
+	main.min_stars = saved_min.duplicate()
+	# 06: nó bloqueado tocado (mensagem e tremida)
+	_trail_profile(_ids(10, 16), ["c1-07"], 2)
+	main.open_trail()
+	trail.press_node("c1-12")
+	trail.advance_trail(0.06)
+	await _trail_shot(out, "06_no_bloqueado", tag)
+	# 07-09: vitória nova em c1-07: o token anda até c1-08 (antes, no meio e depois)
+	main.trail_walk_from = "c1-07"
+	_trail_profile(_ids(10, 17), ["c1-08"], 2)
+	main.open_trail()
+	await _trail_shot(out, "07_caminhada_inicio", tag)
+	trail.advance_trail(0.4)
+	await _trail_shot(out, "08_caminhada_meio", tag)
+	trail.advance_trail(0.45)
+	await _trail_shot(out, "09_caminhada_fim", tag)
+	# 10-13: transição entre capítulos (c1-20 vencida: o token passa pelo portal até c2-01)
+	main.trail_walk_from = "c1-20"
+	_trail_profile(_ids(10, 30), ["c2-01"], 1)
+	main.open_trail()
+	await _trail_shot(out, "10_transicao_inicio", tag)
+	trail.advance_trail(0.6)
+	await _trail_shot(out, "11_transicao_no_portal", tag)
+	trail.advance_trail(0.6)
+	trail.advance_trail(0.15)
+	await _trail_shot(out, "12_transicao_chegada", tag)
+	trail.advance_trail(0.3)
+	await _trail_shot(out, "13_capitulo_novo_comeco", tag)
+	# 14: "Fase atual" (o token está longe da vista)
+	trail.scroll.scroll_vertical = 0
+	await _trail_shot(out, "14_fase_atual_botao", tag)
+	# 15: tudo vencido (fim da trilha; no lançamento, o portal "Em breve.")
+	var all: Array = _ids(10, main.game_count)
+	_trail_profile(all, [], 3)
+	main.open_trail()
+	await _trail_shot(out, "15_fim_da_trilha", tag)
+	trail.set_process(true)
+	print("PLAYTEST TRILHA: %s" % tag)
+
+
 ## Capturas das telas de menu e da tela Guardiões (antes e depois de evoluir o Caramelo).
 func _screen_shots(out: String) -> void:
 	await _home_shots(out)
@@ -567,10 +672,10 @@ func _screen_shots(out: String) -> void:
 	await _shot(out + "/tela_inicio.png")
 	main.open_chapters()
 	await _frames(10)
-	await _shot(out + "/tela_capitulos.png")
-	main.open_levels(1)
+	await _shot(out + "/tela_trilha.png")
+	main.open_levels(0)
 	await _frames(10)
-	await _shot(out + "/tela_fases_cap1.png")
+	await _shot(out + "/tela_fases_treino.png")
 	main.open_settings()
 	await _frames(10)
 	await _shot(out + "/tela_ajustes.png")

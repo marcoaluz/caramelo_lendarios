@@ -373,7 +373,7 @@ func test_minimo_zero_e_igual_a_progressao_de_hoje_pela_interface() -> void:
 	ok(not app.game.overlay_text.text.contains("para abrir"), "sem aviso de estrelas com mínimo 0")
 	ok("min_stars" in app, "main sem a var min_stars")
 	app.open_chapters()
-	eq((app.chapters.buttons[3] as Button).text, "Cap. 3 · O Interior\nbloqueado", "mínimo 0: texto de hoje")
+	eq((app.trail.banner_labels[3] as Label).text, "Cap. 3 · O Interior\nbloqueado", "mínimo 0: texto de hoje")
 	_close(app)
 
 
@@ -399,9 +399,9 @@ func test_chave_de_estrelas_na_tela_e_no_resultado() -> void:
 	app.set("min_stars", [0, 0, 10, 0])
 	app.profile.stars["c1-01"] = 2
 	app.open_chapters()
-	var cap2: Button = app.chapters.buttons[2]
+	var cap2: Label = app.trail.banner_labels[2]
 	eq(cap2.text, "Cap. 2 · O Rio\n★ 2/10 para abrir", "texto da chave")
-	ok(cap2.disabled, "capítulo fechado")
+	ok(app.trail.chapter_locked(2), "capítulo fechado")
 	_win_level(app, "c1-20")
 	ok(not app.profile.liberadas.has("c2-01"), "5 de 10: vencer a última não abre")
 	ok(app.game.overlay_text.text.contains("Faltam 5 ★ em A Mata para abrir O Rio."),
@@ -471,7 +471,8 @@ func test_lancamento_nas_telas_nao_mostra_interior_nem_escondidos() -> void:
 func _body_screens() -> void:
 	var app := _app()
 	app.open_chapters()
-	eq(app.chapters.buttons.size(), 3, "3 capítulos")
+	eq(app.trail.banner_labels.size(), 2, "2 capítulos na trilha")
+	ok(app.trail.treino_btn != null and app.trail.treino_btn.visible, "botão do Treino visível")
 	eq(app.chapter_last_ids(), ["p10", "c1-20", "c2-20"], "última fase de cada capítulo")
 	eq(app.game_count, 50, "50 fases no jogo")
 	app.open_guardians()

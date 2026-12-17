@@ -2049,7 +2049,9 @@ func _fill_result(result: Dictionary, s: int) -> void:
 	_last_result = result
 	_last_stars = s
 	_set_overlay_daily(false)
-	_set_overlay_buttons("Tentar de novo", "Próxima fase", "Lista de fases")
+	var book := int(level["book"])
+	var in_trail: bool = book >= 1 and book < app.game_chapter_count()  # PROGRESSAO §23.1
+	_set_overlay_buttons("Tentar de novo", "Próxima fase", "Trilha" if in_trail else "Lista de fases")
 	overlay.visible = true
 	var info: Dictionary = app.chapter_info(int(level["book"]))
 	if result["win"]:
@@ -2185,6 +2187,9 @@ func _record(result: Dictionary, s: int) -> Dictionary:
 	else:
 		next_id = app.levels[level_index + 1]["id"]
 	var ret := prof.record_result(level_result, next_id, chapter_done)
+	# PROGRESSAO §23.5: só a 1ª vitória de uma fase de capítulo faz o token andar na trilha
+	if bool(result["win"]) and int(level_result["best_stars"]) == 0 and int(level["book"]) >= 1:
+		app.trail_walk_from = id
 	ret["opened"] = app.open_due_chapters()
 	app.save()
 	return ret

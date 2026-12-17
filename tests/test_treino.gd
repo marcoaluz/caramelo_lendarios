@@ -130,20 +130,24 @@ func _result(id: String, used: Array) -> Dictionary:
 	}
 
 
-## Botões da tela Capítulos na ordem em que aparecem.
+## P52 (PROGRESSAO §23): faixas dos capítulos e botão do Treino da trilha, de baixo para cima
+## (a trilha cresce para cima: o Treino fica no pé, abaixo do Cap. 1).
 func _on_screen(app: Control) -> Array:
-	return app.chapters.list_box.get_children().filter(
-		func(n): return n is Button and not n.is_queued_for_deletion())
+	var shown: Array = app.trail.banner_labels.values()
+	shown.append(app.trail.treino_btn)
+	shown.sort_custom(func(a, b): return a.position.y > b.position.y)
+	return shown
 
 
 func _by_books(app: Control, books: Array) -> Array:
-	return books.map(func(b): return app.chapters.buttons[b] if b < app.chapters.buttons.size() else null)
+	return books.map(func(b): return app.trail.treino_btn if b == 0 else app.trail.banner_labels.get(b))
 
 
+## Capítulos cuja faixa está em destaque (GoldLabel: o do token do Caramelo).
 func _highlighted(app: Control) -> Array:
 	var out: Array = []
-	for b in app.chapters.buttons.size():
-		if (app.chapters.buttons[b] as Button).theme_type_variation == StringName(Kit.PRIMARY):
+	for b in app.trail.banner_labels:
+		if (app.trail.banner_labels[b] as Label).theme_type_variation == StringName(Kit.GOLD):
 			out.append(b)
 	return out
 
@@ -179,21 +183,21 @@ func test_perfil_novo_oferece_c1_01_primeiro() -> void:
 	eq(_unlocked(app.profile), ["caramelo"], "só o Caramelo")
 	app.open_chapters()
 	var shown := _on_screen(app)
-	eq(shown, _by_books(app, [1, 2, 3, 0]), "ordem na tela: Cap. 1, 2, 3, Treino")
-	var mata: Button = app.chapters.buttons[1]
+	eq(shown, _by_books(app, [0, 1, 2, 3]), "ordem na trilha (de baixo para cima): Treino, Cap. 1, 2, 3")
+	var mata: Label = app.trail.banner_labels[1]
 	eq(mata.text, "Cap. 1 · A Mata\n0/20 fases · 0/60 ★", "texto do Cap. 1")
-	ok(not mata.disabled, "Cap. 1 ativo")
+	ok(not app.trail.chapter_locked(1), "Cap. 1 ativo")
 	eq(_highlighted(app), [1], "só o Cap. 1 é destacado")
-	var rio: Button = app.chapters.buttons[2]
+	var rio: Label = app.trail.banner_labels[2]
 	eq(rio.text, "Cap. 2 · O Rio\nbloqueado", "texto do Cap. 2")
-	ok(rio.disabled, "Cap. 2 desativado")
-	var treino: Button = app.chapters.buttons[0]
+	ok(app.trail.chapter_locked(2), "Cap. 2 desativado")
+	var treino: Button = app.trail.treino_btn
 	eq(treino.text, "Treino\n0/10 fases · 0/30 ★", "texto do Treino")
 	ok(not treino.disabled, "Treino ativo")
-	mata.pressed.emit()
-	eq(app.current, "levels", "o botão do Cap. 1 abre a lista")
-	ok(not (app.level_list.buttons[0] as Button).disabled, "c1-01 aberta")
-	ok((app.level_list.buttons[1] as Button).disabled, "c1-02 fechada")
+	app.open_levels(1)
+	eq(app.current, "trail", "o Cap. 1 abre a trilha")
+	eq(app.trail.node_state("c1-01"), "atual", "c1-01 aberta")
+	eq(app.trail.node_state("c1-02"), "bloqueada", "c1-02 fechada")
 	_close(app)
 	_end()
 
@@ -203,7 +207,8 @@ func test_treino_nunca_e_o_botao_destacado() -> void:
 	var app := _app()
 	app.set_mode("teste")
 	app.open_chapters()
-	eq(_highlighted(app), [3], "tudo aberto: o capítulo mais adiante, nunca o Treino")
+	# P52: o destaque segue o token, que lê o perfil salvo (o Teste não muda o perfil, PROGRESSAO §12 e §23.2)
+	eq(_highlighted(app), [1], "tudo aberto: o capítulo do token, nunca o Treino")
 	_close(app)
 	_end()
 
@@ -214,7 +219,7 @@ func test_treino_abre_e_joga_p01_a_p10() -> void:
 	_begin()
 	var app := _app()
 	app.open_chapters()
-	(app.chapters.buttons[0] as Button).pressed.emit()
+	app.trail.treino_btn.pressed.emit()
 	eq(app.current, "levels", "Treino abre")
 	eq(app.level_list.title_label.text, "Treino", "título da lista")
 	ok(not (app.level_list.buttons[0] as Button).disabled, "p01 aberta")
@@ -270,7 +275,7 @@ func test_voltar_da_fase_do_treino_passa_pela_lista_e_pelos_capitulos() -> void:
 	eq(app.current, "levels", "fase -> lista")
 	eq(app.level_list.title_label.text, "Treino", "lista do Treino")
 	app.go_back()
-	eq(app.current, "chapters", "lista -> Capítulos")
+	eq(app.current, "trail", "lista -> Trilha")
 	_close(app)
 	_end()
 
@@ -442,14 +447,18 @@ func test_lancamento_desligado_mostra_treino_depois_dos_tres_capitulos() -> void
 	eq(LevelLoader.load_game().size(), 70, "70 fases")
 	var app := _app()
 	app.open_chapters()
-	eq(app.chapters.buttons.size(), 4, "4 botões")
-	eq(_on_screen(app), _by_books(app, [1, 2, 3, 0]), "Cap. 1, 2, 3, Treino")
+	eq(app.trail.banner_labels.size(), 3, "3 faixas")
+	ok(app.trail.treino_btn != null and app.trail.treino_btn.visible, "botão do Treino visível")
+	ok(not app.trail.sandbox_btn.visible, "sem Debug: sem Sandbox")
+	eq(_on_screen(app), _by_books(app, [0, 1, 2, 3]), "Treino, Cap. 1, 2, 3")
 	var heads: Array = _on_screen(app).map(func(b): return b.text.get_slice("\n", 0))
-	eq(heads, ["Cap. 1 · A Mata", "Cap. 2 · O Rio", "Cap. 3 · O Interior", "Treino"], "cabeçalhos")
+	eq(heads, ["Treino", "Cap. 1 · A Mata", "Cap. 2 · O Rio", "Cap. 3 · O Interior"], "cabeçalhos")
 	app.settings.debug = true
 	app.open_chapters()
-	eq(app.chapters.buttons.size(), 5, "5 no Debug")
-	eq(_on_screen(app), _by_books(app, [1, 2, 3, 0, 4]), "Sandbox por último")
+	eq(app.trail.banner_labels.size(), 3, "3 faixas")
+	ok(app.trail.treino_btn != null and app.trail.treino_btn.visible, "botão do Treino visível")
+	ok(app.trail.sandbox_btn.visible, "Sandbox no Debug")
+	eq(_on_screen(app), _by_books(app, [0, 1, 2, 3]), "a ordem da trilha não muda")
 	_close(app)
 	LevelLoader.launch_override = -1
 	_end()
@@ -465,9 +474,9 @@ func test_lancamento_ligado_mantem_o_treino() -> void:
 	eq(app.profile.liberadas, ["p01", "c1-01"], "perfil novo")
 	eq(app.chapter_last_ids(), ["p10", "c1-20", "c2-20"], "últimas fases")
 	app.open_chapters()
-	eq(_on_screen(app), _by_books(app, [1, 2, 0]), "Cap. 1, Cap. 2, Treino")
+	eq(_on_screen(app), _by_books(app, [0, 1, 2]), "Treino, Cap. 1, Cap. 2")
 	var heads: Array = _on_screen(app).map(func(b): return b.text.get_slice("\n", 0))
-	eq(heads, ["Cap. 1 · A Mata", "Cap. 2 · O Rio", "Treino"], "cabeçalhos")
+	eq(heads, ["Treino", "Cap. 1 · A Mata", "Cap. 2 · O Rio"], "cabeçalhos")
 	_close(app)
 	LevelLoader.launch_override = -1
 	_end()
@@ -500,7 +509,7 @@ func test_chave_de_estrelas_nao_fecha_a_mata_e_continua_valendo_no_rio() -> void
 	app.open_due_chapters()
 	eq(app.profile.liberadas, ["p01", "c1-01"], "o 10 de cap1_mata não vale")
 	app.open_chapters()
-	ok(not (app.chapters.buttons[1] as Button).disabled, "Cap. 1 aberto")
+	ok(not app.trail.chapter_locked(1), "Cap. 1 aberto")
 	# 18 x 2★ + 1 x 1★ = 37; a c1-20 com 3★ leva a 40
 	for i in range(1, 20):
 		app.profile.stars["c1-%02d" % i] = 2
@@ -511,9 +520,9 @@ func test_chave_de_estrelas_nao_fecha_a_mata_e_continua_valendo_no_rio() -> void
 	ok(not text.contains("Capítulo aberto: A Mata!"), "nunca anuncia A Mata: " + text)
 	ok(not app.profile.liberadas.has("c2-01"), "Cap. 2 fechado")
 	app.open_chapters()
-	var rio: Button = app.chapters.buttons[2]
+	var rio: Label = app.trail.banner_labels[2]
 	eq(rio.text, "Cap. 2 · O Rio\n★ 40/50 para abrir", "texto da chave")
-	ok(rio.disabled, "desativado")
+	ok(app.trail.chapter_locked(2), "desativado")
 	_close(app)
 	_end()
 
@@ -597,7 +606,7 @@ func test_nenhuma_tela_diz_prototipo_nem_treino_de_equipe() -> void:
 	var app := _app()
 	var seen := {}
 	app.open_chapters()
-	seen["Capítulos"] = _texts(app.chapters)
+	seen["Trilha"] = _texts(app.trail)
 	app.open_levels(0)
 	seen["Lista de fases"] = _texts(app.level_list)
 	app.play_level(0)
@@ -608,7 +617,7 @@ func test_nenhuma_tela_diz_prototipo_nem_treino_de_equipe() -> void:
 		var t: String = seen[where]
 		ok(not t.contains("Protótipo"), "%s diz Protótipo: %s" % [where, t])
 		ok(not t.contains("Treino de equipe"), "%s diz Treino de equipe" % where)
-	for where in ["Capítulos", "Lista de fases", "Jogo"]:
+	for where in ["Trilha", "Lista de fases", "Jogo"]:
 		ok(str(seen[where]).contains("Treino"), where + " mostra o nome Treino")
 	_close(app)
 	_end()

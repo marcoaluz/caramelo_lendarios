@@ -88,6 +88,7 @@ tools/bench_solver.gd     mede o tempo do solucionador (subcomando `bench` do go
 tools/generate_daily.gd   gera o Desafio do Dia (`data/daily/2027.json`; subcomando `daily` do godot.sh, `daily --check` confere)
 tools/make_hints.gd       gera `data/hint_examples.json` das Dicas (subcomando `hints` do godot.sh)
 tools/generate_infinite.gd gera as 300 fases do Modo Infinito em `data/infinite/bloco_1.json` (subcomando `infinite` do godot.sh; `infinite --check` confere)
+tools/gen_mapa.gd         gera `data/mapa.json`, a geometria da trilha de todas as fases (subcomando `mapa` do godot.sh; `mapa --check` só confere)
 tools/ui_driver.gd        dirige a interface nos testes e no playtest (compartilhado)
 tests/test_capitulos.gd   confere a lista de capítulos do jogo (`LevelLoader.GAME_CHAPTERS`) e as 50 fases carregadas
 tests/test_lobisomem.gd   testes do Lobisomem (dia, noite, alcance e terreno)
@@ -121,6 +122,9 @@ bash tools/godot.sh hints
 
 # Gerar as 300 fases do Modo Infinito (data/infinite/bloco_1.json; ~17 min); `infinite --check` confere
 bash tools/godot.sh infinite
+
+# Gerar o mapa da trilha (data/mapa.json, geometria de todas as fases); `mapa --check` só confere
+bash tools/godot.sh mapa
 
 # Conferir o Desafio do Dia da opção de lançamento (data/daily/2027_lancamento.json)
 bash tools/godot.sh daily --check --lancamento

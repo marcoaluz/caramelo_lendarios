@@ -1,5 +1,20 @@
 # Changelog
 
+## Arte da trilha e cartas (2026-12-17) — sem Pxx
+- Sete peças da trilha aprovadas pelo Marco e ligadas em `TrailArt.SLOTS` (rio_f1, rio_f3, mata_f2 com tom verde, no_pedra, no_musgo com miolo limpo por `tools/clear_center.gd`, no_prova, marco)
+- Ajustes do revisor em `trail_screen.gd`: textura da prova lida uma vez, "20" da prova bloqueada sobe 8 px, cadeado com radius+30
+- Gerado e aguardando o Marco, ainda não ligado: lote 10 da trilha (portal_mata, portal_rio, cipo_fechado, ícones de pegada e lanterna; 7,5 créditos)
+- Cartas dos 6 guardiões que faltam: 54 itens `carta_*` criados no manifesto (pendentes); etapa 1 (Cobra Grande, Boto, Galafuz) com 15 peças-base recomendadas, aguardando o Marco; etapa 2 e lote 2 não iniciados
+- Gate: `GATE: OK` com 1233 testes; test trilha 14 ok; revisor APROVADO; créditos gastos na sessão 34,5 (saldo 375,01)
+
+## P52 — Mapa de capítulos em trilha (2026-12-16) — não publicado, aguardando commit
+- Trilha única de baixo para cima (A Mata, O Rio, O Interior oculto no lançamento) substitui a tela Capítulos; a lista de fases fica só no Treino (botão no pé da trilha) e no Sandbox (Debug)
+- Estados (bloqueada, atual, aberta, vencida 1–3★) derivados só do perfil salvo; nenhum campo novo, `FORMAT_VERSION` igual
+- Token anda só após vitória nova, marcado no main (`trail_walk_from`) e consumido na primeira abertura da trilha; rejogar nunca anda
+- `data/mapa.json` gerado por ferramenta (`bash tools/godot.sh mapa`); o validate reprova arquivo ausente ou desatualizado
+- Arte só aprovada, com formas de reserva em `TrailArt.SLOTS`; textos novos em `docs/CARTOES.md` §10; `chapters_screen.gd` removido; testes antigos reescritos mecanicamente
+- Gate: `GATE: OK` com 1233 testes; playtest 92 fases e determinismo OK; revisor APROVADO
+
 ## P51 — Tela inicial nova (2026-12-16)
 - Nova `home_screen` com `continue_target` (calculado em `scripts/map/trail_state.gd`), que leva o jogador direto à próxima fase pendente
 - `card_tile.gd` extraído da Galeria e reutilizado na tela inicial

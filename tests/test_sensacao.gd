@@ -564,8 +564,8 @@ func test_transicao_some_em_transition_time() -> void:
 	app.advance_transition(t * 0.5 + 0.001)
 	eq(_fade_alpha(fade), 0.0, "em TRANSITION_TIME o fade sumiu")
 	ok(not app.transition_running, "e parou")
-	eq(app.current, "chapters", "a tela não mudou por causa do fade")
-	ok(app.chapters.visible, "Capítulos visível")
+	eq(app.current, "trail", "a tela não mudou por causa do fade")
+	ok(app.trail.visible, "Trilha visível")
 	_close(app)
 
 

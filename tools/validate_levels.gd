@@ -10,6 +10,7 @@ extends SceneTree
 
 const Rules = preload("res://scripts/rules.gd")
 const Econ = preload("res://scripts/progress/economy.gd")
+const TrailMap = preload("res://scripts/map/trail_map.gd")
 
 const MAX_SOLUTIONS := 6          # RULES 10.3
 const POWER_GAIN := 5             # boost_power: vitórias >= 5x as do Poder 1
@@ -42,6 +43,10 @@ func _init() -> void:
 	if key_error != "":
 		print("%s: %s" % [LevelLoader.MIN_STARS_PATH.trim_prefix("res://"), key_error])
 		ok = false
+	var map_error := mapa_error()
+	if map_error != "":
+		print(map_error)
+		ok = false
 	print("%d fases." % n)
 	print("RESULTADO: ", "TODAS OK" if ok else "HA PROBLEMAS")
 	quit(0 if ok else 1)
@@ -73,6 +78,20 @@ static func min_stars_error(path := LevelLoader.MIN_STARS_PATH) -> String:
 			return "cap1_mata não tem efeito (A Mata abre sempre); use 0"
 		if not v is int or int(v) < 0 or int(v) > int(tops[key]):
 			return "'%s' precisa ser inteiro de 0 a %d (veio %s)" % [key, tops[key], str(v)]
+	return ""
+
+
+## PROGRESSAO §23.9: "" se data/mapa.json existe e é igual ao calculado do build completo;
+## senão a linha de erro pronta (o jogo é leniente, o validador não).
+static func mapa_error(path := TrailMap.PATH) -> String:
+	var saved := LevelLoader.launch_override
+	LevelLoader.launch_override = 0
+	var text := TrailMap.to_text(TrailMap.build(LevelLoader.load_game()))
+	LevelLoader.launch_override = saved
+	if not FileAccess.file_exists(path):
+		return "data/mapa.json: não existe; rode bash tools/godot.sh mapa"
+	if FileAccess.get_file_as_string(path) != text:
+		return "data/mapa.json: desatualizado; rode bash tools/godot.sh mapa"
 	return ""
 
 

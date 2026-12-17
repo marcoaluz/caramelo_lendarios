@@ -15,7 +15,8 @@ Energia (MD6, 2026-12-09): §19, a implementar no P42. Nível do herói, ★ da 
 do P43 ao P45; **até lá valem os §2, §3, §6 e §8 como estão**. Treino (o antigo Protótipo fora
 do caminho principal, D4, P32b): §21. Estrelas do guardião e categoria da carta (Fase J): §22,
 **aprovada no OK-P46 (Marco, 2026-12-11)**, a implementar no P46b; substitui partes da §20
-(lista no §22.10).
+(lista no §22.10). Mapa em trilha (P52, só interface; substitui a tela Capítulos e a lista de
+fases dos capítulos): §23.
 
 Tudo aqui é **determinístico**: nenhuma função usa `randi`, `Time` ou estado global. Mesmo
 perfil + mesmo resultado = mesmo perfil novo.
@@ -856,6 +857,9 @@ continuam liberando em sequência (§7 item 3).
 
 ### 17.4 Interface (sem arte)
 
+A partir do P52 a tela Capítulos sai: a mesma linha vai para a faixa do capítulo na trilha e o
+portão ganha desenho próprio (§23.3).
+
 - **Capítulos** (Progressão, sem Debug), capítulo fechado: a 2ª linha do botão é
   `★ X/Y para abrir` quando `Y > 0` e `X < Y`; senão `bloqueado` (como hoje). Ex.:
   `Cap. 2 · O Rio` / `★ 12/40 para abrir`.
@@ -1292,6 +1296,9 @@ regra de resolução muda. **MUDANÇA DE REGRA (progressão/interface)** registr
 - "Protótipo" sai de todo texto de interface; continua só em nome de pasta, documento e teste.
 
 ### 21.2 Onde fica (tela Capítulos)
+
+A partir do P52 o Treino é o botão `treino_btn` no pé da trilha, com o mesmo texto e o mesmo
+destino (§23.7); a ordem de botões abaixo vale até lá.
 
 - **Ordem na tela**: `Cap. 1`, `Cap. 2`, (`Cap. 3`), **`Treino`**, (`Sandbox`, só no Debug).
   `chapters.buttons` continua **indexado por `book`** (`buttons[0]` é o Treino); só a posição na
@@ -1928,3 +1935,548 @@ demais ficam como estavam até ele dizer.
   (pode dar a Mula antes do Interior). Recomendo sim: uma regra só, "juntou 10, é seu".
 - **Pendência registrada, fora da Fase J**: o PLANO_MONETIZACAO (MD1 opção C e passe grátis) dá
   fragmentos por sorteio e por passe, o que contradiz o princípio 1; fica para a Fase L.
+
+## 23. Mapa em trilha (P52)
+
+> **MUDANÇA DE INTERFACE (testada):** a tela Capítulos (§21.2, §17.4) e a lista de fases dos
+> capítulos 1 a 3 saem; entra uma **trilha única**, de baixo para cima. A lista de fases continua
+> só para o Treino e o Sandbox. Testes reescritos (sem apagar caso, sem afrouxar) no 23.13;
+> DECISOES 2026-12-16 (P52).
+
+Só interface e dados de apresentação. **Nenhuma regra muda**: `docs/RULES.md`,
+`scripts/rules*.gd`, goldens, hash de `determinism`, fases, `Profile` (formato **e** funções),
+`Economy`, `record_result`, `open_chapters`, `ensure_open`, `Daily`, `Infinite`, `Energy`. A
+trilha só **lê** `profile.liberadas`, `profile.stars` e a chave de estrelas (`app.chapter_key`,
+§17.3); nunca chama `save`, `record_result`, `ensure_open`, `open_chapters`, `spend_*`. **Nenhum
+campo novo no perfil** (`user://perfil.cfg` igual, `FORMAT_VERSION` igual): todo estado sai do
+perfil salvo; o único dado novo de sessão (o "andar" do token, 23.5) fica **em memória** no `main`
+e se perde ao fechar o app sem perda de progresso. Escrito em 2026-12-16 sobre a proposta C
+(`docs/analise/C_proposta_trilha.md`), conferido contra `scripts/main.gd`, `chapters_screen.gd`,
+`levels_screen.gd`, `game_screen.gd` (`_record`, `_has_next`, `go_back`), `trail_state.gd` (P51),
+`level_loader.gd`, `art_catalog.gd`, `data/arte.json` e `art/manifesto.json`. Textos de tela:
+CARTOES §10.
+
+**Fica de fora do P52** (proposta C, para um P52b com o Marco): hora do dia por degradê, adornos
+"ferido/curado", cameos de guardião, partículas, chips de capítulo, balão da fase (o toque joga
+direto), ramal do Desafio do Dia (a Início já tem a faixa, CARTOES 9.4), Infinito na trilha,
+`data/trilha_cenario.json`, opção `reduzir_animacao`, nó "chefe" (P40 bloqueado: a última fase é
+`prova`).
+
+### 23.1 Contratos (nomes fixos; código em inglês)
+
+- `scripts/map/trail_state.gd` (existe, P51; continua puro: só `static`, sem `Node`, `Time`,
+  `randi`, `randf`, arquivo nem `ProjectSettings`). Acrescenta: `const FOCUS_RATIO := 0.62`,
+  `const FAR_RATIO := 0.6`, `trail_ids(levels, launch) -> Array` (23.2), `node_states(levels,
+  profile, launch, all_open) -> Dictionary` (23.2), `token_id(levels, profile, launch) -> String`
+  (23.4), `portal_states(levels, profile, launch, min_stars: Array, all_open) -> Dictionary`
+  (23.3), `walk_plan(levels, launch, from_id, to_id) -> Dictionary` (23.5), `focus_scroll(up: int,
+  content_h: int, view_h: float, ratio := FOCUS_RATIO) -> int` e `far_from_view(up, content_h,
+  scroll: float, view_h: float) -> bool` (23.6), `marco_stars(levels, profile, id) -> Array`
+  (23.8). `continue_target` não muda.
+- `scripts/map/trail_map.gd` (**novo**, `extends RefCounted`, só `static`; puro salvo
+  `load_map`, que lê arquivo): constantes de 23.9, `build(levels: Array) -> Dictionary`,
+  `to_text(data: Dictionary) -> String`, `load_map(path: String, levels: Array) -> Dictionary`,
+  `content_height(data: Dictionary, chapters: int) -> int`, com `chapters` = **número de capítulos
+  visíveis na trilha** (`n − 1`: 3 no build completo → 10.540; 2 no lançamento → 7.120) =
+  `up` do portal de `data.chapters[chapters − 1]` `+ top_pad`; `chapters` acima do tamanho da
+  lista satura no tamanho; `chapters ≤ 0` → `top_pad + BASE_FIRST` (só defesa; não acontece). A
+  tela chama `content_height(map, app.game_chapter_count() − 1)`.
+- `scripts/map/trail_art.gd` (**novo**, só `static`): `const SLOTS` (23.11), `path(slot) ->
+  String`, `texture(slot) -> Texture2D`.
+- `tools/gen_mapa.gd` (**novo**, `extends SceneTree`, `_initialize()`, `quit(código)`) e a linha
+  `mapa) headless --script res://tools/gen_mapa.gd -- "$@" ;;` em `tools/godot.sh` (23.9).
+- `tools/validate_levels.gd`: confere `data/mapa.json` (23.9).
+- `scripts/ui/trail_screen.gd` (**novo**, `extends Control`): `setup(main)`, `refresh(focus_id
+  := "")`, `apply_focus()`, `advance_trail(dt: float)`, `skip_walk()`, `press_node(id)`,
+  `press_portal(book)`, `go_current()`, `set_msg(text)`, `node_state(id) -> String`,
+  `chapter_locked(book) -> bool`, `node_center(id) -> Vector2`, `token_position() -> Vector2`;
+  membros `scroll` (`ScrollContainer`), `world` (`Control`), `nodes` (id → `Button`),
+  `banner_labels` (book → `Label`), `portals` (book → `Control`), `treino_btn`, `sandbox_btn`,
+  `current_btn`, `msg_label`, `token` (`Control`), `token_id`, `focus_id`, `states`,
+  `portal_info`, `map`, `content_h`, `walk` (Dictionary), `walk_t`, `walking`, `trail_t`;
+  constantes `WALK_STEP := 0.8`, `WALK_PORTAL := 1.2`, `POP := 0.3`, `RING_PERIOD := 1.6`,
+  `HOPS := 3`, `HOP_H := 14.0`, `SHAKE := 0.25`.
+- `scripts/main.gd` (alterado): `var trail: Control`, tela `"trail"` em `screens` (sai
+  `"chapters"`), `var trail_walk_from := ""`, `func open_trail(focus_id := "")`;
+  `open_chapters()` vira uma linha: `open_trail()` (o nome fica para quem já chama: Início,
+  `continue_game`, playtest). `open_levels(book)` com `1 ≤ book < game_chapter_count()` →
+  `open_trail(<primeiro id de book>)`; com `book` 0 (Treino) ou Sandbox, a lista como hoje.
+  `go_back`: `"trail"` → `open_home()`; `"levels"` → `open_trail()`; `"game"` (campanha, fora de
+  desafio/Infinito): `book ≥ 1` e não Sandbox → `open_trail(level["id"])`, senão
+  `open_levels(book)` como hoje.
+- `scripts/ui/game_screen.gd` (alterado): em `_record`, depois de `record_result`, se
+  `level_result["win"]`, `level_result["best_stars"] == 0` (era 0 antes desta vitória: vitória
+  **nova**) e `int(level["book"]) ≥ 1` → `app.trail_walk_from = id`. `list_btn.text` = `Trilha`
+  quando `1 ≤ book < app.game_chapter_count()`, senão `Lista de fases` (Treino, Sandbox).
+- `scripts/ui/chapters_screen.gd`: **apagado** (a linha de capítulo fechado, `_locked_line`, vai
+  para `trail_screen.gd` com o mesmo texto). `levels_screen.gd` e `chapter_art.gd` ficam.
+
+### 23.2 Nós e estados (`node_states`)
+
+**Nós da trilha** = `trail_ids(levels, launch)`: ids de `levels` com `1 ≤ book < n`, na ordem de
+`levels`, com `n = LevelLoader.LAUNCH_CHAPTERS` se `launch`, senão `GAME_CHAPTERS.size()` (mesmas
+candidatas do `continue_target`, CARTOES 9.3). Fora: Treino (`book` 0, 23.7), Sandbox e, no
+lançamento, O Interior.
+
+`node_states(levels, profile, launch, all_open)` devolve, para cada nó, `{"state": String,
+"stars": int}` com `stars = clampi(profile.stars.get(id, 0), 0, 3)` e, nesta ordem:
+
+| Estado | Quando | O que mostra |
+| --- | --- | --- |
+| `vencida` | `stars ≥ 1` | 1–3 estrelas cheias e o resto vazias |
+| `atual` | `t = continue_target(levels, profile, "progressao", launch)` tem `kind == "continue"` e `id == t["id"]` | anel dourado; sem estrelas |
+| `aberta` | `liberadas` tem o id, **ou** `all_open` | 3 estrelas vazias (é o "vencida com 0★" do pedido: liberada, sem estrela, e não é a atual; acontece em perfil migrado e no Teste/Debug) |
+| `bloqueada` | o resto | cadeado; toque só avisa (23.10) |
+
+- No máximo **um** nó `atual`. Tudo vencido, ou capítulo seguinte preso na chave: nenhum `atual`.
+- `all_open` = `app.testing() or app.settings.debug`: nada aparece como `bloqueada` (como a
+  lista de hoje no Teste e no Debug), mas `atual`, estrelas e token continuam os do **perfil
+  salvo** (o Teste não muda o perfil, §12). `mode` não entra em nada (CARTOES 9.3).
+- Estrela fora de 0–3 no perfil já foi saturada ao carregar (§9.2); a função satura de novo.
+
+### 23.3 Portão (chave de estrelas, §17) e fim de capítulo (`portal_states`)
+
+Cada capítulo da trilha `b` (`1 ≤ b < n`) termina num **portal**. `portal_states(...)` devolve
+book → `{"state", "have", "need", "done"}`, com `ids_b` = ids do capítulo `b` na ordem, `done =
+stars.get(ids_b.back(), 0) ≥ 1`, `have = Economy.chapter_stars(stars, ids_b)`, `need =
+clampi(min_stars[b + 1], 0, 3 × ids_b.size())` (`need = have = 0` no último capítulo visível):
+
+| Estado | Quando (primeira linha que vale) | Desenho | Placa | Toque |
+| --- | --- | --- | --- | --- |
+| `em_breve` | `b == n − 1` e `launch` | portal fechado (cipó + cadeado) | `<win de b>` (só se `done`) e `Em breve.` | nada |
+| `fim` | `b == n − 1` (build completo) | aberto se `done`, senão fechado sem cadeado | `<win de b>` só se `done` | nada |
+| `aberto` | a 1ª fase de `b + 1` está em `liberadas`, ou `all_open` | aberto | `<win de b>` só se `done` | nada |
+| `chave` | `done` (a última de `b` vencida; só a chave segura `b + 1`) | fechado + cadeado | `★ <have>/<need>` | mensagem de chave (23.10) |
+| `fechado` | o resto | fechado + cadeado | nenhuma | `Vença as fases anteriores para abrir.` |
+
+`<win de b>` = `GAME_CHAPTERS[b]["win"]` (`A mata está a salvo!`, `O rio está a salvo!`, `O
+interior está a salvo!`). Com todos os mínimos 0 (hoje), `chave` nunca acontece: `open_due_chapters`
+abre `b + 1` na mesma vitória. A função **não abre** nada (não mexe em `liberadas`).
+
+**Começo de capítulo**: acima do portal de `b − 1` (e, para a Mata, acima do Treino) fica a
+**faixa do capítulo** `banner_labels[b]` (painel 480×100, não é botão), com o mesmo texto do botão
+da tela Capítulos de hoje:
+
+- aberto (`app.is_open(<índice da 1ª fase de b>)`): `Cap. <b> · <nome>\n<D>/<T> fases · <S>/<3T> ★`
+  (`D` = fases de `b` com ≥ 1★, `S` = soma das estrelas, `T` = nº de fases de `b`);
+- fechado: `Cap. <b> · <nome>\n★ <have>/<need> para abrir` se `need > 0` e `have < need`
+  (`app.chapter_key(b)`), senão `Cap. <b> · <nome>\nbloqueado`.
+
+`chapter_locked(b)` = fechado. O `Label` da faixa do capítulo do token usa a variação
+`GoldLabel`; os outros, `CardTitle`. Sem token, nenhuma faixa em `GoldLabel`.
+
+### 23.4 Token do Caramelo (`token_id`)
+
+`t = continue_target(levels, profile, "progressao", launch)`:
+
+| `t.kind` | Token fica em |
+| --- | --- |
+| `continue` | `t.id` (o nó `atual`) |
+| `gate` | a **última** fase do capítulo `t.gate_book − 1` (ao pé do portal fechado pela chave) |
+| `replay` | `t.id` (a última vencida da trilha: `c3-20`, ou `c2-20` no lançamento) |
+| `none` | `""`: sem token |
+
+O token nunca vai para o Treino nem para o Sandbox. Desenho: ao lado do nó, centro = centro do
+nó + `(d × 72, −24)`, `d = −1` se `x ≥ 360`, senão `+1` (lado de dentro da serpentina), 88×88,
+`mouse_filter = IGNORE`. Com arte (`Kit.art_on()` e `Kit.catalog().has_art("caramelo")`):
+`caramelo_idle_v3` por `AtlasTexture`, região `frame_region("caramelo", trail_t)` (12 quadros,
+8 fps, em laço, como CARTOES 9.6). Sem arte: círculo de raio 36 na cor do Caramelo
+(`guardians.gd`) com a letra `C`.
+
+### 23.5 O token anda só depois de vitória NOVA
+
+- **Marca** (em memória, `main.trail_walk_from`): só o `_record` grava, só quando a vitória é a
+  **primeira** daquela fase (`best_stars` era 0) e a fase é de `book ≥ 1` (23.1). Rejogar fase
+  vencida (mesmo subindo estrela), derrota, Teste, Sandbox, Treino, Desafio e Infinito **não**
+  marcam. Vitórias novas seguidas (`Próxima fase`) sobrescrevem: vale a última.
+- **Consumo**: todo `refresh` da trilha lê a marca e a zera (`app.trail_walk_from = ""`) **antes**
+  de desenhar, ande ou não. Reabrir a trilha nunca repete a caminhada. Fechar o app perde só a
+  animação.
+- `walk_plan(levels, launch, from_id, to_id)`, com `to_id = token_id(...)` e `order =
+  trail_ids(levels, launch)`: devolve `{"walk": true, "from", "to", "portal": book(from) !=
+  book(to)}` se `from_id != ""`, os dois estão em `order` e `order.find(to_id) ==
+  order.find(from_id) + 1`; senão `{"walk": false, "from": from_id, "to": to_id, "portal":
+  false}`. Ex.: venceu `c1-07` pela 1ª vez → `c1-07 → c1-08`; venceu `c1-20` e O Rio abriu →
+  `c1-20 → c2-01` com `portal`; venceu `c1-20` e a chave segurou O Rio → token em `c1-20`, sem
+  caminhada.
+- **Caminhada** (`walking = true`, relógio `walk_t` em `advance_trail(dt)`, sem `Tween`):
+  duração `T = WALK_PORTAL` (1,2 s) com `portal`, senão `WALK_STEP` (0,8 s). Posição: reta de
+  `from` até `to` (com `portal`: `from` → centro do portal em `T/2` → `to`), `u = walk_t / T`
+  saturado em 0–1; com `portal`, a 1ª metade (`u < 0,5`) vai de `from` ao portal e a 2ª do portal
+  a `to`, cada uma em reta com o próprio `u` dobrado. Sobre esse ponto do caminho somam-se:
+  o **deslocamento lateral** de 23.4, interpolado `lerp(desl(from), desl(to), u) × (1 − sin(π ×
+  u))` (vale `desl(from)` em `u = 0` e `desl(to)` em `u = 1`, sem salto, e 0 em `u = 0,5`), e os
+  pulinhos `offset_y = −HOP_H × |sin(HOPS × π × u)|`. Consequência exata (testada): com
+  `portal`, em `walk_t = T/2` (`u = 0,5`) `token_position()` = centro do portal `+ (0, −HOP_H)`
+  (x exato; y 14 px acima, porque `|sin(1,5π)| = 1`). No fim (`u = 1`): token no
+  lugar de 23.4, `walking = false`, e o nó `to` (e, com `portal`, a faixa do capítulo novo) dá um
+  "pop" de escala `1 + 0,12 × sin(π × p / POP)` por `POP` (0,3 s), `p` = tempo desde o fim da
+  caminhada (depois, escala 1). Durante a caminhada o anel do
+  `atual` já aparece em `to`; o caminho pisado (23.8) só cresce até `to` no fim.
+- **Pular**: qualquer toque na trilha durante a caminhada (nó, portal ou fundo do `world`) chama
+  `skip_walk()` (token no fim, `walking = false`, sem pop) e **nunca** abre fase nem rola.
+  Exceção só de aviso: se o toque foi num nó `bloqueada` ou num portal `chave`/`fechado`, depois
+  do `skip_walk()` vale também a reação de 23.10 (tremida do nó e `set_msg(...)`), que não muda
+  estado nem navega. Toque em nó `atual`/`aberta`/`vencida` ou em qualquer outro lugar: só o
+  `skip_walk()` (e `msg_label` não muda).
+- Animações ao mesmo tempo: token parado (8 fps), anel do `atual` e, só durante a caminhada, o
+  token andando e um pop. `_process` só roda com a trilha visível.
+
+### 23.6 Rolagem inicial e "Fase atual"
+
+Coordenadas: o mundo da trilha tem altura `content_h` (23.9) e `up` medido **de baixo para
+cima**; no `world`, `y = content_h − up` e `x = x_mapa × world.size.x / 720`.
+
+- **Foco** ao abrir (`refresh(focus_id)` e depois `apply_focus()`, assim que `scroll.size` está
+  pronto):
+  1. caminhada pendente → o **ponto médio** entre `from` e `to` no meio da vista:
+     `focus_scroll(up_médio, content_h, view_h, 0.5)`;
+  2. senão `focus_id` (o `go_back` do jogo passa a fase que acabou de jogar), se for nó da trilha;
+  3. senão o nó do token; 4. sem token, o primeiro nó (`c1-01`).
+  `focus_scroll(up, content_h, view_h, ratio) = clampi(roundi(content_h − up − ratio × view_h),
+  0, max(0, content_h − roundi(view_h)))`: o nó fica a 62% da altura da vista **contando do topo**
+  (mais espaço acima, onde está o que vem), salvo nas pontas. `view_h = scroll.size.y`.
+  **Pontas (exato)**: a altura do nó na vista é `y = (content_h − up) − scroll_vertical` e vale:
+  - `y = 0,62 × view_h` quando `up ≥ 0,38 × view_h` **e** `content_h − up ≥ 0,62 × view_h`;
+  - na ponta de baixo (`up < 0,38 × view_h`; rolagem no máximo, `content_h − view_h`): `y =
+    view_h − up` (o nó fica `up` px acima do pé da vista, mais baixo que 62%);
+  - na ponta de cima (`content_h − up < 0,62 × view_h`; rolagem 0): `y = content_h − up`.
+  Fórmula única para teste: `y = max(0,62 × view_h, view_h − up)` fora da ponta de cima (± 2 px,
+  arredondamento). Com as fases de hoje: `c1-01` (`up` 430) só fica a 62% com `view_h ≤ 1131`
+  (`430 / 0,38`); `c1-07` (`up` 1330) fica a 62% com `view_h ≤ 3500`; `c3-20` e `c2-20`
+  (lançamento) caem na ponta de cima (rolagem 0).
+- **`current_btn` ("Fase atual")**: visível só com token e `far_from_view(up_token, content_h,
+  scroll_vertical, view_h)` = `|(content_h − up_token − scroll) − view_h / 2| > FAR_RATIO ×
+  view_h`; recalcula **na hora (síncrono)** a cada mudança de `scroll_vertical`, inclusive por
+  código (sinal `value_changed` da barra vertical; depois de `scroll.scroll_vertical = v`, na
+  linha seguinte `current_btn.visible` já está certo, sem esperar quadro), e no fim de
+  `apply_focus()` e `go_current()`. Toque (`go_current()`): `scroll_vertical =
+  focus_scroll(up_token, …, FOCUS_RATIO)` na hora (sem animação) e o botão some. Canto de baixo à
+  direita, sobre a rolagem, 24 px acima da borda. Com arte: `ui_botao_redondo` 96×96 com a pata
+  desenhada por código (23.11); sem arte: botão de texto `Fase atual`, 160×72.
+- A rolagem é a do `ScrollContainer` (vertical; `horizontal_scroll_mode = DISABLED`,
+  `scroll_deadzone = 10`): arrastar mais de 10 px não conta como toque no nó (os nós reagem ao
+  soltar, `ACTION_MODE_BUTTON_RELEASE`).
+
+### 23.7 Treino (P32b) fora da trilha
+
+- `treino_btn`: botão 320×100 no pé do mundo (`up` 110, centrado), **sem** caminho ligando-o à
+  trilha. Texto igual ao botão de hoje: `Treino\n<D>/10 fases · <S>/30 ★`. Sempre ativo; tocar →
+  `app.open_levels(0)` (a lista do Treino como hoje). `Voltar` da lista → trilha.
+- As fases do Treino não são nós, não têm token, não marcam caminhada e não mudam nenhum estado da
+  trilha (§21.4: as estrelas do Treino não abrem nada).
+- **Sandbox** (só com Debug): `sandbox_btn` `Sandbox` à direita do cabeçalho →
+  `app.open_levels(<book do sandbox>)`; invisível sem Debug.
+
+### 23.8 Caminho, nós e marcos (desenho)
+
+- **Caminho**: linha poligonal pelos centros, na ordem: nós de `b = 1`, portal 1, nós de `b = 2`,
+  portal 2, … até o portal do último capítulo visível. **Pisado** = do primeiro ponto até o nó do
+  token (inclusive os portais antes dele): `Line2D` largura 40 com a textura da vaga `caminho`
+  (`trilha_1_v3`, aprovada, `texture_mode = TILE`); sem arte, cor `#B5895A`, largura 24. **À
+  frente**: bolinhas de raio 6 a cada 28 px, `#B5895A` com alfa 0,7, num único `_draw`
+  (redesenha só quando o estado muda). Sem token: tudo "à frente".
+- **Nó** (`Button` `flat`, `focus_mode = NONE`, nome = id; raio 52, `prova` 72; alvo de toque =
+  o quadrado do círculo: 104×104 e 144×144). Número da fase em 34 (`prova` 40), cor `#2A1C12`;
+  em `bloqueada`, `#4A4640`. Sem as vagas aprovadas (23.11), formas por código:
+
+  | Estado | Disco | Por cima |
+  | --- | --- | --- |
+  | `bloqueada` | `#6E6A60`, contorno `#3A2A20` 4 px | `ui_cadeado` 40×40 embaixo do número; sem arte, cadeado desenhado (arco + retângulo `#3A2A20`) |
+  | `aberta` | `#D8BE8A`, contorno 4 px | 3 estrelas vazias embaixo |
+  | `atual` | `#D8BE8A`, contorno 4 px | anel `#E8B64A` de 8 px no raio + 8, escala `1 + 0,025 × (1 − cos(2π × trail_t / RING_PERIOD))` (1,00 → 1,05) |
+  | `vencida` | `#7FA35A`, contorno 4 px | 1–3 estrelas cheias + vazias embaixo |
+
+  Estrelas: fileira centrada 28 px abaixo da borda do disco (`Kit.stars_row(28)` com arte;
+  `Kit.stars_text(s)` sem arte). Os 4 estados diferem por **valor e forma** (cinza escuro com
+  cadeado < claro < claro com anel < verde com estrelas), não só por cor.
+- **`prova`** (última fase do capítulo): disco de raio 72 e três "chifres de raiz" (triângulos
+  `#3A2A20`) acima do disco, em todos os estados.
+- **`marco`** (fases 5, 10 e 15 de cada capítulo): poste 12×64 e plaquinha 72×36 ao lado de fora
+  da serpentina (centro do nó + `(e × 84, −8)`, `e = +1` se `x ≥ 360`, senão `−1`;
+  `mouse_filter = IGNORE`) com `<S>/<M> ★`, `[S, M] = marco_stars(levels, profile, id)`: `S` =
+  soma das estrelas das fases do mesmo capítulo com número 1 até o do marco, `M = 3 ×` esse
+  número. Só leitura; não é mecânica.
+- **Portal** (240×160, centrado em `x = 360`): dois pilares 28×140 `#5B3A22` e um arco por cima;
+  fechado = três cipós ondulados `#3F6B2E` entre os pilares + `ui_cadeado` 48×48 (sem cadeado no
+  `fim`). Placa (23.3) logo abaixo do arco, `CardText` 22, até 2 linhas.
+- **Fundo**: cada capítulo visível ocupa a faixa de `up` de `lo` (0 para a Mata; `base_b` para os
+  outros) até `base_{b+1}` (o último, até `content_h`), dividida em **3 bandas iguais** (divisão
+  inteira; a de cima fica com o resto), de baixo para cima `f1`, `f2`, `f3`, cada uma um
+  `TextureRect` `KEEP_ASPECT_COVERED`, `modulate` (0,82, 0,82, 0,82). Textura = a vaga de 23.11;
+  vaga não aprovada → a vaga **aprovada** do mesmo capítulo (`fundo_mata_f1` na Mata,
+  `fundo_rio_f2` no Rio), com `flip_h` nas bandas `f2`; O Interior não tem vaga aprovada: cor
+  `#22325A`. Sem arte: cores `#2F5D2A` (Mata), `#1F5F6B` (Rio), `#22325A` (Interior). Em cada
+  divisa de banda, uma névoa por código (`GradientTexture2D` vertical de 160 px, `#CDEFEA` com
+  alfa 0 → 0,5 → 0).
+
+### 23.9 `data/mapa.json` e o gerador
+
+**Geometria** (`TrailMap`, em px lógicos; `x` de 0 a 720, `up` de baixo para cima; nenhum
+aleatório, nenhuma semente, nenhum seno):
+
+| Constante | Valor | Uso |
+| --- | --- | --- |
+| `WIDTH` | 720 | largura de referência de `x` |
+| `X_CYCLE` | `[360, 480, 530, 480, 360, 240, 190, 240]` | `x` da fase de número `k` = `X_CYCLE[(k − 1) % 8]` |
+| `TRAINING_UP` | 110 | `up` do `treino_btn` (`x` 360) |
+| `BASE_FIRST` | 200 | `base` do capítulo 1 |
+| `BANNER_OFF` | 80 | faixa do capítulo em `base + 80` (`x` 360) |
+| `FIRST_OFF` | 230 | fase 1 em `base + 230` |
+| `STEP` | 150 | fase `k` em `base + 230 + 150 × (k − 1)` |
+| `PORTAL_OFF` | 200 | portal em `up` da última fase `+ 200` (`x` 360) |
+| `NEXT_BASE_OFF` | 140 | `base` do capítulo seguinte = `up` do portal `+ 140` |
+| `TOP_PAD` | 220 | `content_height` = `up` do portal do último capítulo visível `+ 220` |
+| `MARCOS` | `[5, 10, 15]` | `kind = "marco"` (se não for a última) |
+
+`kind`: `"prova"` para a última fase do capítulo, `"marco"` para os números de `MARCOS`, senão
+`"comum"`. Com as fases de hoje (20 por capítulo): `c1-01` (360, 430), `c1-03` (530, 730),
+`c1-05` marco (360, 1030), `c1-20` prova (480, 3280), portal 1 (360, 3480), faixa 2 em 3700,
+`c2-01` (360, 3850), `c2-20` (480, 6700), portal 2 em 6900, faixa 3 em 7120, `c3-01` (360, 7270),
+`c3-20` (480, 10120), portal 3 em 10320; `content_height` = **10.540** no build completo e
+**7.120** no lançamento. Entre fases seguidas a distância é ≥ 150 (alvos de 104 com ≥ 46 de folga).
+
+**Formato** (format 1; chaves em inglês, ordem fixa como abaixo):
+
+```json
+{"format": 1, "generator": "tools/gen_mapa.gd", "width": 720, "top_pad": 220,
+ "training": {"book": 0, "x": 360, "up": 110, "ids": ["p01", "p02", "...", "p10"]},
+ "chapters": [
+  {"book": 1, "dir": "cap1_mata", "base": 200, "banner": {"x": 360, "up": 280},
+   "nodes": [{"id": "c1-01", "number": 1, "x": 360, "up": 430, "kind": "comum"}, "..."],
+   "portal": {"x": 360, "up": 3480}},
+  {"book": 2, "...": "..."}, {"book": 3, "...": "..."}]}
+```
+
+- `TrailMap.build(levels)`: `levels` = `LevelLoader.load_game()` (com `book`/`number`); `training`
+  = ids de `book` 0; um item de `chapters` por `book ≥ 1` presente, em ordem; `dir` = último
+  trecho de `GAME_CHAPTERS[b].dir`. `to_text(data)` = `JSON.stringify(data, "  ", false) + "\n"`
+  (mesma entrada = mesmos bytes).
+- **Gerador** `bash tools/godot.sh mapa`: põe `LevelLoader.launch_override = 0` (o arquivo cobre o
+  build completo; o lançamento filtra ao ler), `build(load_game())`, grava
+  `res://data/mapa.json`, imprime `data/mapa.json: gravado (<N> fases)` e sai com 0; volta o
+  `launch_override` para −1. Com `--check`, não grava: igual → `data/mapa.json: OK` (0);
+  diferente ou ausente → a linha de erro abaixo (1). Rodar quando entrar, sair ou mudar de id uma
+  fase de capítulo (o `level-designer` roda junto com o `validate`).
+- **Validador** (`godot.sh validate`): compara o arquivo com `to_text(build(load_game()))` do build
+  completo. Ausente → `data/mapa.json: não existe; rode bash tools/godot.sh mapa`; diferente →
+  `data/mapa.json: desatualizado; rode bash tools/godot.sh mapa`; os dois dão `RESULTADO: HA
+  PROBLEMAS`. Arquivo certo: saída do `validate` igual à de antes do P52.
+- **Leitura no jogo** `load_map(path, levels)` (leniente, nunca trava): vale o arquivo se o JSON é
+  objeto, `format == 1`, `training.ids` = ids de `book` 0 de `levels` e, para cada `book` b de 1 a
+  `n − 1` presente em `levels`, `chapters[b − 1].nodes` tem exatamente os ids de `b`, na ordem, com
+  `x`/`up` inteiros. Senão devolve `build(levels)` e dá um `push_warning` (uma vez). Capítulos do
+  arquivo além de `n − 1` (O Interior no lançamento) são ignorados.
+
+### 23.10 Toques e navegação
+
+| Onde | Toque |
+| --- | --- |
+| qualquer lugar, durante a caminhada | `skip_walk()`; nunca abre fase nem rola. Só em nó `bloqueada` ou portal `chave`/`fechado` vem também a tremida/mensagem da linha deles (23.5) |
+| nó `atual`, `aberta` ou `vencida` | `app.play_level(<índice>)` (1 toque, sem balão; rejogar é igual a hoje na lista) |
+| nó `bloqueada` | fica na trilha, nó treme (`SHAKE` 0,25 s, ±6 px em x) e `set_msg(...)`: `Faltam <N> ★ em <nome de b − 1> para abrir <nome de b>.` se o nó é do capítulo `b ≥ 2`, o portal `b − 1` está em `chave` e `N = need − have > 0`; senão `Vença as fases anteriores para abrir.` |
+| portal `chave` / `fechado` | a mesma mensagem do nó bloqueado (`chave` com `N > 0`: a de estrelas) |
+| portal `aberto`, `fim`, `em_breve`; faixas; marcos; token | nada (`mouse_filter = IGNORE`) |
+| `treino_btn` / `sandbox_btn` / `current_btn` | 23.7 / 23.7 / 23.6 |
+| `Voltar` (cabeçalho, Esc, Android) | Início |
+
+- Entradas na trilha: `Jogar` da Início (`open_chapters` → `open_trail`), `Continuar` sem fase
+  aberta (CARTOES 9.3), `Voltar` da lista do Treino/Sandbox, `Voltar` (ou `Trilha`) do resultado
+  de fase de capítulo (`open_trail(id da fase)`).
+- `msg_label` (`MsgLabel`, 22, até 2 linhas, embaixo da rolagem): limpa a cada `refresh` e a cada
+  toque que não gere mensagem. Nenhuma mensagem salva nada.
+- Cabeçalho: `Kit.header(col, "Trilha", app.go_back, sandbox_btn)`.
+- `Próxima fase` no resultado continua indo direto para a fase seguinte (não passa pela trilha);
+  a marca da caminhada espera a próxima abertura da trilha.
+
+### 23.11 Arte: só o aprovado; vagas para o resto
+
+Regra: a trilha só carrega textura com `Kit.art_on()` **e** vaga com `"approved": true` **e**
+arquivo existente (`ResourceLoader.exists`). Aprovar uma vaga = o Marco aprova no manifesto, e o
+`dev-gdscript` troca `false` por `true` naquela linha (registro em DECISOES). Nada é carregado das
+outras, nem para pré-carregar. `TrailArt.SLOTS` (vaga → `{"path", "manifest", "approved"}`):
+
+| Vaga | `manifest` (status em 2026-12-16) | `path` | `approved` | Reserva em código |
+| --- | --- | --- | --- | --- |
+| `fundo_mata_f1` | `fundo_cap1_v3` (aprovado) | `res://assets/backgrounds/mata/mata_manha_v3.png` | true | — |
+| `fundo_mata_f2` | `trilha_mata_f2` (gerado) | `res://assets/backgrounds/trilha/trilha_mata_f2_v3.png` | false | `fundo_mata_f1` espelhada |
+| `fundo_mata_f3` | `trilha_mata_f3` (refazer) | `res://assets/backgrounds/trilha/trilha_mata_f3_v3.png` | false | `fundo_mata_f1` |
+| `fundo_rio_f1` | `trilha_rio_f1` (gerado) | `res://assets/backgrounds/trilha/trilha_rio_f1_v3.png` | false | `fundo_rio_f2` |
+| `fundo_rio_f2` | `fundo_cap2` (aprovado) | `res://assets/backgrounds/rio/rio_tarde_v3.png` | true | — |
+| `fundo_rio_f3` | `trilha_rio_f3` (gerado) | `res://assets/backgrounds/trilha/trilha_rio_f3_v3.png` | false | `fundo_rio_f2` |
+| `caminho` | `tile_trilha` (aprovado) | `res://assets/tiles/trilha/trilha_1_v3.png` | true | linha `#B5895A` |
+| `no_pedra` | `trilha_no_pedra` (gerado) | `res://assets/ui/trilha/no_pedra_v3.png` | false | disco 23.8 |
+| `no_musgo` | `trilha_no_musgo` (gerado) | `res://assets/ui/trilha/no_musgo_v3.png` | false | disco verde 23.8 |
+| `no_prova` | `trilha_no_prova` (gerado) | `res://assets/ui/trilha/no_prova_v3.png` | false | disco 72 + chifres |
+| `marco` | `trilha_marco` (gerado) | `res://assets/ui/trilha/marco_v3.png` | false | poste + placa |
+| `pegada` | `icone_pegada_atual` (pendente, sem arquivo) | `res://assets/ui/icones/pegada_atual_v3.png` | false | pata: 1 elipse 30×24 + 4 círculos de raio 7, `#3A2A20`, sobre `ui_botao_redondo` |
+| `lanterna` | `icone_lanterna_desafio` (pendente, sem arquivo) | `res://assets/ui/icones/lanterna_desafio_v3.png` | false | **sem uso no P52** (ramal do Desafio fica de fora) |
+| `portal_mata` | — (fora do manifesto) | `res://assets/ui/trilha/portal_mata_v3.png` | false | portal 23.8 (`b = 1`) |
+| `portal_rio` | — (fora do manifesto) | `res://assets/ui/trilha/portal_rio_v3.png` | false | portal 23.8 (`b = 2`, também `em_breve`) |
+| `cipo_fechado` | — (fora do manifesto) | `res://assets/ui/trilha/cipo_fechado_v3.png` | false | três cipós 23.8 |
+
+- Também usados (já aprovados, pelo caminho de sempre): `caramelo_idle_v3` (token, `ArtCatalog`),
+  `ui_cadeado`, `ui_estrela_cheia`/`ui_estrela_vazia` (`Kit`), `ui_botao_redondo`, `ui_painel`
+  (faixas e placas), fontes do tema. O portal do Interior (`b = 3`) não tem vaga: sempre código.
+- Atenção do manifesto: o `mata_manha_v3.png` é o destino de `estilo_v3_cenario_mata` (status
+  `gerado`) **e** de `fundo_cap1_v3` (status `aprovado`, Marco 2026-12-06); a vaga aponta para o
+  `fundo_cap1_v3`, que já é usado no tabuleiro (`data/arte.json`, `fundo.arquivo`).
+
+### 23.12 Versão de lançamento (O Interior escondido)
+
+Com `LevelLoader.is_launch()`: `n = 3`. Nós = `c1-*` e `c2-*` (40); O Interior não aparece (nem
+nó, nem faixa, nem portal 3, nem fundo); `content_h = 7.120`. Portal 2 = `em_breve` (placa `Em
+breve.`, com `O rio está a salvo!` antes se `c2-20` vencida), sem toque. Nenhum texto visível da
+trilha contém `Interior`. Token com tudo vencido = `c2-20`. Uma fase de O Interior em `liberadas`
+(perfil vindo do build completo) é ignorada, como no `continue_target`. O arquivo `data/mapa.json`
+é o mesmo nos dois builds.
+
+### 23.13 Testes existentes que mudam (sem apagar caso, sem afrouxar; registrar em DECISOES)
+
+Troca mecânica, mesma intenção de cada caso:
+
+| Antes | Depois |
+| --- | --- |
+| `app.current == "chapters"` (Jogar, Voltar da lista) | `"trail"` |
+| `app.current == "levels"` depois do `Voltar` de fase de capítulo 1–3 | `"trail"` e `app.trail.focus_id == <id>` |
+| `app.chapters.buttons[b].text` (`b ≥ 1`) | `app.trail.banner_labels[b].text` (mesmo texto) |
+| `app.chapters.buttons[b].disabled` (`b ≥ 1`) | `app.trail.chapter_locked(b)` |
+| `app.chapters.buttons[0]` (Treino: texto, `pressed`) | `app.trail.treino_btn` (mesmo texto, mesmo destino) |
+| `app.chapters.buttons.size()` 4 / 5 no Debug | `banner_labels.size()` 3 + `treino_btn` + `sandbox_btn.visible` (falso / verdadeiro) |
+| destaque `PRIMARY` do capítulo mais adiante | faixa do capítulo do token com `GoldLabel` |
+| `app.open_levels(1)` + `level_list.buttons[k].disabled` | `app.trail.node_state(<id>) == "bloqueada"`; `nodes[id].pressed` em vez do botão da grade |
+| `Lista de fases` no resultado de fase de capítulo | `Trilha` (no Treino e no Sandbox continua `Lista de fases`) |
+
+Arquivos: `tests/test_navegacao.gd` (`Capítulos`, `Fases -> Capítulos`, bloqueio de `c2-01`, Teste
+e Debug abertos, sandbox), `tests/test_treino.gd` (casos 1, 2, 9, 11 do §21.12 e a varredura de
+textos), `tests/test_interface_arte.gd` (navegação e a vinheta da tela Capítulos: a vinheta fica
+só na lista do Treino), `tests/test_clareza.gd` (§17.4: textos `Cap. 3 · O Interior\nbloqueado` e
+`★ X/Y para abrir` nas faixas), `tests/test_tela_inicial.gd` (P51-01 e P51-12: `Jogar` →
+`trail`; Voltar do jogo do `Continuar` → `trail`), `tests/test_infinito.gd` (Voltar da campanha →
+`trail`), `tests/test_energia.gd` (`Jogar` da Início: `"chapters"` → `"trail"`, mesmo caso),
+`tests/test_sensacao.gd` (fade da troca de tela depois de `open_chapters()`: `app.current ==
+"trail"` e `app.trail.visible`, em vez da tela Capítulos). `tools/playtest.gd`: `open_levels(book)` de capítulo passa a cair na trilha; o jogo da
+fase continua por `play_level`; capturas novas `trilha` (perfil novo), `trilha_meio` (c1-07),
+`trilha_portao` (`min_stars` `[0, 0, 50, 0]`) e `trilha_lancamento`, em 720×1280 e 1080×2400.
+**Não mudam**: `test_golden`, `test_prototipo`, `test_salvar_carregar`,
+`test_galeria`, os testes de regra e a lista do Treino.
+
+### 23.14 Casos de teste (P52, ≥ 8)
+
+Notação de P51 (CARTOES 9.14): `L` = `liberadas`, `S` = `stars`; índices de `app.levels` fora do
+lançamento: `p01`–`p10` = 0–9, `c1-01` = 10, `c1-07` = 16, `c1-20` = 29, `c2-01` = 30, `c2-20` =
+49, `c3-01` = 50, `c3-20` = 69. Vista 720×1280. `launch_override` volta para −1 no fim de cada caso.
+
+**P52-01 · Perfil novo (puro)**: `L = [p01, c1-01]`, `S = {}` → `node_states(..., false,
+false)`: 60 entradas (nenhum `p*`), `c1-01` = `{"state": "atual", "stars": 0}`, `c1-02` a
+`c3-20` `bloqueada`; `token_id == "c1-01"`; `portal_states`: 1 e 2 `fechado`, 3 `fim` com `done`
+falso. `launch = true` → 40 entradas, nenhuma `c3-*`, portal 2 `em_breve`. Mesma entrada = mesma
+saída; `trail_state.gd` e `trail_map.gd` sem `Time`, `randi`, `randf`.
+
+**P52-02 · Meio do capítulo, 1–3★ e `aberta` (puro)**: (a) `L = [p01, c1-01..c1-07]`, `S =
+{c1-01: 3, c1-02: 1, c1-03: 2, c1-04: 3, c1-05: 3, c1-06: 2}` → `c1-01..c1-06` `vencida` com
+essas estrelas, `c1-07` `atual`, `c1-08` `bloqueada`; `marco_stars(c1-05) == [12, 15]`. (b) `L =
+[p01, c1-01..c1-05]`, `S = {c1-01: 3, c1-02: 3, c1-04: 2}` → `c1-03` `atual`, `c1-04` `vencida`
+2, `c1-05` `aberta` 0. (c) (a) com `all_open = true` → `c1-08..c3-20` `aberta`, `c1-07` ainda
+`atual`, token `c1-07`. (d) `S[p01..p10] = 3` a mais em (a) → resultado idêntico.
+
+**P52-03 · Portão da chave de estrelas**: `app.min_stars = [0, 0, 50, 0]`; `L = [p01,
+c1-01..c1-20]`, `S` = 2★ em `c1-01..c1-20`. `portal_states[1] == {"state": "chave", "have": 40,
+"need": 50, "done": true}`; `token_id == "c1-20"`; nenhum nó `atual`; `c2-01` `bloqueada`. Tela:
+`banner_labels[2].text == "Cap. 2 · O Rio\n★ 40/50 para abrir"`, `chapter_locked(2)`, placa do
+portal 1 `★ 40/50`; `press_portal(1)` e `press_node("c2-05")` → `msg_label.text == "Faltam 10 ★
+em A Mata para abrir O Rio."`, `app.current == "trail"`; `L` sem `c2-01`. Sem `c1-20` vencida
+(19 fases) → portal 1 `fechado`, toque → `Vença as fases anteriores para abrir.` Com `min_stars`
+todo 0 e `app.open_due_chapters()` → portal 1 `aberto` com `A mata está a salvo!`, `c2-01`
+`atual`. Modo Teste com o perfil do portão → portal 1 `aberto` (desenho), `c2-01` `aberta`.
+
+**P52-04 · O token anda depois de vitória nova**: perfil do P52-02(a). Tocar `nodes["c1-07"]` →
+`game` com `c1-07`; vencer com o `example` do solucionador (Poder 1) → `app.trail_walk_from ==
+"c1-07"`; `app.go_back()` (o mesmo que o botão `Trilha` do resultado) → `app.current ==
+"trail"`, `walking == true`,
+`walk == {"walk": true, "from": "c1-07", "to": "c1-08", "portal": false}`,
+`app.trail_walk_from == ""`; `advance_trail(0.4)` → `token_position()` estritamente entre os dois
+nós; `advance_trail(0.5)` → `walking == false`, `token_id == "c1-08"`, `node_state("c1-08") ==
+"atual"`. `app.open_home()` e `app.open_trail()` de novo → `walking == false`. Com caminhada
+pendente, tocar qualquer nó → `skip_walk` (token em `c1-08`), `app.current` continua `trail`.
+
+**P52-05 · O token não anda ao rejogar (nem fora da campanha)**: perfil do P52-02(a). Rejogar
+`c1-03` (2★) e vencer com 3★ → `trail_walk_from == ""`, `S[c1-03] == 3`, trilha sem caminhada,
+token em `c1-07`. Igual com: derrota em `c1-07`; vitória nova em `c1-07` no modo Teste; vitória
+nova em `p02` (Treino); Desafio do Dia; Infinito. `walk_plan` puro: `("c1-07", "c1-08")` → walk;
+`("c1-05", "c1-08")` → não; `("", "c1-08")` → não; `("p10", "c1-01")` → não; `("c1-20",
+"c2-01")` → walk com `portal`.
+
+**P52-06 · Transição de capítulo**: `L = [p01, c1-01..c1-20]`, `S` = 1★ em `c1-01..c1-19`;
+vencer `c1-20` (nova) → `c2-01` em `L`, `trail_walk_from == "c1-20"`. Trilha: `walk.portal ==
+true`; foco no meio (`focus_scroll((3280 + 3850) / 2, 10540, view_h, 0.5)`); `advance_trail(0.6)`
+→ `token_position()` = centro do portal 1 `+ (0, −14)` (23.5: x ± 1 px; y entre o centro − 15 e o
+centro + 1); `advance_trail(0.6)` → em `c2-01`, pop na faixa 2 e em
+`c2-01` (escala > 1 em `advance_trail(0.15)`, 1 depois de mais 0,2 s). Placa do portal 1 `A mata
+está a salvo!`; `banner_labels[2].text == "Cap. 2 · O Rio\n0/20 fases · 0/60 ★"`. **Outra vez**
+(o perfil de **depois** da vitória em `c1-20`; o `_fim_da_mata` de antes da vitória não serve:
+com `c1-20` liberada e sem estrela, `continue_target` dá `c1-20`, o token fica nela e
+`walk_plan(c1-20, c1-20)` não anda): `L = [p01, c1-01..c1-20, c2-01]`, `S` = 1★ em
+`c1-01..c1-20`, `app.trail_walk_from = "c1-20"`, `app.open_trail()` → `walking == true`, `walk ==
+{"walk": true, "from": "c1-20", "to": "c2-01", "portal": true}`; `press_node("c1-01")`
+(`vencida`) → `walking == false`, `token_id == "c2-01"`, `app.current == "trail"` (não abriu
+fase), escala de `nodes["c2-01"]` e de `banner_labels[2]` = 1 (sem pop).
+
+**P52-07 · Rolagem inicial e "Fase atual"**: puro: `focus_scroll(430, 10540, 1100) == 9428`;
+`focus_scroll(10120, 10540, 1100) == 0`; `focus_scroll(430, 10540, 1000) == 9490`;
+`focus_scroll(430, 900, 1100) == 0`. Tela (depois de `apply_focus()`), com `vh =
+scroll.size.y` e `y(id) = node_center(id).y − scroll_vertical`: perfil novo →
+`scroll.scroll_vertical == focus_scroll(430, content_h, vh)` e `y("c1-01") == max(0,62 × vh, vh −
+430)` (± 2 px; regra das pontas, 23.6), `treino_btn` visível na vista; perfil do P52-02(a) →
+`scroll_vertical == focus_scroll(1330, content_h, vh)` e `y("c1-07") == 0,62 × vh` (± 2 px); tudo
+vencido → `c3-20` (rolagem 0); voltar do jogo de `c1-03` → `focus_id == "c1-03"`.
+`current_btn` invisível no começo; `scroll_vertical = 0` → visível (síncrono, 23.6);
+`go_current()` → invisível e `c1-07` a 62% de novo. Os mesmos asserts valem em **720×1280 e
+720×1600**; o que muda é só o valor que a fórmula dá para `c1-01`: em 720×1280 (`vh ≤ 1131`) é
+62% de `vh`; em 720×1600 (`vh` ≈ 1400 > 1131) é a ponta de baixo, `y = vh − 430` (≈ 970). O
+`c1-07` fica a 62% exatos nos dois tamanhos.
+
+**P52-08 · `data/mapa.json` cobre todas as fases**: o arquivo existe, `format` 1, e é igual
+(texto) a `to_text(build(load_game()))` com `launch_override = 0`; gerar duas vezes → mesmos
+bytes. Cada id de `load_game()` (70; e as 50 com `launch_override = 1`) aparece **uma** vez (`p*`
+em `training.ids`, os outros em `nodes`) e nada além deles. Valores de 23.9 (`c1-01` (360, 430),
+`c1-03` (530, 730), `c1-05` `marco`, `c1-20` (480, 3280) `prova`, portal 1 em 3480, `c2-01` (360,
+3850), `c3-20` em 10120, `top_pad` 220); `content_height` 10.540 e 7.120 (lançamento). Toda
+distância entre centros de nós seguidos ≥ 150; todo `x` em 190–530. `load_map` com arquivo
+ausente, `"{"`, `format` 2, ou um id trocado → igual a `build(levels)`, sem erro. Validador com
+um `x` mudado numa cópia → `data/mapa.json: desatualizado; rode bash tools/godot.sh mapa` e
+`RESULTADO: HA PROBLEMAS`; ausente → `... não existe; ...`; `gen_mapa --check` sai 1 e 0.
+
+**P52-09 · Lançamento**: `launch_override = 1`; `L` = `c1-*`, `c2-*` e `c3-01`, `S` = 2★ em
+`c1-*` e `c2-*` → 40 nós, `token_id == "c2-20"`, `portal_states[2]` = `em_breve` com `done`;
+tela: placa `O rio está a salvo!\nEm breve.`, `press_portal(2)` não muda `msg_label`, `content_h
+== 7120`, nenhum `Label`/`Button` visível da trilha contém `Interior`, nenhum nó `c3-*`. Sem
+`c2-20` vencida → placa `Em breve.`.
+
+**P52-10 · Treino fora da trilha**: perfil novo: `treino_btn.text == "Treino\n0/10 fases · 0/30
+★"`, ativo; tocar → `levels`, título `Treino`; jogar `p01`, `go_back()` → `levels`; `go_back()` →
+`trail`. Com `p01..p10` em 3★: `treino_btn.text == "Treino\n10/10 fases · 30/30 ★"`; estados,
+token e `current_btn` iguais aos do perfil sem Treino; resultado da fase do Treino com `Lista de
+fases`.
+
+**P52-11 · Navegação e textos**: Início `Jogar` → `trail` (`open_chapters()` também); `Voltar` →
+`home`. Tocar o nó `atual` → `game` (`c1-01`); resultado da vitória com `list_btn.text ==
+"Trilha"`; `go_back()` → `trail`. Nó `bloqueada` → `trail`, `msg_label.text == "Vença as fases
+anteriores para abrir."`. `open_levels(2)` → `trail` com `focus_id == "c2-01"`. Debug:
+`sandbox_btn.visible`, tocar → `levels` do Sandbox, `go_back()` → `trail`; sem Debug, invisível.
+Teste: `c2-05` aberta, tocar → `game` com `c2-05`. Todo `Button` visível da trilha com
+`get_combined_minimum_size()` ≥ 72×72 em 720×1280 e 720×1600; nós ≥ 104×104.
+
+**P52-12 · Perfil intacto**: em Progressão, Teste e Debug: guardar `to_dict()` e os bytes de
+`perfil.cfg`; `open_trail()`, caminhada inteira, `go_current()`, toques em nó bloqueado e portal,
+`refresh()` → os dois iguais; `perfil.cfg` sem chave nova; `Economy.FORMAT_VERSION` igual;
+`profile.gd`, `economy.gd`, `scripts/rules*.gd` sem diferença; goldens e hash iguais.
+
+**P52-13 · Arte só aprovada**: `TrailArt.SLOTS` com `approved == true` só em `fundo_mata_f1`,
+`fundo_rio_f2` e `caminho`; cada vaga aprovada tem, em `art/manifesto.json`, o `id` de `manifest`
+com `status == "aprovado"`; toda vaga com outro status ou sem `manifest` tem `false`. Arte ligada:
+nenhuma textura da árvore da trilha (`TextureRect`, `Line2D`, `AtlasTexture.atlas`) tem
+`resource_path` igual a um `path` com `approved == false`; as bandas da Mata usam
+`mata_manha_v3.png` (`f2` com `flip_h`), as do Rio `rio_tarde_v3.png`, O Interior nenhuma; token
+com `caramelo_idle_v3.png`. Arte desligada: nenhuma textura de `res://assets/` na trilha; o
+token é o círculo com `C`; `current_btn.text == "Fase atual"` quando visível.

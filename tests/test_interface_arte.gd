@@ -45,6 +45,7 @@ const CATALOG := "res://data/arte.json"
 const MANIFEST := "res://art/manifesto.json"
 const SettingsScript = preload("res://scripts/ui/settings.gd")
 const UiDriver = preload("res://tools/ui_driver.gd")
+const ChapterArt = preload("res://scripts/ui/chapter_art.gd")
 
 const PROFILE := "user://teste_interface_perfil.cfg"
 const SETTINGS := "user://teste_interface_ajustes.cfg"
@@ -258,8 +259,8 @@ func _tour(app: Control, check: Callable) -> void:
 	app.open_home()
 	check.call(app, "Início")
 	app.open_chapters()
-	eq(app.current, "chapters", "Capítulos")
-	check.call(app, "Capítulos")
+	eq(app.current, "trail", "Trilha")
+	check.call(app, "Trilha")
 	app.open_levels(0)
 	eq(app.current, "levels", "Fases")
 	check.call(app, "Fases")
@@ -269,9 +270,9 @@ func _tour(app: Control, check: Callable) -> void:
 	app.go_back()
 	eq(app.current, "levels", "Jogo -> Fases")
 	app.go_back()
-	eq(app.current, "chapters", "Fases -> Capítulos")
+	eq(app.current, "trail", "Fases -> Trilha")
 	app.go_back()
-	eq(app.current, "home", "Capítulos -> Início")
+	eq(app.current, "home", "Trilha -> Início")
 	app.open_guardians()
 	eq(app.current, "guardians", "Guardiões")
 	check.call(app, "Guardiões")
@@ -585,32 +586,40 @@ func test_ligar_e_desligar_a_arte_vale_na_hora() -> void:
 		app.go_back()
 		check.call(app, "Início arte=%s" % on)
 		app.open_chapters()
-		check.call(app, "Capítulos arte=%s" % on)
+		check.call(app, "Trilha arte=%s" % on)
 		app.go_back()
 	_close(app)
 	_end()
 
 
-## PROGRESSAO §21.2: o Treino vai para depois dos capítulos; `buttons` segue indexado por
-## `book`, e com arte cada botão leva a vinheta do próprio `book`.
+## PROGRESSAO §21.2 e §23: o Treino fica no pé da trilha (depois dos capítulos); a vinheta de cada
+## `book` continua com o personagem dele e agora só aparece na lista do Treino.
 func test_capitulos_poe_o_treino_depois_dos_capitulos_com_e_sem_arte() -> void:
 	_begin()
 	for art in [true, false]:
 		var app := _app(art)
 		app.open_chapters()
-		var shown: Array = app.chapters.list_box.get_children().filter(
-			func(n): return n is Button and not n.is_queued_for_deletion())
-		var b: Array = app.chapters.buttons
-		eq(shown, [b[1], b[2], b[3], b[0]], "arte=%s: ordem na tela" % art)
-		eq((b[0] as Button).text.get_slice("\n", 0), "Treino", "arte=%s: buttons[0] é o Treino" % art)
+		var shown: Array = app.trail.banner_labels.values()
+		shown.append(app.trail.treino_btn)
+		shown.sort_custom(func(a, b): return a.position.y > b.position.y)  # de baixo para cima
+		var b: Dictionary = app.trail.banner_labels
+		eq(shown, [app.trail.treino_btn, b[1], b[2], b[3]], "arte=%s: ordem na trilha" % art)
+		eq((app.trail.treino_btn as Button).text.get_slice("\n", 0), "Treino", "arte=%s: o botão do pé é o Treino" % art)
 		if art:
 			var cat := _catalog()
 			if cat != null:
+				app.open_levels(0)
+				var treino_actors: Array = _nodes(app.level_list.summary_box).filter(
+					func(n): return n is TextureRect and n.texture is AtlasTexture) \
+					.map(func(n): return n.texture.atlas.resource_path)
+				eq(treino_actors, [str(cat.call("texture_path", "caramelo"))], "vinheta na lista do Treino")
 				for pair in [[0, "caramelo"], [1, "saci"]]:
-					var actors: Array = _nodes(b[pair[0]]).filter(
+					var vignette: Control = ChapterArt.vignette(pair[0], 148.0)
+					var actors: Array = _nodes(vignette).filter(
 						func(n): return n is TextureRect and n.texture is AtlasTexture) \
 						.map(func(n): return n.texture.atlas.resource_path)
 					eq(actors, [str(cat.call("texture_path", pair[1]))], "vinheta do book %d" % pair[0])
+					vignette.free()
 		_close(app)
 	_end()
 
