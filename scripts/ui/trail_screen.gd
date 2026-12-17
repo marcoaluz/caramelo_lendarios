@@ -53,6 +53,8 @@ var app: Control
 var scroll: ScrollContainer
 var world: Control
 var nodes := {}          # id -> Button
+var _portal_tex := {}    # book -> Texture2D (ou null), portal 240x160 (arte 720x480)
+var _vine_tex: Texture2D = null  # cipó que fecha o portal (ou null)
 var _node_tex := {}      # vaga -> Texture2D (ou null), lida uma vez
 var banner_labels := {}  # book -> Label
 var portals := {}        # book -> Control
@@ -592,6 +594,9 @@ func _add_marco_art(holder: Control, tex: Texture2D, text: String) -> void:
 
 
 func _build_portals() -> void:
+	# Arte aprovada dos portais e do cipó (null = reserva desenhada em código); lida uma vez por montagem.
+	_portal_tex = {1: TrailArt.texture("portal_mata"), 2: TrailArt.texture("portal_rio")}
+	_vine_tex = TrailArt.texture("cipo_fechado")
 	for book: int in portal_info:
 		if not _chapter_map.has(book):
 			continue
@@ -613,7 +618,17 @@ func _make_portal(book: int) -> Control:
 	portal.mouse_filter = Control.MOUSE_FILTER_PASS if state in ["chave", "fechado"] else Control.MOUSE_FILTER_IGNORE
 	if state in ["chave", "fechado"]:
 		portal.gui_input.connect(_on_portal_input.bind(book))
-	portal.draw.connect(_draw_portal.bind(portal, closed, state != "fim" and closed))
+	var portal_art: Texture2D = _portal_tex.get(book)
+	portal.draw.connect(_draw_portal.bind(portal, closed, state != "fim" and closed, portal_art))
+	if closed and state != "fim" and portal_art != null and _vine_tex != null:
+		var vine := TextureRect.new()  # cruza o vão (x 70..170 da caixa), acima do chão
+		vine.texture = _vine_tex
+		vine.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		vine.stretch_mode = TextureRect.STRETCH_SCALE
+		vine.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vine.size = Vector2(130.0, 48.0)
+		vine.position = Vector2(55.0, 84.0)
+		portal.add_child(vine)
 	if closed and state != "fim":
 		var lock := Kit.image("ui_cadeado", Vector2(48, 48))
 		lock.size = Vector2(48, 48)
@@ -650,7 +665,10 @@ func _plate_text(book: int, row: Dictionary) -> String:
 	return win
 
 
-func _draw_portal(portal: Control, closed: bool, vines: bool) -> void:
+func _draw_portal(portal: Control, closed: bool, vines: bool, art: Texture2D = null) -> void:
+	if art != null:  # arte aprovada: vão de x 70..170 e chão em y ~157 (iguais nos dois portais)
+		portal.draw_texture_rect(art, Rect2(Vector2.ZERO, Vector2(240, 160)), false)
+		return
 	portal.draw_rect(Rect2(0, 20, 28, 140), PILLAR)
 	portal.draw_rect(Rect2(212, 20, 28, 140), PILLAR)
 	var arch := PackedVector2Array()

@@ -1,0 +1,48 @@
+{
+  "lote": "lote_10-trilha-novas",
+  "onda": "9 (trilha de lançamento, sublotes B e C: ícones e portais)",
+  "criado_em": "2026-12-16",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "plano": "docs/analise/C_proposta_trilha.md (§6.3) e docs/PROGRESSAO.md §23.3/§23.8/§23.11",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 409.51,
+  "credito_estimado_total": 7.5,
+  "credito_pior_caso_proposta": 12.6,
+  "autorizacao": "7,5 créditos (pior caso 12,6): abaixo de 80 e de 30% do saldo (122,85); sem aprovação de orçamento. Estimativa pelo histórico de creditos.csv (image create n=3 = 1.5, inclusive no 768x768 do trilha_no_prova). Pior caso pela proposta C: 1.5 + 1.5 + 3.6 + 3.6 + 2.4. Parada A4: o Marco disse 'pode fazer'.",
+  "reaproveitado_0_credito": ["ui_cadeado (48x48, desenhado por código por cima do cipó)"],
+  "por_codigo_sem_arte": [
+    "estados do portal (23.3): fechado, chave, aberto, fim, em_breve — todos saem de UMA imagem base por portal + o cipó fechado + ui_cadeado",
+    "fechado/chave: portal base + cipo_fechado por cima + ui_cadeado no centro (a placa de estrelas é texto do Godot)",
+    "em_breve: igual a fechado, com modulate mais escuro/azulado (sombreado) e a placa 'Em breve.'",
+    "aberto: portal base sem cipó (cipó some ou se afasta com tween de escala/alfa em 0,6 s)",
+    "fim (build completo): aberto se done, senão base sem cadeado e levemente dessaturada (modulate)",
+    "brilho/destaque do portal atual: modulate e anel por código; nada de arte nova",
+    "Interior (b=3): sem vaga, sempre código (PROGRESSAO §23.11)"
+  ],
+  "fora_deste_lote": {
+    "p52b": ["trilha_adornos_mata", "trilha_adornos_rio", "trilha_particulas"],
+    "prio2": ["trilha_portal_interior"]
+  },
+  "ordem_execucao": [
+    "1. trilha_portal_mata (medir crédito real e o miolo transparente)",
+    "2. trilha_portal_rio (mesmo vão e mesma proporção do portal da Mata)",
+    "3. trilha_cipo_fechado",
+    "4. icone_pegada_atual",
+    "5. icone_lanterna_desafio"
+  ],
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' do comando; usar os nomes de flag do --help.",
+    "Todos: image create --image-type sprite, imagem de estilo art/referencias/estilo_v3_ui.png, Hand-Painted, n=3. PNG com alfa; reduzir só depois da escolha do Marco.",
+    "Copiar o campo 'prompt' do manifesto sem alterar. Uma tentativa por item, max_credits do item.",
+    "Portais: conferir por bytes se o miolo (vão) ficou transparente; se vier branco opaco, usar tools/clear_center.gd na cópia -limpo, como no trilha_no_musgo.",
+    "Saída em art/raw/<id>/. Nada vai para assets/ sem aprovação do Marco. Depois da aprovação, trocar 'manifest': '' pelos ids em scripts/map/trail_art.gd (portal_mata, portal_rio, cipo_fechado) e 'approved' para true (registro em docs/DECISOES.md)."
+  ],
+  "itens": [
+    { "id": "trilha_portal_mata", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/trilha_portal_mata/", "destino": "assets/ui/trilha/portal_mata_v3.png", "credito_estimado": 1.5, "max_credits": 4, "atencao": "Vão central vazio e transparente; sem barras, cipós na abertura, cadeado ou texto; sem personagem." },
+    { "id": "trilha_portal_rio", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/trilha_portal_rio/", "destino": "assets/ui/trilha/portal_rio_v3.png", "credito_estimado": 1.5, "max_credits": 4, "atencao": "Mesma proporção e mesmo vão do portal da Mata; sem água no vão; sem texto." },
+    { "id": "trilha_cipo_fechado", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/trilha_cipo_fechado/", "destino": "assets/ui/trilha/cipo_fechado_v3.png", "credito_estimado": 1.5, "max_credits": 3, "atencao": "Só os cipós (sem pilares nem cadeado), chegando às bordas esquerda e direita; fundo transparente." },
+    { "id": "icone_pegada_atual", "comando": "image create", "tipo_imagem": "icon", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/icone_pegada_atual/", "destino": "assets/ui/icones/pegada_atual_v3.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Pegada de cachorro dourada, 4 dedos + almofada; legível a 128 px." },
+    { "id": "icone_lanterna_desafio", "comando": "image create", "tipo_imagem": "icon", "n": 3, "imagem_estilo": "art/referencias/estilo_v3_ui.png", "saida": "art/raw/icone_lanterna_desafio/", "destino": "assets/ui/icones/lanterna_desafio_v3.png", "credito_estimado": 1.5, "max_credits": 2, "atencao": "Lanterna de papel acesa, sem chama visível; brilho só dentro do papel." }
+  ]
+}

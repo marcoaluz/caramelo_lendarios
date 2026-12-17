@@ -19,11 +19,11 @@ const SLOTS := {
 	"no_musgo": {"path": "res://assets/ui/trilha/no_musgo_v3.png", "manifest": "trilha_no_musgo", "approved": true},
 	"no_prova": {"path": "res://assets/ui/trilha/no_prova_v3.png", "manifest": "trilha_no_prova", "approved": true},
 	"marco": {"path": "res://assets/ui/trilha/marco_v3.png", "manifest": "trilha_marco", "approved": true},
-	"pegada": {"path": "res://assets/ui/icones/pegada_atual_v3.png", "manifest": "icone_pegada_atual", "approved": false},
-	"lanterna": {"path": "res://assets/ui/icones/lanterna_desafio_v3.png", "manifest": "icone_lanterna_desafio", "approved": false},
-	"portal_mata": {"path": "res://assets/ui/trilha/portal_mata_v3.png", "manifest": "", "approved": false},
-	"portal_rio": {"path": "res://assets/ui/trilha/portal_rio_v3.png", "manifest": "", "approved": false},
-	"cipo_fechado": {"path": "res://assets/ui/trilha/cipo_fechado_v3.png", "manifest": "", "approved": false},
+	"pegada": {"path": "res://assets/ui/icones/pegada_atual_v3.png", "manifest": "icone_pegada_atual", "approved": true},
+	"lanterna": {"path": "res://assets/ui/icones/lanterna_desafio_v3.png", "manifest": "icone_lanterna_desafio", "approved": true},
+	"portal_mata": {"path": "res://assets/ui/trilha/portal_mata_v3.png", "manifest": "trilha_portal_mata", "approved": true},
+	"portal_rio": {"path": "res://assets/ui/trilha/portal_rio_v3.png", "manifest": "trilha_portal_rio", "approved": true},
+	"cipo_fechado": {"path": "res://assets/ui/trilha/cipo_fechado_v3.png", "manifest": "trilha_cipo_fechado", "approved": true},
 }
 
 

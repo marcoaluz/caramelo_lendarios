@@ -1096,8 +1096,8 @@ func test_p52_13_so_arte_aprovada() -> void:
 		else:
 			proibidos.append(str(row.get("path", "")))
 	aprovadas.sort()
-	# 2026-12-16: o Marco aprovou mais 7 peças (DECISOES); as outras seguem sem aprovação.
-	eq(aprovadas, ["caminho", "fundo_mata_f1", "fundo_mata_f2", "fundo_rio_f1", "fundo_rio_f2", "fundo_rio_f3", "marco", "no_musgo", "no_pedra", "no_prova"], "só 10 vagas aprovadas")
+	# 2026-12-16: o Marco aprovou mais 7 peças; 2026-12-17: mais 5 (portais, cipó, pegada, lanterna) (DECISOES).
+	eq(aprovadas, ["caminho", "cipo_fechado", "fundo_mata_f1", "fundo_mata_f2", "fundo_rio_f1", "fundo_rio_f2", "fundo_rio_f3", "lanterna", "marco", "no_musgo", "no_pedra", "no_prova", "pegada", "portal_mata", "portal_rio"], "só 15 vagas aprovadas")
 	for slot in ["fundo_mata_f2", "fundo_rio_f1", "fundo_rio_f3", "no_pedra", "no_musgo", "no_prova", "marco"]:
 		ok(ResourceLoader.exists(str(slots[slot]["path"])), "arquivo aprovado existe: %s" % slot)
 	for slot in slots:
