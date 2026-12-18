@@ -117,6 +117,45 @@
         "ouro_flora": "res://assets/ui/cartas/galafuz/ouro_flora.png",
         "platina_cristais": "res://assets/ui/cartas/galafuz/platina_cristais.png"
       }
+    },
+    "mula": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/mula/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/mula/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/mula/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/mula/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/mula/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/mula/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/mula/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/mula/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/mula/platina_cristais.png"
+      }
+    },
+    "lobisomem": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/lobisomem/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/lobisomem/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/lobisomem/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/lobisomem/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/lobisomem/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/lobisomem/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/lobisomem/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/lobisomem/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/lobisomem/platina_cristais.png"
+      }
+    },
+    "mae_de_ouro": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/mae_de_ouro/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/mae_de_ouro/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/mae_de_ouro/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/mae_de_ouro/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/mae_de_ouro/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/mae_de_ouro/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/mae_de_ouro/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/mae_de_ouro/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/mae_de_ouro/platina_cristais.png"
+      }
     }
   }
 }

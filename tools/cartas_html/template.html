@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartas dos Guardiões — Caramelo e os Lendários</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<header id="bar">
+  <div class="bar-title">
+    <h1>Cartas dos Guardiões</h1>
+    <span id="meta" class="muted"></span>
+  </div>
+  <div class="bar-controls">
+    <div class="group" role="group" aria-label="Estilo da carta">
+      <span class="label">Estilo</span>
+      <span id="styleBtns" class="seg"></span>
+    </div>
+    <div class="group" role="group" aria-label="Pose">
+      <span class="label">Pose</span>
+      <span id="poseBtns" class="seg"></span>
+    </div>
+    <div class="group" role="group" aria-label="Visão">
+      <span class="label">Visão</span>
+      <span id="viewBtns" class="seg"></span>
+    </div>
+    <label class="group"><span class="label">Tamanho</span>
+      <input id="size" type="range" min="200" max="480" step="10" value="320"></label>
+    <label class="group chk"><input id="animate" type="checkbox" checked><span>Animar</span></label>
+  </div>
+  <p id="legend" class="muted"></p>
+</header>
+<main id="grid"></main>
+
+<div id="modal" hidden>
+  <div class="modal-bar">
+    <button id="mPrev" class="btn" title="Anterior (seta esquerda)">&#9664;</button>
+    <strong id="mName"></strong>
+    <button id="mNext" class="btn" title="Próximo (seta direita)">&#9654;</button>
+    <span id="mStyleBtns" class="seg"></span>
+    <span id="mPoseBtns" class="seg"></span>
+    <button id="mClose" class="btn" title="Fechar (Esc)">Fechar &#10005;</button>
+  </div>
+  <div id="mStage"></div>
+  <p id="mHint" class="muted">Mova o mouse ou arraste o dedo sobre a carta para inclinar. Parada por 2,5 s, ela balança sozinha.</p>
+</div>
+
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
+<script id="data" type="application/json">/*__DATA__*/</script>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+  "lote": "lote_18-cartas-et",
+  "onda": "8 (cartas dos guardioes: ET de Varginha, 9 camadas; 7 geraveis agora, 2 aguardando a habilidade)",
+  "criado_em": "2026-12-17",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "plano": "docs/CARTAS_GUARDIOES.md (§2 ficha, §3 pecas)",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 238.51,
+  "saldo_ludo_antes_nota": "Informado pelo orquestrador; confirmar com 'ludo account --json' antes de rodar.",
+  "credito_estimado_total": 11.5,
+  "credito_maximo_total": 12.5,
+  "teto_80": 80,
+  "teto_30_por_cento_saldo": 71.55,
+  "autorizacao": "Geravel agora: 11,5 cr (max_credits somados 12,5) <= 80 e < 30% do saldo (71,55): sem nova aprovacao do Marco e SEM necessidade de separar em lote_18b. Os 2 itens 'aguardando' (4 cr estimados, 5 max) NAO entram na soma; mesmo somados (15,5) o lote continuaria dentro do teto.",
+  "composicao_creditos": {
+    "carta_et_varginha_cenario": "1,5 (image create fixed_background n=3; precedente lote 11b)",
+    "carta_et_varginha_primeiro_plano": "1,5 (image create sprite n=3)",
+    "carta_et_varginha_pose": "2 (image edit sprite n=4; precedente lote 17)",
+    "carta_et_varginha_moldura": "2 (image edit ui_asset n=4)",
+    "carta_et_varginha_prata_motivo": "1,5 (image edit ui_asset n=3)",
+    "carta_et_varginha_ouro_flora": "1,5 (image edit ui_asset n=3)",
+    "carta_et_varginha_platina_cristais": "1,5 (image edit ui_asset n=3)",
+    "aguardando_nao_somado": "pose_ultimate 2 + ornamento_epico 2 = 4"
+  },
+  "cor_et": "pele #CC2E5C (Color 0.80, 0.18, 0.36), olhos escuros/rubi da base v3 aprovada; poncho verde. Base: assets/sprites/et_varginha/et_varginha_base_v3.png (aprovada, editImage-272ba477-v1).",
+  "metodo_pose": "Editar a imagem do personagem na Ludo (image edit sobre a base v3 padded). 2D chapado/aquarela, nunca 3D; sem a palavra 'flat'; sem pose 3/4 nova (perfil virado para a direita, como a base).",
+  "pre_passos_sem_credito": {
+    "pad_pose": "bash tools/godot.sh raw --script res://tools/pad_image.gd -- assets/sprites/et_varginha/et_varginha_base_v3.png art/raw/entrada_pad/et_varginha_base_v3_pad.png 0.4 0.25   (base em retrato 376x760: conferir que o personagem sai ~50% da altura; ajustar o pad antes de gastar se sair maior)",
+    "ornamento_e_ultimate": "Quando liberados: pad da ultimate com folga maior em x (0.6 0.25); o ornamento usa o anel da Mula como guia (art/raw/carta_mula_ornamento_epico_v2/editImage-76b49331-v2.png, quadrado 864x864)."
+  },
+  "ordem_execucao": [
+    "1) Pose (2 cr), revisar contra a base v3 antes de seguir (cor da pele e olhos).",
+    "2) Moldura (2 cr): conferir alfa por bytes na janela em arco.",
+    "3) Cenario e primeiro plano (3 cr) em qualquer ordem.",
+    "4) Prata, ouro e platina (4,5 cr), independentes (usam as entradas da Iara/Caramelo, nao a moldura do ET).",
+    "5) pose_ultimate e ornamento_epico: NAO gerar; esperar a habilidade do ET (docs/PROPOSTA_HABILIDADES.md) e o diretor-arte rever os prompts."
+  ],
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' de 'image create' e 'image edit'; usar os nomes de flag do --help. Conferir o saldo (~238,5).",
+    "Copiar o campo 'prompt' do manifesto SEM alterar. Nenhum item recebe remove-background.",
+    "Cenario: image create --image-type fixed_background --aspect-ratio ar_9_16 --art-style Hand-Painted, n=3, sem imagem de estilo. Primeiro plano: image create --image-type sprite --aspect-ratio ar_3_4 --art-style Hand-Painted, n=3.",
+    "Pose: image edit sobre a imagem PADDED, sprite, n=4. Moldura/prata/ouro/platina: image edit, ui_asset, imagem_entrada do manifesto. NUNCA recriar do zero.",
+    "Saida em art/raw/<id>/ (refazer vira _t2, _t3). Nada vai para assets/ sem aprovacao do Marco.",
+    "Conferir o alfa por bytes (fora e DENTRO da janela/miolo) antes de gastar o proximo item.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto (Edit pontual, arquivo compartilhado) e uma linha em art/creditos.csv. Uma tentativa por item, no max_credits.",
+    "Gerar somente pela skill gerar-arte. Se a moderacao recusar, nao repetir: anotar o erro e seguir."
+  ],
+  "criterios_revisao": {
+    "pose": "Mesmo ET da base v3: pele #CC2E5C (nao volta ao verde-oliva nem sai laranja), olhos escuros iguais, tres calombos, sem orelhas/focinho/pelo, tres dedos, poncho verde, PERFIL (sem 3/4), contorno sepia grosso, ~50% da altura e margem >= 22%, fundo transparente, nada de feixe/aura, nao parecer ursinho nem alien cinza.",
+    "cenario": "Campo de pasto a noite, luzes pequenas e redondas no ceu (sem nave/disco), centro escuro e vazio, sem pessoa/animal/texto.",
+    "primeiro_plano": "So os cantos de baixo, 2/3 de cima transparentes, sem manchas opacas no centro.",
+    "moldura": "Metal fosco com rebites (nao cromado), medalhoes lisos, so o brasao tem cor (lampada amarelo-palido), janela em arco vazia e transparente.",
+    "prata_ouro_platina": "Medalhoes de prata fria em 25%/75% e 22% com lampada+antenas; capim de pasto sem flor rosa nem cruzando o meio; platina peridoto verde-lima + opala (nem jade, nem esmeralda, nem vermelho)."
+  },
+  "itens": [
+    { "guardiao": "et_varginha", "id": "carta_et_varginha_pose", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "art/raw/entrada_pad/et_varginha_base_v3_pad.png", "imagem_entrada_original": "assets/sprites/et_varginha/et_varginha_base_v3.png", "saida": "art/raw/carta_et_varginha_pose/", "destino": "assets/ui/cartas/et_varginha/pose_carta.png", "status": "pendente", "credito_estimado": 2, "max_credits": 2.5, "atencao": "Perfil como a base, braco proximo levantado num cumprimento curioso; pele #CC2E5C e olhos iguais; ~50% da altura." },
+    { "guardiao": "et_varginha", "id": "carta_et_varginha_moldura", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 4, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_et_varginha_moldura/", "destino": "assets/ui/cartas/et_varginha/moldura.png", "status": "pendente", "credito_estimado": 2, "max_credits": 2.5, "atencao": "Metal fosco com rebites, medalhoes lisos, cor so no brasao (lampada amarelo-palido); janela vazia." },
+    { "guardiao": "et_varginha", "id": "carta_et_varginha_cenario", "comando": "image create", "tipo_imagem": "fixed_background", "n": 3, "imagem_entrada": null, "saida": "art/raw/carta_et_varginha_cenario/", "destino": "assets/ui/cartas/et_varginha/cenario.png", "status": "pendente", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Campo de Varginha a noite; luzes redondas distantes, sem nave; centro escuro e vazio." },
+    { "guardiao": "et_varginha", "id": "carta_et_varginha_primeiro_plano", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_entrada": null, "saida": "art/raw/carta_et_varginha_primeiro_plano/", "destino": "assets/ui/cartas/et_varginha/primeiro_plano.png", "status": "pendente", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Capim de pasto so nos cantos de baixo; 2/3 de cima transparentes." },
+    { "guardiao": "et_varginha", "id": "carta_et_varginha_prata_motivo", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "saida": "art/raw/carta_et_varginha_prata_motivo/", "destino": "assets/ui/cartas/et_varginha/prata_motivo.png", "status": "pendente", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Dois medalhoes de prata fria 25%/75% e 22% com lampada de duas antenas; nada mais." },
+    { "guardiao": "et_varginha", "id": "carta_et_varginha_ouro_flora", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/ouro_flora.png", "saida": "art/raw/carta_et_varginha_ouro_flora/", "destino": "assets/ui/cartas/et_varginha/ouro_flora.png", "status": "pendente", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Duas guirlandas de capim de pasto verde-oliva/palha com luzinhas amarelas; sem flor rosa; nada cruzando o meio." },
+    { "guardiao": "et_varginha", "id": "carta_et_varginha_platina_cristais", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/platina_cristais.png", "saida": "art/raw/carta_et_varginha_platina_cristais/", "destino": "assets/ui/cartas/et_varginha/platina_cristais.png", "status": "pendente", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Peridoto verde-lima + opala em escudo e aglomerados de platina; sem jade/esmeralda/vermelho." }
+  ],
+  "aguardando": {
+    "motivo": "revisar apos a escolha da habilidade do ET (docs/PROPOSTA_HABILIDADES.md, em elaboracao por outro agente). Prompts genericos ja escritos no manifesto; nao entram na soma geravel.",
+    "credito_estimado_nao_somado": 4,
+    "itens": [
+      { "guardiao": "et_varginha", "id": "carta_et_varginha_pose_ultimate", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "art/raw/entrada_pad/et_varginha_base_v3_pad.png", "saida": "art/raw/carta_et_varginha_pose_ultimate/", "destino": "assets/ui/cartas/et_varginha/pose_ultimate.png", "status": "aguardando", "credito_estimado": 2, "max_credits": 2.5 },
+      { "guardiao": "et_varginha", "id": "carta_et_varginha_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 4, "imagem_entrada": "art/raw/carta_mula_ornamento_epico_v2/editImage-76b49331-v2.png", "saida": "art/raw/carta_et_varginha_ornamento_epico/", "destino": "assets/ui/cartas/et_varginha/ornamento_epico.png", "status": "aguardando", "credito_estimado": 2, "max_credits": 2.5 }
+    ]
+  }
+}

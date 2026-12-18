@@ -9,7 +9,7 @@ const Styles = preload("res://scripts/ui/guardian_card_styles.gd")
 const Guardians = preload("res://scripts/ui/guardian_card_guardians.gd")
 const CardScene = preload("res://scenes/ui/guardian_card.tscn")
 const Econ = preload("res://scripts/progress/economy.gd")
-const NO_ART := ["lobisomem"]
+const NO_ART := []
 const SIZE := Vector2i(2100, 1280)
 
 

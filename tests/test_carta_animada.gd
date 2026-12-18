@@ -8,8 +8,8 @@ extends "res://tests/base_test.gd"
 ## data/cartas.json
 ##   {"format": 1, "guardians": {"<gid>": {"layers": {"<camada>": "res://...png", ...}}}}
 ##   Camadas: cenario, pose_carta, pose_ultimate, primeiro_plano, moldura, ornamento_epico,
-##   prata_motivo, ouro_flora, platina_cristais. caramelo, saci, iara, curupira, batatao, boitata, cobra, boto e galafuz têm as 9.
-##   Os outros 3 guardiões podem não ter entrada. (A geometria continua em
+##   prata_motivo, ouro_flora, platina_cristais. caramelo, saci, iara, curupira, batatao, boitata, cobra, boto, galafuz, mula, lobisomem e mae_de_ouro têm as 9.
+##   (Nenhum dos 12 fica sem entrada.) (A geometria continua em
 ##   guardian_card_guardians.gd.)
 ##
 ## scripts/ui/guardian_card_data.gd (só estáticos)
@@ -56,7 +56,7 @@ const HintExamples = preload("res://scripts/ui/hint_examples.gd")
 const ProfileData = preload("res://scripts/progress/profile.gd")
 
 const MATA := "res://assets/backgrounds/mata/mata_manha_v3.png"
-const ART := ["caramelo", "saci", "iara", "curupira", "batatao", "boitata", "cobra", "boto", "galafuz"]
+const ART := ["caramelo", "saci", "iara", "curupira", "batatao", "boitata", "cobra", "boto", "galafuz", "mula", "lobisomem", "mae_de_ouro"]
 const LAYERS := [
 	"cenario", "pose_carta", "pose_ultimate", "primeiro_plano", "moldura", "ornamento_epico",
 	"prata_motivo", "ouro_flora", "platina_cristais",
@@ -216,7 +216,7 @@ func test_cada_camada_ausente_ou_quebrada_cai_no_fallback() -> void:
 	eq(str(empty.get("pose_ultimate", "?")), _sprite_base("cobra"), "sem pose nenhuma, Ultimate usa o sprite base")
 
 
-func test_os_tres_sem_arte_montam_a_carta_com_sprite_base_mata_e_moldura_em_codigo() -> void:
+func test_nenhum_guardiao_fica_sem_arte_montam_a_carta_com_sprite_base_mata_e_moldura_em_codigo() -> void:
 	var count := 0
 	for gid in Econ.GUARDIAN_ORDER:
 		if ART.has(gid):
@@ -234,7 +234,7 @@ func test_os_tres_sem_arte_montam_a_carta_com_sprite_base_mata_e_moldura_em_codi
 			ok(_has(card, "Textos"), "%s %d★: tem textos" % [gid, stars])
 			eq(_has(card, "Aura"), stars == 5, "%s %d★: aura só na Ultimate" % [gid, stars])
 			card.free()
-	eq(count, 3, "3 guardiões sem arte")
+	eq(count, 0, "nenhum guardião sem arte")
 
 
 func test_camada_ausente_na_carta_usa_o_fallback_sem_quebrar_em_nenhuma_categoria() -> void:

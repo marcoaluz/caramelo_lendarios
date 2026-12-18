@@ -1,0 +1,58 @@
+{
+  "lote": "lote_14b-lobisomem-poses-frente",
+  "onda": "8 (cartas dos guardioes: poses do Lobisomem de frente, alternativa ao perfil do lote 14a)",
+  "criado_em": "2026-12-17",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "credito_estimado_total": 4,
+  "credito_maximo_total": 5,
+  "teto_80": 80,
+  "autorizacao": "Estimativa 4 cr (max_credits somados 5), muito abaixo do teto de 80: sem nova aprovacao. Pedido do Marco (corpo torcido nas poses antigas: quer de frente ou perfil 90).",
+  "diagnostico": "A frente recomendada (lobisomem_base_frente v3) e fiel a base. De frente, cabeca e corpo ficam no mesmo plano frontal, entao bracos simetricos sao coerentes. Gesto simples (um braco acena) e pose de poder (dois bracos erguidos, simetrica).",
+  "pre_passos_sem_credito": {
+    "pad_frente": "Criar art/raw/entrada_pad/lobisomem_frente_pad.png com: bash tools/godot.sh raw --script res://tools/pad_image.gd -- art/raw/lobisomem_base_frente/editImage-d00b6c5d-v3.png art/raw/entrada_pad/lobisomem_frente_pad.png 0.5 0.15. Se o Marco escolher outra frente (v1/v2/v4), usar a escolhida e avisar o diretor-arte."
+  },
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' de 'image edit'; usar os nomes de flag do --help. Conferir o saldo.",
+    "Copiar o campo 'prompt' do manifesto SEM alterar. Nenhum item recebe remove-background.",
+    "Todos: image edit sobre a imagem PADDED (imagem_entrada), --image-type sprite, n=4. NUNCA recriar do zero.",
+    "Saida em art/raw/<id>/ (refazer vira _t2, _t3). Nada vai para assets/ sem aprovacao do Marco.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv. Uma tentativa por item, no max_credits.",
+    "Se a moderacao recusar, nao repetir: anotar o erro e seguir."
+  ],
+  "criterios_revisao": [
+    "Corpo INTEIRO de frente, simetrico; cabeca e corpo no mesmo plano frontal; sem torcao.",
+    "Pose: so um braco levanta (aceno); Ultimate: dois bracos erguidos simetricos, sem aura/brilho.",
+    "Boca fechada, sem dentes, sem garras, sem marcas de garra, sem gore; camisa amarela fechada e calca marrom rasgada; mesmo rosto da frente v3.",
+    "2D chapado, contorno sepia, fundo transparente (sem xadrez, nao bege), margem >= 15%, nada cortado."
+  ],
+  "itens": [
+    {
+      "guardiao": "lobisomem",
+      "id": "carta_lobisomem_pose_frente",
+      "comando": "image edit",
+      "tipo_imagem": "sprite",
+      "n": 4,
+      "imagem_entrada": "art/raw/entrada_pad/lobisomem_frente_pad.png",
+      "saida": "art/raw/carta_lobisomem_pose_frente/",
+      "destino": "assets/ui/cartas/lobisomem/pose_carta.png",
+      "credito_estimado": 2,
+      "max_credits": 2.5,
+      "atencao": "De frente, simetrico; so um braco acena; sem torcao; mesmo rosto da frente v3."
+    },
+    {
+      "guardiao": "lobisomem",
+      "id": "carta_lobisomem_pose_ultimate_frente",
+      "comando": "image edit",
+      "tipo_imagem": "sprite",
+      "n": 4,
+      "imagem_entrada": "art/raw/entrada_pad/lobisomem_frente_pad.png",
+      "saida": "art/raw/carta_lobisomem_pose_ultimate_frente/",
+      "destino": "assets/ui/cartas/lobisomem/pose_ultimate.png",
+      "credito_estimado": 2,
+      "max_credits": 2.5,
+      "atencao": "De frente, pose de poder: dois bracos erguidos simetricos, pelagem eriçada; maos inteiras dentro da margem de 15%; sem aura/brilho."
+    }
+  ]
+}

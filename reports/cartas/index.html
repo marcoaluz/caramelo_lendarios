@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartas dos Guardiões — Caramelo e os Lendários</title>
+<style>
+@font-face { font-family: 'Baloo2Card'; src: url('../../assets/fonts/Baloo2-Variable.ttf'); font-weight: 100 900; font-display: swap; }
+:root { --cell: 320px; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: hidden; background: #14110f; color: #f1e7d3; font-family: 'Baloo2Card', 'Nunito', system-ui, sans-serif; }
+body { min-height: 100vh; background: radial-gradient(ellipse at top, #2a211a 0%, #14110f 60%); }
+.muted { color: #b9a98e; font-size: 13px; font-weight: 500; }
+
+#bar { position: sticky; top: 0; z-index: 30; padding: 10px 16px 8px; background: rgba(20, 17, 15, .93); backdrop-filter: blur(6px); border-bottom: 1px solid #3b3026; }
+.bar-title { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.bar-title h1 { margin: 0; font-size: 22px; font-weight: 800; color: #ffd98a; }
+.bar-controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 6px; }
+.group { display: inline-flex; align-items: center; gap: 8px; }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #b9a98e; }
+.seg { display: inline-flex; border: 1px solid #5a4a38; border-radius: 10px; overflow: hidden; }
+.seg button, .btn { font: inherit; font-weight: 700; font-size: 14px; color: #f1e7d3; background: #2b2219; border: 0; padding: 6px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid #5a4a38; }
+.seg button:hover, .btn:hover { background: #3d3022; }
+.seg button.on { background: #e0a53c; color: #2a1706; }
+.btn { border: 1px solid #5a4a38; border-radius: 10px; }
+.chk { cursor: pointer; font-size: 14px; font-weight: 700; }
+#legend { margin: 6px 0 0; line-height: 1.35; max-width: 1100px; }
+input[type=range] { width: 130px; accent-color: #e0a53c; }
+
+#grid { display: grid; grid-template-columns: repeat(auto-fill, var(--cell)); justify-content: center; gap: 6px 10px; padding: 14px 10px 60px; }
+.cell { display: flex; flex-direction: column; align-items: center; cursor: pointer; border-radius: 16px; padding-bottom: 8px; }
+.cell:hover { background: rgba(255, 255, 255, .035); }
+.cap { margin-top: -62px; text-align: center; position: relative; z-index: 2; pointer-events: none; }
+.cap b { font-size: 17px; font-weight: 800; color: #ffe2a3; text-shadow: 0 1px 3px #000; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 2px; }
+.chip { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: #2b2219; border: 1px solid #5a4a38; color: #c9b99c; }
+.chip.warn { background: #5b3a0c; border-color: #e0a53c; color: #ffd98a; }
+
+.rowc { padding: 8px 14px 18px; }
+.rowc h2 { margin: 6px 0 0 8px; font-size: 20px; font-weight: 800; color: #ffd98a; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.strip { display: flex; flex-wrap: wrap; gap: 0 4px; padding-bottom: 6px; }
+.strip .one { flex: none; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.strip .one i { font-style: normal; font-size: 13px; font-weight: 700; color: #c9b99c; margin-top: -48px; position: relative; z-index: 2; pointer-events: none; }
+#grid.compare { display: block; }
+
+/* ---- carta ---- */
+.cardbox { position: relative; flex: none; --tx: 0; --ty: 0; user-select: none; -webkit-user-select: none; }
+.scale { position: absolute; left: 0; top: 0; width: 900px; height: 1040px; transform-origin: 0 0; }
+.world { position: absolute; left: 130px; top: 90px; width: 640px; height: 864px; }
+.persp { position: absolute; left: 0; top: 0; width: 640px; height: 864px; perspective: 2288px; perspective-origin: 320px 430px; }
+.stage { position: absolute; left: 0; top: 0; width: 640px; height: 864px; transform-origin: 320px 430px;
+  transform: rotateX(calc(var(--ty) * 0.16rad)) rotateY(calc(var(--tx) * 0.16rad)); }
+.cardbox .grp { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.cardbox .abs, .cardbox .sp { position: absolute; }
+.cardbox .sp img { position: absolute; max-width: none; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.cardbox .clip { position: absolute; left: 0; top: 0; width: 640px; height: 864px; }
+.blend { mix-blend-mode: screen; mix-blend-mode: plus-lighter; }
+.metal { position: absolute; isolation: isolate; }
+.ov { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.ov > div { position: absolute; }
+.slide { animation: slide var(--dur, 4s) linear infinite; }
+@keyframes slide { from { transform: translate(0, 0); } to { transform: translate(var(--vx), var(--vy)); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { opacity: calc(.45 * var(--ba, 1)); } 50% { opacity: calc(.85 * var(--ba, 1)); } }
+.glow { animation: pulse 2.42s ease-in-out infinite; }
+@keyframes rise {
+  0% { transform: translate(0, 0) scale(var(--s)); opacity: 0; }
+  25% { opacity: 1; } 70% { opacity: .8; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(var(--s)); opacity: 0; }
+}
+.spark { position: absolute; width: 32px; height: 32px; animation: rise 3.2s linear infinite;
+  background: radial-gradient(circle, #fff 0 12%, var(--c) 14% 100%);
+  clip-path: polygon(50% 0%, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0% 50%, 43% 43%);
+  mix-blend-mode: screen; mix-blend-mode: plus-lighter; }
+@keyframes twinkle { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+.tw { animation: twinkle 3.14s ease-in-out infinite; }
+@keyframes fogpan { from { background-position-x: 0; } to { background-position-x: var(--fw); } }
+@keyframes fogpulse { 0%, 100% { opacity: calc(var(--fo) * .35); } 50% { opacity: var(--fo); } }
+.fog { animation: fogpan 21s linear infinite, fogpulse 12.5s ease-in-out infinite; }
+.ribbon { position: absolute; text-align: center; font-weight: 800; letter-spacing: .12em; font-size: 22px; color: #3a1d00;
+  background: repeating-linear-gradient(135deg, #ffcf4d 0 14px, #f3b21e 14px 28px); border: 3px solid #3a1d00; border-radius: 8px;
+  padding: 4px 0; transform: rotate(-7deg); box-shadow: 0 4px 10px rgba(0, 0, 0, .55); pointer-events: none; }
+.cardbox .face { position: absolute; left: 0; top: 0; width: 640px; height: 864px; overflow: visible; pointer-events: none; }
+.face text { font-family: 'Baloo2Card', 'Baloo 2', 'Nunito', system-ui, sans-serif; font-weight: 800; stroke-linejoin: round; paint-order: stroke; }
+
+/* Animações só correm em carta visível; "Animar" desligado congela tudo. */
+.cardbox:not(.live) *, body.still .cardbox * { animation-play-state: paused !important; }
+
+/* ---- carta grande ---- */
+#modal { position: fixed; inset: 0; z-index: 100; background: rgba(8, 6, 5, .94); display: flex; flex-direction: column; align-items: center; }
+#modal[hidden] { display: none; }
+.modal-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: center; padding: 8px 12px; width: 100%; }
+.modal-bar strong { font-size: 20px; color: #ffd98a; min-width: 130px; text-align: center; }
+#mStage { flex: 1; width: 100%; display: flex; justify-content: center; align-items: center; min-height: 0; touch-action: none; cursor: grab; }
+#mHint { margin: 0 0 8px; }
+
+</style>
+</head>
+<body>
+<header id="bar">
+  <div class="bar-title">
+    <h1>Cartas dos Guardiões</h1>
+    <span id="meta" class="muted"></span>
+  </div>
+  <div class="bar-controls">
+    <div class="group" role="group" aria-label="Estilo da carta">
+      <span class="label">Estilo</span>
+      <span id="styleBtns" class="seg"></span>
+    </div>
+    <div class="group" role="group" aria-label="Pose">
+      <span class="label">Pose</span>
+      <span id="poseBtns" class="seg"></span>
+    </div>
+    <div class="group" role="group" aria-label="Visão">
+      <span class="label">Visão</span>
+      <span id="viewBtns" class="seg"></span>
+    </div>
+    <label class="group"><span class="label">Tamanho</span>
+      <input id="size" type="range" min="200" max="480" step="10" value="320"></label>
+    <label class="group chk"><input id="animate" type="checkbox" checked><span>Animar</span></label>
+  </div>
+  <p id="legend" class="muted"></p>
+</header>
+<main id="grid"></main>
+
+<div id="modal" hidden>
+  <div class="modal-bar">
+    <button id="mPrev" class="btn" title="Anterior (seta esquerda)">&#9664;</button>
+    <strong id="mName"></strong>
+    <button id="mNext" class="btn" title="Próximo (seta direita)">&#9654;</button>
+    <span id="mStyleBtns" class="seg"></span>
+    <span id="mPoseBtns" class="seg"></span>
+    <button id="mClose" class="btn" title="Fechar (Esc)">Fechar &#10005;</button>
+  </div>
+  <div id="mStage"></div>
+  <p id="mHint" class="muted">Mova o mouse ou arraste o dedo sobre a carta para inclinar. Parada por 2,5 s, ela balança sozinha.</p>
+</div>
+
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
+<script id="data" type="application/json">{"styles":[{"metal":[0.93,0.53,0.3],"iridescence":0.0,"shine":0.0,"saturation":0.55,"brightness":0.93,"tint_top":[0.86,0.8,0.98],"tint_bottom":[1.0,0.84,0.72],"fog_color":[0.95,0.75,0.7],"fog":0.22,"stars_sky":0.0,"rays":0.0,"ray_color":[1.0,0.85,0.7],"holo":0.0,"holo_colorful":0.0,"gem":[0.32,0.29,0.27],"gem_lit":false,"particles":0,"particle_colors":[],"pose_tint":[0.93,0.89,0.88]},{"metal":[0.88,0.93,1.0],"iridescence":0.0,"shine":0.18,"saturation":1.0,"brightness":1.08,"tint_top":[0.94,0.99,1.05],"tint_bottom":[1.0,1.0,0.96],"fog_color":[0.85,0.95,1.0],"fog":0.06,"stars_sky":0.0,"rays":0.28,"ray_color":[1.0,0.97,0.85],"holo":0.1,"holo_colorful":0.0,"gem":[0.45,0.8,1.0],"gem_lit":true,"particles":0,"particle_colors":[],"pose_tint":[1.0,1.0,1.0]},{"metal":[1.0,0.79,0.26],"iridescence":0.0,"shine":0.28,"saturation":1.1,"brightness":1.06,"tint_top":[1.18,0.94,0.62],"tint_bottom":[1.1,0.86,0.58],"fog_color":[1.0,0.76,0.35],"fog":0.16,"stars_sky":0.0,"rays":0.62,"ray_color":[1.0,0.82,0.38],"holo":0.17,"holo_colorful":0.12,"gem":[1.0,0.66,0.12],"gem_lit":true,"particles":26,"particle_colors":[[1.0,0.92,0.45],[1.0,0.7,0.2]],"pose_tint":[1.06,0.99,0.9]},{"metal":[0.8,0.96,1.0],"iridescence":0.22,"shine":0.35,"saturation":0.9,"brightness":1.05,"tint_top":[0.9,0.93,1.15],"tint_bottom":[1.08,0.9,1.02],"fog_color":[1.0,0.62,0.52],"fog":0.55,"stars_sky":0.0,"rays":0.45,"ray_color":[0.88,0.9,1.0],"holo":0.42,"holo_colorful":1.0,"gem":[1.0,0.36,0.4],"gem_lit":true,"particles":34,"particle_colors":[[1.0,0.65,0.35],[1.0,0.55,0.75],[0.65,0.95,1.0]],"pose_tint":[1.02,1.0,1.04]},{"metal":[1.0,0.84,0.45],"iridescence":0.7,"shine":0.45,"saturation":0.85,"brightness":0.82,"tint_top":[0.38,0.4,0.95],"tint_bottom":[0.72,0.52,1.0],"fog_color":[0.55,0.28,0.9],"fog":0.34,"stars_sky":1.0,"rays":0.55,"ray_color":[0.95,0.78,1.0],"holo":0.4,"holo_colorful":1.0,"gem":[0.85,0.45,1.0],"gem_lit":true,"particles":60,"particle_colors":[[1.0,0.85,0.35],[1.0,0.45,0.75],[0.45,0.85,1.0],[0.65,1.0,0.55]],"pose_tint":[1.04,0.98,1.05]}],"style_names":["Bronze","Prata","Ouro","Platina","Ultimate"],"consts":{"CANVAS":[640,864],"BORDER_USED":[104,55,432,759],"WING_LEFT":[17,16,355,419],"WING_RIGHT":[396,16,355,424],"MEDAL":[16,447,299,304],"GEM":[336,454,201,294],"PARALLAX":16.0,"BLEED":[-130,-90,900,1040]},"sheets":{"metal":{"src":"../../assets/ui/cartas/comum/folha_metal.png","w":768,"h":768},"wood":{"src":"../../assets/ui/cartas/comum/folha_madeira.png","w":752,"h":768},"border":{"src":"../../assets/ui/cartas/comum/borda_metal.png","w":640,"h":864}},"font":"../../assets/fonts/Baloo2-Variable.ttf","guardians":[{"id":"caramelo","name":"Caramelo","geom":{"name":"Caramelo","window":[191,165,259,303],"scenery_zoom":1.18,"scenery_anchor":[0.5,0.52],"pose_box":[0.9,0.76],"pose_margin":0.06,"pose_alpha":0,"front_region":[0,466,640,398],"front_width":1.14,"front_inside":0.7,"silver":[{"region":[46,96,168,164]},{"region":[428,96,166,164]}],"platinum":[{}],"backing":[121,72,398,724],"border":[100,46,439,770],"wings":true,"halo":true,"side_gems":true,"corner_medals":true},"layers":{"cenario":{"src":"../../assets/backgrounds/mata/mata_manha_v3.png","w":1168,"h":2032},"pose_carta":{"src":"../../assets/ui/cartas/caramelo/pose_carta.png","w":544,"h":448},"pose_ultimate":{"src":"../../assets/ui/cartas/caramelo/pose_ultimate.png","w":544,"h":448},"primeiro_plano":{"src":"../../assets/ui/cartas/caramelo/primeiro_plano.png","w":640,"h":864},"moldura":{"src":"../../assets/ui/cartas/caramelo/moldura.png","w":640,"h":864},"ornamento_epico":{"src":"../../assets/ui/cartas/caramelo/ornamento_epico.png","w":640,"h":864},"prata_motivo":{"src":"../../assets/ui/cartas/caramelo/prata_motivo.png","w":640,"h":864},"ouro_flora":{"src":"../../assets/ui/cartas/caramelo/ouro_flora.png","w":640,"h":864},"platina_cristais":{"src":"../../assets/ui/cartas/caramelo/platina_cristais.png","w":640,"h":864}},"pose_used":{"pose_carta":[77,33,356,380],"pose_ultimate":[83,17,383,413]},"window_path":"M293 162h9v1.5h-9zM288 163h15v1.5h-15zM336 163h14v1.5h-14zM284 164h21v1.5h-21zM335 164h19v1.5h-19zM280 165h26v1.5h-26zM333 165h25v1.5h-25zM277 166h30v1.5h-30zM332 166h30v1.5h-30zM274 167h35v1.5h-35zM331 167h34v1.5h-34zM271 168h39v1.5h-39zM329 168h39v1.5h-39zM269 169h43v1.5h-43zM327 169h44v1.5h-44zM266 170h48v1.5h-48zM326 170h47v1.5h-47zM264 171h51v1.5h-51zM324 171h51v1.5h-51zM262 172h55v1.5h-55zM323 172h54v1.5h-54zM260 173h59v1.5h-59zM321 173h58v1.5h-58zM258 174h123v1.5h-123zM257 175h126v1.5h-126zM255 176h129v1.5h-129zM253 177h133v1.5h-133zM251 178h137v1.5h-137zM250 179h139v1.5h-139zM248 180h143v1.5h-143zM247 181h145v1.5h-145zM245 182h149v1.5h-149zM244 183h151v1.5h-151zM242 184h154v1.5h-154zM241 185h157v1.5h-157zM240 186h159v1.5h-159zM239 187h162v1.5h-162zM237 188h165v1.5h-165zM236 189h167v1.5h-167zM235 190h169v1.5h-169zM234 191h171v1.5h-171zM233 192h174v1.5h-174zM232 193h176v1.5h-176zM231 194h178v1.5h-178zM230 195h180v1.5h-180zM229 196h182v1.5h-182zM228 197h184v1.5h-184zM227 198h186v1.5h-186zM226 199h188v1.5h-188zM225 200h189v1.5h-189zM224 201h191v1.5h-191zM223 202h193v1.5h-193zM222 203h195v1.5h-195zM221 204h197v1.5h-197zM220 205h199v1.5h-199zM220 206h200v1.5h-200zM219 207h201v1.5h-201zM218 208h203v1.5h-203zM217 209h205v2.5h-205zM216 211h207v1.5h-207zM215 212h209v1.5h-209zM214 213h210v1.5h-210zM214 214h211v1.5h-211zM213 215h213v1.5h-213zM212 216h214v1.5h-214zM212 217h215v1.5h-215zM211 218h217v1.5h-217zM210 219h218v1.5h-218zM210 220h219v1.5h-219zM209 221h220v1.5h-220zM209 222h221v1.5h-221zM208 223h222v1.5h-222zM207 224h224v1.5h-224zM207 225h225v1.5h-225zM206 226h226v1.5h-226zM206 227h227v1.5h-227zM205 228h228v1.5h-228zM205 229h229v1.5h-229zM204 230h230v2.5h-230zM203 232h232v2.5h-232zM203 234h233v1.5h-233zM202 235h234v1.5h-234zM202 236h235v1.5h-235zM201 237h236v2.5h-236zM200 239h238v2.5h-238zM200 241h239v1.5h-239zM199 242h240v2.5h-240zM199 244h241v1.5h-241zM198 245h242v1.5h-242zM198 246h243v1.5h-243zM197 247h244v2.5h-244zM197 249h245v1.5h-245zM196 250h246v2.5h-246zM196 252h247v1.5h-247zM195 253h248v1.5h-248zM195 254h249v3.5h-249zM194 257h250v1.5h-250zM194 258h251v3.5h-251zM193 261h252v1.5h-252zM193 262h253v4.5h-253zM192 266h254v1.5h-254zM192 267h255v4.5h-255zM191 271h256v1.5h-256zM191 272h257v6.5h-257zM190 278h259v6.5h-259zM190 284h260v1.5h-260zM189 285h261v7.5h-261zM189 292h262v4.5h-262zM188 296h263v22.5h-263zM188 318h264v27.5h-264zM188 345h263v82.5h-263zM188 427h262v5.5h-262zM189 432h261v35.5h-261zM189 467h260v1.5h-260zM190 468h258v1.5h-258zM246 469h16v1.5h-16zM263 469h154v1.5h-154z","notes":[],"pieces":9,"provisional":[]},{"id":"saci","name":"Saci","geom":{"name":"Saci","window":[191,165,259,301],"scenery_zoom":1.08,"scenery_anchor":[0.5,0.5],"pose_box":[0.92,0.86],"pose_margin":0.04,"pose_alpha":40,"front_region":[0,114,640,702],"front_width":1.0,"front_inside":0.75,"silver":[{"region":[0,0,320,260],"offset":[15,38]},{"region":[320,0,320,260],"offset":[-29,33]}],"platinum":[{"region":[0,580,320,250],"offset":[-14,0]},{"region":[320,580,320,250],"offset":[14,0]},{"region":[292,98,60,60],"at":[290,80],"round":true}],"backing":[140,130,360,640],"border":[],"wings":false,"halo":false,"side_gems":false,"corner_medals":false},"layers":{"cenario":{"src":"../../assets/ui/cartas/saci/cenario.png","w":1168,"h":2032},"pose_carta":{"src":"../../assets/ui/cartas/saci/pose_carta.png","w":512,"h":768},"pose_ultimate":{"src":"../../assets/ui/cartas/saci/pose_ultimate.png","w":512,"h":768},"primeiro_plano":{"src":"../../assets/ui/cartas/saci/primeiro_plano.png","w":640,"h":864},"moldura":{"src":"../../assets/ui/cartas/saci/moldura.png","w":640,"h":864},"ornamento_epico":{"src":"../../assets/ui/cartas/saci/ornamento_epico.png","w":640,"h":864},"prata_motivo":{"src":"../../assets/ui/cartas/saci/prata_motivo.png","w":640,"h":864},"ouro_flora":{"src":"../../assets/ui/cartas/saci/ouro_flora.png","w":640,"h":864},"platina_cristais":{"src":"../../assets/ui/cartas/saci/platina_cristais.png","w":640,"h":864}},"pose_used":{"pose_carta":[62,77,379,609],"pose_ultimate":[0,0,512,686]},"window_path":"M292 162h12v1.5h-12zM338 162h13v1.5h-13zM289 163h16v1.5h-16zM337 163h17v1.5h-17zM285 164h21v1.5h-21zM336 164h22v1.5h-22zM281 165h26v1.5h-26zM334 165h27v1.5h-27zM278 166h31v1.5h-31zM333 166h31v1.5h-31zM275 167h35v1.5h-35zM331 167h36v1.5h-36zM272 168h40v1.5h-40zM330 168h40v1.5h-40zM269 169h45v1.5h-45zM328 169h45v1.5h-45zM267 170h49v1.5h-49zM326 170h49v1.5h-49zM265 171h52v1.5h-52zM324 171h53v1.5h-53zM262 172h57v1.5h-57zM323 172h56v1.5h-56zM260 173h121v1.5h-121zM259 174h124v1.5h-124zM257 175h128v1.5h-128zM255 176h131v1.5h-131zM253 177h135v1.5h-135zM252 178h137v1.5h-137zM250 179h141v1.5h-141zM249 180h144v1.5h-144zM247 181h147v1.5h-147zM246 182h150v1.5h-150zM244 183h153v1.5h-153zM243 184h155v1.5h-155zM242 185h158v1.5h-158zM240 186h161v1.5h-161zM239 187h163v1.5h-163zM238 188h166v1.5h-166zM236 189h169v1.5h-169zM235 190h171v1.5h-171zM234 191h173v1.5h-173zM233 192h175v1.5h-175zM232 193h177v1.5h-177zM231 194h179v1.5h-179zM230 195h181v1.5h-181zM229 196h183v1.5h-183zM228 197h185v1.5h-185zM227 198h187v1.5h-187zM226 199h189v1.5h-189zM225 200h191v1.5h-191zM224 201h192v1.5h-192zM223 202h194v1.5h-194zM222 203h196v1.5h-196zM221 204h198v1.5h-198zM220 205h200v2.5h-200zM219 207h202v1.5h-202zM218 208h204v1.5h-204zM217 209h206v2.5h-206zM216 211h208v1.5h-208zM215 212h210v1.5h-210zM215 213h211v1.5h-211zM214 214h212v1.5h-212zM214 215h213v1.5h-213zM213 216h215v1.5h-215zM212 217h216v1.5h-216zM212 218h217v1.5h-217zM211 219h218v1.5h-218zM211 220h219v1.5h-219zM210 221h221v2.5h-221zM209 223h223v2.5h-223zM208 225h225v2.5h-225zM207 227h227v2.5h-227zM206 229h229v1.5h-229zM205 230h230v2.5h-230zM205 232h231v1.5h-231zM204 233h232v1.5h-232zM204 234h233v1.5h-233zM203 235h234v2.5h-234zM202 237h236v2.5h-236zM201 239h238v3.5h-238zM200 242h240v2.5h-240zM199 244h242v3.5h-242zM198 247h244v2.5h-244zM198 249h245v1.5h-245zM197 250h246v1.5h-246zM197 251h247v2.5h-247zM196 253h248v1.5h-248zM196 254h249v2.5h-249zM195 256h251v4.5h-251zM194 260h253v4.5h-253zM194 264h254v1.5h-254zM193 265h255v3.5h-255zM193 268h256v1.5h-256zM192 269h257v5.5h-257zM192 274h258v1.5h-258zM191 275h259v6.5h-259zM191 281h260v2.5h-260zM190 283h261v6.5h-261zM190 289h262v7.5h-262zM189 296h263v3.5h-263zM189 299h264v10.5h-264zM188 309h265v58.5h-265zM189 367h264v1.5h-264zM189 368h263v8.5h-263zM189 376h264v24.5h-264zM189 400h263v1.5h-263zM189 401h264v18.5h-264zM190 419h263v2.5h-263zM190 421h262v29.5h-262zM190 450h261v16.5h-261zM190 466h260v1.5h-260zM191 467h258v1.5h-258zM251 468h156v1.5h-156z","notes":[],"pieces":9,"provisional":[]},{"id":"iara","name":"Iara","geom":{"name":"Iara","window":[191,165,258,302],"scenery_zoom":1.08,"scenery_anchor":[0.5,0.5],"pose_box":[0.92,0.84],"pose_margin":0.05,"pose_alpha":40,"front_region":[0,348,640,280],"front_width":1.0,"front_inside":0.5,"silver":[{"region":[123,50,105,106],"at":[126,146],"size":[74,74],"round":true},{"region":[409,51,106,106],"at":[440,141],"size":[74,74],"round":true}],"platinum":[{"region":[264,42,112,140]},{"region":[30,655,160,170],"offset":[-6,4]},{"region":[435,655,165,170],"offset":[6,4]}],"epic_rect":[-70,30,780,780],"backing":[140,160,362,634],"border":[],"wings":false,"halo":false,"side_gems":false,"corner_medals":false},"layers":{"cenario":{"src":"../../assets/ui/cartas/iara/cenario.png","w":1080,"h":1879},"pose_carta":{"src":"../../assets/ui/cartas/iara/pose_carta.png","w":544,"h":544},"pose_ultimate":{"src":"../../assets/ui/cartas/iara/pose_ultimate.png","w":544,"h":544},"primeiro_plano":{"src":"../../assets/ui/cartas/iara/primeiro_plano.png","w":640,"h":864},"moldura":{"src":"../../assets/ui/cartas/iara/moldura.png","w":640,"h":864},"ornamento_epico":{"src":"../../assets/ui/cartas/iara/ornamento_epico.png","w":864,"h":864},"prata_motivo":{"src":"../../assets/ui/cartas/iara/prata_motivo.png","w":640,"h":864},"ouro_flora":{"src":"../../assets/ui/cartas/iara/ouro_flora.png","w":640,"h":864},"platina_cristais":{"src":"../../assets/ui/cartas/iara/platina_cristais.png","w":640,"h":864}},"pose_used":{"pose_carta":[90,51,351,447],"pose_ultimate":[64,49,402,449]},"window_path":"M293 162h9v1.5h-9zM338 162h9v1.5h-9zM289 163h14v1.5h-14zM337 163h15v1.5h-15zM284 164h20v1.5h-20zM336 164h20v1.5h-20zM281 165h25v1.5h-25zM334 165h25v1.5h-25zM278 166h29v1.5h-29zM333 166h29v1.5h-29zM275 167h34v1.5h-34zM331 167h34v1.5h-34zM273 168h38v1.5h-38zM330 168h38v1.5h-38zM270 169h42v1.5h-42zM328 169h43v1.5h-43zM268 170h46v1.5h-46zM326 170h47v1.5h-47zM265 171h51v1.5h-51zM325 171h50v1.5h-50zM263 172h55v1.5h-55zM323 172h54v1.5h-54zM260 173h59v1.5h-59zM321 173h58v1.5h-58zM259 174h122v1.5h-122zM257 175h126v1.5h-126zM255 176h130v1.5h-130zM253 177h133v1.5h-133zM251 178h137v1.5h-137zM250 179h139v1.5h-139zM248 180h142v1.5h-142zM246 181h146v1.5h-146zM245 182h148v1.5h-148zM243 183h152v1.5h-152zM242 184h154v1.5h-154zM241 185h156v1.5h-156zM239 186h160v1.5h-160zM238 187h162v1.5h-162zM237 188h164v1.5h-164zM236 189h166v1.5h-166zM235 190h169v1.5h-169zM234 191h171v1.5h-171zM233 192h173v1.5h-173zM232 193h175v1.5h-175zM231 194h177v1.5h-177zM230 195h179v1.5h-179zM229 196h181v1.5h-181zM228 197h183v1.5h-183zM227 198h185v1.5h-185zM226 199h187v1.5h-187zM225 200h189v1.5h-189zM224 201h191v1.5h-191zM223 202h193v1.5h-193zM222 203h195v1.5h-195zM221 204h197v1.5h-197zM220 205h198v1.5h-198zM220 206h199v1.5h-199zM219 207h201v1.5h-201zM218 208h203v1.5h-203zM217 209h204v1.5h-204zM216 210h206v1.5h-206zM216 211h207v1.5h-207zM215 212h209v1.5h-209zM214 213h210v1.5h-210zM214 214h211v1.5h-211zM213 215h213v1.5h-213zM212 216h214v1.5h-214zM212 217h215v1.5h-215zM211 218h217v1.5h-217zM210 219h218v1.5h-218zM210 220h219v1.5h-219zM209 221h221v2.5h-221zM208 223h223v2.5h-223zM207 225h225v2.5h-225zM206 227h227v2.5h-227zM205 229h229v2.5h-229zM204 231h230v1.5h-230zM204 232h231v1.5h-231zM203 233h232v1.5h-232zM203 234h233v2.5h-233zM202 236h235v2.5h-235zM202 238h236v1.5h-236zM201 239h237v1.5h-237zM201 240h238v1.5h-238zM200 241h239v2.5h-239zM199 243h241v3.5h-241zM198 246h243v2.5h-243zM197 248h244v1.5h-244zM197 249h245v2.5h-245zM196 251h247v3.5h-247zM195 254h249v2.5h-249zM195 256h250v2.5h-250zM194 258h251v2.5h-251zM194 260h252v2.5h-252zM193 262h253v2.5h-253zM193 264h254v3.5h-254zM192 267h255v2.5h-255zM192 269h256v4.5h-256zM191 273h257v2.5h-257zM191 275h258v4.5h-258zM190 279h259v2.5h-259zM190 281h260v6.5h-260zM189 287h262v7.5h-262zM188 294h263v2.5h-263zM188 296h264v131.5h-264zM188 427h263v5.5h-263zM189 432h262v34.5h-262zM189 466h261v2.5h-261zM190 468h258v1.5h-258zM245 469h170v1.5h-170z","notes":[],"pieces":9,"provisional":[]},{"id":"curupira","name":"Curupira","geom":{"name":"Curupira","window":[191,165,258,302],"scenery_zoom":1.08,"scenery_anchor":[0.5,0.5],"pose_box":[0.88,0.84],"pose_margin":0.05,"pose_alpha":40,"front_region":[0,414,640,448],"front_width":1.0,"front_inside":0.45,"silver":[{"region":[108,144,112,112],"at":[120,141],"size":[82,82],"round":true},{"region":[416,144,112,112],"at":[437,141],"size":[82,82],"round":true}],"platinum":[{"region":[258,70,128,132],"at":[250,42],"size":[147,152]},{"region":[40,612,230,205]},{"region":[372,612,230,205]}],"epic_rect":[-110,6,864,864],"backing":[140,160,362,634],"border":[],"wings":false,"halo":false,"side_gems":false,"corner_medals":false},"layers":{"cenario":{"src":"../../assets/ui/cartas/curupira/cenario.png","w":1168,"h":2032},"pose_carta":{"src":"../../assets/ui/cartas/curupira/pose_carta.png","w":640,"h":640},"pose_ultimate":{"src":"../../assets/ui/cartas/curupira/pose_ultimate.png","w":640,"h":640},"primeiro_plano":{"src":"../../assets/ui/cartas/curupira/primeiro_plano.png","w":640,"h":864},"moldura":{"src":"../../assets/ui/cartas/curupira/moldura.png","w":640,"h":864},"ornamento_epico":{"src":"../../assets/ui/cartas/curupira/ornamento_epico.png","w":864,"h":864},"prata_motivo":{"src":"../../assets/ui/cartas/curupira/prata_motivo.png","w":640,"h":864},"ouro_flora":{"src":"../../assets/ui/cartas/curupira/ouro_flora.png","w":640,"h":864},"platina_cristais":{"src":"../../assets/ui/cartas/curupira/platina_cristais.png","w":640,"h":864}},"pose_used":{"pose_carta":[204,79,235,474],"pose_ultimate":[189,94,273,456]},"window_path":"M293 162h9v1.5h-9zM289 163h14v1.5h-14zM337 163h13v1.5h-13zM285 164h19v1.5h-19zM335 164h19v1.5h-19zM282 165h24v1.5h-24zM334 165h23v1.5h-23zM279 166h28v1.5h-28zM333 166h27v1.5h-27zM275 167h33v1.5h-33zM331 167h33v1.5h-33zM272 168h38v1.5h-38zM329 168h38v1.5h-38zM270 169h42v1.5h-42zM328 169h42v1.5h-42zM267 170h46v1.5h-46zM326 170h46v1.5h-46zM265 171h50v1.5h-50zM324 171h50v1.5h-50zM262 172h55v1.5h-55zM323 172h53v1.5h-53zM260 173h59v1.5h-59zM321 173h57v1.5h-57zM258 174h122v1.5h-122zM257 175h125v1.5h-125zM255 176h129v1.5h-129zM253 177h132v1.5h-132zM252 178h135v1.5h-135zM250 179h138v1.5h-138zM248 180h142v1.5h-142zM247 181h144v1.5h-144zM246 182h147v1.5h-147zM244 183h151v1.5h-151zM243 184h153v1.5h-153zM241 185h157v1.5h-157zM240 186h159v1.5h-159zM239 187h161v1.5h-161zM237 188h165v1.5h-165zM236 189h167v1.5h-167zM235 190h169v1.5h-169zM234 191h171v1.5h-171zM233 192h173v1.5h-173zM232 193h176v1.5h-176zM231 194h178v1.5h-178zM230 195h180v1.5h-180zM229 196h182v1.5h-182zM228 197h184v1.5h-184zM227 198h186v1.5h-186zM226 199h187v1.5h-187zM225 200h189v1.5h-189zM224 201h191v1.5h-191zM223 202h193v1.5h-193zM222 203h195v1.5h-195zM221 204h197v1.5h-197zM221 205h198v1.5h-198zM220 206h199v1.5h-199zM219 207h201v1.5h-201zM218 208h203v1.5h-203zM217 209h204v1.5h-204zM217 210h205v1.5h-205zM216 211h207v1.5h-207zM215 212h208v1.5h-208zM214 213h210v1.5h-210zM214 214h211v1.5h-211zM213 215h212v1.5h-212zM212 216h214v1.5h-214zM212 217h215v1.5h-215zM211 218h216v1.5h-216zM211 219h217v1.5h-217zM210 220h219v1.5h-219zM209 221h220v1.5h-220zM209 222h221v1.5h-221zM208 223h222v1.5h-222zM207 224h224v2.5h-224zM206 226h226v2.5h-226zM205 228h228v2.5h-228zM204 230h230v2.5h-230zM204 232h231v1.5h-231zM203 233h232v2.5h-232zM202 235h234v2.5h-234zM201 237h236v2.5h-236zM201 239h237v1.5h-237zM200 240h238v1.5h-238zM200 241h239v1.5h-239zM199 242h240v2.5h-240zM199 244h241v1.5h-241zM198 245h242v2.5h-242zM198 247h243v1.5h-243zM197 248h244v1.5h-244zM197 249h245v1.5h-245zM196 250h246v2.5h-246zM196 252h247v1.5h-247zM195 253h248v2.5h-248zM195 255h249v1.5h-249zM194 256h250v2.5h-250zM194 258h251v2.5h-251zM193 260h252v2.5h-252zM193 262h253v4.5h-253zM192 266h254v1.5h-254zM192 267h255v4.5h-255zM191 271h256v1.5h-256zM191 272h257v6.5h-257zM190 278h259v6.5h-259zM190 284h260v2.5h-260zM189 286h261v5.5h-261zM189 291h262v7.5h-262zM188 298h263v4.5h-263zM188 302h264v53.5h-264zM188 355h263v28.5h-263zM188 383h264v14.5h-264zM188 397h263v28.5h-263zM189 425h262v20.5h-262zM189 445h261v23.5h-261zM189 468h260v1.5h-260zM193 469h192v1.5h-192zM392 469h11v1.5h-11z","notes":[],"pieces":9,"provisional":[]},{"id":"batatao","name":"Batatão","geom":{"name":"Batatão","window":[191,165,258,302],"scenery_zoom":1.08,"scenery_anchor":[0.5,0.5],"pose_box":[0.88,0.8],"pose_margin":0.1,"pose_alpha":40,"front_region":[0,274,640,345],"front_width":1.0,"front_inside":0.6,"silver":[{"region":[115,132,86,86],"at":[118,139],"size":[86,86],"round":true},{"region":[435,132,86,86],"at":[435,139],"size":[86,86],"round":true}],"platinum":[{"region":[262,42,116,152]},{"region":[36,655,155,170]},{"region":[452,655,150,170]}],"epic_rect":[-112,6,864,864],"backing":[140,160,362,634],"border":[],"wings":false,"halo":false,"side_gems":false,"corner_medals":false},"layers":{"cenario":{"src":"../../assets/ui/cartas/batatao/cenario.png","w":1168,"h":2032},"pose_carta":{"src":"../../assets/ui/cartas/batatao/pose_carta.png","w":512,"h":448},"pose_ultimate":{"src":"../../assets/ui/cartas/batatao/pose_ultimate.png","w":512,"h":448},"primeiro_plano":{"src":"../../assets/ui/cartas/batatao/primeiro_plano.png","w":640,"h":864},"moldura":{"src":"../../assets/ui/cartas/batatao/moldura.png","w":640,"h":864},"ornamento_epico":{"src":"../../assets/ui/cartas/batatao/ornamento_epico.png","w":864,"h":864},"prata_motivo":{"src":"../../assets/ui/cartas/batatao/prata_motivo.png","w":640,"h":864},"ouro_flora":{"src":"../../assets/ui/cartas/batatao/ouro_flora.png","w":640,"h":864},"platina_cristais":{"src":"../../assets/ui/cartas/batatao/platina_cristais.png","w":640,"h":864}},"pose_used":{"pose_carta":[32,50,429,364],"pose_ultimate":[27,23,437,405]},"window_path":"M293 162h9v1.5h-9zM338 162h7v1.5h-7zM289 163h14v1.5h-14zM336 163h14v1.5h-14zM285 164h19v1.5h-19zM335 164h19v1.5h-19zM282 165h24v1.5h-24zM334 165h23v1.5h-23zM278 166h29v1.5h-29zM332 166h29v1.5h-29zM275 167h33v1.5h-33zM331 167h33v1.5h-33zM272 168h38v1.5h-38zM329 168h38v1.5h-38zM269 169h43v1.5h-43zM328 169h42v1.5h-42zM267 170h46v1.5h-46zM326 170h46v1.5h-46zM264 171h51v1.5h-51zM324 171h51v1.5h-51zM262 172h55v1.5h-55zM323 172h54v1.5h-54zM260 173h59v1.5h-59zM321 173h58v1.5h-58zM258 174h123v1.5h-123zM257 175h125v1.5h-125zM255 176h129v1.5h-129zM253 177h133v1.5h-133zM252 178h135v1.5h-135zM250 179h138v1.5h-138zM249 180h141v1.5h-141zM247 181h145v1.5h-145zM246 182h147v1.5h-147zM244 183h151v1.5h-151zM243 184h153v1.5h-153zM242 185h155v1.5h-155zM240 186h159v1.5h-159zM239 187h161v1.5h-161zM238 188h164v1.5h-164zM236 189h167v1.5h-167zM235 190h169v1.5h-169zM234 191h171v1.5h-171zM233 192h173v1.5h-173zM232 193h175v1.5h-175zM231 194h177v1.5h-177zM230 195h179v1.5h-179zM229 196h181v1.5h-181zM228 197h183v1.5h-183zM227 198h185v1.5h-185zM226 199h187v1.5h-187zM225 200h189v1.5h-189zM224 201h191v1.5h-191zM223 202h193v1.5h-193zM222 203h195v1.5h-195zM221 204h197v1.5h-197zM220 205h198v1.5h-198zM220 206h199v1.5h-199zM219 207h201v1.5h-201zM218 208h203v1.5h-203zM217 209h204v1.5h-204zM217 210h205v1.5h-205zM216 211h207v1.5h-207zM215 212h209v1.5h-209zM214 213h210v1.5h-210zM214 214h211v1.5h-211zM213 215h213v1.5h-213zM212 216h214v1.5h-214zM212 217h215v1.5h-215zM211 218h216v1.5h-216zM210 219h218v1.5h-218zM210 220h219v1.5h-219zM209 221h220v1.5h-220zM209 222h221v1.5h-221zM208 223h222v1.5h-222zM207 224h224v2.5h-224zM206 226h226v2.5h-226zM205 228h228v2.5h-228zM204 230h230v2.5h-230zM204 232h231v1.5h-231zM203 233h232v2.5h-232zM202 235h234v2.5h-234zM201 237h236v2.5h-236zM201 239h237v1.5h-237zM200 240h238v2.5h-238zM199 242h240v2.5h-240zM199 244h241v1.5h-241zM198 245h242v2.5h-242zM197 247h244v2.5h-244zM197 249h245v1.5h-245zM196 250h246v2.5h-246zM196 252h247v1.5h-247zM195 253h248v2.5h-248zM195 255h249v1.5h-249zM194 256h250v1.5h-250zM194 257h251v3.5h-251zM193 260h252v1.5h-252zM193 261h253v5.5h-253zM192 266h255v5.5h-255zM191 271h256v1.5h-256zM191 272h257v5.5h-257zM190 277h258v1.5h-258zM190 278h259v6.5h-259zM190 284h260v1.5h-260zM189 285h261v5.5h-261zM189 290h262v7.5h-262zM188 297h263v3.5h-263zM188 300h264v59.5h-264zM188 359h263v23.5h-263zM188 382h264v17.5h-264zM188 399h263v25.5h-263zM189 424h262v19.5h-262zM189 443h261v25.5h-261zM190 468h259v1.5h-259zM275 469h140v1.5h-140z","notes":[],"pieces":9,"provisional":[]},{"id":"boitata","name":"Boitatá","geom":{"name":"Boitatá","window":[191,165,258,302],"scenery_zoom":1.08,"scenery_anchor":[0.5,0.5],"pose_box":[0.92,0.84],"pose_margin":0.05,"pose_alpha":40,"front_region":[0,478,640,386],"front_width":1.0,"front_inside":0.5,"silver":[{"region":[84,340,182,182],"at":[122,148],"size":[76,76],"round":true},{"region":[374,340,182,182],"at":[442,148],"size":[76,76],"round":true}],"platinum":[{"region":[264,42,112,140]},{"region":[36,655,160,170]},{"region":[440,655,165,170]}],"flora_clear":[160,625,320,240],"backing":[140,160,362,634],"border":[],"wings":false,"halo":false,"side_gems":false,"corner_medals":false},"layers":{"cenario":{"src":"../../assets/ui/cartas/boitata/cenario.png","w":1168,"h":2032},"pose_carta":{"src":"../../assets/ui/cartas/boitata/pose_carta.png","w":512,"h":512},"pose_ultimate":{"src":"../../assets/ui/cartas/boitata/pose_ultimate.png","w":512,"h":448},"primeiro_plano":{"src":"../../assets/ui/cartas/boitata/primeiro_plano.png","w":640,"h":864},"moldura":{"src":"../../assets/ui/cartas/boitata/moldura.png","w":640,"h":864},"ornamento_epico":{"src":"../../assets/ui/cartas/boitata/ornamento_epico.png","w":640,"h":864},"prata_motivo":{"src":"../../assets/ui/cartas/boitata/prata_motivo.png","w":640,"h":864},"ouro_flora":{"src":"../../assets/ui/cartas/boitata/ouro_flora.png","w":640,"h":864},"platina_cristais":{"src":"../../assets/ui/cartas/boitata/platina_cristais.png","w":640,"h":864}},"pose_used":{"pose_carta":[28,34,465,438],"pose_ultimate":[29,23,410,405]},"window_path":"M293 162h9v1.5h-9zM338 162h7v1.5h-7zM289 163h14v1.5h-14zM336 163h14v1.5h-14zM285 164h20v1.5h-20zM335 164h19v1.5h-19zM282 165h24v1.5h-24zM334 165h23v1.5h-23zM278 166h29v1.5h-29zM333 166h28v1.5h-28zM275 167h33v1.5h-33zM331 167h33v1.5h-33zM272 168h38v1.5h-38zM329 168h38v1.5h-38zM270 169h42v1.5h-42zM328 169h42v1.5h-42zM267 170h47v1.5h-47zM326 170h46v1.5h-46zM265 171h51v1.5h-51zM325 171h50v1.5h-50zM262 172h55v1.5h-55zM323 172h54v1.5h-54zM260 173h59v1.5h-59zM321 173h58v1.5h-58zM258 174h123v1.5h-123zM256 175h127v1.5h-127zM254 176h130v1.5h-130zM253 177h133v1.5h-133zM251 178h136v1.5h-136zM250 179h139v1.5h-139zM248 180h142v1.5h-142zM247 181h145v1.5h-145zM246 182h147v1.5h-147zM244 183h151v1.5h-151zM243 184h153v1.5h-153zM242 185h155v1.5h-155zM241 186h158v1.5h-158zM239 187h161v1.5h-161zM238 188h164v1.5h-164zM237 189h166v1.5h-166zM236 190h168v1.5h-168zM235 191h170v1.5h-170zM234 192h172v1.5h-172zM233 193h174v1.5h-174zM232 194h176v1.5h-176zM231 195h178v1.5h-178zM230 196h180v1.5h-180zM229 197h182v1.5h-182zM228 198h184v1.5h-184zM227 199h186v1.5h-186zM226 200h188v1.5h-188zM225 201h190v1.5h-190zM224 202h192v1.5h-192zM223 203h193v1.5h-193zM222 204h195v1.5h-195zM221 205h197v1.5h-197zM220 206h199v1.5h-199zM219 207h200v1.5h-200zM218 208h202v1.5h-202zM218 209h203v1.5h-203zM217 210h205v1.5h-205zM216 211h207v1.5h-207zM215 212h208v1.5h-208zM215 213h209v1.5h-209zM214 214h211v1.5h-211zM213 215h213v1.5h-213zM212 216h214v1.5h-214zM212 217h215v1.5h-215zM211 218h217v2.5h-217zM210 220h219v2.5h-219zM209 222h221v1.5h-221zM208 223h223v2.5h-223zM207 225h225v2.5h-225zM206 227h227v2.5h-227zM205 229h229v2.5h-229zM204 231h230v1.5h-230zM204 232h231v1.5h-231zM203 233h232v1.5h-232zM203 234h233v2.5h-233zM202 236h234v1.5h-234zM202 237h235v1.5h-235zM201 238h236v1.5h-236zM201 239h237v1.5h-237zM200 240h238v1.5h-238zM200 241h239v1.5h-239zM199 242h240v2.5h-240zM199 244h241v1.5h-241zM198 245h242v1.5h-242zM198 246h243v2.5h-243zM197 248h244v1.5h-244zM197 249h245v1.5h-245zM196 250h246v1.5h-246zM196 251h247v2.5h-247zM195 253h248v1.5h-248zM195 254h249v2.5h-249zM194 256h250v1.5h-250zM194 257h251v3.5h-251zM193 260h252v1.5h-252zM193 261h253v4.5h-253zM192 265h255v5.5h-255zM191 270h257v6.5h-257zM191 276h258v1.5h-258zM190 277h259v6.5h-259zM190 283h260v2.5h-260zM189 285h261v5.5h-261zM189 290h262v8.5h-262zM189 298h263v2.5h-263zM188 300h264v54.5h-264zM188 354h263v28.5h-263zM188 382h264v16.5h-264zM188 398h263v9.5h-263zM189 407h262v41.5h-262zM189 448h261v19.5h-261zM190 467h260v1.5h-260zM190 468h258v1.5h-258zM265 469h49v1.5h-49zM316 469h91v1.5h-91z","notes":[],"pieces":9,"provisional":[]},{"id":"cobra","name":"Cobra Grande","geom":{"name":"Cobra Grande","window":[191,165,258,302],"scenery_zoom":1.08,"scenery_anchor":[0.5,0.5],"pose_box":[0.94,0.66],"pose_margin":0.12,"pose_alpha":40,"front_region":[0,572,640,292],"front_width":1.0,"front_inside":0.45,"silver":[{"region":[110,139,101,101],"at":[123,144],"size":[82,82],"round":true},{"region":[431,140,101,101],"at":[437,143],"size":[82,82],"round":true}],"platinum":[{"region":[262,40,116,146]},{"region":[34,658,160,168]},{"region":[434,658,162,168]}],"epic_rect":[-112,6,864,864],"backing":[140,160,362,634],"border":[],"wings":false,"halo":false,"side_gems":false,"corner_medals":false},"layers":{"cenario":{"src":"../../assets/ui/cartas/cobra/cenario.png","w":1168,"h":2032},"pose_carta":{"src":"../../assets/ui/cartas/cobra/pose_carta.png","w":800,"h":800},"pose_ultimate":{"src":"../../assets/ui/cartas/cobra/pose_ultimate.png","w":800,"h":800},"primeiro_plano":{"src":"../../assets/ui/cartas/cobra/primeiro_plano.png","w":640,"h":864},"moldura":{"src":"../../assets/ui/cartas/cobra/moldura.png","w":640,"h":864},"ornamento_epico":{"src":"../../assets/ui/cartas/cobra/ornamento_epico.png","w":864,"h":864},"prata_motivo":{"src":"../../assets/ui/cartas/cobra/prata_motivo.png","w":640,"h":864},"ouro_flora":{"src":"../../assets/ui/cartas/cobra/ouro_flora.png","w":640,"h":864},"platina_cristais":{"src":"../../assets/ui/cartas/cobra/platina_cristais.png","w":640,"h":864}},"pose_used":{"pose_carta":[120,237,540,340],"pose_ultimate":[114,178,558,459]},"window_path":"M294 162h8v1.5h-8zM338 162h8v1.5h-8zM290 163h13v1.5h-13zM337 163h14v1.5h-14zM286 164h19v1.5h-19zM336 164h19v1.5h-19zM282 165h24v1.5h-24zM334 165h24v1.5h-24zM279 166h28v1.5h-28zM333 166h28v1.5h-28zM276 167h33v1.5h-33zM332 167h33v1.5h-33zM273 168h37v1.5h-37zM330 168h38v1.5h-38zM270 169h42v1.5h-42zM329 169h42v1.5h-42zM268 170h46v1.5h-46zM327 170h46v1.5h-46zM266 171h50v1.5h-50zM325 171h50v1.5h-50zM263 172h55v1.5h-55zM323 172h54v1.5h-54zM261 173h58v1.5h-58zM322 173h57v1.5h-57zM259 174h122v1.5h-122zM257 175h126v1.5h-126zM256 176h128v1.5h-128zM254 177h132v1.5h-132zM252 178h136v1.5h-136zM250 179h139v1.5h-139zM249 180h142v1.5h-142zM247 181h145v1.5h-145zM246 182h148v1.5h-148zM244 183h151v1.5h-151zM243 184h154v1.5h-154zM241 185h157v1.5h-157zM240 186h159v1.5h-159zM239 187h162v1.5h-162zM237 188h165v1.5h-165zM236 189h167v1.5h-167zM235 190h169v1.5h-169zM234 191h171v1.5h-171zM233 192h173v1.5h-173zM232 193h176v1.5h-176zM231 194h178v1.5h-178zM230 195h180v1.5h-180zM229 196h182v1.5h-182zM228 197h184v1.5h-184zM227 198h186v1.5h-186zM226 199h188v1.5h-188zM225 200h190v1.5h-190zM224 201h192v1.5h-192zM223 202h193v1.5h-193zM222 203h195v1.5h-195zM221 204h197v1.5h-197zM221 205h198v1.5h-198zM220 206h200v1.5h-200zM219 207h201v1.5h-201zM218 208h203v1.5h-203zM218 209h204v1.5h-204zM217 210h206v1.5h-206zM216 211h208v1.5h-208zM215 212h209v1.5h-209zM215 213h210v1.5h-210zM214 214h212v1.5h-212zM213 215h213v1.5h-213zM213 216h214v1.5h-214zM212 217h216v1.5h-216zM211 218h217v1.5h-217zM211 219h218v1.5h-218zM210 220h220v1.5h-220zM209 221h221v1.5h-221zM209 222h222v1.5h-222zM208 223h223v1.5h-223zM208 224h224v1.5h-224zM207 225h225v1.5h-225zM207 226h226v1.5h-226zM206 227h227v1.5h-227zM206 228h228v1.5h-228zM205 229h229v1.5h-229zM204 230h230v1.5h-230zM204 231h231v1.5h-231zM203 232h232v1.5h-232zM203 233h233v2.5h-233zM202 235h234v1.5h-234zM202 236h235v1.5h-235zM201 237h236v1.5h-236zM201 238h237v2.5h-237zM200 240h238v1.5h-238zM200 241h239v1.5h-239zM199 242h240v1.5h-240zM199 243h241v2.5h-241zM198 245h242v1.5h-242zM198 246h243v2.5h-243zM197 248h245v2.5h-245zM197 250h246v1.5h-246zM196 251h247v2.5h-247zM196 253h248v1.5h-248zM195 254h249v2.5h-249zM195 256h250v1.5h-250zM194 257h251v2.5h-251zM194 259h252v2.5h-252zM193 261h253v2.5h-253zM193 263h254v3.5h-254zM192 266h255v1.5h-255zM192 267h256v4.5h-256zM191 271h257v2.5h-257zM191 273h258v3.5h-258zM190 276h259v4.5h-259zM190 280h260v3.5h-260zM189 283h261v5.5h-261zM189 288h262v3.5h-262zM188 291h263v8.5h-263zM188 299h264v10.5h-264zM187 309h265v29.5h-265zM188 338h264v107.5h-264zM189 445h263v11.5h-263zM189 456h262v13.5h-262zM190 469h260v1.5h-260zM196 470h101v1.5h-101zM329 470h10v1.5h-10zM343 470h66v1.5h-66zM432 470h13v1.5h-13z","notes":[],"pieces":9,"provisional":[]},{"id":"boto","name":"Boto","geom":{"name":"Boto","window":[191,165,258,302],"scenery_zoom":1.08,"scenery_anchor":[0.5,0.5],"pose_box":[0.88,0.8],"pose_margin":0.1,"pose_alpha":40,"front_region":[0,578,640,286],"front_width":1.0,"front_inside":0.45,"silver":[{"region":[100,130,120,120],"at":[125,147],"size":[80,80],"round":true},{"region":[420,129,120,120],"at":[436,146],"size":[80,80],"round":true}],"platinum":[{"region":[260,30,124,158]},{"region":[32,656,162,172]},{"region":[435,656,172,172]}],"epic_rect":[-112,6,864,864],"backing":[140,160,362,634],"border":[],"wings":false,"halo":false,"side_gems":false,"corner_medals":false},"layers":{"cenario":{"src":"../../assets/ui/cartas/boto/cenario.png","w":1168,"h":2032},"pose_carta":{"src":"../../assets/ui/cartas/boto/pose_carta.png","w":768,"h":768},"pose_ultimate":{"src":"../../assets/ui/cartas/boto/pose_ultimate.png","w":768,"h":768},"primeiro_plano":{"src":"../../assets/ui/cartas/boto/primeiro_plano.png","w":640,"h":864},"moldura":{"src":"../../assets/ui/cartas/boto/moldura.png","w":640,"h":864},"ornamento_epico":{"src":"../../assets/ui/cartas/boto/ornamento_epico.png","w":864,"h":864},"prata_motivo":{"src":"../../assets/ui/cartas/boto/prata_motivo.png","w":640,"h":864},"ouro_flora":{"src":"../../assets/ui/cartas/boto/ouro_flora.png","w":640,"h":864},"platina_cristais":{"src":"../../assets/ui/cartas/boto/platina_cristais.png","w":640,"h":864}},"pose_used":{"pose_carta":[134,128,486,509],"pose_ultimate":[124,108,485,534]},"window_path":"M293 162h9v1.5h-9zM338 162h8v1.5h-8zM288 163h15v1.5h-15zM337 163h14v1.5h-14zM284 164h21v1.5h-21zM335 164h20v1.5h-20zM281 165h25v1.5h-25zM334 165h24v1.5h-24zM278 166h29v1.5h-29zM333 166h28v1.5h-28zM275 167h34v1.5h-34zM331 167h34v1.5h-34zM272 168h38v1.5h-38zM330 168h38v1.5h-38zM269 169h43v1.5h-43zM328 169h43v1.5h-43zM267 170h47v1.5h-47zM326 170h48v1.5h-48zM264 171h52v1.5h-52zM325 171h51v1.5h-51zM262 172h56v1.5h-56zM323 172h55v1.5h-55zM260 173h59v1.5h-59zM321 173h59v1.5h-59zM258 174h124v1.5h-124zM257 175h126v1.5h-126zM255 176h130v1.5h-130zM253 177h134v1.5h-134zM251 178h137v1.5h-137zM250 179h140v1.5h-140zM248 180h143v1.5h-143zM247 181h146v1.5h-146zM245 182h149v1.5h-149zM244 183h152v1.5h-152zM243 184h154v1.5h-154zM241 185h157v1.5h-157zM240 186h160v1.5h-160zM238 187h163v1.5h-163zM237 188h165v1.5h-165zM236 189h167v1.5h-167zM235 190h170v1.5h-170zM234 191h172v1.5h-172zM233 192h174v1.5h-174zM232 193h176v1.5h-176zM231 194h178v1.5h-178zM230 195h180v1.5h-180zM229 196h182v1.5h-182zM228 197h184v1.5h-184zM227 198h186v1.5h-186zM226 199h188v1.5h-188zM225 200h190v1.5h-190zM224 201h192v1.5h-192zM223 202h193v1.5h-193zM222 203h195v1.5h-195zM221 204h197v1.5h-197zM220 205h199v1.5h-199zM219 206h201v2.5h-201zM218 208h203v1.5h-203zM217 209h205v1.5h-205zM216 210h207v1.5h-207zM216 211h208v1.5h-208zM215 212h209v1.5h-209zM214 213h211v1.5h-211zM214 214h212v1.5h-212zM213 215h213v1.5h-213zM212 216h215v1.5h-215zM212 217h216v1.5h-216zM211 218h217v1.5h-217zM211 219h218v1.5h-218zM210 220h220v1.5h-220zM209 221h221v1.5h-221zM209 222h222v1.5h-222zM208 223h223v1.5h-223zM208 224h224v1.5h-224zM207 225h225v1.5h-225zM207 226h226v1.5h-226zM206 227h227v1.5h-227zM206 228h228v1.5h-228zM205 229h229v1.5h-229zM205 230h230v1.5h-230zM204 231h231v1.5h-231zM204 232h232v1.5h-232zM203 233h233v1.5h-233zM203 234h234v1.5h-234zM202 235h235v2.5h-235zM202 237h236v1.5h-236zM201 238h237v1.5h-237zM201 239h238v1.5h-238zM200 240h239v1.5h-239zM200 241h240v2.5h-240zM199 243h241v1.5h-241zM199 244h242v1.5h-242zM198 245h243v2.5h-243zM198 247h244v1.5h-244zM197 248h245v1.5h-245zM197 249h246v1.5h-246zM196 250h247v2.5h-247zM196 252h248v1.5h-248zM195 253h249v2.5h-249zM195 255h250v1.5h-250zM194 256h251v2.5h-251zM194 258h252v2.5h-252zM193 260h253v3.5h-253zM193 263h254v2.5h-254zM192 265h255v2.5h-255zM192 267h256v4.5h-256zM191 271h257v1.5h-257zM191 272h258v5.5h-258zM191 277h259v2.5h-259zM190 279h260v5.5h-260zM190 284h261v4.5h-261zM189 288h262v5.5h-262zM189 293h263v6.5h-263zM188 299h264v10.5h-264zM188 309h265v45.5h-265zM188 354h264v28.5h-264zM188 382h265v14.5h-265zM188 396h264v40.5h-264zM189 436h263v4.5h-263zM189 440h262v27.5h-262zM189 467h261v1.5h-261zM191 468h258v1.5h-258zM266 469h46v1.5h-46zM320 469h83v1.5h-83z","notes":[],"pieces":9,"provisional":[]},{"id":"galafuz","name":"Galafuz","geom":{"name":"Galafuz","window":[191,165,258,302],"scenery_zoom":1.08,"scenery_anchor":[0.5,0.5],"pose_box":[0.8,0.78],"pose_margin":0.1,"pose_alpha":40,"front_region":[0,459,640,405],"front_width":1.0,"front_inside":0.4,"silver":[{"region":[115,135,96,96],"at":[126,147],"size":[74,74],"round":true},{"region":[437,135,96,96],"at":[441,147],"size":[74,74],"round":true}],"platinum":[{"region":[262,40,114,146]},{"region":[34,658,160,168]},{"region":[434,658,162,168]}],"epic_rect":[-112,6,864,864],"backing":[140,160,362,634],"border":[],"wings":false,"halo":false,"side_gems":false,"corner_medals":false},"layers":{"cenario":{"src":"../../assets/ui/cartas/galafuz/cenario.png","w":1168,"h":2032},"pose_carta":{"src":"../../assets/ui/cartas/galafuz/pose_carta.png","w":608,"h":640},"pose_ultimate":{"src":"../../assets/ui/cartas/galafuz/pose_ultimate.png","w":608,"h":640},"primeiro_plano":{"src":"../../assets/ui/cartas/galafuz/primeiro_plano.png","w":640,"h":864},"moldura":{"src":"../../assets/ui/cartas/galafuz/moldura.png","w":640,"h":864},"ornamento_epico":{"src":"../../assets/ui/cartas/galafuz/ornamento_epico.png","w":864,"h":864},"prata_motivo":{"src":"../../assets/ui/cartas/galafuz/prata_motivo.png","w":640,"h":864},"ouro_flora":{"src":"../../assets/ui/cartas/galafuz/ouro_flora.png","w":640,"h":864},"platina_cristais":{"src":"../../assets/ui/cartas/galafuz/platina_cristais.png","w":640,"h":864}},"pose_used":{"pose_carta":[165,117,263,383],"pose_ultimate":[186,123,239,374]},"window_path":"M293 162h9v1.5h-9zM338 162h7v1.5h-7zM288 163h15v1.5h-15zM337 163h13v1.5h-13zM285 164h19v1.5h-19zM335 164h19v1.5h-19zM281 165h25v1.5h-25zM334 165h24v1.5h-24zM278 166h29v1.5h-29zM333 166h28v1.5h-28zM275 167h33v1.5h-33zM331 167h33v1.5h-33zM272 168h38v1.5h-38zM330 168h37v1.5h-37zM269 169h43v1.5h-43zM328 169h42v1.5h-42zM267 170h46v1.5h-46zM326 170h47v1.5h-47zM264 171h51v1.5h-51zM324 171h51v1.5h-51zM262 172h55v1.5h-55zM323 172h54v1.5h-54zM260 173h59v1.5h-59zM321 173h58v1.5h-58zM258 174h123v1.5h-123zM257 175h126v1.5h-126zM255 176h130v1.5h-130zM253 177h133v1.5h-133zM251 178h137v1.5h-137zM250 179h139v1.5h-139zM248 180h143v1.5h-143zM247 181h145v1.5h-145zM245 182h149v1.5h-149zM244 183h151v1.5h-151zM243 184h154v1.5h-154zM241 185h157v1.5h-157zM240 186h160v1.5h-160zM239 187h162v1.5h-162zM237 188h165v1.5h-165zM236 189h168v1.5h-168zM235 190h170v1.5h-170zM234 191h172v1.5h-172zM233 192h174v1.5h-174zM232 193h176v1.5h-176zM231 194h178v1.5h-178zM230 195h180v1.5h-180zM229 196h182v1.5h-182zM228 197h184v1.5h-184zM227 198h186v1.5h-186zM226 199h188v1.5h-188zM225 200h190v1.5h-190zM224 201h191v1.5h-191zM223 202h193v1.5h-193zM222 203h195v1.5h-195zM221 204h197v1.5h-197zM220 205h199v1.5h-199zM219 206h200v1.5h-200zM219 207h201v1.5h-201zM218 208h203v1.5h-203zM217 209h205v1.5h-205zM216 210h206v1.5h-206zM216 211h207v1.5h-207zM215 212h209v1.5h-209zM214 213h211v1.5h-211zM213 214h212v1.5h-212zM213 215h213v1.5h-213zM212 216h214v1.5h-214zM212 217h215v1.5h-215zM211 218h217v1.5h-217zM210 219h218v1.5h-218zM210 220h219v1.5h-219zM209 221h221v1.5h-221zM208 222h222v1.5h-222zM208 223h223v1.5h-223zM207 224h224v1.5h-224zM207 225h225v1.5h-225zM206 226h226v1.5h-226zM206 227h227v1.5h-227zM205 228h228v1.5h-228zM204 229h230v2.5h-230zM204 231h231v1.5h-231zM203 232h232v2.5h-232zM202 234h234v2.5h-234zM202 236h235v1.5h-235zM201 237h236v1.5h-236zM201 238h237v1.5h-237zM200 239h238v2.5h-238zM200 241h239v1.5h-239zM199 242h240v1.5h-240zM199 243h241v1.5h-241zM198 244h242v2.5h-242zM198 246h243v1.5h-243zM197 247h244v2.5h-244zM197 249h245v1.5h-245zM196 250h246v1.5h-246zM196 251h247v2.5h-247zM195 253h248v1.5h-248zM195 254h249v2.5h-249zM194 256h250v1.5h-250zM194 257h251v3.5h-251zM193 260h252v1.5h-252zM193 261h253v5.5h-253zM192 266h255v5.5h-255zM191 271h257v5.5h-257zM191 276h258v2.5h-258zM190 278h259v4.5h-259zM190 282h260v3.5h-260zM189 285h261v3.5h-261zM189 288h262v9.5h-262zM188 297h263v1.5h-263zM188 298h264v71.5h-264zM188 369h263v10.5h-263zM188 379h264v22.5h-264zM188 401h263v23.5h-263zM189 424h262v25.5h-262zM189 449h261v18.5h-261zM190 467h260v1.5h-260zM190 468h259v1.5h-259zM261 469h153v1.5h-153z","notes":[],"pieces":9,"provisional":[]},{"id":"mula","name":"Mula sem Cabeça","geom":{"name":"Mula sem Cabeça","window":[191,165,258,302],"scenery_zoom":1.08,"scenery_anchor":[0.5,0.5],"pose_box":[0.9,0.78],"pose_margin":0.1,"pose_alpha":40,"front_region":[0,590,640,274],"front_width":1.0,"front_inside":0.45,"silver":[{"region":[110,140,102,102],"at":[123,144],"size":[82,82],"round":true},{"region":[433,140,102,102],"at":[437,143],"size":[82,82],"round":true}],"platinum":[{"region":[262,40,114,146]},{"region":[34,658,160,168]},{"region":[434,658,162,168]}],"epic_rect":[-112,6,864,864],"backing":[140,160,362,634],"border":[],"wings":false,"halo":false,"side_gems":false,"corner_medals":false},"layers":{"cenario":{"src":"../../assets/ui/cartas/mula/cenario.png","w":1168,"h":2032},"pose_carta":{"src":"../../assets/ui/cartas/mula/pose_carta.png","w":800,"h":736},"pose_ultimate":{"src":"../../assets/ui/cartas/mula/pose_ultimate.png","w":800,"h":736},"primeiro_plano":{"src":"../../assets/ui/cartas/mula/primeiro_plano.png","w":640,"h":864},"moldura":{"src":"../../assets/ui/cartas/mula/moldura.png","w":640,"h":864},"ornamento_epico":{"src":"../../assets/ui/cartas/mula/ornamento_epico.png","w":864,"h":864},"prata_motivo":{"src":"../../assets/ui/cartas/mula/prata_motivo.png","w":640,"h":864},"ouro_flora":{"src":"../../assets/ui/cartas/mula/ouro_flora.png","w":640,"h":864},"platina_cristais":{"src":"../../assets/ui/cartas/mula/platina_cristais.png","w":640,"h":864}},"pose_used":{"pose_carta":[188,138,387,425],"pose_ultimate":[161,135,473,441]},"window_path":"M293 162h9v1.5h-9zM338 162h7v1.5h-7zM288 163h15v1.5h-15zM337 163h13v1.5h-13zM285 164h19v1.5h-19zM335 164h19v1.5h-19zM281 165h25v1.5h-25zM334 165h24v1.5h-24zM278 166h29v1.5h-29zM332 166h29v1.5h-29zM275 167h33v1.5h-33zM331 167h33v1.5h-33zM272 168h38v1.5h-38zM329 168h38v1.5h-38zM269 169h42v1.5h-42zM328 169h42v1.5h-42zM266 170h47v1.5h-47zM326 170h47v1.5h-47zM264 171h51v1.5h-51zM324 171h51v1.5h-51zM262 172h55v1.5h-55zM323 172h54v1.5h-54zM260 173h59v1.5h-59zM321 173h58v1.5h-58zM258 174h123v1.5h-123zM257 175h126v1.5h-126zM255 176h130v1.5h-130zM253 177h133v1.5h-133zM251 178h137v1.5h-137zM250 179h139v1.5h-139zM248 180h143v1.5h-143zM247 181h145v1.5h-145zM245 182h149v1.5h-149zM244 183h151v1.5h-151zM242 184h155v1.5h-155zM241 185h157v1.5h-157zM240 186h159v1.5h-159zM239 187h162v1.5h-162zM237 188h165v1.5h-165zM236 189h167v1.5h-167zM235 190h170v1.5h-170zM234 191h172v1.5h-172zM233 192h174v1.5h-174zM232 193h176v1.5h-176zM231 194h178v1.5h-178zM230 195h180v1.5h-180zM229 196h182v1.5h-182zM228 197h184v1.5h-184zM227 198h186v1.5h-186zM226 199h188v1.5h-188zM225 200h190v1.5h-190zM224 201h191v1.5h-191zM223 202h193v1.5h-193zM222 203h195v1.5h-195zM221 204h197v1.5h-197zM220 205h199v2.5h-199zM219 207h201v1.5h-201zM218 208h203v1.5h-203zM217 209h205v1.5h-205zM216 210h206v1.5h-206zM216 211h207v1.5h-207zM215 212h209v1.5h-209zM214 213h211v2.5h-211zM213 215h213v1.5h-213zM212 216h215v2.5h-215zM211 218h217v1.5h-217zM210 219h218v1.5h-218zM210 220h219v1.5h-219zM209 221h221v2.5h-221zM208 223h223v1.5h-223zM207 224h224v1.5h-224zM207 225h225v1.5h-225zM206 226h226v1.5h-226zM206 227h227v1.5h-227zM205 228h228v1.5h-228zM205 229h229v1.5h-229zM204 230h230v1.5h-230zM204 231h231v1.5h-231zM203 232h232v2.5h-232zM203 234h233v1.5h-233zM202 235h234v1.5h-234zM202 236h235v1.5h-235zM201 237h236v1.5h-236zM201 238h237v1.5h-237zM200 239h238v2.5h-238zM200 241h239v1.5h-239zM199 242h240v1.5h-240zM199 243h241v2.5h-241zM198 245h242v1.5h-242zM198 246h243v1.5h-243zM197 247h244v1.5h-244zM197 248h245v2.5h-245zM196 250h246v1.5h-246zM196 251h247v2.5h-247zM195 253h248v1.5h-248zM195 254h249v2.5h-249zM194 256h250v1.5h-250zM194 257h251v3.5h-251zM193 260h252v1.5h-252zM193 261h253v4.5h-253zM193 265h254v1.5h-254zM192 266h255v5.5h-255zM191 271h257v5.5h-257zM191 276h258v2.5h-258zM190 278h259v4.5h-259zM190 282h260v4.5h-260zM189 286h261v2.5h-261zM189 288h262v10.5h-262zM188 298h263v1.5h-263zM188 299h264v69.5h-264zM188 368h263v12.5h-263zM188 380h264v19.5h-264zM188 399h263v24.5h-263zM189 423h262v21.5h-262zM189 444h261v24.5h-261zM190 468h259v1.5h-259zM201 469h26v1.5h-26zM264 469h154v1.5h-154z","notes":[],"pieces":9,"provisional":[]},{"id":"lobisomem","name":"Lobisomem","geom":{"name":"Lobisomem","window":[191,165,258,302],"scenery_zoom":1.08,"scenery_anchor":[0.5,0.5],"pose_box":[0.8,0.8],"pose_margin":0.1,"pose_alpha":40,"front_region":[0,437,640,427],"front_width":1.0,"front_inside":0.4,"silver":[{"region":[114,146,92,92],"at":[127,148],"size":[74,74],"round":true},{"region":[436,146,92,92],"at":[441,148],"size":[74,74],"round":true}],"platinum":[{"region":[262,40,114,146]},{"region":[34,658,160,168]},{"region":[434,658,162,168]}],"epic_rect":[-112,6,864,864],"backing":[140,160,362,634],"border":[],"wings":false,"halo":false,"side_gems":false,"corner_medals":false},"layers":{"cenario":{"src":"../../assets/ui/cartas/lobisomem/cenario.png","w":1168,"h":2032},"pose_carta":{"src":"../../assets/ui/cartas/lobisomem/pose_carta.png","w":704,"h":1304},"pose_ultimate":{"src":"../../assets/ui/cartas/lobisomem/pose_ultimate.png","w":1178,"h":1208},"primeiro_plano":{"src":"../../assets/ui/cartas/lobisomem/primeiro_plano.png","w":640,"h":864},"moldura":{"src":"../../assets/ui/cartas/lobisomem/moldura.png","w":640,"h":864},"ornamento_epico":{"src":"../../assets/ui/cartas/lobisomem/ornamento_epico.png","w":864,"h":864},"prata_motivo":{"src":"../../assets/ui/cartas/lobisomem/prata_motivo.png","w":640,"h":864},"ouro_flora":{"src":"../../assets/ui/cartas/lobisomem/ouro_flora.png","w":640,"h":864},"platina_cristais":{"src":"../../assets/ui/cartas/lobisomem/platina_cristais.png","w":640,"h":864}},"pose_used":{"pose_carta":[177,326,351,651],"pose_ultimate":[294,303,588,603]},"window_path":"M293 162h9v1.5h-9zM338 162h7v1.5h-7zM289 163h14v1.5h-14zM337 163h14v1.5h-14zM285 164h20v1.5h-20zM335 164h20v1.5h-20zM281 165h25v1.5h-25zM334 165h24v1.5h-24zM278 166h29v1.5h-29zM332 166h29v1.5h-29zM275 167h33v1.5h-33zM331 167h33v1.5h-33zM272 168h38v1.5h-38zM329 168h38v1.5h-38zM269 169h43v1.5h-43zM328 169h42v1.5h-42zM267 170h46v1.5h-46zM326 170h47v1.5h-47zM264 171h51v1.5h-51zM324 171h51v1.5h-51zM262 172h55v1.5h-55zM323 172h54v1.5h-54zM260 173h59v1.5h-59zM321 173h58v1.5h-58zM258 174h123v1.5h-123zM256 175h127v1.5h-127zM255 176h130v1.5h-130zM253 177h133v1.5h-133zM251 178h137v1.5h-137zM250 179h139v1.5h-139zM248 180h143v1.5h-143zM247 181h145v1.5h-145zM245 182h149v1.5h-149zM244 183h151v1.5h-151zM242 184h155v1.5h-155zM241 185h157v1.5h-157zM240 186h159v1.5h-159zM238 187h163v1.5h-163zM237 188h165v1.5h-165zM236 189h167v1.5h-167zM235 190h170v1.5h-170zM234 191h172v1.5h-172zM233 192h174v1.5h-174zM232 193h176v1.5h-176zM231 194h178v1.5h-178zM230 195h180v1.5h-180zM229 196h182v1.5h-182zM228 197h184v1.5h-184zM227 198h186v1.5h-186zM226 199h188v1.5h-188zM225 200h190v1.5h-190zM224 201h192v1.5h-192zM223 202h193v1.5h-193zM222 203h195v1.5h-195zM221 204h197v1.5h-197zM220 205h199v1.5h-199zM220 206h200v1.5h-200zM219 207h201v1.5h-201zM218 208h203v1.5h-203zM217 209h205v1.5h-205zM216 210h207v2.5h-207zM215 212h209v1.5h-209zM214 213h211v2.5h-211zM213 215h213v1.5h-213zM212 216h215v2.5h-215zM211 218h217v1.5h-217zM210 219h218v1.5h-218zM210 220h219v1.5h-219zM209 221h221v2.5h-221zM208 223h223v1.5h-223zM207 224h224v1.5h-224zM207 225h225v1.5h-225zM206 226h226v1.5h-226zM206 227h227v1.5h-227zM205 228h228v1.5h-228zM205 229h229v1.5h-229zM204 230h230v1.5h-230zM204 231h231v2.5h-231zM203 233h232v1.5h-232zM203 234h233v1.5h-233zM202 235h234v1.5h-234zM202 236h235v2.5h-235zM201 238h236v1.5h-236zM201 239h237v1.5h-237zM200 240h238v1.5h-238zM200 241h239v1.5h-239zM199 242h240v2.5h-240zM199 244h241v1.5h-241zM198 245h242v1.5h-242zM198 246h243v1.5h-243zM197 247h244v2.5h-244zM197 249h245v1.5h-245zM196 250h246v1.5h-246zM196 251h247v2.5h-247zM195 253h248v1.5h-248zM195 254h249v2.5h-249zM194 256h250v1.5h-250zM194 257h251v3.5h-251zM193 260h252v1.5h-252zM193 261h253v4.5h-253zM192 265h254v1.5h-254zM192 266h255v4.5h-255zM191 270h256v1.5h-256zM191 271h257v6.5h-257zM190 277h259v6.5h-259zM190 283h260v1.5h-260zM189 284h261v5.5h-261zM189 289h262v4.5h-262zM188 293h263v6.5h-263zM188 299h264v71.5h-264zM188 370h263v9.5h-263zM188 379h264v21.5h-264zM188 400h263v30.5h-263zM189 430h262v19.5h-262zM189 449h261v19.5h-261zM190 468h259v1.5h-259zM269 469h118v1.5h-118zM393 469h10v1.5h-10z","notes":[],"pieces":9,"provisional":[]},{"id":"mae_de_ouro","name":"Mãe-de-Ouro","geom":{"name":"Mãe-de-Ouro","window":[191,165,258,302],"scenery_zoom":1.08,"scenery_anchor":[0.5,0.5],"pose_box":[0.8,0.8],"pose_margin":0.1,"pose_alpha":40,"front_region":[0,545,640,266],"front_width":1.0,"front_inside":0.45,"silver":[{"region":[118,152,84,84],"at":[129,150],"size":[70,70],"round":true},{"region":[438,154,84,84],"at":[443,150],"size":[70,70],"round":true}],"platinum":[{"region":[262,40,114,146]},{"region":[34,658,160,168]},{"region":[434,658,162,168]}],"epic_rect":[-112,6,864,864],"backing":[140,160,362,634],"border":[],"wings":false,"halo":false,"side_gems":false,"corner_medals":false},"layers":{"cenario":{"src":"../../assets/ui/cartas/mae_de_ouro/cenario.png","w":1168,"h":2032},"pose_carta":{"src":"../../assets/ui/cartas/mae_de_ouro/pose_carta.png","w":704,"h":640},"pose_ultimate":{"src":"../../assets/ui/cartas/mae_de_ouro/pose_ultimate.png","w":704,"h":640},"primeiro_plano":{"src":"../../assets/ui/cartas/mae_de_ouro/primeiro_plano.png","w":640,"h":864},"moldura":{"src":"../../assets/ui/cartas/mae_de_ouro/moldura.png","w":640,"h":864},"ornamento_epico":{"src":"../../assets/ui/cartas/mae_de_ouro/ornamento_epico.png","w":864,"h":864},"prata_motivo":{"src":"../../assets/ui/cartas/mae_de_ouro/prata_motivo.png","w":640,"h":864},"ouro_flora":{"src":"../../assets/ui/cartas/mae_de_ouro/ouro_flora.png","w":640,"h":864},"platina_cristais":{"src":"../../assets/ui/cartas/mae_de_ouro/platina_cristais.png","w":640,"h":864}},"pose_used":{"pose_carta":[192,89,282,452],"pose_ultimate":[210,103,283,437]},"window_path":"M293 162h9v1.5h-9zM338 162h7v1.5h-7zM289 163h14v1.5h-14zM337 163h14v1.5h-14zM285 164h19v1.5h-19zM335 164h19v1.5h-19zM281 165h25v1.5h-25zM334 165h24v1.5h-24zM278 166h29v1.5h-29zM333 166h28v1.5h-28zM275 167h34v1.5h-34zM331 167h33v1.5h-33zM272 168h38v1.5h-38zM330 168h37v1.5h-37zM269 169h43v1.5h-43zM328 169h42v1.5h-42zM267 170h47v1.5h-47zM326 170h47v1.5h-47zM264 171h52v1.5h-52zM325 171h50v1.5h-50zM262 172h55v1.5h-55zM323 172h54v1.5h-54zM260 173h59v1.5h-59zM321 173h58v1.5h-58zM258 174h123v1.5h-123zM256 175h127v1.5h-127zM255 176h130v1.5h-130zM253 177h133v1.5h-133zM251 178h137v1.5h-137zM250 179h139v1.5h-139zM248 180h143v1.5h-143zM247 181h145v1.5h-145zM245 182h148v1.5h-148zM244 183h151v1.5h-151zM243 184h153v1.5h-153zM241 185h157v1.5h-157zM240 186h159v1.5h-159zM238 187h163v1.5h-163zM237 188h165v1.5h-165zM236 189h167v1.5h-167zM235 190h169v1.5h-169zM234 191h172v1.5h-172zM233 192h174v1.5h-174zM232 193h176v1.5h-176zM231 194h178v1.5h-178zM230 195h180v1.5h-180zM229 196h182v1.5h-182zM228 197h184v1.5h-184zM227 198h186v1.5h-186zM226 199h188v1.5h-188zM225 200h190v1.5h-190zM224 201h191v1.5h-191zM223 202h193v1.5h-193zM222 203h195v1.5h-195zM221 204h197v1.5h-197zM220 205h199v1.5h-199zM219 206h200v1.5h-200zM218 207h202v1.5h-202zM218 208h203v1.5h-203zM217 209h205v1.5h-205zM216 210h206v1.5h-206zM216 211h207v1.5h-207zM215 212h209v1.5h-209zM214 213h210v1.5h-210zM213 214h212v1.5h-212zM213 215h213v1.5h-213zM212 216h214v1.5h-214zM212 217h215v1.5h-215zM211 218h217v1.5h-217zM210 219h218v1.5h-218zM210 220h219v1.5h-219zM209 221h221v2.5h-221zM208 223h223v1.5h-223zM207 224h224v1.5h-224zM207 225h225v1.5h-225zM206 226h226v1.5h-226zM206 227h227v1.5h-227zM205 228h228v1.5h-228zM205 229h229v1.5h-229zM204 230h230v2.5h-230zM204 232h231v1.5h-231zM203 233h232v1.5h-232zM203 234h233v1.5h-233zM202 235h234v1.5h-234zM202 236h235v2.5h-235zM201 238h237v2.5h-237zM200 240h238v1.5h-238zM200 241h239v2.5h-239zM199 243h241v2.5h-241zM198 245h242v1.5h-242zM198 246h243v2.5h-243zM197 248h245v2.5h-245zM196 250h246v1.5h-246zM196 251h247v2.5h-247zM195 253h248v1.5h-248zM195 254h249v2.5h-249zM194 256h250v1.5h-250zM194 257h251v3.5h-251zM193 260h252v1.5h-252zM193 261h253v3.5h-253zM192 264h254v1.5h-254zM192 265h255v4.5h-255zM191 269h256v1.5h-256zM191 270h257v6.5h-257zM190 276h259v6.5h-259zM190 282h260v1.5h-260zM189 283h261v5.5h-261zM189 288h262v3.5h-262zM188 291h263v7.5h-263zM188 298h264v9.5h-264zM187 307h265v64.5h-265zM187 371h264v8.5h-264zM187 379h265v3.5h-265zM188 382h264v30.5h-264zM188 412h263v22.5h-263zM189 434h262v32.5h-262zM189 466h261v1.5h-261zM190 467h260v1.5h-260zM190 468h259v1.5h-259zM200 469h218v1.5h-218z","notes":[],"pieces":9,"provisional":[]}],"generated":"18/12/2026 00:28"}</script>
+<script>
+'use strict';
+/* Galeria de cartas. Reproduz scripts/ui/guardian_card*.gd: mesmas camadas, ordem, paralaxe,
+   inclinação em perspectiva e efeitos por categoria (shaders aproximados com CSS/SVG). */
+const D = JSON.parse(document.getElementById('data').textContent);
+const C = D.consts;
+const PAR = C.PARALLAX;
+const CW = C.CANVAS[0], CH = C.CANVAS[1];
+const BLEED = C.BLEED;                       // [-130, -90, 900, 1040]
+const TILT_MAX = 0.16;                       // rad (perspective.gdshader)
+const STYLE_UI = [                           // ordem dos botões; cat = índice em guardian_card_styles.gd
+  { label: 'Base', cat: 0, tip: 'Categoria Bronze: sem efeitos, cenário de amanhecer.' },
+  { label: 'Épico', cat: 4, tip: 'Categoria Ultimate do jogo: ornamento épico, aura girando, auréola, noite mágica e partículas.' },
+  { label: 'Prata', cat: 1, tip: 'Motivo de prata, primeiros raios, brilho leve.' },
+  { label: 'Ouro', cat: 2, tip: 'Flora de ouro, tarde dourada, raios fortes e partículas.' },
+  { label: 'Platina', cat: 3, tip: 'Cristais de platina, névoa colorida, holográfico forte.' },
+];
+const STAR_COST = [10, 30, 80, 200];
+const $ = (id) => document.getElementById(id);
+const state = { ui: 0, ultPose: false, animate: true, size: 320, view: 'grade', open: -1 };
+state.animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('animate').checked = state.animate;
+
+/* ------------------------------------------------------------ utilidades */
+function h(tag, cls, css, parent) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (css) e.style.cssText = css;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const rc = (r) => `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;`;
+const q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 255);
+const rgba = (c, a = 1, m = 1) => `rgba(${q(c[0] * m)},${q(c[1] * m)},${q(c[2] * m)},${a})`;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const rainbow = (t) => [0, .33, .67].map((o) => 0.5 + 0.5 * Math.cos(6.28318 * (t + o)));
+function seedOf(s) { let x = 2166136261; for (const ch of s) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; }
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const hash2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+function par(node, depth) {
+  // left/top (e não transform) para o grupo não virar contexto de empilhamento: o brilho aditivo
+  // das peças dentro dele continua somando com o que está atrás.
+  node.style.left = `calc(var(--tx) * ${depth * PAR}px)`;
+  node.style.top = `calc(var(--ty) * ${depth * PAR}px)`;
+  return node;
+}
+function group(parent, depth) { return par(h('div', 'grp', '', parent), depth); }
+
+/* ------------------------------------------------------------ filtros SVG */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const defsEl = document.querySelector('#defs defs');
+const filterCache = {};
+function addFilter(key, build) {
+  if (filterCache[key]) return filterCache[key];
+  const id = 'f' + Object.keys(filterCache).length;
+  const f = document.createElementNS(SVGNS, 'filter');
+  f.setAttribute('id', id);
+  f.setAttribute('color-interpolation-filters', 'sRGB');
+  f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', '1'); f.setAttribute('height', '1');
+  build(f);
+  defsEl.appendChild(f);
+  return (filterCache[key] = `url(#${id})`);
+}
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+/* metal_tint.gdshader: luminância * metal * ganho + brilho nos claros. */
+function metalFilter(metal, gain) {
+  return addFilter(`m${metal}|${gain}`, (f) => {
+    el('feColorMatrix', { type: 'matrix', values: '0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0 0 0 1 0' }, f);
+    const t = el('feComponentTransfer', {}, f);
+    ['R', 'G', 'B'].forEach((ch, i) => {
+      const vals = [];
+      for (let n = 0; n <= 32; n++) {
+        const lum = n / 32;
+        vals.push(clamp(metal[i] * gain * lum + 0.25 * smooth(0.68, 0.95, lum), 0, 1).toFixed(4));
+      }
+      el('feFunc' + ch, { type: 'table', tableValues: vals.join(' ') }, t);
+    });
+  });
+}
+/* modulate / self_modulate: multiplica cada canal. */
+function modFilter(c) {
+  return addFilter(`d${c}`, (f) => {
+    el('feColorMatrix', { type: 'matrix', values: `${c[0]} 0 0 0 0 0 ${c[1]} 0 0 0 0 0 ${c[2]} 0 0 0 0 0 1 0` }, f);
+  });
+}
+
+/* ------------------------------------------------------------ peças */
+function sprite(parent, tex, rect, region) {
+  const wrap = h('div', 'sp', rc(rect), parent);
+  const img = document.createElement('img');
+  img.draggable = false; img.alt = ''; img.src = tex.src;
+  img.onerror = () => { img.style.visibility = 'hidden'; };
+  let g;
+  if (region) {
+    const sx = rect[2] / region[2], sy = rect[3] / region[3];
+    g = { ox: -region[0] * sx, oy: -region[1] * sy, tw: tex.w * sx, th: tex.h * sy };
+    wrap.style.overflow = 'hidden';
+  } else {
+    g = { ox: 0, oy: 0, tw: rect[2], th: rect[3] };
+  }
+  img.style.cssText = `left:${g.ox}px;top:${g.oy}px;width:${g.tw}px;height:${g.th}px;`;
+  wrap.appendChild(img);
+  wrap._tex = tex; wrap._g = g;
+  return wrap;
+}
+const maskOf = (sp) => {
+  const m = `url("${sp._tex.src}")`;
+  const s = `${sp._g.tw}px ${sp._g.th}px`, p = `${sp._g.ox}px ${sp._g.oy}px`;
+  return `-webkit-mask-image:${m};mask-image:${m};-webkit-mask-size:${s};mask-size:${s};-webkit-mask-position:${p};mask-position:${p};-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;`;
+};
+
+/* Peça neutra tingida pelo metal da categoria (metal_tint.gdshader): iridescência e brilho em faixa. */
+function metalPiece(parent, tex, rect, region, st, gain, shineOn = true) {
+  const wrap = h('div', 'metal', rc(rect), parent);
+  const sp = sprite(wrap, tex, [0, 0, rect[2], rect[3]], region);
+  sp.style.filter = metalFilter(st.metal, gain);
+  const w = rect[2], hh = rect[3];
+  const band = (css, gx, gy, period, secs, extra) => {
+    const ov = h('div', 'ov', maskOf(sp) + extra, wrap);
+    const len = Math.hypot(gx, gy), ux = gx / len, uy = gy / len;
+    const P = 1 / len;                       // período em px ao longo do gradiente
+    const ang = Math.atan2(ux, -uy) * 180 / Math.PI;
+    const inner = h('div', 'slide', `left:${-P}px;top:${-P}px;width:${w + 2 * P}px;height:${hh + 2 * P}px;background:${css(ang, P)};--vx:${ux * P}px;--vy:${uy * P}px;--dur:${secs}s;`, ov);
+    return inner;
+  };
+  if (st.iridescence > 0) {
+    band((ang, P) => {
+      const stops = [];
+      for (let i = 0; i <= 12; i++) stops.push(`${rgba(rainbow(i / 12))} ${(i / 12 * P).toFixed(1)}px`);
+      return `repeating-linear-gradient(${ang}deg, ${stops.join(',')})`;
+    }, 0.8 / w, 1.3 / hh, 1, 8.33, `mix-blend-mode:color;opacity:${(st.iridescence * 0.75).toFixed(2)};`);
+  }
+  if (st.shine > 0 && shineOn) {
+    band((ang, P) => {
+      const stops = [`rgba(255,255,255,0) 0px`];
+      for (let i = 0; i <= 10; i++) {
+        const b = i / 10, a = st.shine * smooth(0.10, 0.0, Math.abs(b - 0.5));
+        stops.push(`rgba(255,255,255,${a.toFixed(3)}) ${(b * P).toFixed(1)}px`);
+      }
+      return `repeating-linear-gradient(${ang}deg, ${stops.join(',')})`;
+    }, 0.7 / w, 0.49 / hh, 1, 4.55, 'mix-blend-mode:plus-lighter;');
+  }
+  return wrap;
+}
+
+/* ------------------------------------------------------------ partículas (CPUParticles2D) */
+function particles(parent, area, amount, st, sizeK, rand) {
+  const cols = st.particle_colors;
+  if (!cols.length || amount < 1) return;
+  const box = h('div', 'grp', '', parent);
+  for (let i = 0; i < amount; i++) {
+    const x = area[0] + rand() * area[2], y = area[1] + rand() * area[3];
+    const spread = (rand() * 2 - 1) * 35 * Math.PI / 180, v = 8 + rand() * 22;
+    const t = rand() * (cols.length - 1), i0 = Math.floor(t), i1 = Math.min(cols.length - 1, i0 + 1);
+    const col = mix(cols[i0], cols[i1], t - i0);
+    const s = (0.25 + rand() * 0.5) * sizeK;
+    h('div', 'spark', `left:${x - 16}px;top:${y - 16}px;--c:${rgba(col)};--s:${s.toFixed(2)};--dx:${(Math.sin(spread) * v * 3.2).toFixed(1)}px;--dy:${(-Math.cos(spread) * v * 3.2).toFixed(1)}px;animation-delay:${(-rand() * 3.2).toFixed(2)}s;`, box);
+  }
+}
+const dotCss = (c, a = 1) => `radial-gradient(circle closest-side, ${rgba(c, 0.95 * a)} 0%, ${rgba(c, 0.5 * a)} 45%, ${rgba(c, 0)} 100%)`;
+
+/* ------------------------------------------------------------ cenário (scene_light.gdshader) */
+function buildScenery(clip, g, st, ult) {
+  const geom = g.geom, win = geom.window, tex = g.layers.cenario;
+  const k = Math.max(win[2] / tex.w, win[3] / tex.h) * geom.scenery_zoom;
+  const dw = tex.w * k, dh = tex.h * k;
+  const at = [win[0] + win[2] / 2 - dw * geom.scenery_anchor[0], win[1] + win[3] / 2 - dh * geom.scenery_anchor[1]];
+  const grp = group(clip, -0.55);
+  const wrap = h('div', 'abs', rc([at[0], at[1], dw, dh]), grp);
+  const sp = sprite(wrap, tex, [0, 0, dw, dh]);
+  const M = Math.max(...st.tint_top, ...st.tint_bottom);
+  sp.style.filter = `saturate(${st.saturation}) brightness(${(st.brightness * M).toFixed(3)})`;
+  const stops = [];
+  for (let i = 0; i <= 10; i++) {
+    const y = i / 10, s = smooth(0.2, 0.85, y);
+    stops.push(`${rgba(mix(st.tint_top, st.tint_bottom, s), 1, 1 / M)} ${i * 10}%`);
+  }
+  h('div', 'abs', `left:0;top:0;width:100%;height:100%;mix-blend-mode:multiply;background:linear-gradient(to bottom,${stops.join(',')});`, wrap);
+  if (st.fog > 0) {                            // névoa que anda
+    const fc = st.fog_color, fb = [fc[2], fc[0], fc[1]];
+    const cs = [];
+    for (let i = 0; i <= 8; i++) cs.push(rgba(mix(fc, fb, 0.5 + 0.5 * Math.sin(i / 8 * Math.PI * 2))) + ` ${(i / 8 * 100).toFixed(0)}%`);
+    const ms = [];
+    for (let i = 0; i <= 8; i++) ms.push(`rgba(0,0,0,${smooth(0.35, 0.75, i / 8).toFixed(3)}) ${i * 12.5}%`);
+    const fw = dw * 1.571;
+    const mk = `linear-gradient(to bottom,${ms.join(',')})`;
+    h('div', 'abs fog', `left:0;top:0;width:100%;height:100%;background-image:linear-gradient(90deg,${cs.join(',')});background-size:${fw}px 100%;--fw:${fw}px;--fo:${Math.min(0.85, st.fog).toFixed(2)};-webkit-mask-image:${mk};mask-image:${mk};`, wrap);
+  }
+  if (st.stars_sky > 0) {                      // estrelas do céu da Ultimate
+    const svg = el('svg', { viewBox: '0 0 46 80', preserveAspectRatio: 'none', width: dw, height: dh }, null);
+    svg.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;';
+    const gr = el('radialGradient', { id: 'stg' + g.id }, el('defs', {}, svg));
+    el('stop', { offset: '0', 'stop-color': '#fff', 'stop-opacity': '1' }, gr);
+    el('stop', { offset: '1', 'stop-color': '#fff', 'stop-opacity': '0' }, gr);
+    const groups = [0, 1, 2].map((i) => { const gg = el('g', { class: 'tw', style: `animation-delay:${-i * 1.05}s` }, svg); return gg; });
+    for (let j = 0; j < 80; j++) for (let i = 0; i < 46; i++) {
+      if (hash2(i, j) < 0.93) continue;
+      const fade = 1 - smooth(0.45, 0.65, (j + 0.5) / 80);
+      if (fade <= 0) continue;
+      el('circle', { cx: i + 0.5, cy: j + 0.5, r: 0.5, fill: `url(#stg${g.id})`, opacity: fade.toFixed(2) }, groups[Math.floor(hash2(i + 7, j + 7) * 3)]);
+    }
+    wrap.appendChild(svg);
+  }
+  return { wrap, drawn: [at[0], at[1], dw, dh] };
+}
+
+/* Raios de luz (rays.gdshader): dois feixes angulares girando devagar, com queda radial. */
+function buildRays(clip, st, win) {
+  const r = [win[0] - 8, win[1] - 8, win[2] + 16, win[3] + 16];
+  const W = r[2], H = r[3];
+  const fadeStops = [];
+  for (let i = 0; i <= 10; i++) { const f = i / 10; fadeStops.push(`rgba(0,0,0,${(1 - smooth(0.1, 1.15, f * 1.15)).toFixed(3)}) ${(f * 100).toFixed(0)}%`); }
+  const mk = `radial-gradient(ellipse ${1.15 * W}px ${1.15 * H}px at 72% -15%, ${fadeStops.join(',')})`;
+  const box = h('div', 'abs blend', rc(r) + `-webkit-mask-image:${mk};mask-image:${mk};`, clip);
+  const layer = (freq, power, weight, dir, secs) => {
+    const stops = [];
+    for (let d = 0; d <= 360; d += 2) {
+      const th = d * Math.PI / 180;
+      const a = Math.atan2(Math.sin(th) / W, -Math.cos(th) / H);
+      const beam = Math.pow(0.5 + 0.5 * Math.sin(a * freq), power) * weight;
+      stops.push(`${rgba(st.ray_color, clamp(beam * st.rays, 0, 1).toFixed(3))} ${d}deg`);
+    }
+    h('div', 'abs', `left:0;top:0;width:100%;height:100%;transform-origin:72% -15%;background:conic-gradient(from 0deg at 72% -15%,${stops.join(',')});animation:spin ${secs}s linear infinite ${dir};`, box);
+  };
+  layer(17, 3, 0.7, '', 237);
+  layer(29, 5, 0.5, 'reverse', 262);
+}
+
+/* Aura da Ultimate (aura.gdshader): raios coloridos girando atrás da carta. */
+function buildAura(world) {
+  const area = [CW / 2 - 450, CH / 2 - 520, 900, 1040];
+  const grp = par(h('div', 'grp', '', world), -1.2);
+  const fadeStops = [];
+  for (let i = 0; i <= 10; i++) { const r = i / 10; fadeStops.push(`rgba(0,0,0,${smooth(1.0, 0.35, r).toFixed(3)}) ${(r * 100).toFixed(0)}%`); }
+  const mk = `radial-gradient(ellipse closest-side, ${fadeStops.join(',')})`;
+  const box = h('div', 'abs blend', rc(area) + `-webkit-mask-image:${mk};mask-image:${mk};`, grp);
+  const layer = (n, power, weight, secs, dir) => {
+    const stops = [];
+    for (let d = 0; d <= 360; d += 3) {
+      const a = d * Math.PI / 180;
+      const v = Math.pow(0.5 + 0.5 * Math.sin(a * n), power) * weight + (n === 12 ? 0.2 : 0);
+      const col = mix([1, 0.82, 0.4], rainbow(d / 360), 0.65);
+      stops.push(`${rgba(col, clamp(v, 0, 1).toFixed(3))} ${d}deg`);
+    }
+    h('div', 'abs', `left:0;top:0;width:100%;height:100%;background:conic-gradient(${stops.join(',')});animation:spin ${secs}s linear infinite ${dir};`, box);
+  };
+  layer(12, 3, 0.65, 84, 'reverse');
+  layer(5, 2, 0.3, 52, '');
+}
+
+/* ------------------------------------------------------------ face (textos desenhados pelo Godot) */
+const fctx = document.createElement('canvas').getContext('2d');
+function fontMetrics(size) {
+  fctx.font = `800 ${size}px Baloo2Card, 'Baloo 2', sans-serif`;
+  const m = fctx.measureText('Hgé');
+  return { asc: m.fontBoundingBoxAscent || size * 1.0, desc: m.fontBoundingBoxDescent || size * 0.4 };
+}
+function textWidth(text, size) { fctx.font = `800 ${size}px Baloo2Card, 'Baloo 2', sans-serif`; return fctx.measureText(text).width; }
+function baseY(cy, size) { const m = fontMetrics(size); return cy + (m.asc - m.desc) * 0.5; }
+const INK = 'rgb(69,38,18)', INK_SOFT = 'rgb(120,79,43)', CREAM = 'rgb(255,242,204)', OUTLINE = 'rgb(51,26,10)', SEPIA = '#3A2A20';
+
+function starPath(cx, cy, r, lit) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const rr = i % 2 === 0 ? r : r * 0.48, an = -Math.PI / 2 + i * Math.PI / 5;
+    pts.push([cx + Math.cos(an) * rr, cy + Math.sin(an) * rr]);
+  }
+  const f = (p) => p.map((v) => v.toFixed(1)).join(',');
+  const shadow = pts.map((p) => [cx + (p[0] - cx) * 1.22, cy + (p[1] - cy) * 1.22 + 1.5]);
+  let s = `<polygon points="${shadow.map(f).join(' ')}" fill="${OUTLINE}"/>`;
+  const light = lit ? [255, 237, 128] : [143, 125, 107], dark = lit ? [237, 148, 20] : [92, 77, 66];
+  for (let i = 0; i < 10; i++) {
+    let c = i % 2 === 0 ? light : dark;
+    if (i >= 3 && i <= 6) c = c.map((v) => Math.round(v * 0.88));
+    s += `<polygon points="${f([cx, cy])} ${f(pts[i])} ${f(pts[(i + 1) % 10])}" fill="rgb(${c})"/>`;
+  }
+  s += `<polygon points="${pts.map(f).join(' ')}" fill="none" stroke="rgba(255,247,191,${lit ? 0.9 : 0.25})" stroke-width="1"/>`;
+  if (lit) s += `<circle cx="${(cx - r * 0.18).toFixed(1)}" cy="${(cy - r * 0.25).toFixed(1)}" r="${(r * 0.11).toFixed(1)}" fill="#fff"/>`;
+  return s;
+}
+function faceSvg(g, cat, st) {
+  const stars = cat + 1;
+  const need = stars >= 5 ? 0 : STAR_COST[stars - 1];
+  const have = need > 0 ? Math.round(need * 0.4) : 25;
+  const progress = need > 0 ? have / need : 1;
+  const accent = rgba(st.gem_lit ? st.gem : st.metal);
+  const name = g.name;
+  let size = 38;
+  while (size > 20 && textWidth(name, size) > 270) size -= 2;
+  const nm = fontMetrics(size), by = baseY(523, size);
+  const row = (label, value, y) =>
+    `<text x="197" y="${y + 8}" font-size="22" fill="${INK_SOFT}">${label}</text>` +
+    (value !== '' ? `<text x="445" y="${y + 9}" font-size="25" fill="${INK}" text-anchor="end">${value}</text>` : '') +
+    `<line x1="197" y1="${y + 16}" x2="445" y2="${y + 16}" stroke="${INK_SOFT}" stroke-opacity=".25"/>`;
+  const outlined = (text, cx, cy, sz, color, ol) =>
+    `<text x="${cx}" y="${baseY(cy, sz)}" font-size="${sz}" text-anchor="middle" stroke="${OUTLINE}" stroke-width="${ol * 2}" fill="${color}">${text}</text>`;
+  let s = `<defs><linearGradient id="gn${g.id}${cat}" gradientUnits="userSpaceOnUse" x1="0" y1="${by - nm.asc}" x2="0" y2="${by - nm.asc + nm.asc + nm.desc}">` +
+    `<stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#E8B64A"/><stop offset="1" stop-color="#C98A4B"/></linearGradient></defs>`;
+  s += `<text x="322" y="${by + 4}" font-size="${size}" text-anchor="middle" stroke="rgba(58,42,32,.55)" stroke-width="16" fill="rgba(58,42,32,.55)">${name}</text>`;
+  s += `<text x="322" y="${by}" font-size="${size}" text-anchor="middle" stroke="${SEPIA}" stroke-width="16" fill="url(#gn${g.id}${cat})">${name}</text>`;
+  s += `<text x="321" y="${baseY(613, 17)}" font-size="17" text-anchor="middle" fill="${INK_SOFT}">${D.style_names[cat].toUpperCase()}</text>`;
+  s += row('Poder', '1', 640) + row('Alcance', '', 671) + row('Fragmentos', need > 0 ? `${have}/${need}` : `${have}`, 702);
+  const bar = [205, 729, 232, 10], pill = (r, col) => `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="${r[3] / 2}" fill="${col}"/>`;
+  s += pill([bar[0] - 2, bar[1] - 2, bar[2] + 4, bar[3] + 4], INK) + pill(bar, 'rgb(204,173,122)');
+  if (progress > 0) s += pill([bar[0], bar[1], Math.max(10, bar[2] * progress), bar[3]], accent);
+  for (let i = 0; i < 5; i++) {
+    const o = i - 2;
+    s += starPath(321 + o * 38, 584 + Math.abs(o) * -1.5, i === 2 ? 19 : 17, i < stars);
+  }
+  const wood = D.sheets.wood, lv = [183, 455], reg = [46, 227, 217, 220], box = [lv[0] - 39, lv[1] - 39.5, 78, 79];
+  s += `<circle cx="${lv[0]}" cy="${lv[1] + 4}" r="39" fill="rgba(0,0,0,.35)"/>`;
+  s += `<svg x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" viewBox="${reg.join(' ')}" preserveAspectRatio="none" overflow="hidden">` +
+    `<image href="${wood.src}" x="0" y="0" width="${wood.w}" height="${wood.h}"/></svg>`;
+  s += `<circle cx="${lv[0]}" cy="${lv[1]}" r="39" fill="none" stroke="${accent}" stroke-width="3"/>`;
+  s += outlined('NÍVEL', lv[0], lv[1] - 15, 13, CREAM, 5) + outlined('1', lv[0], lv[1] + 11, 33, CREAM, 8);
+  return `<svg class="face" xmlns="${SVGNS}" viewBox="0 0 640 864">${s}</svg>`;
+}
+
+/* ------------------------------------------------------------ montagem da carta */
+function poseRect(g, poseKey, ult) {
+  const geom = g.geom, win = geom.window, used = g.pose_used[poseKey];
+  if (!used) return null;
+  const box = [win[2] * geom.pose_box[0], win[3] * geom.pose_box[1]];
+  const k = Math.min(box[0] / used[2], box[1] / used[3]);
+  const dw = used[2] * k, dh = used[3] * k;
+  const bottom = win[1] + win[3] - win[3] * geom.pose_margin;
+  return { rect: [win[0] + win[2] / 2 - dw / 2, bottom - dh, dw, dh], used, bottom };
+}
+
+function buildCard(g, cat, poseKey, opt = {}) {
+  const st = D.styles[cat], ult = cat === 4, geom = g.geom, L = g.layers, win = geom.window;
+  const rand = rng(seedOf(g.id + cat));
+  const live = opt.live !== false, pscale = opt.lite ? 0.34 : 1;
+  const box = h('div', 'cardbox');
+  const scale = h('div', 'scale', '', box);
+  const world = h('div', 'world', '', scale);
+  if (ult) buildAura(world);
+  const persp = h('div', 'persp', '', world);
+  const stage = h('div', 'stage', '', persp);
+
+  if (ult && L.ornamento_epico) {              // ornamento épico, atrás da carta
+    const og = group(stage, -0.7);
+    const ow = CW * 1.08, oh = CH * 1.08;
+    const rect = geom.epic_rect || [(CW - ow) / 2, (CH - oh) / 2 - 22, ow, oh];
+    sprite(og, L.ornamento_epico, rect);
+    const glow = sprite(og, L.ornamento_epico, rect);
+    glow.classList.add('blend', 'glow');
+    glow.style.cssText += `filter:${modFilter([1, 0.85, 0.55])};--ba:0.35;`;
+  }
+
+  const card = h('div', 'grp', '', stage);
+  // fundo escuro atrás da moldura
+  const bk = geom.backing, bm = st.metal;
+  const bg = mix([0.13, 0.08, 0.06], bm, 0.16);
+  h('div', 'abs', rc(bk) + `background:${rgba(bg)};border-radius:26px;box-shadow:0 10px 22px rgba(0,0,0,.5);`, card);
+  // borda de metal (só Caramelo)
+  if (geom.border && geom.border[2] > 0) {
+    const fr = geom.border, used = C.BORDER_USED;
+    const kx = fr[2] / used[2], ky = fr[3] / used[3];
+    metalPiece(card, D.sheets.border, [fr[0] - used[0] * kx, fr[1] - used[1] * ky, CW * kx, CH * ky], null, st, 1.55);
+  }
+  // janela recortada pela máscara da moldura
+  const clip = h('div', 'clip', '', card);
+  clip.style.clipPath = `path('${g.window_path}')`;
+  buildScenery(clip, g, st, ult);
+  if (st.rays > 0) buildRays(clip, st, win);
+  if (st.particles > 0) particles(group(clip, 0), win, Math.round(st.particles / 2 * pscale), st, 0.7, rand);
+  const pr = poseRect(g, poseKey, ult);
+  if (pr) {
+    const pg = group(clip, 0.28), tex = L[poseKey];
+    const dw = pr.rect[2];
+    h('div', 'abs', `left:${pr.rect[0] + pr.rect[2] / 2 - dw * 0.48}px;top:${pr.bottom - 17}px;width:${dw * 0.96}px;height:30px;background:radial-gradient(closest-side, rgba(13,10,0,.57), rgba(13,10,0,.28) 45%, rgba(13,10,0,0));`, pg);
+    if (ult) h('div', 'abs blend glow', `left:${pr.rect[0] - 34}px;top:${pr.rect[1] - 34}px;width:${pr.rect[2] + 68}px;height:${pr.rect[3] + 68}px;background:${dotCss([1, 0.8, 0.45])};`, pg);
+    const ps = sprite(pg, tex, pr.rect, pr.used);
+    const pt = st.pose_tint;
+    if (pt.some((v) => Math.abs(v - 1) > 0.001)) ps.style.filter = modFilter(pt);
+  }
+  if (L.primeiro_plano) {
+    const reg = geom.front_region, w = win[2] * geom.front_width;
+    const dh = w * reg[3] / reg[2];
+    const fp = sprite(group(clip, 0.65), L.primeiro_plano, [win[0] + win[2] / 2 - w / 2, win[1] + win[3] - dh * geom.front_inside, w, dh], reg);
+    fp.style.filter = modFilter(mix([1, 1, 1], st.tint_bottom, 0.65));
+  }
+  if (pr && g.provisional.includes(poseKey)) {
+    h('div', 'ribbon', `left:${win[0] + win[2] * 0.08}px;top:${win[1] + win[3] * 0.18}px;width:${win[2] * 0.84}px;`, clip).textContent = 'PROVISÓRIA';
+  }
+  // asas (Ouro em diante, só quem tem)
+  if (geom.wings && cat >= 2) {
+    metalPiece(card, D.sheets.metal, [152, 4, 142, 168], C.WING_LEFT, st, 1.4);
+    metalPiece(card, D.sheets.metal, [348, 4, 142, 170], C.WING_RIGHT, st, 1.4);
+  }
+  // moldura e camadas cumulativas
+  const full = [0, 0, CW, CH];
+  const fsp = sprite(card, L.moldura, full);
+  if (st.holo > 0) buildHolo(card, fsp, st);
+  if (cat >= 2 && L.ouro_flora) {
+    const fl = sprite(card, L.ouro_flora, full);
+    if (geom.flora_clear) {
+      const c = geom.flora_clear, f = 22;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 864"><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f / 4}"/></filter><rect width="640" height="864" fill="#fff"/><rect x="${c[0] - f / 2}" y="${c[1] - f / 2}" width="${c[2] + f}" height="${c[3] + f}" fill="#000" filter="url(#b)"/></svg>`;
+      const m = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+      fl.style.cssText += `-webkit-mask-image:${m};mask-image:${m};-webkit-mask-mode:luminance;mask-mode:luminance;-webkit-mask-size:640px 864px;mask-size:640px 864px;`;
+    }
+  }
+  if (cat >= 3 && L.platina_cristais) buildPieces(card, L.platina_cristais, geom.platinum);
+  if (cat >= 1 && L.prata_motivo) buildPieces(card, L.prata_motivo, geom.silver);
+  // gemas laterais e medalhões
+  const metal = D.sheets.metal;
+  if (geom.side_gems) {
+    for (const x of [158, 483]) {
+      if (st.gem_lit) h('div', 'abs blend glow', `left:${x - 36}px;top:${362 - 42}px;width:72px;height:84px;background:${dotCss(st.gem)};`, card);
+      const gm = [x - 15, 362 - 22, 30, 44];
+      metalPiece(card, metal, gm, C.GEM, { metal: st.gem, iridescence: 0, shine: st.gem_lit ? 0.5 : 0 }, st.gem_lit ? 1.45 : 0.9);
+    }
+  }
+  if (geom.corner_medals && (cat === 1 || cat === 2)) {
+    for (const x of [142, 498]) metalPiece(card, metal, [x - 27, 757, 54, 55], C.MEDAL, st, 1.4);
+  }
+  if (ult && geom.halo) {                      // auréola sobre o brasão
+    const svg = el('svg', { viewBox: '0 0 640 864', width: 640, height: 864 }, null);
+    svg.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none;';
+    for (const [w, c] of [[18, 'rgba(255,184,64,.30)'], [8, 'rgba(255,217,102,.75)'], [3, 'rgb(255,250,217)']])
+      el('ellipse', { cx: 321, cy: 30, rx: 74, ry: 17, fill: 'none', stroke: c, 'stroke-width': w }, svg);
+    card.appendChild(svg);
+  }
+  // partículas na frente (atrás do texto)
+  if (st.particles > 0) {
+    const area = ult ? [30, 60, 580, 780] : [90, 100, 460, 700];
+    particles(group(stage, 1.1), area, Math.round(st.particles * pscale), st, 1.0, rand);
+  }
+  stage.insertAdjacentHTML('beforeend', faceSvg(g, cat, st));
+  box.classList.toggle('live', live);
+  return box;
+}
+
+function buildPieces(card, tex, pieces) {
+  const grp = h('div', 'grp', '', card);
+  for (const p of pieces) {
+    const region = p.region || [0, 0, CW, CH];
+    const off = p.offset || [0, 0];
+    const at = p.at || [region[0] + off[0], region[1] + off[1]];
+    const size = p.size || [region[2], region[3]];
+    const sp = sprite(grp, tex, [at[0], at[1], size[0], size[1]], region);
+    if (p.round) sp.style.borderRadius = '50%';
+  }
+}
+
+/* Brilho holográfico (holo.gdshader): faixas diagonais com cor, deslizando e seguindo a inclinação. */
+function buildHolo(card, fsp, st) {
+  const ux = 0.8975, uy = 0.4413, P = 363;     // direção e período das faixas (UV 0.9 x 0.6 em 640x864)
+  const stops = [];
+  const warm = [1, 0.96, 0.85];
+  for (let i = 0; i <= 24; i++) {
+    const x = i / 24 * Math.PI * 2, band = Math.pow(0.5 + 0.5 * Math.sin(x), 6);
+    const hue = mix(warm, rainbow(i / 24), st.holo_colorful);
+    stops.push(`${rgba(hue, (band * st.holo).toFixed(3))} ${(i / 24 * P).toFixed(1)}px`);
+  }
+  const outer = h('div', 'abs blend', `left:0;top:0;width:640px;height:864px;${maskOf(fsp)}`, card);
+  const tilt = h('div', 'abs', `left:0;top:0;width:100%;height:100%;transform:translate(calc((var(--tx) * 222.6 + var(--ty) * 127) * ${ux}px),calc((var(--tx) * 222.6 + var(--ty) * 127) * ${uy}px));`, outer);
+  h('div', 'abs slide', `left:-800px;top:-800px;width:2240px;height:2464px;background:repeating-linear-gradient(116.2deg,${stops.join(',')});--vx:${P * ux}px;--vy:${P * uy}px;--dur:3.56s;`, tilt);
+}
+
+/* ------------------------------------------------------------ inclinação (guardian_card.gd::_process) */
+const live = new Set();
+let rafId = 0, lastT = 0;
+function fit(box, width) {
+  const k = width / BLEED[2];
+  box.style.width = width + 'px'; box.style.height = (BLEED[3] * k) + 'px';
+  box.firstChild.style.transform = `scale(${k})`;
+  box._k = k;
+}
+function setTilt(inst) {
+  inst.box.style.setProperty('--tx', inst.tilt[0].toFixed(4));
+  inst.box.style.setProperty('--ty', inst.tilt[1].toFixed(4));
+}
+function pointerTarget(inst, e) {
+  const r = inst.box.getBoundingClientRect(), k = inst.box._k;
+  const cx = r.left + (130 + CW / 2) * k, cy = r.top + (90 + CH / 2) * k;
+  inst.target = [clamp((e.clientX - cx) / (CW / 2 * k), -1, 1), clamp((e.clientY - cy) / (CH / 2 * k), -1, 1)];
+  inst.idle = 0;
+  wake();
+}
+function register(box, opts) {
+  const inst = { box, tilt: [0, 0], target: [0, 0], idle: 99, sway: !!opts.sway, t: 0 };
+  box._inst = inst;
+  if (opts.hover) {
+    box.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') pointerTarget(inst, e); });
+    box.addEventListener('pointerleave', () => { inst.target = [0, 0]; wake(); });
+  }
+  live.add(inst);
+  return inst;
+}
+function wake() { if (!rafId) { lastT = performance.now(); rafId = requestAnimationFrame(tick); } }
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  let busy = false;
+  for (const inst of live) {
+    if (!inst.box.isConnected) { live.delete(inst); continue; }
+    let tg = inst.target;
+    if (inst.sway) {
+      inst.t += dt; inst.idle += dt;
+      if (state.animate && inst.idle >= 2.5) tg = [Math.sin(inst.t * 0.9) * 0.55, Math.sin(inst.t * 0.6) * 0.3];
+      busy = true;
+    }
+    const f = Math.min(1, dt * 6);
+    const nx = inst.tilt[0] + (tg[0] - inst.tilt[0]) * f, ny = inst.tilt[1] + (tg[1] - inst.tilt[1]) * f;
+    if (Math.abs(nx - inst.tilt[0]) > 1e-4 || Math.abs(ny - inst.tilt[1]) > 1e-4) {
+      inst.tilt = [nx, ny]; setTilt(inst); busy = true;
+    }
+  }
+  rafId = busy ? requestAnimationFrame(tick) : 0;
+}
+
+/* ------------------------------------------------------------ página */
+const G = D.guardians;
+const poseKey = () => (state.ultPose ? 'pose_ultimate' : 'pose_carta');
+const curCat = () => STYLE_UI[state.ui].cat;
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) e.target.classList.toggle('live', e.isIntersecting);
+}, { rootMargin: '300px' });
+
+function chipsOf(g) {
+  const wrap = h('div', 'chips');
+  h('span', 'chip', '', wrap).textContent = `${g.pieces}/9 peças`;
+  if (g.notes.length) { const c = h('span', 'chip warn', '', wrap); c.textContent = 'fallback'; c.title = g.notes.join('\n'); }
+  if (g.provisional.includes(poseKey())) h('span', 'chip warn', '', wrap).textContent = 'pose provisória';
+  return wrap;
+}
+function cellFor(i, cat, label, compare) {
+  const g = G[i];
+  const cell = h('div', compare ? 'one' : 'cell');
+  cell.tabIndex = 0;
+  const box = buildCard(g, cat, poseKey(), { lite: true, live: false });
+  const w = compare ? Math.max(170, state.size * 0.72) : state.size;
+  fit(box, w);
+  box.style.margin = `0 ${-(w * 0.07)}px`;
+  cell.appendChild(box);
+  if (!compare) {
+    register(box, { hover: true });
+    const cap = h('div', 'cap', `margin-top:${-(60 * box._k)}px`, cell);
+    h('b', '', '', cap).textContent = g.name;
+    cap.appendChild(chipsOf(g));
+  } else {
+    register(box, { hover: true });
+    h('i', '', `margin-top:${-(70 * box._k)}px`, cell).textContent = label;
+  }
+  io.observe(box);
+  cell.addEventListener('click', () => openModal(i, compare ? STYLE_UI.findIndex((s) => s.cat === cat) : -1));
+  cell.addEventListener('keydown', (e) => { if (e.key === 'Enter') cell.click(); });
+  return cell;
+}
+function renderGrid() {
+  const grid = $('grid');
+  document.documentElement.style.setProperty('--cell', Math.round(state.size * 0.86) + 'px');
+  io.disconnect();
+  for (const inst of [...live]) if (!inst.sway) live.delete(inst);
+  grid.replaceChildren();
+  grid.classList.toggle('compare', state.view === 'comparar');
+  if (state.view === 'grade') {
+    for (let i = 0; i < G.length; i++) grid.appendChild(cellFor(i, curCat(), '', false));
+  } else {
+    for (let i = 0; i < G.length; i++) {
+      const row = h('section', 'rowc', '', grid);
+      const t = h('h2', '', '', row); t.textContent = G[i].name;
+      t.appendChild(chipsOf(G[i]));
+      const strip = h('div', 'strip', '', row);
+      for (const s of STYLE_UI) strip.appendChild(cellFor(i, s.cat, s.label, true));
+    }
+  }
+  $('legend').textContent = legendText();
+  $('meta').textContent = `${G.length} guardiões · gerado em ${D.generated}`;
+}
+function legendText() {
+  return 'Estilos seguem as categorias do jogo (Base = Bronze, Prata, Ouro, Platina) e cada uma inclui as peças das anteriores; ' +
+    '"Épico" é a categoria Ultimate (ornamento épico, aura, auréola, noite). "Ultimate" no botão de pose troca só a imagem do personagem ' +
+    '(pose_ultimate); ao escolher Épico ela entra sozinha, como no jogo. O mini-alcance do painel não é desenhado aqui (vem das regras). ' +
+    'Passe o mouse sobre uma carta para inclinar; clique para abrir grande.';
+}
+
+function segButtons(host, items, current, onPick, tipFn) {
+  host.replaceChildren();
+  items.forEach((it, i) => {
+    const b = h('button', i === current ? 'on' : '', '', host);
+    b.textContent = it; b.type = 'button';
+    if (tipFn) b.title = tipFn(i);
+    b.addEventListener('click', () => onPick(i));
+  });
+}
+function renderControls() {
+  const styleItems = STYLE_UI.map((s) => s.label);
+  const poseItems = ['Pose', 'Ultimate'];
+  for (const [sh, ph] of [['styleBtns', 'poseBtns'], ['mStyleBtns', 'mPoseBtns']]) {
+    segButtons($(sh), styleItems, state.ui, pickStyle, (i) => STYLE_UI[i].tip);
+    segButtons($(ph), poseItems, state.ultPose ? 1 : 0, pickPose, (i) => (i ? 'Imagem pose_ultimate do personagem' : 'Imagem pose_carta do personagem'));
+  }
+  segButtons($('viewBtns'), ['Grade', 'Comparar estilos'], state.view === 'grade' ? 0 : 1, (i) => { state.view = i ? 'comparar' : 'grade'; renderControls(); renderGrid(); },
+    (i) => (i ? 'Uma linha por guardião, com os 5 estilos lado a lado' : 'Todos os guardiões no estilo escolhido'));
+}
+function pickStyle(i) {
+  const before = curCat();
+  state.ui = i;
+  // Como no jogo: a categoria Ultimate usa a pose da Ultimate; ao sair dela, volta a pose normal.
+  if (STYLE_UI[i].cat === 4) state.ultPose = true;
+  else if (before === 4) state.ultPose = false;
+  refresh();
+}
+function pickStyleQuiet(i) {
+  const before = curCat();
+  state.ui = i;
+  if (STYLE_UI[i].cat === 4) state.ultPose = true;
+  else if (before === 4) state.ultPose = false;
+  renderControls();
+  renderGrid();
+}
+function pickPose(i) { state.ultPose = i === 1; refresh(); }
+function refresh() {
+  renderControls();
+  renderGrid();
+  if (state.open >= 0) renderModal();
+}
+
+/* ------------------------------------------------------------ carta grande */
+function modalSize() {
+  const bar = document.querySelector('.modal-bar').offsetHeight + $('mHint').offsetHeight + 12;
+  const availH = innerHeight - bar, availW = innerWidth;
+  return Math.max(260, Math.min(availW, availH * BLEED[2] / BLEED[3]));
+}
+function renderModal() {
+  const g = G[state.open], cat = curCat();
+  $('mName').textContent = g.name;
+  const st = $('mStage');
+  st.replaceChildren();
+  const box = buildCard(g, cat, poseKey(), { lite: false, live: true });
+  fit(box, modalSize());
+  st.appendChild(box);
+  const inst = register(box, { sway: true });
+  st.onpointermove = (e) => pointerTarget(inst, e);
+  st.onpointerdown = (e) => { st.setPointerCapture?.(e.pointerId); pointerTarget(inst, e); };
+  st.onpointerleave = () => { inst.idle = 99; };
+  wake();
+}
+function openModal(i, uiIndex) {
+  state.open = i;
+  if (uiIndex >= 0 && uiIndex !== state.ui) pickStyleQuiet(uiIndex);
+  $('modal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  renderModal();
+}
+function closeModal() {
+  state.open = -1;
+  $('modal').hidden = true;
+  $('mStage').replaceChildren();
+  document.body.style.overflow = '';
+}
+function stepModal(d) { state.open = (state.open + d + G.length) % G.length; renderModal(); }
+$('mClose').onclick = closeModal;
+$('mPrev').onclick = () => stepModal(-1);
+$('mNext').onclick = () => stepModal(1);
+$('modal').addEventListener('click', (e) => { if (e.target.id === 'modal' || e.target.id === 'mStage') closeModal(); });
+addEventListener('keydown', (e) => {
+  if ($('modal').hidden) return;
+  if (e.key === 'Escape') closeModal();
+  else if (e.key === 'ArrowLeft') stepModal(-1);
+  else if (e.key === 'ArrowRight') stepModal(1);
+});
+addEventListener('resize', () => { if (state.open >= 0) renderModal(); });
+
+$('size').addEventListener('input', (e) => { state.size = +e.target.value; renderGrid(); });
+$('animate').addEventListener('change', (e) => { state.animate = e.target.checked; document.body.classList.toggle('still', !state.animate); });
+document.body.classList.toggle('still', !state.animate);
+
+/* Começa depois que a fonte do jogo carregou (as larguras do nome dependem dela). */
+/* Atalhos por endereço (#e=2&p=1&v=comparar&a=3&t=400): estilo, pose, visão, carta aberta e tamanho. */
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (q.has('e')) state.ui = clamp(+q.get('e') | 0, 0, STYLE_UI.length - 1);
+  if (q.has('p')) state.ultPose = q.get('p') === '1';
+  else if (curCat() === 4) state.ultPose = true;
+  if (q.get('v') === 'comparar') state.view = 'comparar';
+  if (q.has('t')) { state.size = clamp(+q.get('t') | 0, 200, 480); $('size').value = state.size; }
+  return q.has('a') ? clamp(+q.get('a') | 0, 0, G.length - 1) : -1;
+}
+const start = () => {
+  const open = readHash();
+  renderControls(); renderGrid();
+  if (open >= 0) openModal(open, -1);
+};
+Promise.race([
+  document.fonts.load("800 38px Baloo2Card", 'Aáéíóúãõç'),
+  new Promise((r) => setTimeout(r, 1500)),
+]).then(start, start);
+
+</script>
+</body>
+</html>

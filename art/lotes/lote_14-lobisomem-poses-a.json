@@ -1,0 +1,73 @@
+{
+  "lote": "lote_14-lobisomem-poses-a",
+  "onda": "8 (cartas dos guardioes: refacao das poses do Lobisomem; lote 14a = duas poses de perfil 90 graus + base de frente)",
+  "criado_em": "2026-12-17",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "credito_estimado_total": 6,
+  "credito_maximo_total": 7.5,
+  "teto_80": 80,
+  "autorizacao": "Estimativa 6 cr (max_credits somados 7,5), muito abaixo do teto de 80: sem nova aprovacao. Pedido do Marco (poses do Lobisomem estranhas).",
+  "diagnostico": "Confirmado olhando a base_v3 e as poses v1 do lote 13. A cabeca esta de perfil puro, mas o tronco (camisa com a manga e o braco do lado da camera) e os ombros giram para 3/4, e no lote 13 os bracos sairam abertos para a camera: na ultimate v1 os bracos em V abertos mostram o peito quase de frente, e na pose normal o braco levantado sai de um ombro virado. Resultado: cabeca de perfil e corpo de frente/3/4 = corpo torcido. Correcao: pedir tudo no MESMO plano de perfil 90 graus (cabeca, ombros, tronco, quadril e pes alinhados), mexendo so em um braco, e nunca bracos abertos em V.",
+  "pre_passos_sem_credito": {
+    "perfil_e_ultimate_perfil": "Reaproveitar art/raw/entrada_pad/lobisomem_base_pad.png (ja existe, pad 0.5 0.15, lote 13). Nenhum pad novo.",
+    "base_frente_14b": "Entrada = o mesmo pad da base_v3 (art/raw/entrada_pad/lobisomem_base_pad.png), image edit, n=4, 2 cr. Registrado no manifesto como lobisomem_base_frente (pendente). Um refazer da frente (14b) custaria ~2-4 cr a mais."
+  },
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' de 'image edit'; usar os nomes de flag do --help. Conferir o saldo.",
+    "Copiar o campo 'prompt' do manifesto SEM alterar. Nenhum item recebe remove-background.",
+    "Todos: image edit sobre a imagem PADDED (imagem_entrada), --image-type sprite, n=4. NUNCA recriar do zero (image create) e nunca pedir pose 3/4 nova.",
+    "Saida em art/raw/<id>/ (refazer vira _t2, _t3). Nada vai para assets/ sem aprovacao do Marco.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv. Uma tentativa por item, no max_credits.",
+    "Se a moderacao recusar, nao repetir: anotar o erro e seguir."
+  ],
+  "criterios_revisao": [
+    "Corpo INTEIRO de perfil 90 graus virado para a direita, no mesmo angulo da base: cabeca, ombros, tronco, quadril e pes alinhados; sem torcao.",
+    "Perfil: so um braco visivel em movimento; o outro quase todo escondido atras do corpo.",
+    "Ultimate: sem bracos em V abertos para a camera; tudo no mesmo plano.",
+    "Boca fechada, sem dentes, sem garras, sem marcas de garra, sem gore; camisa amarela fechada e calca marrom rasgada; mesmo rosto da base.",
+    "2D chapado, contorno sepia, fundo transparente (nao bege), margem >= 15%, nada cortado."
+  ],
+  "itens": [
+    {
+      "guardiao": "lobisomem",
+      "id": "carta_lobisomem_pose_perfil",
+      "comando": "image edit",
+      "tipo_imagem": "sprite",
+      "n": 4,
+      "imagem_entrada": "art/raw/entrada_pad/lobisomem_base_pad.png",
+      "saida": "art/raw/carta_lobisomem_pose_perfil/",
+      "destino": "assets/ui/cartas/lobisomem/pose_carta.png",
+      "credito_estimado": 2,
+      "max_credits": 2.5,
+      "atencao": "Perfil 90 graus puro, igual ao angulo da base; so o braco do lado da camera se move (aceno simples); o outro braco quase todo escondido atras do corpo; sem torcao do tronco."
+    },
+    {
+      "guardiao": "lobisomem",
+      "id": "carta_lobisomem_pose_ultimate_perfil",
+      "comando": "image edit",
+      "tipo_imagem": "sprite",
+      "n": 4,
+      "imagem_entrada": "art/raw/entrada_pad/lobisomem_base_pad.png",
+      "saida": "art/raw/carta_lobisomem_pose_ultimate_perfil/",
+      "destino": "assets/ui/cartas/lobisomem/pose_ultimate.png",
+      "credito_estimado": 2,
+      "max_credits": 2.5,
+      "atencao": "Pose de poder em perfil 90 graus: corpo inclinado para a frente, UM braco estendido para a frente, pelagem eriçada, tudo no mesmo plano; NADA de bracos em V; sem aura/brilho (sao do ornamento)."
+    },
+    {
+      "guardiao": "lobisomem",
+      "id": "lobisomem_base_frente",
+      "comando": "image edit",
+      "tipo_imagem": "sprite",
+      "n": 4,
+      "imagem_entrada": "art/raw/entrada_pad/lobisomem_base_pad.png",
+      "lote_alvo": "14a (3 itens = 6 cr, como pedido); se o Marco preferir rodar a frente depois, tratar como 14b (~4 cr com refazer)",
+      "saida": "art/raw/lobisomem_base_frente/",
+      "credito_estimado": 2,
+      "max_credits": 2.5,
+      "atencao": "Mesmo personagem aprovado virado de frente para a camera, em pe, neutro, bracos ao lado do corpo; mesma camiseta amarela e calca marrom rasgada; boca fechada. NAO e personagem novo: rosto e proporcoes iguais a base. Conta no total (6 cr)."
+    }
+  ]
+}

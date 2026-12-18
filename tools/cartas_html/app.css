@@ -1,0 +1,89 @@
+@font-face { font-family: 'Baloo2Card'; src: url('../../assets/fonts/Baloo2-Variable.ttf'); font-weight: 100 900; font-display: swap; }
+:root { --cell: 320px; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: hidden; background: #14110f; color: #f1e7d3; font-family: 'Baloo2Card', 'Nunito', system-ui, sans-serif; }
+body { min-height: 100vh; background: radial-gradient(ellipse at top, #2a211a 0%, #14110f 60%); }
+.muted { color: #b9a98e; font-size: 13px; font-weight: 500; }
+
+#bar { position: sticky; top: 0; z-index: 30; padding: 10px 16px 8px; background: rgba(20, 17, 15, .93); backdrop-filter: blur(6px); border-bottom: 1px solid #3b3026; }
+.bar-title { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.bar-title h1 { margin: 0; font-size: 22px; font-weight: 800; color: #ffd98a; }
+.bar-controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 6px; }
+.group { display: inline-flex; align-items: center; gap: 8px; }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #b9a98e; }
+.seg { display: inline-flex; border: 1px solid #5a4a38; border-radius: 10px; overflow: hidden; }
+.seg button, .btn { font: inherit; font-weight: 700; font-size: 14px; color: #f1e7d3; background: #2b2219; border: 0; padding: 6px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid #5a4a38; }
+.seg button:hover, .btn:hover { background: #3d3022; }
+.seg button.on { background: #e0a53c; color: #2a1706; }
+.btn { border: 1px solid #5a4a38; border-radius: 10px; }
+.chk { cursor: pointer; font-size: 14px; font-weight: 700; }
+#legend { margin: 6px 0 0; line-height: 1.35; max-width: 1100px; }
+input[type=range] { width: 130px; accent-color: #e0a53c; }
+
+#grid { display: grid; grid-template-columns: repeat(auto-fill, var(--cell)); justify-content: center; gap: 6px 10px; padding: 14px 10px 60px; }
+.cell { display: flex; flex-direction: column; align-items: center; cursor: pointer; border-radius: 16px; padding-bottom: 8px; }
+.cell:hover { background: rgba(255, 255, 255, .035); }
+.cap { margin-top: -62px; text-align: center; position: relative; z-index: 2; pointer-events: none; }
+.cap b { font-size: 17px; font-weight: 800; color: #ffe2a3; text-shadow: 0 1px 3px #000; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 2px; }
+.chip { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: #2b2219; border: 1px solid #5a4a38; color: #c9b99c; }
+.chip.warn { background: #5b3a0c; border-color: #e0a53c; color: #ffd98a; }
+
+.rowc { padding: 8px 14px 18px; }
+.rowc h2 { margin: 6px 0 0 8px; font-size: 20px; font-weight: 800; color: #ffd98a; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.strip { display: flex; flex-wrap: wrap; gap: 0 4px; padding-bottom: 6px; }
+.strip .one { flex: none; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.strip .one i { font-style: normal; font-size: 13px; font-weight: 700; color: #c9b99c; margin-top: -48px; position: relative; z-index: 2; pointer-events: none; }
+#grid.compare { display: block; }
+
+/* ---- carta ---- */
+.cardbox { position: relative; flex: none; --tx: 0; --ty: 0; user-select: none; -webkit-user-select: none; }
+.scale { position: absolute; left: 0; top: 0; width: 900px; height: 1040px; transform-origin: 0 0; }
+.world { position: absolute; left: 130px; top: 90px; width: 640px; height: 864px; }
+.persp { position: absolute; left: 0; top: 0; width: 640px; height: 864px; perspective: 2288px; perspective-origin: 320px 430px; }
+.stage { position: absolute; left: 0; top: 0; width: 640px; height: 864px; transform-origin: 320px 430px;
+  transform: rotateX(calc(var(--ty) * 0.16rad)) rotateY(calc(var(--tx) * 0.16rad)); }
+.cardbox .grp { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.cardbox .abs, .cardbox .sp { position: absolute; }
+.cardbox .sp img { position: absolute; max-width: none; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.cardbox .clip { position: absolute; left: 0; top: 0; width: 640px; height: 864px; }
+.blend { mix-blend-mode: screen; mix-blend-mode: plus-lighter; }
+.metal { position: absolute; isolation: isolate; }
+.ov { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.ov > div { position: absolute; }
+.slide { animation: slide var(--dur, 4s) linear infinite; }
+@keyframes slide { from { transform: translate(0, 0); } to { transform: translate(var(--vx), var(--vy)); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { opacity: calc(.45 * var(--ba, 1)); } 50% { opacity: calc(.85 * var(--ba, 1)); } }
+.glow { animation: pulse 2.42s ease-in-out infinite; }
+@keyframes rise {
+  0% { transform: translate(0, 0) scale(var(--s)); opacity: 0; }
+  25% { opacity: 1; } 70% { opacity: .8; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(var(--s)); opacity: 0; }
+}
+.spark { position: absolute; width: 32px; height: 32px; animation: rise 3.2s linear infinite;
+  background: radial-gradient(circle, #fff 0 12%, var(--c) 14% 100%);
+  clip-path: polygon(50% 0%, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0% 50%, 43% 43%);
+  mix-blend-mode: screen; mix-blend-mode: plus-lighter; }
+@keyframes twinkle { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+.tw { animation: twinkle 3.14s ease-in-out infinite; }
+@keyframes fogpan { from { background-position-x: 0; } to { background-position-x: var(--fw); } }
+@keyframes fogpulse { 0%, 100% { opacity: calc(var(--fo) * .35); } 50% { opacity: var(--fo); } }
+.fog { animation: fogpan 21s linear infinite, fogpulse 12.5s ease-in-out infinite; }
+.ribbon { position: absolute; text-align: center; font-weight: 800; letter-spacing: .12em; font-size: 22px; color: #3a1d00;
+  background: repeating-linear-gradient(135deg, #ffcf4d 0 14px, #f3b21e 14px 28px); border: 3px solid #3a1d00; border-radius: 8px;
+  padding: 4px 0; transform: rotate(-7deg); box-shadow: 0 4px 10px rgba(0, 0, 0, .55); pointer-events: none; }
+.cardbox .face { position: absolute; left: 0; top: 0; width: 640px; height: 864px; overflow: visible; pointer-events: none; }
+.face text { font-family: 'Baloo2Card', 'Baloo 2', 'Nunito', system-ui, sans-serif; font-weight: 800; stroke-linejoin: round; paint-order: stroke; }
+
+/* Animações só correm em carta visível; "Animar" desligado congela tudo. */
+.cardbox:not(.live) *, body.still .cardbox * { animation-play-state: paused !important; }
+
+/* ---- carta grande ---- */
+#modal { position: fixed; inset: 0; z-index: 100; background: rgba(8, 6, 5, .94); display: flex; flex-direction: column; align-items: center; }
+#modal[hidden] { display: none; }
+.modal-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: center; padding: 8px 12px; width: 100%; }
+.modal-bar strong { font-size: 20px; color: #ffd98a; min-width: 130px; text-align: center; }
+#mStage { flex: 1; width: 100%; display: flex; justify-content: center; align-items: center; min-height: 0; touch-action: none; cursor: grab; }
+#mHint { margin: 0 0 8px; }

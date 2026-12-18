@@ -1,0 +1,76 @@
+{
+  "lote": "lote_15-cartas-l2-estilos",
+  "onda": "8 (cartas dos guardioes: lote 2 = Mula sem Cabeca, Lobisomem e Mae-de-Ouro, ETAPA 2 = 4 estilos: Epico, Prata, Ouro, Platina)",
+  "criado_em": "2026-12-17",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "plano": "docs/CARTAS_GUARDIOES.md (§2 ficha, §3 pecas)",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 319.5,
+  "saldo_ludo_antes_nota": "325,51 (art/creditos.csv, apos a Platina da Cobra t3) menos ~6 do lote 14a (Lobisomem poses de perfil) em andamento; confirmar com 'ludo account --json' antes de rodar.",
+  "credito_estimado_total": 18,
+  "credito_maximo_total": 18,
+  "credito_pior_caso_com_1_refazer_por_item": 36,
+  "saldo_estimado_depois": 301.5,
+  "teto_80": 80,
+  "autorizacao": "Estimativa 18 <= 80: nao precisa de nova aprovacao do Marco (mesma ordem de grandeza do lote 12: 18 creditos). Refacoes so com autorizacao do diretor-arte (max 3 creditos por item).",
+  "custo_real_base": "CSV (art/creditos.csv): image edit n=3 = 1,5 por item (precedente: lote 12). 12 itens x 1,5 = 18.",
+  "pre_requisitos": [
+    "Molduras aprovadas pelo Marco em 2026-12-17: Mula v4, Lobisomem v2, Mae-de-Ouro v2 (manifesto: status aprovado; ja preenchidas em imagem_entrada de epico e prata).",
+    "Nao depende da pose do Lobisomem (lote 14a): nenhum dos 12 itens usa pose."
+  ],
+  "entradas": {
+    "epico_e_prata": "Moldura aprovada de cada guardiao, so como guia de layout (mesma tela 3:4): mula = art/raw/carta_mula_moldura/editImage-4095d197-v4.png; lobisomem = art/raw/carta_lobisomem_moldura/editImage-a0a67ddc-v2.png; mae_de_ouro = art/raw/carta_mae_de_ouro_moldura/editImage-38a6f53d-v2.png.",
+    "ouro_e_platina": "Conjunto aprovado da Iara: assets/ui/cartas/iara/ouro_flora.png e assets/ui/cartas/iara/platina_cristais.png (guia de layout; os prompts mandam remover tudo da Iara)."
+  },
+  "licoes_do_lote_12_aplicadas": [
+    "Epico = SO o anel: o prompt diz 'Only the ring: no frame, no wood, no arch, no shield, no medallions, no name plank, no parchment' (o Boto copiou moldura/arco/escudo nas 3 variacoes). Reprovar qualquer arco, escudo ou placa.",
+    "Platina: cor propria e diferente das outras 8 (Iara verde-agua/jade, Curupira ambar/esmeralda, Batatao laranja, Boitatá, Cobra azul-prata+esmeralda, Boto rosa-turmalina, Galafuz safira). Todos os prompts proibem verde/verde-agua e pedem escudo de METAL platina (nao madeira); a Cobra provou que o verde-agua da Iara contamina a saida.",
+    "Prata: prata pura fria (v3 do Boto/Cobra puxou para bronze/cobre); proibido copiar brasao, placa e pergaminho; posicao explicita 25%/75% e 22%; costuma precisar de script (0 credito).",
+    "Ouro: guirlandas isoladas, nada cruzando o meio, sem placa/pergaminho copiados.",
+    "Guia §9.7: nenhum prompt usa a palavra 'flat'; todos dizem 'not 3D'."
+  ],
+  "cores_platina": {
+    "mula": "ametista violeta-purpura com brasa magenta-alaranjada no cristal central (roxo-fogo); escudo de platina com ametista",
+    "lobisomem": "cinza-lunar frio/estanho (ardosia, hematita grafite, pedra-da-lua cinza-prata), quase sem matiz; escudo de platina com pedra-da-lua fumê",
+    "mae_de_ouro": "citrino amarelo-ouro e ambar-mel com pepitas; escudo de platina com citrino"
+  },
+  "diferenciacao_mae_de_ouro": "Ouro: pilhas de rocha cobre-alaranjada/terracota com veios grossos e pepitas de ouro, sem planta (as outras Ouro sao guirlandas verdes); Moldura ja aprovada = pedra ocre com veios finos; Epico = raios e espinhos de minerio dourado e pepitas; Prata = pepita em relevo em prata fria; Platina = citrino/ambar.",
+  "ordem_execucao": [
+    "Os 12 itens sao independentes (qualquer ordem, ate em paralelo).",
+    "Sugestao: 1 guardiao por vez (epico, prata, ouro, platina), revisando antes do proximo. Comecar pela Mula (maior risco: cabeca/cavalo nas chamas)."
+  ],
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' (saldo esperado ~319,5; se o lote 14a ainda estiver rodando, reler no fim) e '--help' de 'image edit'; usar os nomes de flag do --help.",
+    "Copiar o campo 'prompt' do manifesto SEM alterar. image edit, --image-type ui_asset, n=3, imagem de entrada = campo imagem_entrada do manifesto. Sem remove-background.",
+    "Saida em art/raw/<id>/. Nada vai para assets/ sem aprovacao do Marco.",
+    "Conferir o alfa por bytes (fora e DENTRO da janela central). Se a entrada de epico/prata vier opaca na janela, avisar o diretor-arte antes de gastar o resto.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto (Edit pontual, o arquivo e compartilhado) e uma linha em art/creditos.csv. Uma tentativa por item, no max_credits (1,5).",
+    "Se a moderacao recusar um item, nao repetir: anotar o erro e seguir."
+  ],
+  "riscos": [
+    "Mula epico: as chamas podem formar cabeca de cavalo/caveira/rosto: REPROVAR na hora (a Mula nunca ganha cabeca, nem em ornamento).",
+    "Mula platina/prata: ferradura ok, mas nao pode nascer cavalo/mula; platina roxa pode sair azul-royal (lembra safira do Galafuz).",
+    "Lobisomem epico: lua pequena no topo pode virar lua gigante cobrindo o miolo ou ganhar rosto; sem marcas de garra, sem gore. Prata: lua crescente (nao garra).",
+    "Lobisomem platina: cinza pode sair azul-prata (lembra a Cobra) ou lilas: reprovar se tiver matiz forte; pedir mais cinza-estanho.",
+    "Mae-de-Ouro ouro: pode nascer planta/musgo verde por viés da Iara ou rocha amarela igual ao ouro das outras; pedir cobre-alaranjado. Sem mulher/estatua em nenhum item.",
+    "Mae-de-Ouro prata: pepita pode sair dourada (prata deve ser prata fria); platina citrino pode lembrar o ambar do Curupira/Batatao (ajustar para amarelo-ouro/mel).",
+    "Epicos (3): o miolo precisa sair transparente; pode vir um arco/escudo copiado da entrada (reprovar)."
+  ],
+  "itens": [
+    { "guardiao": "mula", "id": "carta_mula_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_mula_moldura/editImage-4095d197-v4.png", "saida": "art/raw/carta_mula_ornamento_epico/", "destino": "assets/ui/cartas/mula/ornamento_epico.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Anel de chamas laranja/douradas, brasas, faiscas em ferradura; SEM cabeca, cavalo, caveira, rosto ou olhos nas chamas; sem moldura/arco/escudo; centro vazio; nada cortado na borda." },
+    { "guardiao": "mula", "id": "carta_mula_prata_motivo", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_mula_moldura/editImage-4095d197-v4.png", "saida": "art/raw/carta_mula_prata_motivo/", "destino": "assets/ui/cartas/mula/prata_motivo.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Dois medalhoes de prata FRIA (nao bronze/cobre) com ferradura, centros a 25%/75% da largura e 22% da altura; nada de brasao, placa, pergaminho ou madeira." },
+    { "guardiao": "mula", "id": "carta_mula_ouro_flora", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/ouro_flora.png", "saida": "art/raw/carta_mula_ouro_flora/", "destino": "assets/ui/cartas/mula/ouro_flora.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Duas guirlandas de capim dourado seco, espigas, pedrinhas, poeira e vaga-lumes; sem flor rosa; omitir placa e pergaminho; nada cruzando o meio; sem fogo, sem animal." },
+    { "guardiao": "mula", "id": "carta_mula_platina_cristais", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/platina_cristais.png", "saida": "art/raw/carta_mula_platina_cristais/", "destino": "assets/ui/cartas/mula/platina_cristais.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Ametista violeta com brasa magenta-alaranjada, escudo de METAL platina com uma ametista, filigrana em ferraduras; nada de verde-agua/azul; se sair verde da Iara, refazer pedindo mais violeta." },
+
+    { "guardiao": "lobisomem", "id": "carta_lobisomem_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_lobisomem_moldura/editImage-a0a67ddc-v2.png", "saida": "art/raw/carta_lobisomem_ornamento_epico/", "destino": "assets/ui/cartas/lobisomem/ornamento_epico.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Anel de luar prateado-azulado com lua cheia pequena no topo, milho nos cantos de baixo; SEM rosto na lua, lobo, marcas de garra; sem moldura/cerca/arco/escudo; centro vazio." },
+    { "guardiao": "lobisomem", "id": "carta_lobisomem_prata_motivo", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_lobisomem_moldura/editImage-a0a67ddc-v2.png", "saida": "art/raw/carta_lobisomem_prata_motivo/", "destino": "assets/ui/cartas/lobisomem/prata_motivo.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Dois medalhoes de prata fria com lua crescente e estrelinhas, 25%/75% e 22%; sem arranhoes/garras; nada de madeira, placa ou pergaminho." },
+    { "guardiao": "lobisomem", "id": "carta_lobisomem_ouro_flora", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/ouro_flora.png", "saida": "art/raw/carta_lobisomem_ouro_flora/", "destino": "assets/ui/cartas/lobisomem/ouro_flora.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Duas guirlandas de milho verde com espigas douradas, capim e vaga-lumes; sem flor rosa; omitir placa e pergaminho; nada cruzando o meio." },
+    { "guardiao": "lobisomem", "id": "carta_lobisomem_platina_cristais", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/platina_cristais.png", "saida": "art/raw/carta_lobisomem_platina_cristais/", "destino": "assets/ui/cartas/lobisomem/platina_cristais.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Cinza-lunar/estanho frio quase sem matiz (hematita, pedra-da-lua); escudo de METAL platina com pedra-da-lua; filigrana em luas crescentes e uma perola; sem roxo, verde, azul forte; sem folhas." },
+
+    { "guardiao": "mae_de_ouro", "id": "carta_mae_de_ouro_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_mae_de_ouro_moldura/editImage-38a6f53d-v2.png", "saida": "art/raw/carta_mae_de_ouro_ornamento_epico/", "destino": "assets/ui/cartas/mae_de_ouro/ornamento_epico.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Raios e espinhos de minerio dourado em anel, fios de ouro, pepitas e cristais ambar nos cantos de baixo; SEM moldura, parede de pedra, arco, escudo, mulher ou rosto; centro vazio." },
+    { "guardiao": "mae_de_ouro", "id": "carta_mae_de_ouro_prata_motivo", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "art/raw/carta_mae_de_ouro_moldura/editImage-38a6f53d-v2.png", "saida": "art/raw/carta_mae_de_ouro_prata_motivo/", "destino": "assets/ui/cartas/mae_de_ouro/prata_motivo.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Dois medalhoes de prata FRIA (claramente prata, nao dourada nem cobre) com pepita em relevo, 25%/75% e 22%; nada de brasao, placa, pergaminho ou pedra." },
+    { "guardiao": "mae_de_ouro", "id": "carta_mae_de_ouro_ouro_flora", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/ouro_flora.png", "saida": "art/raw/carta_mae_de_ouro_ouro_flora/", "destino": "assets/ui/cartas/mae_de_ouro/ouro_flora.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Cor/motivo proprios: duas pilhas de rocha cobre-alaranjada com veios grossos e pepitas de ouro, fios de ouro e pontas de cristal ambar; NENHUMA planta, nada verde nem rosa; omitir placa e pergaminho; nada cruzando o meio." },
+    { "guardiao": "mae_de_ouro", "id": "carta_mae_de_ouro_platina_cristais", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/platina_cristais.png", "saida": "art/raw/carta_mae_de_ouro_platina_cristais/", "destino": "assets/ui/cartas/mae_de_ouro/platina_cristais.png", "credito_estimado": 1.5, "max_credits": 1.5, "atencao": "Citrino amarelo-ouro e ambar-mel com pepitas; escudo de METAL platina com citrino; filigrana em fios; se ficar laranja do Curupira/Batatao, pedir mais amarelo-ouro; sem verde." }
+  ]
+}

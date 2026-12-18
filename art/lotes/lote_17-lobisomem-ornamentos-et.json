@@ -1,0 +1,197 @@
+{
+  "lote": "lote_17-lobisomem-ornamentos-et",
+  "onda": "8 (cartas: refacao das poses do Lobisomem e dos ornamentos epicos da Mula e do Lobisomem) + 6 (animacoes do ET de Varginha vermelho)",
+  "criado_em": "2026-12-17",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "pedido_marco": "refaz a carta do lobisomem e refaz ornamento da mula e do lobisomem e et vai ser este aqui editImage-272ba477-v1",
+  "saldo_ludo_antes": 293.51,
+  "saldo_ludo_antes_nota": "Informado pelo orquestrador; confirmar com 'ludo account --json' antes de rodar.",
+  "credito_estimado_total": 35,
+  "credito_maximo_total": 40,
+  "teto_80": 80,
+  "teto_30_por_cento_saldo": 88.05,
+  "autorizacao": "Estimativa 35 cr (max_credits somados 40) <= 80 e < 30% do saldo (88): sem nova aprovacao do Marco e SEM necessidade de separar o lote_17b. Refacoes extras so com autorizacao do diretor-arte.",
+  "composicao_creditos": {
+    "carta_lobisomem_pose_v2": "2 (image edit sprite n=4; precedente lote 14b)",
+    "carta_lobisomem_pose_ultimate_v2": "2",
+    "carta_mula_ornamento_epico_v2": "2 (image edit ui_asset n=4; precedente: n=3 = 1,5)",
+    "carta_lobisomem_ornamento_epico_v2": "2",
+    "et_varginha_parado / acao / comemora": "9 + 9 + 9 = 27 (sprite animate; custo de tabela das demais animacoes)"
+  },
+  "diagnostico": {
+    "lobisomem_carta": {
+      "decisao": "(b) refacao por image edit sobre a pose de FRENTE. As poses de frente NAO resolvem sozinhas: remontar sem gastar credito manteria o problema.",
+      "por_que_nao_a": [
+        "Cor: a pelagem das poses de frente (v1 aceno, v4 ultimate) e AINDA MAIS azul e saturada (azul-aco, ~#4F86B0) que a do perfil. O guia (linha 217) pede 'cinza-azulado' (cinza com so um toque de azul), nao azul. Sobre cenario noturno azul e ornamento de luar azul, a carta fica toda azul: o personagem some e perde destaque.",
+        "Tamanho: na frente o Lobisomem ocupa ~56% da altura (pose) e ~61% da altura e ~58% da largura (ultimate, bracos abertos); com bracos erguidos fica maior que o do perfil e invade o miolo do anel do Epico.",
+        "Traco: as frentes saem com contorno fino avermelhado, mais fraco que o contorno sepia grosso do guia (§ estilo), diferente dos demais guardioes montados."
+      ],
+      "por_que_b": "A frente resolve a TORCAO (que o Marco reclamou no perfil) e e simetrica; so falta trocar a cor da pelagem, engrossar o contorno e reduzir a escala. Isso e edicao de uma imagem aprovavel, 1 tentativa por item (2 cr cada).",
+      "outros_itens_da_carta": "cenario, primeiro_plano e moldura NAO entram: o cenario azul-noite e a madeira cinza-marrom ja foram aprovados pelo Marco ('o restante ficou muito bom'); o cenario azul so deixa de brigar com o personagem quando o pelo vira cinza. A parte azul do ornamento epico e tratada no item de ornamento (abaixo).",
+      "paleta_alvo_pelo": "cinza-ardosia frio e dessaturado (corpo ~#8A949E, sombras ~#6B7580, tufos claros do peito ~#C3C9CF), so um leve toque azulado; orelha por dentro rosada como na base. Camisa amarela e calca marrom iguais."
+    },
+    "ornamentos_epicos": {
+      "referencia_aprovada": "Cobra Grande, Boto e Galafuz: anel quase CIRCULAR/largo que preenche ~95% da tela quadrada 864x864, abertura central de ~50% da largura (cabe o personagem), contorno sepia fino definido nas formas, cores saturadas do guardiao, motivos legiveis, borda do anel firme (sem nevoa opaca).",
+      "mula": [
+        "Escala/forma: anel em OVO pontudo no topo (as duas chamas se encontram numa ponta), so ~68% da largura da tela e abertura central estreita (~35% da largura): aperta o personagem e nao acompanha a janela em arco; os aprovados sao largos e redondos.",
+        "Contorno: chamas SEM contorno sepia (so brilho), diferente dos outros tres, que tem traco de tinta definido; fica 'efeito de foto de fogo' e nao hand-painted.",
+        "Sujeira: manchas/nevoa cor de pessoa (pessego opaco) soltas ao redor do anel, que parecem sujeira e somem sobre fundo escuro.",
+        "Leitura: as ferraduras-faisca prometidas no prompt nao aparecem; nada identifica a Mula (e so um aro de fogo generico)."
+      ],
+      "lobisomem": [
+        "Cor: azul-acinzentado quase monocromatico (faixas largas cor de jeans) com a moldura de madeira cinza-marrom e cenario azul-noite: e a causa do 'azulado' da carta Epica; o guia traz a cor do guardiao como violeta (0.45,0.35,0.55).",
+        "Forma: duas faixas largas sobrepostas que parecem uma echarpe/toalha enrolada, sem contorno sepia (aquarela solta), mais pesadas que os aneis aprovados.",
+        "Lua: pequena, grudada no topo com um halo verde-agua em mancha (sujeira, ja anotado no lote 15); muito diferente do resto.",
+        "Encaixe: abertura central boa, mas o anel fica com ~78% da largura; pode chegar a ~92% como Boto/Galafuz."
+      ]
+    },
+    "et": "A base aprovada v3 (v1 = editImage-272ba477-v1, olhos vermelhos) e a nova referencia das 3 animacoes; so o campo 'base' dos 3 itens muda (et_varginha_base -> et_varginha_base_v3). Cor de jogo: ver cor_et abaixo."
+  },
+  "cor_et": {
+    "pele_na_arte": "framboesa/rosa-tijolo: tom medio ~#B9455A (sombras ~#8F3447, luz ~#D8707F), mais rosada que o alvo #C8382E do prompt; olhos rubi. Medida a olho (sem Bash): conferir com a ferramenta de cor se o dev quiser exatidao.",
+    "cor_final_jogo": "#CC2E5C = Color(0.80, 0.18, 0.36): CONFIRMADA (a proposta), sem ajuste.",
+    "flutuante_lightened_0_35": "#DE7795 = Color(0.87, 0.467, 0.584)",
+    "contraste_com_contorno_3A2A20": "L(flutuante)=0,309; L(contorno)=0,0266; (0,309+0,05)/(0,0266+0,05)=4,68:1 >= 4,5:1 (mesmo criterio dos testes atuais, nao afrouxado). Referencia: a pior hoje e o Saci, 4,7:1; o ET fica praticamente igual, aceitavel.",
+    "distincao": "Saci e (0.85,0.18,0.18) vermelho-coral (#E67777 no flutuante); o ET fica magenta-framboesa (#DE7795): matiz ~ +40 graus; distinguivel e mais proximo da arte da pele. Mula e laranja (0.90,0.40,0.10); Boto rosa-claro (1.0,0.78,0.88) bem mais claro.",
+    "guia_atualizado": "docs/ESTILO_ARTE.md (tabela de cores, linha do et_varginha)"
+  },
+  "pre_passos_sem_credito": {
+    "pad_pose_frente": "bash tools/godot.sh raw --script res://tools/pad_image.gd -- art/raw/carta_lobisomem_pose_frente/editImage-6c7bd744-v1.png art/raw/entrada_pad/lobisomem_pose_frente_pad.png 0.2 0.25   (folga maior que a original: o personagem sai menor na tela)",
+    "pad_ultimate_frente": "bash tools/godot.sh raw --script res://tools/pad_image.gd -- art/raw/carta_lobisomem_pose_ultimate_frente/editImage-97b71c6c-v4.png art/raw/entrada_pad/lobisomem_ultimate_frente_pad.png 0.3 0.25   (a ultimate e larga: mais folga em x)",
+    "ornamentos": "As entradas ja existem (quadradas, 864x864): art/raw/carta_mula_ornamento_epico/editImage-b02e41c0-v1-quadrado.png e art/raw/carta_lobisomem_ornamento_epico/editImage-e0e2c0e3-v1-limpo-quadrado.png. Se o runner preferir a versao 640x864 original, avisar o diretor-arte.",
+    "et": "Nenhum: a base v3 ja esta em assets/sprites/et_varginha/et_varginha_base_v3.png (aprovada)."
+  },
+  "ordem_execucao": [
+    "1) Pose e ultimate do Lobisomem (2 itens), revisar antes de seguir.",
+    "2) Ornamentos da Mula e do Lobisomem (2 itens), revisar.",
+    "3) Animacoes do ET (parado, acao, comemora): independentes; pode rodar em paralelo. Conferir primeiro o parado (cor da pele e olhos legiveis ao longo do laco); se a cor se perder, nao gastar as outras duas e avisar o diretor-arte."
+  ],
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' de 'image edit' e de 'sprite animate'; usar os nomes de flag do --help. Conferir o saldo (~293,5).",
+    "Copiar o campo 'prompt' (ou 'motion_prompt') do manifesto SEM alterar. Nenhum item de imagem recebe remove-background.",
+    "Poses: image edit sobre a imagem PADDED, --image-type sprite, n=4. Ornamentos: image edit, --image-type ui_asset, n=4. NUNCA recriar do zero.",
+    "Animacoes do ET: sprite animate a partir de assets/sprites/et_varginha/et_varginha_base_v3.png (campo 'base' = et_varginha_base_v3), com motion_prompt, duracao_s, laco e tamanho do manifesto.",
+    "Saida em art/raw/<id>/ (refazer vira _t2, _t3). Nada vai para assets/ sem aprovacao do Marco.",
+    "Ornamentos: conferir o alfa por bytes (miolo TRANSPARENTE) e fora do anel antes de gastar o proximo.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto (Edit pontual, arquivo compartilhado) e uma linha em art/creditos.csv. Uma tentativa por item, no max_credits.",
+    "Gerar somente pela skill gerar-arte. Se a moderacao recusar, nao repetir: anotar o erro e seguir."
+  ],
+  "criterios_revisao": {
+    "poses_lobisomem": [
+      "Mesmo personagem da frente v3: rosto, orelhas, focinho, camisa amarela fechada, calca marrom rasgada, boca fechada sem dentes, sem garras/marcas/gore.",
+      "Pelagem CINZA-ARDOSIA dessaturada (cinza-azulado do guia): reprovar se a dominante visual da pelagem ainda for azul saturado, ou se ficar marrom/lilas/branca demais.",
+      "Escala menor: personagem (ate a ponta das patas na ultimate) ocupa <= ~50% da altura da tela e <= ~55% da largura; margem >= 22% em todos os lados; nada cortado.",
+      "Contorno sepia grosso e continuo em toda a silhueta; 2D hand-painted, nao 3D; fundo transparente (nao bege, sem xadrez); sem aura/brilho/sombra.",
+      "Pose: aceno com so um braco, simetrico de frente; ultimate com os dois bracos erguidos simetricos, 5 dedos legiveis; olhos abertos iguais (reprovar piscadela maliciosa)."
+    ],
+    "ornamento_mula": [
+      "Anel redondo/largo (~90% da largura), topo ARREDONDADO (sem ponta em ovo), abertura central ~50% da largura; simetrico.",
+      "Chamas laranja/douradas COM contorno sepia fino; sem manchas pessego/nevoa opaca ao redor; algumas ferraduras-faisca douradas legiveis.",
+      "NUNCA cabeca, cavalo, caveira, rosto, olhos nas chamas; sem moldura/arco/escudo/placa; miolo transparente; nada cortado."
+    ],
+    "ornamento_lobisomem": [
+      "Anel de luar PRATA-LILAS/creme, NAO azul-jeans: reprovar se a dominante for azul; sem halo verde-agua; contorno sepia fino definido.",
+      "Anel largo (~90% da largura), faixa fina (nao echarpe dupla); lua cheia pequena no topo com crateras e SEM rosto; milho dourado nos cantos de baixo.",
+      "Sem lobo, marcas de garra, sangue, moldura/cerca/arco/escudo; miolo transparente; nada cortado."
+    ],
+    "animacoes_et": [
+      "Pele vermelho-framboesa da base v3 durante TODOS os quadros (sem voltar ao verde-oliva), olhos vermelhos legiveis, tres calombos, poncho verde, maos de tres dedos, mesmo tamanho dos outros guardioes.",
+      "Parado: laco continuo (primeiro e ultimo quadro iguais), sem pulo; Acao: feixe de luz subindo sem cobrir o corpo; Comemora: acena e flutua um pouco; simpatico, nada assustador, sem texto.",
+      "Fundo transparente; contorno sepia; sem corte na borda do quadro 256x256."
+    ]
+  },
+  "itens": [
+    {
+      "guardiao": "lobisomem",
+      "id": "carta_lobisomem_pose_v2",
+      "comando": "image edit",
+      "tipo_imagem": "sprite",
+      "n": 4,
+      "imagem_entrada": "art/raw/entrada_pad/lobisomem_pose_frente_pad.png",
+      "imagem_entrada_original": "art/raw/carta_lobisomem_pose_frente/editImage-6c7bd744-v1.png",
+      "saida": "art/raw/carta_lobisomem_pose_v2/",
+      "destino": "assets/ui/cartas/lobisomem/pose_carta.png",
+      "credito_estimado": 2,
+      "max_credits": 2.5,
+      "atencao": "Troca da cor da pelagem para cinza-ardosia, contorno sepia grosso e escala menor; resto identico a pose de frente v1 (aceno)."
+    },
+    {
+      "guardiao": "lobisomem",
+      "id": "carta_lobisomem_pose_ultimate_v2",
+      "comando": "image edit",
+      "tipo_imagem": "sprite",
+      "n": 4,
+      "imagem_entrada": "art/raw/entrada_pad/lobisomem_ultimate_frente_pad.png",
+      "imagem_entrada_original": "art/raw/carta_lobisomem_pose_ultimate_frente/editImage-97b71c6c-v4.png",
+      "saida": "art/raw/carta_lobisomem_pose_ultimate_v2/",
+      "destino": "assets/ui/cartas/lobisomem/pose_ultimate.png",
+      "credito_estimado": 2,
+      "max_credits": 2.5,
+      "atencao": "Mesma troca de cor/contorno/escala na ultimate de frente v4; olhos abertos e iguais (a v4 tem o olho direito meio fechado)."
+    },
+    {
+      "guardiao": "mula",
+      "id": "carta_mula_ornamento_epico_v2",
+      "comando": "image edit",
+      "tipo_imagem": "ui_asset",
+      "n": 4,
+      "imagem_entrada": "art/raw/carta_mula_ornamento_epico/editImage-b02e41c0-v1-quadrado.png",
+      "saida": "art/raw/carta_mula_ornamento_epico_v2/",
+      "destino": "assets/ui/cartas/mula/ornamento_epico.png",
+      "credito_estimado": 2,
+      "max_credits": 2.5,
+      "atencao": "Anel mais largo e redondo, topo arredondado, contorno sepia nas chamas, sem nevoa pessego, ferraduras-faisca; SEM cabeca/cavalo/rosto."
+    },
+    {
+      "guardiao": "lobisomem",
+      "id": "carta_lobisomem_ornamento_epico_v2",
+      "comando": "image edit",
+      "tipo_imagem": "ui_asset",
+      "n": 4,
+      "imagem_entrada": "art/raw/carta_lobisomem_ornamento_epico/editImage-e0e2c0e3-v1-limpo-quadrado.png",
+      "saida": "art/raw/carta_lobisomem_ornamento_epico_v2/",
+      "destino": "assets/ui/cartas/lobisomem/ornamento_epico.png",
+      "credito_estimado": 2,
+      "max_credits": 2.5,
+      "atencao": "Faixa prata-lilas fina com contorno sepia, lua pequena creme sem halo verde, milho dourado; sem azul-jeans."
+    },
+    {
+      "guardiao": "et_varginha",
+      "id": "et_varginha_parado",
+      "comando": "sprite animate",
+      "base": "et_varginha_base_v3",
+      "imagem_base": "assets/sprites/et_varginha/et_varginha_base_v3.png",
+      "saida": "art/raw/et_varginha_parado/",
+      "destino": "assets/sprites/et_varginha/et_varginha_parado.png",
+      "credito_estimado": 9,
+      "max_credits": 10,
+      "atencao": "Pele vermelho-framboesa e olhos vermelhos da v3 em todos os quadros; laco continuo."
+    },
+    {
+      "guardiao": "et_varginha",
+      "id": "et_varginha_acao",
+      "comando": "sprite animate",
+      "base": "et_varginha_base_v3",
+      "imagem_base": "assets/sprites/et_varginha/et_varginha_base_v3.png",
+      "saida": "art/raw/et_varginha_acao/",
+      "destino": "assets/sprites/et_varginha/et_varginha_acao.png",
+      "credito_estimado": 9,
+      "max_credits": 10,
+      "atencao": "Feixe de luz sobe sem cobrir o corpo; pele continua vermelha."
+    },
+    {
+      "guardiao": "et_varginha",
+      "id": "et_varginha_comemora",
+      "comando": "sprite animate",
+      "base": "et_varginha_base_v3",
+      "imagem_base": "assets/sprites/et_varginha/et_varginha_base_v3.png",
+      "saida": "art/raw/et_varginha_comemora/",
+      "destino": "assets/sprites/et_varginha/et_varginha_comemora.png",
+      "credito_estimado": 9,
+      "max_credits": 10,
+      "atencao": "Acena com as duas maos e flutua um pouco; pele continua vermelha."
+    }
+  ]
+}

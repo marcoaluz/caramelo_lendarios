@@ -1,0 +1,58 @@
+{
+  "lote": "lote_16-et-vermelho",
+  "onda": "6 (revisao da base do ET de Varginha: pele vermelha)",
+  "criado_em": "2026-12-17",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "credito_estimado_total": 4,
+  "credito_maximo_total": 5,
+  "teto_80": 80,
+  "autorizacao": "Estimativa 4 cr (max_credits somados 5), muito abaixo do teto de 80: sem nova aprovacao. Pedido do Marco (2026-12-17): o ET de Varginha e VERMELHO.",
+  "diagnostico": "Editar a imagem aprovada da base_v2 (nao recriar): so muda a cor da pele (carmim-tijolo #C8382E) e os olhos. A: olhos escuros preto-vinho (recomendado). B: olhos vermelhos com brilho forte e aro escuro. O Marco compara e escolhe. As animacoes (parado/acao/comemora) so entram em lote depois da aprovacao da nova base.",
+  "pre_passos_sem_credito": {
+    "pad_entrada": "Se o runner usar padding como nos lotes anteriores, gerar art/raw/entrada_pad/et_varginha_v2_pad.png com tools/pad_image.gd a partir de art/raw/et_varginha_base_v2/createImage-32d8555e-v1.png (margem 0.15) e usar como imagem_entrada; senao usar o arquivo original."
+  },
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' de 'image edit'; usar os nomes de flag do --help. Conferir o saldo.",
+    "Copiar o campo 'prompt' do manifesto SEM alterar. Nenhum item recebe remove-background.",
+    "Image edit sobre a imagem aprovada, --image-type sprite, n=4. NUNCA recriar do zero. Metodo: 2D chapado, nunca 3D.",
+    "Saida em art/raw/<id>/ (refazer vira _t2, _t3). Nada vai para assets/ sem aprovacao do Marco.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto e uma linha em art/creditos.csv. Uma tentativa por item, no max_credits.",
+    "Gerar somente pela skill gerar-arte. Se a moderacao recusar, nao repetir: anotar o erro e seguir."
+  ],
+  "criterios_revisao": [
+    "Mesma pose, proporcao, tres calombos, maos de tres dedos e poncho verde da base_v2; so a pele muda para vermelho carmim-tijolo.",
+    "Olhos legiveis sobre a pele vermelha (A: escuros com brilho; B: rubi mais vivo que a pele, com aro escuro).",
+    "Simpatico, nao assustador; nao parecer ursinho nem alienigena cinza; sem texto.",
+    "2D chapado, contorno sepia, fundo transparente (sem xadrez, nao bege), margem >= 15%, nada cortado."
+  ],
+  "itens": [
+    {
+      "guardiao": "et_varginha",
+      "id": "et_varginha_base_v3",
+      "comando": "image edit",
+      "tipo_imagem": "sprite",
+      "n": 4,
+      "imagem_entrada": "art/raw/et_varginha_base_v2/createImage-32d8555e-v1.png",
+      "saida": "art/raw/et_varginha_base_v3/",
+      "destino": "assets/sprites/et_varginha/et_varginha_base_v3.png",
+      "credito_estimado": 2,
+      "max_credits": 2.5,
+      "atencao": "Pele vermelha + olhos escuros; resto identico a base_v2."
+    },
+    {
+      "guardiao": "et_varginha",
+      "id": "et_varginha_base_v3b",
+      "comando": "image edit",
+      "tipo_imagem": "sprite",
+      "n": 4,
+      "imagem_entrada": "art/raw/et_varginha_base_v2/createImage-32d8555e-v1.png",
+      "saida": "art/raw/et_varginha_base_v3b/",
+      "destino": "assets/sprites/et_varginha/et_varginha_base_v3.png",
+      "credito_estimado": 2,
+      "max_credits": 2.5,
+      "atencao": "Pele vermelha + olhos vermelhos brilhantes com aro escuro; conferir se os olhos nao somem."
+    }
+  ]
+}
