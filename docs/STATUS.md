@@ -198,6 +198,7 @@ Origem: `docs/CARTAS_GUARDIOES.md` e protótipo versão 2. Detalhes em `docs/PRO
 - [ ] A3 — Arte das cartas do elenco em lotes de 3, Saci e Iara primeiro (parada do Marco, fora da fila) · depende: A2
   - Em andamento: cartas do Saci e da Iara aprovadas pelo Marco e montadas na prévia (2026-12-11). Faltam os outros guardiões, em lotes de 3.
   - Cartas: lote 1 (Cobra Grande, Boto, Galafuz) montado com estilos recomendados (aguardam o Marco conferir); lote 2 (Mula, Lobisomem, Mãe-de-Ouro) com peças-base geradas e recomendadas em `art/STATUS_ARTE.md`, aguardando aprovação do Marco; falta etapa 2 do lote 2 e montagem.
+  - 2026-12-17, candidatas aguardando aprovação do Marco (nada aprovado; nada copiado para `assets/` nesta rodada; sem commit): Lobisomem com carta refeita (pose de frente em cinza-ardósia, lote_17 pose v2 v1 e Ultimate v2 v4, refação da base de frente); ornamento épico da Mula (v2 v2, anel redondo) e do Lobisomem (t2 v4, faixa única lilás, anel reescalado a 90%). Créditos: lote_17 35 + refações 11 + ação t2 9 = 55; saldo 238,51 (antes deste pedido 293,51). Backups das peças trocadas em `reports/tmp17/antes/`; `reports/tmp12/` e `reports/tmp17/` são lixo local, não vão a commit. Gate: `GATE: OK`, 1233 testes; revisor APROVADO (Opus). Pontos a avaliar: anel do Lobisomem largo e rosado na Ultimate; pose do Lobisomem usa 80% da janela (`pose_box` 0,80).
 - [ ] P49 — Cartas do resto do elenco, por lote · depende: P48, A3
 
 ## Fase K — Apresentação (PLANO_PRODUTO, 2026-12-10)
@@ -244,6 +245,8 @@ Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver libe
 - [ ] P63 — Progresso salvo na nuvem · depende: P62
 
 ## Notas e pendências
+
+- 2026-12-17, ET de Varginha vermelho (arte e cor; decisão em `docs/DECISOES.md`, seção de 2026-12-17): base v3 aprovada pelo Marco (`editImage-272ba477-v1`), copiada para `assets/sprites/et_varginha/et_varginha_base_v3.png`. Cor de jogo `#CC2E5C` no código e golden de `test_tipografia` atualizado. Animações: parado candidata; comemora t2 candidata; ação reprovada duas vezes (sem nova tentativa agora; o jogo só usa a base estática do ET). Nenhuma animação do ET foi copiada para `assets/`. Pendência do Marco: decidir se quer outra tentativa da ação (9 créditos).
 
 - **(a) Casos inalcançáveis hoje (P01):** dois casos de teste não são alcançáveis com as regras atuais: o turista batendo em outro invasor com ambos vivos, e o "Bateu em Poder ≥2". Refazer esses testes quando surgir outro jeito de mover invasor (previsto no Boto, P10, e no puxão da Cobra Grande, P11).
 - **(b) Início do P02:** fazer `test_golden` ler os placements gravados no JSON e só chamar `Rules.resolve`, para o golden não depender da ordem de busca do solucionador. Sem isso, o P04 exigiria regenerar o golden, o que precisaria de registro em `docs/DECISOES.md`.
@@ -335,6 +338,19 @@ Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver libe
   - (b) No gerador, mãos de 4 com Mula + Caramelo/Saci + Lobisomem + Mãe-de-Ouro em mapa aberto tiveram avaliações isoladas de 36–51 s (nenhuma fase salva usa essas mãos).
   - (c) Meta do cap3 sem `wins_nv2`, `par_nv2` e `events` (cap1/cap2 têm; mínimo da RULES §9 atendido; dados em `docs/capitulos/cap3.md`).
   - (d) Gerador sem testes para `plan`, `gold_finish` e `period`.
+
+## Arte e propostas — 2026-12-18 (sem Pxx)
+
+Sem linha `[ ]` nova: nada aqui foi colocado na fila. Detalhes da arte em `art/STATUS_ARTE.md`.
+
+- Lote 18 (cartas do ET de Varginha, 7 peças, 11,5 créditos) gerado; as recomendadas aguardam o Marco. Pose Ultimate e ornamento épico do ET ficam `aguardando` até a habilidade do ET ser escolhida.
+- Aprovações do Marco na conversa (17–18/12): ornamento épico da Mula (`editImage-76b49331-v2`); ornamento épico do Lobisomem (`editImage-744d5bb5-v2`), montado em `assets/ui/cartas/lobisomem/ornamento_epico.png` como oval alto, ~89% da largura, limitado pela altura; pose v1 e Ultimate v4 do Lobisomem de frente.
+- ET de Varginha: animações parado e comemora aprovadas, mas NÃO copiadas para `assets/` por peso de VRAM (~41 MB); o jogo segue com a base estática. Ação encerrada sem refazer. Marco: "o ET ficou top".
+- Estilos das 6 cartas (Cobra, Boto, Galafuz, Mula, Lobisomem, Mãe-de-Ouro) continuam `recomendada (aguarda Marco)`.
+- `docs/PROPOSTA_HABILIDADES.md` criado, aguardando a escolha do Marco: Cuca opção 1 "Vira sapo!" recomendada (já decidida em 2026-12-09); Caipora, Boi-bumbá e ET com opções. P64 (Cuca, sandbox) proposto, sem entrar em `docs/PROMPTS.md` nem na fila. Regra nova 10.9 proposta. Correção pendente na RULES 4.13.12 (ET verde-limão para vermelho): só o designer edita.
+- Créditos Ludo: saldo 238,51 para 227,01 (lote 18).
+- Gate: `GATE: OK` com 1233 testes em 2026-12-18.
+- Pendências do Marco: (1) escolher as habilidades, Cuca primeiro; (2) aprovar as candidatas das cartas do ET; (3) aprovar os estilos das 6 cartas; (4) R1, P35 e R2 (paradas do Marco, seguem `[ ]`).
 
 ## Uso de modelos
 
@@ -492,3 +508,35 @@ Nits do revisor, registrados como pendência técnica (não bloqueante):
 | dev-gdscript (ligar 5 peças da trilha; montar lote 1 das cartas) | Sonnet | padrão |
 
 Opus: 2 chamadas (gerente 1, revisor 1), dentro do limite de 3 por pedido.
+
+### Pedido 2026-12-17, 3ª parte — lote 17 (cartas do Lobisomem e Mula, ET vermelho) — uso de modelos
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| gerente (planejamento do pedido) | Opus | padrão |
+| arte-runner (A1 base ET; geração lote_17; refação; ação t2) | Haiku | padrão |
+| diretor-arte (preparar, revisar, revisar t2) | Sonnet | padrão |
+| dev-gdscript (cor ET) | Haiku | desceu: troca mecânica |
+| dev-gdscript (montagem das candidatas) | Sonnet | padrão |
+| qa-runner (gate) | Haiku | padrão |
+| revisor (APROVADO) | Opus | padrão |
+| doc-keeper (STATUS, CHANGELOG, STATUS_ARTE) | Haiku | padrão |
+
+Opus: 2 chamadas (gerente 1, revisor 1), teto 3 por pedido.
+
+### Pedido 2026-12-18 — uso de modelos
+
+Estado ao fim do pedido: R1, P35 e R2 seguem `[ ]` (só o Marco marca). Arte (lote 18, aprovações, ET vermelho) em `art/STATUS_ARTE.md`; propostas de habilidades em `docs/PROPOSTA_HABILIDADES.md`.
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| gerente (planejamento do pedido) | Opus | padrão |
+| designer-regras (proposta de habilidades, `docs/PROPOSTA_HABILIDADES.md`) | Opus | padrão |
+| arte-runner (aprovações; geração do lote 18; prancha) | Haiku | padrão |
+| dev-gdscript (ornamento épico v2 do Lobisomem) | Sonnet | padrão |
+| diretor-arte (preparar e revisar o lote 18) | Sonnet | padrão |
+| qa-runner (gate) | Haiku | padrão |
+| revisor (a rodar antes do commit) | Opus | padrão |
+| doc-keeper (STATUS, CHANGELOG, STATUS_ARTE) | Haiku | padrão |
+
+Opus: 3 chamadas (gerente 1, designer-regras 1, revisor 1), dentro do teto de 3 por pedido.

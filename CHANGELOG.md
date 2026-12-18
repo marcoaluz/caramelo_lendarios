@@ -1,5 +1,20 @@
 # Changelog
 
+## Lote 18 e propostas de habilidades: aprovações do Marco (2026-12-18) — sem Pxx, aguardando o Marco
+- Aprovados na conversa: ornamento épico da Mula (v2), ornamento épico do Lobisomem (v2, montado em `assets/ui/cartas/lobisomem/` como oval alto ~89% da largura) e Lobisomem de frente (pose v1, Ultimate v4)
+- ET de Varginha: animações parado e comemora aprovadas, mas não copiadas para `assets/` (VRAM ~41 MB); ação encerrada sem refazer. O jogo segue com a base estática
+- Lote 18 (cartas do ET, 7 peças, 11,5 créditos; saldo 238,51 para 227,01) gerado e aguardando o Marco. Ultimate e ornamento épico do ET esperam a habilidade escolhida
+- Novo `docs/PROPOSTA_HABILIDADES.md` (Cuca, Caipora, Boi-bumbá e ET): Cuca opção 1 "Vira sapo!" recomendada; P64 proposto (sem entrar na fila); regra 10.9 proposta; correção de texto pendente na RULES 4.13.12 (ET verde-limão para vermelho)
+- Estilos das 6 cartas (Cobra, Boto, Galafuz, Mula, Lobisomem, Mãe-de-Ouro) seguem aguardando o Marco
+- Gate: `GATE: OK` com 1233 testes em 2026-12-18
+
+## Lote 17: candidatas do Lobisomem, Mula e ET vermelho (2026-12-17) — sem Pxx, aguardando aprovação do Marco
+- Carta do Lobisomem refeita: poses de frente em cinza-ardósia (lote_17 pose v2 v1 e Ultimate v2 v4) e refação da base de frente; ornamento épico da Mula (v2 v2, anel redondo) e do Lobisomem (t2 v4, faixa lilás, anel a 90%). Nada aprovado nem copiado para `assets/` nesta rodada
+- ET de Varginha vermelho: base v3 aprovada pelo Marco; cor de jogo `#CC2E5C` no código e golden de `test_tipografia` atualizado (registrado em `docs/DECISOES.md`)
+- Animações do ET: parado candidata e comemora t2 candidata; ação reprovada duas vezes (sem nova tentativa agora; o jogo usa só a base estática)
+- Créditos Ludo: 55 gastos (lote_17 35, refações 11, ação t2 9); saldo 238,51
+- Gate: `GATE: OK` com 1233 testes; revisor APROVADO (Opus)
+
 ## Trilha: portais, cipó e ícones ligados (2026-12-17)
 - Portais de rio e de mata, cipó fechado e ícones de pegada atual e lanterna do desafio ligados na trilha (`TrailArt.SLOTS`)
 - Arte aprovada da trilha entra no build de teste apenas com a decisão do Marco sobre o P52

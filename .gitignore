@@ -53,3 +53,6 @@ override.cfg
 # Saídas antigas e arquivos de importação sem uso
 reports/p02_base/
 art/*.csv.import
+
+# Cache do gerador de fichas HTML (tools/gerar_cartas_html.py); o index.html segue versionado
+reports/cartas/_cache.json
