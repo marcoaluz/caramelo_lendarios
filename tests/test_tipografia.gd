@@ -70,7 +70,7 @@ const STYLE_IDS := ["title", "heading", "button", "plaque", "caption", "body", "
 ## Tabela 15.4 (hex arredondado; o teste compara com lightened(0.35), tolerância 0,01).
 const FLOATER_HEX := {
 	"curupira": "#DE8B6A", "mula": "#EE9C6A", "caramelo": "#E6B47A", "cobra": "#6AB493",
-	"et_varginha": "#C5F77A", "boto": "#FFDAEB", "saci": "#E67777", "batatao": "#FFA46A",
+	"et_varginha": "#DE7795", "boto": "#FFDAEB", "saci": "#E67777", "batatao": "#FFA46A",
 	"boitata": "#FFC56A", "galafuz": "#A4DEF7", "iara": "#72D6D6", "lobisomem": "#A493B4",
 	"mae_de_ouro": "#F7DE7A",
 }

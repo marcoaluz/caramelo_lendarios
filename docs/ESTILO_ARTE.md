@@ -216,7 +216,7 @@ diz o que balança nas animações (seção 12).
 | `mula` | Mula sem Cabeça | Mula marrom de perfil em galope para a direita, chama no lugar da cabeça, crina de fogo, ferraduras faiscando, sela simples de couro. Nunca macabra | Chama da cabeça, crina, cauda |
 | `lobisomem` | Lobisomem | Lobo peludo cinza-azulado em pé, de perfil virado para a direita, orelhas grandes, pelo em mechas grossas, calça rasgada de algodão; olhar mais desajeitado que assustador | Pelo, orelhas, barra da calça |
 | `mae_de_ouro` | Mãe-de-Ouro | Mulher de luz dourada de perfil virada para a direita (rosto pode girar ¾), cabelo de fogo dourado esvoaçando para trás, vestido longo brilhante, cercada de pepitas flutuando e partículas de luz; serena | Cabelo, barra do vestido, pepitas |
-| `et_varginha` | ET de Varginha | Alienígena simpático de perfil virado para a direita: cabeça oval grande e lisa com **três calombos arredondados** em fileira no topo (não são orelhas), sem orelhas, sem focinho e sem pelo, olhos vermelhos grandes e doces, boca minúscula, pescoço fino, braços e pernas finos, mãos de três dedos longos, pele lisa marrom-oliva com leve brilho úmido, **poncho verde** de tecido trançado; curioso e simpático (temporada). Não pode parecer ursinho nem alienígena cinza genérico | Cabeça inclinando, barra do poncho, brilho da pele |
+| `et_varginha` | ET de Varginha | Alienígena simpático de perfil virado para a direita: cabeça oval grande e lisa com **três calombos arredondados** em fileira no topo (não são orelhas), sem orelhas, sem focinho e sem pelo, olhos grandes e doces **vermelho-vinho vivos com brilho branco** (alinhados à base v3 aprovada; antes preto-vinho `#2A0F1A`), boca minúscula, pescoço fino, braços e pernas finos, mãos de três dedos longos, **pele lisa VERMELHA** framboesa/carmim da base v3 aprovada (cor de jogo `#CC2E5C`; sombra `#9E2A25`) com leve brilho úmido (Marco, 2026-12-17; antes marrom-oliva), **poncho verde** de tecido trançado; curioso e simpático (temporada). Não pode parecer ursinho nem alienígena cinza genérico | Cabeça inclinando, barra do poncho, brilho da pele |
 | `cuca` | Cuca | **Desenho original** de bruxa-jacaré do pântano (**não é a versão da televisão**: sem cabelo loiro, sem o vestido e a postura de lá). Velha sábia, baixa e curvada, escamas verde-musgo escuro, focinho longo e arredondado de jacaré com sorriso de boca fechada e esperto, olhos âmbar, sem cabelo, **capuz/xale azul-anil** de retalhos cobrindo cabeça e ombros, vestido marrom-terra de mangas longas, colar de sementes e cabacinhas, apoiada num **cajado** de raiz retorcida com uma **lamparina** de cabaça brilhando na ponta, cauda grossa atrás; travessa mas gentil, nunca assustadora, sem presas à mostra | Barra do xale, luz da lamparina, cauda |
 | `caipora` | Caipora | Menina da mata de pele morena, proporção de mascote, cabelo escuro e grosso preso com folhas e uma folha em forma de pena, **roupa inteira de folhas verdes** (túnica e calça, tronco coberto), **montada num porco-do-mato** robusto e simpático de pelo cinza-amarronado e coleira clara (quatro patas no chão); uma mão no pescoço do bicho e a outra segurando um galho com folhas; sorriso confiante e atento. Sem arma e sem cachimbo; difere do Curupira pelo cabelo escuro (não ruivo), pés normais e a montaria | Folhas da roupa, cerdas do porco, galho |
 | `boi_bumba` | Boi-bumbá | Boi de festa artesanal, preto, com corpo de veludo **bordado com flores, folhas e lantejoulas coloridas**, chifres curvos de marfim enrolados em fitas, rosto bondoso com focinho claro, **fitas compridas vermelha, amarela, verde e azul** esvoaçando para trás (esquerda), saia de tecido franzido até o chão, pose de dança com a cabeça um pouco baixa. **Sem estrela nem coração na testa** (símbolos de grupos reais da festa), sem pessoas aparecendo, sem bandeira, nunca um touro bravo | Fitas, saia de tecido, borlas |
@@ -918,8 +918,8 @@ tamanho (funções puras em `EventFx`, testáveis sem nó) e o desenho em `board
 - `gid` = `EventFx.turns(events)[i]` (CARTOES §5.4), o guardião da vez. Dano de ambiente
   (Bateu, Tonto, Queimou) fica com a cor de quem empurrou/puxou naquela vez.
 - `gid != ""` → `Guardians.GUARDIANS[gid]["color"].lightened(FLOATER_LIGHTEN)`, com
-  `FLOATER_LIGHTEN := 0.35`. Com o contorno `#3A2A20` todas passam de 4,5:1 (a pior é Saci,
-  4,7:1).
+  `FLOATER_LIGHTEN := 0.35`. Com o contorno `#3A2A20` todas passam de 4,5:1 (as piores são Saci,
+  4,7:1, e ET de Varginha, 4,68:1, com a pele vermelha da base v3).
 - `gid == ""` (fase 0: `dirty`, `shield`; os "x de vida" dos sobreviventes no fim) → a cor de
   hoje, `EventFx.of(kind)["color"]`.
 - Ficam como hoje: o grito do `act` (`_gcolor(gid).lightened(0.5)`, 34) e os dois "Ninguém
@@ -933,7 +933,7 @@ tamanho (funções puras em `EventFx`, testáveis sem nó) e o desenho em `board
 | `mula` | (0.90, 0.40, 0.10) | `#EE9C6A` |
 | `caramelo` | (0.85, 0.55, 0.20) | `#E6B47A` |
 | `cobra` | (0.10, 0.55, 0.35) | `#6AB493` |
-| `et_varginha` | (0.65, 0.95, 0.20) | `#C5F77A` |
+| `et_varginha` | (0.80, 0.18, 0.36) `#CC2E5C` (pele vermelho-framboesa da base v3; era verde-limão (0.65, 0.95, 0.20), `#C5F77A`; contraste do flutuante com `#3A2A20`: 4,68:1) | `#DE7795` |
 | `boto` | (1.00, 0.78, 0.88) | `#FFDAEB` |
 | `saci` | (0.85, 0.18, 0.18) | `#E67777` |
 | `batatao` | (1.00, 0.45, 0.10) | `#FFA46A` |

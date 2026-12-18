@@ -24,7 +24,7 @@ const GUARDIANS := {
 	},
 	"et_varginha": {
 		"name": "ET de Varginha", "article": "o", "order": 4, "aquatic": false, "directional": false,
-		"passive": false, "letter": "ET", "color": Color(0.65, 0.95, 0.20), "shout": "Bip bip!", "enabled": true,
+		"passive": false, "letter": "ET", "color": Color(0.80, 0.18, 0.36), "shout": "Bip bip!", "enabled": true,
 		"targeted": true,
 	},
 	"boto": {
