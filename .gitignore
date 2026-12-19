@@ -56,3 +56,10 @@ art/*.csv.import
 
 # Cache do gerador de fichas HTML (tools/gerar_cartas_html.py); o index.html segue versionado
 reports/cartas/_cache.json
+
+# só local (não versionar)
+/site/
+__pycache__/
+reports/_*.txt
+reports/tmp*/
+/reports/*.png

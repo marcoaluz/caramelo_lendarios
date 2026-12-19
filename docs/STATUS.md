@@ -168,7 +168,7 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
 Origem: resposta do Marco ao `docs/PLANO_MONETIZACAO.md` em 2026-12-09. Regras em `docs/PROGRESSAO.md` §19 e §20; detalhes e convenções em `docs/PROMPTS.md` (Fase I).
 **Ordem recomendada:** P42 (já pode rodar) → … P37 … → P43 → P43b → P43c → P44 → P45. Sem paradas do Marco pendentes nesta fase.
 - [x] P42 — Energia no Modo Infinito (MD6) · depende: P25, P26 (regra já escrita: PROGRESSAO §19) — concluído 2026-12-09 · pendências opcionais do revisor: (a) comentário em `energy_panel.gd` sobre §19.4 passo 2; (b) painel aberto continua com o título "Sem energia" depois de recarregar +1
-- [ ] P43 — Coleção e nível do herói: texto das regras (C1) · depende: P37 (M9), OK-P46 (a Fase J pode substituir partes da §20; o P46 diz o quê)
+- [ ] P43 — Coleção e nível do herói: texto das regras (C1) · depende: P37 (M9), OK-P46 (a Fase J pode substituir partes da §20; o P46 diz o quê) · **aguarda revisão do revisor e decisão D1 do Marco (M1)**: textos das tarefas 1–3 escritos pelo designer-regras em 2026-12-18 (PROGRESSAO §2/§3/§6/§8/§10/§12/§20/§20.8, INFINITO §7–§8, DESAFIO §5, RULES 3.3, CARTOES §5.6 e §11, DECISOES); nenhum código ou teste alterado
 - [ ] P43b — Coleção e nível do herói: regras, perfil e Ajuda (C2 + C3, sem tela nova) · depende: P43
 - [ ] P43c — Calibração do nível e feitos alcançáveis (C4) · depende: P43b
 - [ ] P44 — Tela Coleção (C5) · depende: P43b, P37 (golpe base) · o banco (P39b) não é esperado
@@ -243,6 +243,13 @@ Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver libe
 - [ ] M0 — Play Games Services configurado no Play Console (parada do Marco, fora da fila) · depende: L-B
 - [ ] P62 — Play Games: login automático, conquistas e placar · depende: M0
 - [ ] P63 — Progresso salvo na nuvem · depende: P62
+
+## Fase N — Guardiões novos: Cuca, Caipora e Boi-bumbá (sandbox, depois da R2)
+- [ ] P64 — Cuca: "Vira sapo!" (guardiã paga, sandbox) · depende: R2, OK-E7
+- [ ] P65 — Caipora: "Caçador marcado" (temporada, sandbox) · depende: P64
+- [ ] P66 — Boi-bumbá: "Chama pra dançar" (temporada, sandbox) · depende: P65
+
+Aguardando: R2 e OK-E7 (dependência herdada do P41; parada do Marco, ainda sem linha própria nesta lista). **O Marco confirmou em 2026-12-18 que o P64 segue esperando R2 e OK-E7**; as cartas de Cuca, Caipora e Boi-bumbá já estão montadas (arte, só em `card_preview` e na página; não libera os prompts). Regras já escritas na RULES 1.14 (4.14 Cuca, 4.15 Caipora, 4.16 Boi-bumbá com a alternativa B em 4.16.16 se a medição do P66 passar de 5 s, 10.9). Os três só existem em fases sandbox, sem temporada na campanha.
 
 ## Notas e pendências
 
@@ -351,6 +358,50 @@ Sem linha `[ ]` nova: nada aqui foi colocado na fila. Detalhes da arte em `art/S
 - Créditos Ludo: saldo 238,51 para 227,01 (lote 18).
 - Gate: `GATE: OK` com 1233 testes em 2026-12-18.
 - Pendências do Marco: (1) escolher as habilidades, Cuca primeiro; (2) aprovar as candidatas das cartas do ET; (3) aprovar os estilos das 6 cartas; (4) R1, P35 e R2 (paradas do Marco, seguem `[ ]`).
+
+## Aprovações, RULES 1.13 e site — 2026-12-18 (sem Pxx)
+
+Sem linha `[x]` nova. Detalhes da arte em `art/STATUS_ARTE.md`; CHANGELOG com a entrada do dia.
+
+- Marco aprovou as habilidades recomendadas: Cuca "Vira sapo!" (4.14), Caipora "Caçador marcado" (4.15), Boi-bumbá "Chama pra dançar" (4.16) e ET (raio trator mantido, opção 1 de `docs/PROPOSTA_HABILIDADES.md`).
+- RULES v1.13 escrita pelo designer-regras: 4.14 Cuca vira sapo; 4.15 Caipora caçador marcado; 4.16 Boi chama pra dançar; 10.9 Cuca outra rota; ET vermelho e círculo do alvo branco. A ordem global foi renumerada sem mudar nenhuma resolução antiga.
+- P64, P65 e P66 criados em `docs/PROMPTS.md` (Fase N) e listados acima; todos aguardando (P64 depende de R2 e OK-E7; P65 e P66 seguem o P64).
+- Medição do solucionador do Boi (A3 do plano) ficou para o P66, por limite de chamadas Opus.
+- Carta do ET montada com 9 camadas (`assets/ui/cartas/et_varginha/`). Ultimate v1 e ornamento t2 v2 seguem candidatos aguardando o Marco. O ET segue fora de `GUARDIAN_ORDER`, da Galeria e de `LAUNCH_HIDDEN`; aparece só na prévia e na página de cartas, como 13º.
+- Aprovações do Marco de estilos: 24 estilos das 6 cartas (Cobra, Boto, Galafuz, Mula, Lobisomem, Mãe-de-Ouro) e ornamento épico do Lobisomem.
+- Ferramentas novas: `tools/normalizar_carta_et.py`, `tools/shot_card_et.gd`, `tools/gerar_site.py` (+ `tools/site/`). A pasta `site/` gerada localmente (98 MB) não é publicada.
+- Lotes de arte: lote 18 (11,5 créditos) e lote 19 (4 créditos, mais 2 do ornamento t2); saldo 221,01.
+- Gate: `GATE: OK` com 1233 testes. Revisor ainda a rodar antes do commit; o Marco não autorizou commit neste pedido.
+- Perguntas em aberto para o Marco:
+  1. P64 segue preso a R2 e OK-E7?
+  2. Caipora e Boi-bumbá só em sandbox, sem temporada?
+  3. Raridades provisórias (Cuca Mítico, Caipora Épico, Boi Épico) e letras CC/CP/BB.
+  4. Divergência de preço do Curupira: R$ 4,90 no código, R$ 9,90 no MD4.
+  5. Se a medição do Boi passar de 5 s, limitar a mão com Boi a 3 cartas ou trocar a opção.
+  6. Emoji de sapo para a Cuca no Desafio.
+
+## Registro 2026-12-18, 3ª parte (cartas, RULES 1.14, P43, site) — sem Pxx, sem commit
+
+Sem linha `[x]` nova e nenhum `[ ]` mudou. R1, P35, R2, OK-E7 e OK-P39 seguem `[ ]` (só o Marco marca). Este registro substitui, para o estado atual, as pendências de 2026-12-18 das seções anteriores desta página (habilidades já aprovadas; ET com cartas montadas).
+
+- **Arte:** lotes 20 a 23 aprovados pelo Marco (28 itens; 48 créditos gerados; saldo 173,01). Cartas de Cuca, Caipora e Boi-bumbá montadas com 9 camadas cada, e carta do ET remontada com as peças aprovadas. Tudo só em `card_preview` e na página de cartas, fora de `GUARDIAN_ORDER`, da Galeria e de `guardians.gd` até P64–P66. Borda de metal comum em todas as cartas (`COMMON_BORDER`). Ajuste de `flora_clear` do Boi fica no P66. O manifesto ainda marca 7 itens do Lobisomem como `gerado`. Detalhes em `art/STATUS_ARTE.md`.
+- **RULES:** 1.13, 1.14 e 1.14.1 (Cuca, Caipora, Boi-bumbá, regra 10.9; cores de jogo aprovadas #5A4DBF, #73B326 e #E040A0). Alternativa B do Boi, "Roda do boi", fica condicional ao P66.
+- **P43:** texto escrito; aguarda revisão do revisor e a decisão D1 do Marco (M1). P43b ainda não começou.
+- **Preço:** documentos de preço do Curupira alinhados a R$ 4,90.
+- **Proposta de chefes e modo:** `docs/PROPOSTA_CHEFES_E_MODO.md`, aguarda decisão do Marco (16 perguntas).
+- **SFX:** página `reports/escuta_sfx.html` com os 10 efeitos do P38b; escolha A/B do Marco pendente.
+- **Site:** gerador local `tools/gerar_site.py` (`site/` ignorado pelo git) e cópia para `D:\DEV\site_gdv`, sem commit e sem push (Vercel é do Marco). `.gitignore` alterado só local.
+- **Gate:** `GATE: OK` com 1233 testes. Revisor reprovou a 1ª volta (cores na RULES e acento); a volta seguinte não consta neste registro.
+
+Pendências do Marco (não marcadas pelo doc-keeper):
+1. Escolha dos SFX A/B (`reports/escuta_sfx.html`).
+2. Lista de exclusões de arte: não aprovada; nada foi apagado.
+3. Decisões D1 e M1 e as 7 perguntas do P43.
+4. As 16 perguntas da proposta de chefes e modo.
+5. Cores já aprovadas, mas guardiões seguem fora do jogo até P64–P66.
+6. Vercel e commit do `site_gdv`.
+7. Memória de textura/VRAM antes do APK.
+8. R1, P35 e R2: só o Marco (não marcar).
 
 ## Uso de modelos
 
@@ -540,3 +591,37 @@ Estado ao fim do pedido: R1, P35 e R2 seguem `[ ]` (só o Marco marca). Arte (lo
 | doc-keeper (STATUS, CHANGELOG, STATUS_ARTE) | Haiku | padrão |
 
 Opus: 3 chamadas (gerente 1, designer-regras 1, revisor 1), dentro do teto de 3 por pedido.
+
+### Pedido 2026-12-18, 2ª parte (aprovações, RULES 1.13, P64–P66, site) — uso de modelos
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| gerente (planejamento) | Opus | padrão |
+| designer-regras (RULES 1.13, cartões, Fase N do PROMPTS) | Opus | padrão |
+| arte-runner (aprovações; lote 19; ornamento t2) | Haiku | padrão |
+| diretor-arte (preparar e revisar o lote 19) | Sonnet | padrão |
+| dev-gdscript (carta do ET) | Sonnet | padrão |
+| qa-runner (gate) | Haiku | padrão |
+| doc-keeper (STATUS, CHANGELOG, STATUS_ARTE, passos.json) | Haiku | padrão |
+| revisor (a rodar antes do commit) | Opus | pendente |
+
+Pedido do site: gerente 1 Opus; doc-keeper Haiku (passos.json); dev-gdscript Sonnet (gerador); qa-runner Haiku (verificação).
+
+Opus no pedido principal: 3 (gerente, designer-regras, revisor pendente). Opus no pedido do site: 1 (gerente).
+
+### Pedido 2026-12-18, 3ª parte (cartas, RULES 1.14, P43, site) — uso de modelos
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| gerente | Opus | padrão |
+| designer-regras (RULES 1.13/1.14/1.14.1, P43) | Opus | padrão |
+| revisor (reprovou 1ª volta: cores na RULES e acento) | Opus | padrão |
+| diretor-arte (preparar e revisar lotes 20 a 23) | Sonnet | padrão |
+| dev-gdscript (montagem das cartas e ET) | Sonnet | padrão |
+| dev-gdscript (gitignore) | Haiku | desceu: mecânico |
+| test-writer | Sonnet | padrão |
+| arte-runner (aprovações; geração; ornamento t2) | Haiku | padrão |
+| qa-runner (gate) | Haiku | padrão |
+| doc-keeper (STATUS, CHANGELOG, STATUS_ARTE) | Haiku | padrão |
+
+Opus neste pedido: 3 (gerente, designer-regras, revisor).

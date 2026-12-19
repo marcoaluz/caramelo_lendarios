@@ -1,5 +1,21 @@
 # Changelog
 
+## Cartas de Cuca, Caipora e Boi-bumbá, ET remontado, RULES 1.14 e site — commits Fase N / cartas (2026-12-18)
+- Lotes 20 a 23 aprovados pelo Marco (28 itens; 48 créditos gerados; saldo 173,01). ET t3c aplicado (escala ≤ 1,05) e carta do ET remontada com as peças aprovadas
+- Cartas de Cuca, Caipora e Boi-bumbá montadas com 9 camadas cada, só em `card_preview` e na página de cartas; fora de `GUARDIAN_ORDER`, Galeria e `guardians.gd` até P64–P66 (ajuste de `flora_clear` do Boi no P66)
+- Borda de metal comum em todas as cartas (`COMMON_BORDER`)
+- RULES 1.13, 1.14 e 1.14.1: Cuca, Caipora e Boi-bumbá, regra 10.9 e cores de jogo aprovadas (#5A4DBF, #73B326, #E040A0); alternativa B "Roda do boi" condicional ao P66. P43 escrito, aguarda revisão e a decisão D1 do Marco
+- Preço do Curupira alinhado a R$ 4,90; proposta de chefes e modo em `docs/PROPOSTA_CHEFES_E_MODO.md` (aguarda o Marco)
+- Site local (`tools/gerar_site.py`, `site/` ignorado); cópia do site preparada em repositório separado, sem commit nem deploy; Vercel é do Marco. Gate: `GATE: OK` com 1233 testes
+
+## Habilidades aprovadas, RULES v1.13, carta do ET e site — commits Fase N / cartas (2026-12-18)
+- Marco aprovou as habilidades recomendadas: Cuca "Vira sapo!", Caipora "Caçador marcado", Boi-bumbá "Chama pra dançar" e ET (raio trator mantido). RULES v1.13 escrita (4.14, 4.15, 4.16, 10.9; ET vermelho e círculo do alvo branco; ordem global renumerada sem mudar resoluções antigas)
+- P64, P65 e P66 criados em `docs/PROMPTS.md` (Fase N), todos aguardando (dependem de R2 e OK-E7)
+- Carta do ET montada com 9 camadas (7 peças aprovadas no lote 18); Ultimate v1 e ornamento t2 v2 seguem candidatos aguardando o Marco; 24 estilos das 6 cartas e ornamento do Lobisomem aprovados
+- Ferramentas novas: `tools/normalizar_carta_et.py`, `tools/shot_card_et.gd`, `tools/gerar_site.py` (+ `tools/site/`); site gerado localmente em `site/` (98 MB), não publicado
+- Lotes 18 e 19 de arte; saldo 221,01 créditos
+- Gate: `GATE: OK` com 1233 testes; revisor APROVADO
+
 ## Lote 18 e propostas de habilidades: aprovações do Marco (2026-12-18) — sem Pxx, aguardando o Marco
 - Aprovados na conversa: ornamento épico da Mula (v2), ornamento épico do Lobisomem (v2, montado em `assets/ui/cartas/lobisomem/` como oval alto ~89% da largura) e Lobisomem de frente (pose v1, Ultimate v4)
 - ET de Varginha: animações parado e comemora aprovadas, mas não copiadas para `assets/` (VRAM ~41 MB); ação encerrada sem refazer. O jogo segue com a base estática

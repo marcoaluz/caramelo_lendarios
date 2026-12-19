@@ -10,12 +10,12 @@ Legenda do manifesto: `pendente` → `gerado` → `aprovado` (só o Marco) · `r
 | 3 | 19 | aprovado 8, pendente 11 |
 | 4 | 26 | aprovado 12, pendente 14 |
 | 5 | 20 | aprovado 5, pendente 15 |
-| 6 | 14 | aprovado 8, encerrado sem refazer 1, pendente 2, substituído 1, descartado 2 (contagem de 2026-12-17, após aprovação de 2026-12-17; ET: base v3 aprovada, v3b descartada) |
+| 6 | 14 | aprovado 7, substituído 2, descartado 2, encerrado sem refazer 1, pendente 2 (contagem por parse do manifesto em 2026-12-18; ET: base v3 aprovada, v3b descartada) |
 | 7 | 65 | aprovado 22, gerado 10, pendente 33 |
-| 8 | 129 | aprovado 88, recomendada (aguarda Marco) 24, gerado 14, aguardando 2, substituído 1 (contagem de 2026-12-18, por parse do manifesto; lote 18 com 7 gerados e 2 aguardando a habilidade do ET) |
+| 8 | 160 | aprovado 148, gerado 9, refazer 1, reprovado 1, substituído 1 (contagem por parse do manifesto em 2026-12-18, após os lotes 20 a 23; os 9 gerados são 7 do Lobisomem, aprovados na conversa mas ainda marcados `gerado` no manifesto, e ET t3a e t3b; o refazer é o ornamento épico v1 do ET; o reprovado é o t2 v2 do ET) |
 | 9 | 13 | aprovado 12, bloqueado 1 |
 
-Total do manifesto: 390 itens (contagem de 2026-12-18, conferida por parse de `art/manifesto.json`). O histórico abaixo foi mantido.
+Total do manifesto: 421 itens (contagem de 2026-12-18 após os lotes 20 a 23, por grep de `"id":` em `art/manifesto.json`). O histórico abaixo foi mantido.
 
 ## Histórico
 
@@ -183,3 +183,37 @@ Para o arte-runner (0 crédito): (1) `check_alpha` nas 4 recomendadas/reservas a
 - 2026-12-18 (aprovações do Marco na conversa, sem geração, 0 crédito): (a) ornamento épico da Mula `editImage-76b49331-v2` (já copiado); (b) ornamento épico do Lobisomem `carta_lobisomem_ornamento_epico_v2_t2/editImage-744d5bb5-v2` aprovado, montado em `assets/ui/cartas/lobisomem/ornamento_epico.png` como oval alto, ~89% da largura, limitado pela altura; (c) Lobisomem de frente: pose v1 `editImage-992112ae-v1` e Ultimate v4 `editImage-9fb998e0-v4` aprovadas; (d) ET de Varginha: animações parado (`et_varginha_parado`) e comemora t2 (`et_varginha_comemora`) aprovadas, NÃO copiadas para `assets/` por peso de VRAM (~41 MB; o jogo usa só a base); a ação (`et_varginha_acao`) segue "encerrado sem refazer". Ressalva de 2026-12-17 (conferir o hash da montagem do ornamento do Lobisomem contra o raw) segue aberta.
 - 2026-12-18 (arte-runner, geração do lote 18 `art/lotes/lote_18-cartas-et.json`): 7 peças do ET geradas (cenário, primeiro plano, pose, moldura, prata, ouro, platina), 11,5 créditos; saldo 238,51 para 227,01. Recomendadas aguardando o Marco. Pendências: a pose tem 4 dedos na mão levantada; a camada prata precisa de reposição de medalhões. `carta_et_varginha_pose_ultimate` e `carta_et_varginha_ornamento_epico` seguem `aguardando` (4 cr, fora da soma), à espera da habilidade do ET em `docs/PROPOSTA_HABILIDADES.md`.
 - 2026-12-18: estilos das 6 cartas (Cobra, Boto, Galafuz, Mula, Lobisomem, Mãe-de-Ouro) seguem `recomendada (aguarda Marco)`, sem aprovação.
+- 2026-12-18 (aprovação do Marco na conversa, sem geração, 0 crédito; `/gerar-arte aprovar`, sem git): (a) lote 18, 7 peças do ET de Varginha aprovadas e copiadas para `assets/ui/cartas/et_varginha/` SEM normalizar (hash igual ao raw): `pose_carta.png` ← `editImage-80319cd1-v-v4`, `moldura.png` ← `editImage-498ae02c-v1`, `cenario.png` ← `createImage-22c04812-v2`, `primeiro_plano.png` ← `createImage-bca00b83-v1`, `prata_motivo.png` ← `editImage-25969c25-v1` (ressalva: medalhões grandes e fora de posição, reposição por script para outro agente), `ouro_flora.png` ← `editImage-a30d882c-v3`, `platina_cristais.png` ← `editImage-dec64297-v1`. Não copiados: `pose_ultimate` e `ornamento_epico` (não existem; seguem `aguardando`) e as animações do ET. (b) Estilos das cartas de Cobra Grande, Boto, Galafuz, Mula, Lobisomem e Mãe-de-Ouro (24 itens de ornamento épico/prata/ouro/platina) aprovados na conversa; já montados, não recopiados. (c) Ornamento épico do Lobisomem confirmado (já aprovado e montado). Nenhuma outra recomendada foi tocada (trilha e animações do ET continuam como estavam).
+- 2026-12-18 (doc-keeper, sem geração e sem crédito): entradas dos lotes 18 e 19 e recontagem da onda 8 (130 itens, por parse do manifesto).
+  - Lote 18 (`art/lotes/lote_18-cartas-et.json`): 7 peças do ET aprovadas e copiadas para `assets/ui/cartas/et_varginha/`, 11,5 créditos gastos.
+  - Lote 19 (`art/lotes/lote_19-et-ultimate-ornamento.json`): pose Ultimate do ET e ornamento épico, 4 créditos estimados (máx 5). O arquivo ainda marca os dois itens como `pendente`; o manifesto tem `carta_et_varginha_pose_ultimate` como `gerado` (v1, 2 cr) e `carta_et_varginha_ornamento_epico_t2` como `gerado` (v2, 2 cr). Ambos são candidatos, aguardando o Marco.
+  - Pendências do diretor-arte: (a) o manifesto ainda marca como `gerado` os 7 itens do Lobisomem que o Marco aprovou na conversa (pose v1, Ultimate v4, ornamento épico v2); (b) `carta_et_varginha_ornamento_epico` (v1) segue `refazer`, e o lote 19 aponta para esse ID, não para o `_t2`; (c) o manifesto não foi editado por este agente.
+  - Saldo de créditos: 221,01 (227,01 após o lote 18, menos 6 do lote 19 e do ornamento t2).
+- 2026-12-18 (correção do manifesto pelo arte-runner, sem geração, 0 crédito, sem mexer em `assets/` nem git): (a) ET de Varginha, 8 peças marcadas como aprovadas com os ids informados pelo Marco na conversa: pose v1 `editImage-80319cd1-v-v1`, cenário v1 `createImage-22c04812-v1`, moldura v1 `editImage-498ae02c-v1`, primeiro plano v1 `createImage-bca00b83-v1`, prata v3 `editImage-25969c25-v3`, ouro v2 `editImage-a30d882c-v2`, platina v2 `editImage-dec64297-v2`, pose Ultimate v1 `editImage-9e8acb5f-v1`. Corrigidos os registros anteriores que apontavam pose v4, cenário v2, prata v1, ouro v3 e platina v1 (rastro na nota de cada item). (b) Ornamento do ET: `carta_et_varginha_ornamento_epico` (t1) segue `refazer`; `carta_et_varginha_ornamento_epico_t2` (v2) marcado `reprovado` pelo Marco, refazer como t3 em outro lote. (c) Onda 8 recontada: aprovado 120, gerado 7, refazer 1, reprovado 1, substituído 1 (total 130). Pendência: as cópias em `assets/ui/cartas/et_varginha/` não batem com a aprovação corrigida: `pose_carta.png` veio de v4, `cenario.png` de v2, `prata_motivo.png` de v1, `ouro_flora.png` de v3 e `platina_cristais.png` de v1. Substituir por decisão do Marco (fora deste agente). Os 7 itens do Lobisomem seguem `gerado` no manifesto (pendência já registrada).
+- 2026-12-18 (aprovação do Marco na conversa, sem geração e sem crédito): lotes 20 a 23 aprovados, 28 itens (ET ornamento t3c v1; Cuca, Caipora e Boi-Bumba conforme a tabela acima), com `variacao_aprovada` e nota `[Marco 2026-12-18]` no manifesto. Montados depois em `assets/ui/cartas/` (ver o registro de montagem abaixo); t3a, t3b e demais variações não aprovadas. Onda 8 recontada: aprovado 148, gerado 9 (7 do Lobisomem + ET t3a e t3b), refazer 1, reprovado 1, substituído 1 (total 160).
+
+- 2026-12-18 (montagem, sem geração e sem crédito): cartas de Cuca, Caipora e Boi-bumbá montadas com 9 camadas cada em `assets/ui/cartas/{cuca,caipora,boi_bumba}/`; ET de Varginha remontado com as peças aprovadas (resolve a pendência das cópias que não batiam); ET t3c aplicado com escala ≤ 1,05; borda de metal comum em todas as cartas (`COMMON_BORDER`). As três novas cartas aparecem só na prévia (`card_preview`) e na página de cartas; ficam fora de `GUARDIAN_ORDER`, da Galeria e de `guardians.gd` até P64–P66.
+
+## Aprovado pelo Marco: lotes 20 a 23 (2026-12-18)
+
+Revisão visual de cada variação (alfa NÃO conferido por bytes por este agente; valem os checks do runner). Nenhum item reprovado, 0 crédito de refação. Aprovadas pelo Marco em 2026-12-18 (`variacao_aprovada` no manifesto, 28 itens: ET t3c + 27 das Cartas Cuca, Caipora e Boi-Bumba). Saldo: 173,01.
+
+| Item | Recomendada | Observação |
+| --- | --- | --- |
+| ET ornamento (t3) | APROVADA: t3c v1 (alternativa t3c v2) | serve com recorte: bbox em 864x864, upscale máx 1,05, zerar alfa do miolo; sem t4. t3a e t3b não recomendadas (croqui pálido, ruído fora do anel) |
+| Cuca pose / Ultimate | APROVADA: pose v4 / Ultimate v3 | v4 mais fiel (dentinhos da base); v3 com sapo legível |
+| Cuca cenário / moldura / 1º plano | APROVADA: v1 / v1 / v2 | 1º plano precisa descer ao pé da tela |
+| Cuca ornamento / prata / ouro / platina | APROVADA: v1 / v1 / v1 / v1 | ornamento reduzir a ~91%; prata reposicionar |
+| Caipora pose / Ultimate | APROVADA: v1 / v3 | v3 só mostra 3 patas na pose, por isso v1 |
+| Caipora cenário / moldura / 1º plano | APROVADA: v3 / v1 / v1 | |
+| Caipora ornamento / prata / ouro / platina | APROVADA: v2 / v1 / v3 / v1 | |
+| Boi pose / Ultimate | APROVADA: v3 / v4 | roda de fitas v4 com margem ~7% |
+| Boi cenário / moldura / 1º plano | APROVADA: v1 / v1 / v1 | cenário sem bandeirola |
+| Boi ornamento / prata / ouro / platina | APROVADA: v3 / v1 / v1 / v1 | prata v1 reposicionar (topo é o lugar certo); sem REFAZER |
+
+### Revisão do encaixe da montagem, lotes 20 a 23 (diretor-arte, 2026-12-18): AJUSTAR (1 item)
+
+- OK: 1º plano da Cuca no pé da tela (espiral de fumaça em x~250 e confetes do Boi aceitáveis, pequenos e abaixo da janela); ornamentos Cuca, Caipora, Boi e ET t3c dentro da tela, sem corte e com miolo transparente (sem serrilhado visível ao olho); prata no topo nas três; borda de metal comum igual à do ET; Caipora legível (sem mudar front_region/front_inside); roda de fitas do Boi com margem boa.
+- AJUSTAR: Boi-Bumba, Ultimate: as flores grandes do `ouro_flora` cobrem estrelas, "Poder", "Alcance" e "Fragmentos" (esquerda a vermelha e a azul, direita a laranja e a azul). Sugestão: `"flora_clear": Rect2(165, 610, 310, 230)` no Boi (mesmo recurso da Mãe-de-Ouro); se ainda tocar o texto, ampliar para Rect2(150, 590, 340, 250). Status: pendente, previsto no P66 (a carta do Boi segue fora do jogo até lá).
+
+Pendências resolvidas em 2026-12-18: montagem feita em `assets/ui/cartas/{cuca,caipora,boi_bumba}/` após a aprovação; cores de jogo aprovadas (#5A4DBF anil, #73B326 verde-folha, #E040A0 fúcsia), registradas em `docs/RULES.md` 1.14.1. Restam abertas: o ajuste de `flora_clear` do Boi (P66) e os 7 itens do Lobisomem ainda marcados `gerado` no manifesto.
