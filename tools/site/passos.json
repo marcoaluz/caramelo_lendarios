@@ -1,0 +1,176 @@
+{
+  "atualizado_em": "2026-12-18",
+  "fase_atual": "Mecânica e validação funcional; arte e som liberados.",
+  "contagem": {
+    "concluidos": 55,
+    "pendentes": 34,
+    "bloqueados": 0
+  },
+  "pronto": [
+    {
+      "fase": "Fase C",
+      "codigo": "P12b",
+      "titulo": "Capítulos 1 e 2 jogáveis no jogo",
+      "linha": "Os dois primeiros capítulos entram no jogo normal, com mensagem de vitória por capítulo."
+    },
+    {
+      "fase": "Fase D",
+      "codigo": "P16",
+      "titulo": "20 fases do Capítulo 3",
+      "linha": "Terceiro capítulo completo, com fases validadas pelo solucionador."
+    },
+    {
+      "fase": "Fase F",
+      "codigo": "P22",
+      "titulo": "ET de Varginha",
+      "linha": "Mecânica de temporada do ET implementada e testada em sandbox."
+    },
+    {
+      "fase": "Fase H",
+      "codigo": "P38",
+      "titulo": "Áudio",
+      "linha": "Sons próprios, música e ambiente por capítulo, com volumes separados."
+    },
+    {
+      "fase": "Fase J",
+      "codigo": "P46b",
+      "titulo": "Estrelas do guardião",
+      "linha": "Cada guardião ganha estrelas, com implementação concluída."
+    },
+    {
+      "fase": "Fase J",
+      "codigo": "P48",
+      "titulo": "Galeria de Guardiões",
+      "linha": "Tela que reúne os guardiões do elenco."
+    },
+    {
+      "fase": "Fase K",
+      "codigo": "P52",
+      "titulo": "Mapa de capítulos em trilha",
+      "linha": "Mapa de capítulos com trilha de fases, concluído em 2026-12-17."
+    },
+    {
+      "fase": "Fase K",
+      "codigo": "P54",
+      "titulo": "Sensação",
+      "linha": "Vibração, transições e partículas para dar retorno ao toque."
+    }
+  ],
+  "em_andamento": [
+    "Regras de Cuca, Caipora e Boi-bumbá escritas; aguardando R2 para o primeiro passo (P64).",
+    "Carta do ET montada; Ultimate e ornamento em aprovação.",
+    "Manifesto e créditos de arte em andamento."
+  ],
+  "proximos_passos": [
+    {
+      "fase": "Fase I",
+      "codigo": "P43",
+      "titulo": "Coleção e nível do herói: texto das regras (C1)"
+    },
+    {
+      "fase": "Fase N",
+      "codigo": "P64",
+      "titulo": "Cuca: \"Vira sapo!\" (aguarda R2 e OK-E7)"
+    },
+    {
+      "fase": "Fase J",
+      "codigo": "A3",
+      "titulo": "Arte das cartas do elenco em lotes de 3, Saci e Iara primeiro"
+    },
+    {
+      "fase": "Fase K",
+      "codigo": "A4",
+      "titulo": "Arte de placas, mapa, nós e ícones do objetivo"
+    }
+  ],
+  "pendencias": [
+    "P54: vibração no Android depende da permissão VIBRATE no export (não bloqueante).",
+    "Conta (P30): perguntas de produto e jurídicas em aberto; travam só o P30c (não bloqueante).",
+    "P22 (ET): desempenho do solucionador com ET, gerador sem o campo target e ajustes de teste e de regra pendentes (não bloqueante).",
+    "APK Android de debug ainda não gerado (falta preset de exportação e ferramentas do Android).",
+    "FPS em celular real ainda não medido (P37 e P47; só medido no PC).",
+    "Guardiões novos (Cuca, Caipora, Boi-bumbá): aguardam R2 e OK-E7 para entrar na fila (não bloqueante)."
+  ],
+  "personagens_status": [
+    {
+      "id": "caramelo",
+      "nome": "Caramelo",
+      "estado": "carta montada"
+    },
+    {
+      "id": "saci",
+      "nome": "Saci",
+      "estado": "carta montada"
+    },
+    {
+      "id": "iara",
+      "nome": "Iara",
+      "estado": "carta montada"
+    },
+    {
+      "id": "curupira",
+      "nome": "Curupira",
+      "estado": "carta montada"
+    },
+    {
+      "id": "batatao",
+      "nome": "Batatão",
+      "estado": "carta montada"
+    },
+    {
+      "id": "boitata",
+      "nome": "Boitatá",
+      "estado": "carta montada"
+    },
+    {
+      "id": "cobra",
+      "nome": "Cobra Grande",
+      "estado": "carta montada"
+    },
+    {
+      "id": "boto",
+      "nome": "Boto",
+      "estado": "carta montada"
+    },
+    {
+      "id": "galafuz",
+      "nome": "Galafuz",
+      "estado": "carta montada"
+    },
+    {
+      "id": "mula",
+      "nome": "Mula sem Cabeça",
+      "estado": "carta montada"
+    },
+    {
+      "id": "lobisomem",
+      "nome": "Lobisomem",
+      "estado": "carta montada"
+    },
+    {
+      "id": "mae_de_ouro",
+      "nome": "Mãe-de-Ouro",
+      "estado": "carta montada"
+    },
+    {
+      "id": "et_varginha",
+      "nome": "ET de Varginha",
+      "estado": "carta montada"
+    },
+    {
+      "id": "cuca",
+      "nome": "Cuca",
+      "estado": "carta montada"
+    },
+    {
+      "id": "caipora",
+      "nome": "Caipora",
+      "estado": "carta montada"
+    },
+    {
+      "id": "boi_bumba",
+      "nome": "Boi-bumbá",
+      "estado": "carta montada"
+    }
+  ]
+}

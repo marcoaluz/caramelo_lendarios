@@ -1,0 +1,35 @@
+{
+  "lote": "lote_20-et-ornamento-t3",
+  "onda": "8 (cartas dos guardioes: ET de Varginha, ornamento Ultimate t3; o Marco reprovou todas as variacoes de t1 e t2)",
+  "criado_em": "2026-12-18",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 221.01,
+  "saldo_ludo_antes_nota": "Informado pelo orquestrador; confirmar com 'ludo account --json' antes de rodar.",
+  "credito_estimado_total": 3,
+  "credito_maximo_total": 3.75,
+  "teto_80": 80,
+  "teto_5_cr_do_pedido": 5,
+  "autorizacao": "3 cr (max 3,75) <= 5 do pedido, <= 80 e < 30% do saldo: sem nova aprovacao do Marco.",
+  "requisitos_marco": "anel redondo com orbes; fitas so na metade de baixo; margem de 8% em todos os lados; centro vazio e transparente (sem nevoa/brilho); sem moldura, placa ou escudo (para nao virar dupla moldura); alfa real.",
+  "pre_passos_sem_credito": {
+    "nenhum": "A entrada de A e B e o ornamento aprovado da Mula (assets/ui/cartas/mula/ornamento_epico.png, 864x864): sem pad. C nao tem entrada."
+  },
+  "ordem_execucao": [
+    "1) A (1 cr) e B (1 cr): conferir alfa por bytes (cantos, bordas e MIOLO) e margem de 8% antes de gastar C.",
+    "2) C (1 cr) so se A e B falharem na forma; alfa conferido (se fundo opaco, descartar)."
+  ],
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' de 'image edit' e 'image create'. Copiar o campo 'prompt' do manifesto SEM alterar. Nenhum item recebe remove-background.",
+    "A e B: image edit, ui_asset, n=2. C: image create, ui_asset, --aspect-ratio ar_1_1, art-style Hand-Painted, n=2, sem imagem de estilo.",
+    "Saida em art/raw/<id>/. Os tres itens tem o mesmo destino: so o aprovado pelo Marco vai para assets/ui/cartas/et_varginha/ornamento_epico.png.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto (Edit pontual) e uma linha em art/creditos.csv. Uma tentativa por item.",
+    "Gerar somente pela skill gerar-arte. Se a moderacao recusar, nao repetir: anotar o erro e seguir."
+  ],
+  "itens": [
+    { "guardiao": "et_varginha", "id": "carta_et_varginha_ornamento_epico_t3a", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 2, "imagem_entrada": "assets/ui/cartas/mula/ornamento_epico.png", "saida": "art/raw/carta_et_varginha_ornamento_epico_t3a/", "destino": "assets/ui/cartas/et_varginha/ornamento_epico.png", "status": "pendente", "credito_estimado": 1, "max_credits": 1.25, "atencao": "Anel fino de orbes repintado do zero sobre o guia da Mula; fitas so embaixo; centro vazio." },
+    { "guardiao": "et_varginha", "id": "carta_et_varginha_ornamento_epico_t3b", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 2, "imagem_entrada": "assets/ui/cartas/mula/ornamento_epico.png", "saida": "art/raw/carta_et_varginha_ornamento_epico_t3b/", "destino": "assets/ui/cartas/et_varginha/ornamento_epico.png", "status": "pendente", "credito_estimado": 1, "max_credits": 1.25, "atencao": "Edicao direta do anel aprovado da Mula: mesma estrutura, chamas viram orbes." },
+    { "guardiao": "et_varginha", "id": "carta_et_varginha_ornamento_epico_t3c", "comando": "image create", "tipo_imagem": "ui_asset", "n": 2, "imagem_entrada": null, "saida": "art/raw/carta_et_varginha_ornamento_epico_t3c/", "destino": "assets/ui/cartas/et_varginha/ornamento_epico.png", "status": "pendente", "credito_estimado": 1, "max_credits": 1.25, "atencao": "Criada sem guia; risco de fundo opaco: conferir alfa." }
+  ]
+}

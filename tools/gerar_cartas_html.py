@@ -15,6 +15,7 @@ Rodar de novo sempre que entrar guardião, peça ou geometria nova. Não usa o G
 Não altera nada do jogo: só escreve dentro de reports/cartas/.
 """
 import json
+import os
 import re
 import struct
 import sys
@@ -402,9 +403,12 @@ def code_frame_png(window, dest):
 
 
 # ---------------------------------------------------------------- montagem dos dados
+REL_PREFIX = "../../"  # from the output folder back to the project root (default: reports/cartas/)
+
+
 def rel(path_from_root):
-    """Caminho relativo a partir de reports/cartas/."""
-    return "../../" + path_from_root
+    """Caminho relativo a partir da pasta de saída (padrão: reports/cartas/)."""
+    return REL_PREFIX + path_from_root
 
 
 def res_to_rel(res):
@@ -452,8 +456,19 @@ def alpha_rows(rel_path, cache):
     return w, h, rows
 
 
+def common_border_rule():
+    """Borda de metal comum em todas as cartas (mesma regra de guardian_card_guardians.gd::geometry)."""
+    return {k: gd_const(GEOM_GD, k) for k in (
+        "COMMON_BORDER", "COMMON_BORDER_RECT", "COMMON_BACKING", "NO_COMMON_BORDER")}
+
+
 def build_guardian(gid, entry, geometry_table, default_geom, names, cache, outdir, warnings):
     geom = dict(geometry_table.get(gid, default_geom))
+    rule = common_border_rule()
+    border = geom.get("border")
+    if rule["COMMON_BORDER"] and gid not in rule["NO_COMMON_BORDER"] and not (border and border[2] > 0):
+        geom["border"] = rule["COMMON_BORDER_RECT"]
+        geom["backing"] = rule["COMMON_BACKING"]
     own_geometry = gid in geometry_table
     notes = []
     if not own_geometry:
@@ -551,7 +566,7 @@ def build_guardian(gid, entry, geometry_table, default_geom, names, cache, outdi
 
 
 def main():
-    global WINDOW_SEED
+    global WINDOW_SEED, REL_PREFIX
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     args = sys.argv[1:]
@@ -561,6 +576,7 @@ def main():
         out = Path(args[args.index("--saida") + 1]).resolve()
     outdir = out.parent
     outdir.mkdir(parents=True, exist_ok=True)
+    REL_PREFIX = Path(os.path.relpath(ROOT, outdir)).as_posix().rstrip("/") + "/"
 
     source = CARTAS
     if "--cartas" in args:
@@ -610,7 +626,8 @@ def main():
     }
     template = (HERE / "template.html").read_text(encoding="utf-8")
     html = (template
-            .replace("/*__CSS__*/", (HERE / "app.css").read_text(encoding="utf-8"))
+            .replace("/*__CSS__*/", (HERE / "app.css").read_text(encoding="utf-8")
+                     .replace("../../assets/", REL_PREFIX + "assets/"))
             .replace("/*__JS__*/", (HERE / "app.js").read_text(encoding="utf-8"))
             .replace("/*__DATA__*/", json.dumps(data, ensure_ascii=False, separators=(",", ":"))
                      .replace("</", "<\\/")))
@@ -618,7 +635,7 @@ def main():
 
     # Verificação: todo caminho relativo citado na página existe.
     missing = []
-    for m in set(re.findall(r'"((?:\.\./\.\./|gerado/)[^"]+\.(?:png|ttf))"', html)):
+    for m in set(re.findall(r'"((?:%s|gerado/)[^"]+\.(?:png|ttf))"' % re.escape(REL_PREFIX), html)):
         if not (outdir / m).resolve().is_file():
             missing.append(m)
     for w in warnings:

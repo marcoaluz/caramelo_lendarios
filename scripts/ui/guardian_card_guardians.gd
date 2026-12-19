@@ -6,6 +6,16 @@ extends RefCounted
 ## sem "region", a peça inteira. "round" recorta a região em círculo, "at" fixa o destino
 ## e "size" redimensiona o recorte.
 ## "epic_rect" (opcional): onde o ornamento épico da Ultimate é desenhado.
+## Borda de metal comum (comum/borda_metal.png, a da carta do Caramelo): com COMMON_BORDER ligado,
+## todo guardião cujo "border" está vazio recebe a mesma borda (COMMON_BORDER_RECT) e o mesmo fundo
+## escuro (COMMON_BACKING) que o Caramelo. Para reverter: COMMON_BORDER := false (volta a só o
+## Caramelo); para tirar de um guardião: NO_COMMON_BORDER.
+
+const COMMON_BORDER := true
+const COMMON_BORDER_RECT := Rect2(100, 46, 439, 770)
+const COMMON_BACKING := Rect2(121, 72, 398, 724)
+## Guardiões que ficam sem a borda comum mesmo com a flag ligada (peças que saem da moldura).
+const NO_COMMON_BORDER := []
 
 const TABLE := {
 	"caramelo": {
@@ -368,6 +378,132 @@ const TABLE := {
 		"side_gems": false,
 		"corner_medals": false,
 	},
+	"et_varginha": {
+		"name": "ET de Varginha",
+		"window": Rect2(191, 165, 258, 302),
+		"scenery_zoom": 1.08,
+		"scenery_anchor": Vector2(0.5, 0.5),
+		"pose_box": Vector2(0.80, 0.80),
+		"pose_margin": 0.10,
+		"pose_alpha": 40,
+		"front_region": Rect2(0, 393, 640, 471),
+		"front_width": 1.0,
+		"front_inside": 0.62,
+		# Medalhões normalizados em (160,187) e (480,187) com ~85 px (tools/normalizar_carta_et.py).
+		"silver": [
+			{"region": Rect2(114, 141, 92, 92), "at": Vector2(127, 148), "size": Vector2(74, 74),
+					"round": true},
+			{"region": Rect2(434, 141, 92, 92), "at": Vector2(441, 148), "size": Vector2(74, 74),
+					"round": true},
+		],
+		"platinum": [
+			{"region": Rect2(262, 40, 114, 146)},
+			{"region": Rect2(34, 658, 160, 168)},
+			{"region": Rect2(434, 658, 162, 168)},
+		],
+		"epic_rect": Rect2(-112, 6, 864, 864),
+		"backing": Rect2(140, 160, 362, 634),
+		"border": Rect2(),
+		"wings": false,
+		"halo": false,
+		"side_gems": false,
+		"corner_medals": false,
+	},
+	"cuca": {
+		"name": "Cuca",
+		"window": Rect2(191, 165, 258, 302),
+		"scenery_zoom": 1.08,
+		"scenery_anchor": Vector2(0.5, 0.5),
+		"pose_box": Vector2(0.80, 0.80),
+		"pose_margin": 0.10,
+		"pose_alpha": 40,
+		"front_region": Rect2(0, 563, 640, 293),
+		"front_width": 1.0,
+		"front_inside": 0.60,
+		# Medalhões normalizados em (160,187) e (480,187) com ~85 px (tools/normalizar_carta_cuca.py).
+		"silver": [
+			{"region": Rect2(114, 141, 92, 92), "at": Vector2(127, 148), "size": Vector2(74, 74),
+					"round": true},
+			{"region": Rect2(434, 141, 92, 92), "at": Vector2(441, 148), "size": Vector2(74, 74),
+					"round": true},
+		],
+		"platinum": [
+			{"region": Rect2(262, 40, 114, 146)},
+			{"region": Rect2(34, 658, 160, 168)},
+			{"region": Rect2(434, 658, 162, 168)},
+		],
+		"epic_rect": Rect2(-112, 6, 864, 864),
+		"backing": Rect2(140, 160, 362, 634),
+		"border": Rect2(),
+		"wings": false,
+		"halo": false,
+		"side_gems": false,
+		"corner_medals": false,
+	},
+	"caipora": {
+		"name": "Caipora",
+		"window": Rect2(191, 165, 258, 302),
+		"scenery_zoom": 1.08,
+		"scenery_anchor": Vector2(0.5, 0.5),
+		"pose_box": Vector2(0.80, 0.80),
+		"pose_margin": 0.10,
+		"pose_alpha": 40,
+		"front_region": Rect2(0, 380, 640, 476),
+		"front_width": 1.0,
+		"front_inside": 0.50,
+		# Medalhões normalizados em (160,187) e (480,187) com ~85 px (tools/normalizar_carta_caipora.py).
+		"silver": [
+			{"region": Rect2(114, 141, 92, 92), "at": Vector2(127, 148), "size": Vector2(74, 74),
+					"round": true},
+			{"region": Rect2(434, 141, 92, 92), "at": Vector2(441, 148), "size": Vector2(74, 74),
+					"round": true},
+		],
+		"platinum": [
+			{"region": Rect2(262, 40, 114, 146)},
+			{"region": Rect2(34, 658, 160, 168)},
+			{"region": Rect2(434, 658, 162, 168)},
+		],
+		"epic_rect": Rect2(-112, 6, 864, 864),
+		"backing": Rect2(140, 160, 362, 634),
+		"border": Rect2(),
+		"wings": false,
+		"halo": false,
+		"side_gems": false,
+		"corner_medals": false,
+	},
+	"boi_bumba": {
+		"name": "Boi-bumbá",
+		"window": Rect2(191, 165, 258, 302),
+		"scenery_zoom": 1.08,
+		"scenery_anchor": Vector2(0.5, 0.5),
+		"pose_box": Vector2(0.80, 0.80),
+		"pose_margin": 0.10,
+		"pose_alpha": 40,
+		"front_region": Rect2(0, 565, 640, 291),
+		"front_width": 1.0,
+		"front_inside": 0.60,
+		# Flores da Ultimate apagadas no painel de Poder/Alcance/Fragmentos.
+		"flora_clear": Rect2(165, 610, 310, 230),
+		# Medalhões normalizados em (160,187) e (480,187) com ~85 px (tools/normalizar_carta_boi_bumba.py).
+		"silver": [
+			{"region": Rect2(114, 141, 92, 92), "at": Vector2(127, 148), "size": Vector2(74, 74),
+					"round": true},
+			{"region": Rect2(434, 141, 92, 92), "at": Vector2(441, 148), "size": Vector2(74, 74),
+					"round": true},
+		],
+		"platinum": [
+			{"region": Rect2(262, 40, 114, 146)},
+			{"region": Rect2(34, 658, 160, 168)},
+			{"region": Rect2(434, 658, 162, 168)},
+		],
+		"epic_rect": Rect2(-112, 6, 864, 864),
+		"backing": Rect2(140, 160, 362, 634),
+		"border": Rect2(),
+		"wings": false,
+		"halo": false,
+		"side_gems": false,
+		"corner_medals": false,
+	},
 }
 
 
@@ -394,4 +530,10 @@ const DEFAULT := {
 
 
 static func geometry(id: String) -> Dictionary:
-	return TABLE.get(id, DEFAULT)
+	var geo: Dictionary = TABLE.get(id, DEFAULT)
+	var frame: Rect2 = geo["border"]
+	if COMMON_BORDER and not frame.has_area() and not NO_COMMON_BORDER.has(id):
+		geo = geo.duplicate()
+		geo["border"] = COMMON_BORDER_RECT
+		geo["backing"] = COMMON_BACKING
+	return geo

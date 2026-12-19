@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caramelo e os Lendários</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+<h1>Caramelo e os Lendários</h1>
+<p>Um puzzle tático por turnos para celular, com personagens do folclore brasileiro.</p>
+<p><a class="nav" href="cartas.html">Ver a galeria de cartas</a></p>
+</header>
+<main>
+<section id="passo">
+<h2>Em que passo estamos</h2>
+<p class="fase">{{fase_atual}}</p>
+{{barra}}
+<div class="colunas">
+<div><h3>Pronto</h3>{{pronto}}</div>
+<div><h3>Em andamento</h3>{{em_andamento}}</div>
+<div><h3>Próximos passos</h3>{{proximos_passos}}</div>
+<div><h3>Pendências</h3>{{pendencias}}</div>
+</div>
+<p class="legenda">Atualizado em {{atualizado_em}}</p>
+</section>
+<section id="personagens">
+<h2>Personagens</h2>
+<div class="grade">
+{{cartoes}}
+</div>
+</section>
+</main>
+<footer>Site estático gerado a partir do repositório do jogo. Sem rastreadores.</footer>
+</body>
+</html>

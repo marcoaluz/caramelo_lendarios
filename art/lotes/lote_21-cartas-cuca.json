@@ -1,0 +1,57 @@
+{
+  "lote": "lote_21-cartas-cuca",
+  "onda": "8 (cartas dos guardioes: Cuca, 9 camadas)",
+  "criado_em": "2026-12-18",
+  "criado_por": "diretor-arte",
+  "manifesto": "art/manifesto.json",
+  "plano": "docs/CARTAS_GUARDIOES.md; docs/PROPOSTA_HABILIDADES.md (Cuca); docs/RULES.md 4.14",
+  "guia": "docs/ESTILO_ARTE.md (v3.0)",
+  "saldo_ludo_antes": 221.01,
+  "saldo_ludo_antes_nota": "Informado pelo orquestrador; confirmar com 'ludo account --json' antes de rodar.",
+  "credito_estimado_total": 15,
+  "credito_maximo_total": 16.5,
+  "alvo_por_carta": 18,
+  "teto_80": 80,
+  "teto_30_por_cento_saldo": 66.3,
+  "autorizacao": "15 cr (max 16,5) <= 18 por carta, <= 80 e < 30% do saldo: sem nova aprovacao do Marco.",
+  "raridade_provisoria": "Mitico",
+  "cor_de_jogo_proposta": "Cuca: anil (0.35, 0.30, 0.75) ~ #5A4DBF (xale indigo da base). Ainda sem cor em scripts/data/guardians.gd. Dentro da paleta (nenhum outro guardiao e indigo: Galafuz e azul-ciano claro, Lobisomem violeta acinzentado). Contraste do flutuante (lightened 0,35) a conferir pelo designer. Quem decide e o Marco.",
+  "cenario_novo": "Pantano ao entardecer (indigo/violeta/verde), musgo, cabacas, cabana de palafita com janela ambar. Diferente dos 12 existentes.",
+  "habilidade_ultimate": "'Vira sapo!' (RULES 4.14): lamparina da cabaca lanca o feitico; sapinho no chao e o resultado.",
+  "metodo_pose": "Editar a imagem do personagem na Ludo (image edit sobre a base v3 padded). 2D chapado/aquarela, nunca 3D; sem a palavra 'flat'; sem pose 3/4 nova.",
+  "pre_passos_sem_credito": {
+    "pad_pose": "bash tools/godot.sh raw --script res://tools/pad_image.gd -- assets/sprites/cuca/cuca_base_v3.png art/raw/entrada_pad/cuca_base_v3_pad.png 0.45 0.45",
+    "pad_ultimate": "bash tools/godot.sh raw --script res://tools/pad_image.gd -- assets/sprites/cuca/cuca_base_v3.png art/raw/entrada_pad/cuca_base_v3_pad_ult.png 0.6 0.5",
+    "conferir": "A Cuca precisa sair ~50% da altura da tela com margem >= 22% (ajustar os numeros do pad antes de gastar). Se a base ja for quase quadrada, 0.45 0.45 basta."
+  },
+  "composicao_creditos": {
+    "pose": 2, "pose_ultimate": 2, "cenario": 1.5, "moldura": 2, "primeiro_plano": 1.5,
+    "ornamento_epico": 1.5, "prata_motivo": 1.5, "ouro_flora": 1.5, "platina_cristais": 1.5
+  },
+  "ordem_execucao": [
+    "1) Pose (2 cr): revisar contra a base v3 (capuz anil, escamas verde-musgo, focinho sem presas, cajado e lamparina).",
+    "2) Moldura (2 cr): alfa por bytes na janela em arco.",
+    "3) Cenario e primeiro plano (3 cr), em qualquer ordem.",
+    "4) Pose ultimate (2 cr) so depois da pose aprovada/aceita.",
+    "5) Ornamento, prata, ouro e platina (6 cr): independentes."
+  ],
+  "observacoes_runner": [
+    "Antes: 'ludo account --json' e '--help' de 'image create' e 'image edit'. Copiar o campo 'prompt' do manifesto SEM alterar. Nenhum item recebe remove-background.",
+    "Cenario: image create fixed_background ar_9_16 Hand-Painted n=3. Primeiro plano: image create sprite ar_3_4 Hand-Painted n=3. Poses: image edit sprite n=4 sobre a imagem PADDED. Moldura (n=4), ornamento, prata, ouro, platina (n=3): image edit ui_asset com a imagem_entrada do manifesto.",
+    "Saida em art/raw/<id>/. Nada vai para assets/ sem aprovacao do Marco.",
+    "Conferir alfa por bytes (fora e DENTRO da janela/miolo) antes de gastar o proximo item.",
+    "Depois de cada item: status 'gerado', 'arquivos', 'credito_gasto' no manifesto (Edit pontual) e uma linha em art/creditos.csv. Uma tentativa por item.",
+    "Gerar somente pela skill gerar-arte. Se a moderacao recusar, nao repetir: anotar o erro e seguir."
+  ],
+  "itens": [
+    { "guardiao": "cuca", "id": "carta_cuca_pose", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "art/raw/entrada_pad/cuca_base_v3_pad.png", "destino": "assets/ui/cartas/cuca/pose_carta.png", "status": "pendente", "credito_estimado": 2, "max_credits": 2.5 },
+    { "guardiao": "cuca", "id": "carta_cuca_pose_ultimate", "comando": "image edit", "tipo_imagem": "sprite", "n": 4, "imagem_entrada": "art/raw/entrada_pad/cuca_base_v3_pad_ult.png", "destino": "assets/ui/cartas/cuca/pose_ultimate.png", "status": "pendente", "credito_estimado": 2, "max_credits": 2.5 },
+    { "guardiao": "cuca", "id": "carta_cuca_cenario", "comando": "image create", "tipo_imagem": "fixed_background", "n": 3, "imagem_entrada": null, "destino": "assets/ui/cartas/cuca/cenario.png", "status": "pendente", "credito_estimado": 1.5, "max_credits": 1.5 },
+    { "guardiao": "cuca", "id": "carta_cuca_moldura", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 4, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "destino": "assets/ui/cartas/cuca/moldura.png", "status": "pendente", "credito_estimado": 2, "max_credits": 2.5 },
+    { "guardiao": "cuca", "id": "carta_cuca_primeiro_plano", "comando": "image create", "tipo_imagem": "sprite", "n": 3, "imagem_entrada": null, "destino": "assets/ui/cartas/cuca/primeiro_plano.png", "status": "pendente", "credito_estimado": 1.5, "max_credits": 1.5 },
+    { "guardiao": "cuca", "id": "carta_cuca_ornamento_epico", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/mula/ornamento_epico.png", "destino": "assets/ui/cartas/cuca/ornamento_epico.png", "status": "pendente", "credito_estimado": 1.5, "max_credits": 1.5 },
+    { "guardiao": "cuca", "id": "carta_cuca_prata_motivo", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/caramelo/moldura.png", "destino": "assets/ui/cartas/cuca/prata_motivo.png", "status": "pendente", "credito_estimado": 1.5, "max_credits": 1.5 },
+    { "guardiao": "cuca", "id": "carta_cuca_ouro_flora", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/ouro_flora.png", "destino": "assets/ui/cartas/cuca/ouro_flora.png", "status": "pendente", "credito_estimado": 1.5, "max_credits": 1.5 },
+    { "guardiao": "cuca", "id": "carta_cuca_platina_cristais", "comando": "image edit", "tipo_imagem": "ui_asset", "n": 3, "imagem_entrada": "assets/ui/cartas/iara/platina_cristais.png", "destino": "assets/ui/cartas/cuca/platina_cristais.png", "status": "pendente", "credito_estimado": 1.5, "max_credits": 1.5 }
+  ]
+}

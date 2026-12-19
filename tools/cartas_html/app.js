@@ -359,7 +359,7 @@ function buildCard(g, cat, poseKey, opt = {}) {
   const bk = geom.backing, bm = st.metal;
   const bg = mix([0.13, 0.08, 0.06], bm, 0.16);
   h('div', 'abs', rc(bk) + `background:${rgba(bg)};border-radius:26px;box-shadow:0 10px 22px rgba(0,0,0,.5);`, card);
-  // borda de metal (só Caramelo)
+  // borda de metal comum (todas as cartas; ver COMMON_BORDER em guardian_card_guardians.gd)
   if (geom.border && geom.border[2] > 0) {
     const fr = geom.border, used = C.BORDER_USED;
     const kx = fr[2] / used[2], ky = fr[3] / used[3];

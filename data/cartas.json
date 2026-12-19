@@ -156,6 +156,58 @@
         "ouro_flora": "res://assets/ui/cartas/mae_de_ouro/ouro_flora.png",
         "platina_cristais": "res://assets/ui/cartas/mae_de_ouro/platina_cristais.png"
       }
+    },
+    "et_varginha": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/et_varginha/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/et_varginha/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/et_varginha/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/et_varginha/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/et_varginha/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/et_varginha/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/et_varginha/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/et_varginha/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/et_varginha/platina_cristais.png"
+      }
+    },
+    "cuca": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/cuca/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/cuca/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/cuca/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/cuca/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/cuca/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/cuca/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/cuca/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/cuca/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/cuca/platina_cristais.png"
+      }
+    },
+    "caipora": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/caipora/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/caipora/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/caipora/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/caipora/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/caipora/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/caipora/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/caipora/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/caipora/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/caipora/platina_cristais.png"
+      }
+    },
+    "boi_bumba": {
+      "layers": {
+        "cenario": "res://assets/ui/cartas/boi_bumba/cenario.png",
+        "pose_carta": "res://assets/ui/cartas/boi_bumba/pose_carta.png",
+        "pose_ultimate": "res://assets/ui/cartas/boi_bumba/pose_ultimate.png",
+        "primeiro_plano": "res://assets/ui/cartas/boi_bumba/primeiro_plano.png",
+        "moldura": "res://assets/ui/cartas/boi_bumba/moldura.png",
+        "ornamento_epico": "res://assets/ui/cartas/boi_bumba/ornamento_epico.png",
+        "prata_motivo": "res://assets/ui/cartas/boi_bumba/prata_motivo.png",
+        "ouro_flora": "res://assets/ui/cartas/boi_bumba/ouro_flora.png",
+        "platina_cristais": "res://assets/ui/cartas/boi_bumba/platina_cristais.png"
+      }
     }
   }
 }

@@ -57,6 +57,8 @@ const ProfileData = preload("res://scripts/progress/profile.gd")
 
 const MATA := "res://assets/backgrounds/mata/mata_manha_v3.png"
 const ART := ["caramelo", "saci", "iara", "curupira", "batatao", "boitata", "cobra", "boto", "galafuz", "mula", "lobisomem", "mae_de_ouro"]
+# Cartas so de pre-visualizacao (card_preview e pagina); nao sao guardioes do jogo.
+const PREVIEW_ONLY := ["et_varginha", "cuca", "caipora", "boi_bumba"]
 const LAYERS := [
 	"cenario", "pose_carta", "pose_ultimate", "primeiro_plano", "moldura", "ornamento_epico",
 	"prata_motivo", "ouro_flora", "platina_cristais",
@@ -174,7 +176,7 @@ func test_cartas_json_e_valido_e_os_tres_com_arte_tem_todas_as_camadas() -> void
 	if all.is_empty():
 		return
 	for gid in all:
-		ok(Econ.GUARDIAN_ORDER.has(gid) or gid == "et_varginha", "guardião conhecido: %s" % gid)
+		ok(Econ.GUARDIAN_ORDER.has(gid) or PREVIEW_ONLY.has(gid), "guardião conhecido: %s" % gid)
 		var layers: Dictionary = (all[gid] as Dictionary).get("layers", {})
 		for key in layers:
 			ok(LAYERS.has(key), "%s: camada desconhecida '%s'" % [gid, key])
@@ -183,6 +185,13 @@ func test_cartas_json_e_valido_e_os_tres_com_arte_tem_todas_as_camadas() -> void
 		var layers: Dictionary = (all.get(gid, {}) as Dictionary).get("layers", {})
 		for key in LAYERS:
 			ok(layers.has(key), "%s tem a camada %s" % [gid, key])
+	for gid in PREVIEW_ONLY:
+		ok(not Econ.GUARDIAN_ORDER.has(gid), "%s (preview) não entra no jogo" % gid)
+		if not all.has(gid):
+			continue
+		var layers: Dictionary = (all[gid] as Dictionary).get("layers", {})
+		for key in LAYERS:
+			ok(layers.has(key), "%s (preview) tem a camada %s" % [gid, key])
 
 
 func test_cada_camada_ausente_ou_quebrada_cai_no_fallback() -> void:
