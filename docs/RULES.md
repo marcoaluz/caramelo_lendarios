@@ -4,10 +4,11 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.12 (P33: Caramelo na campanha — 2.4, 2.8, 7.5–7.6, campos `tutorial` e `lesson` na seção 9, 10.2–10.4 precisadas, 10.7 e 10.8; P22: ET de Varginha, 1º guardião de temporada, ordem 4 com renumeração da ordem global, campo `target`, soltura e eventos `abduct`/`drop`; P17: Poder por guardião vindo do perfil, estrelas só dos posicionados, `meta.recommended_power` redefinido, regra de qualidade 10.6; meta-jogo em `docs/PROGRESSAO.md`; P15: Mãe-de-Ouro e evento `gold` detalhados; P14: Mula sem Cabeça e fogo detalhados, Influencer precisado; P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3) + 1 de
-temporada (ET de Varginha, 4.13), 7 invasores, 4 terrenos.
+Versão: 1.14.1 (2026-12-18, cores de jogo aprovadas pelo Marco em 4.14.13, 4.15.13 e 4.16.13, contorno `#3A2A20`; nenhuma resolução muda) · 1.14 (2026-12-18, Marco confirmou as raridades provisórias e as letras `CC`/`CP`/`BB`; alternativa B do Boi-bumbá em 4.16.16, ativada só se a medição do P66 passar de 5 s; 3.3 só no texto da origem do Poder, P43, sem mudar a resolução) · 1.13 (2026-12-18, aprovação do Marco da PROPOSTA_HABILIDADES §6: Cuca 4.14 na ordem 1 com renumeração da ordem global, Caipora 4.15 e Boi-bumbá 4.16 como passivos de fase 0, etapas novas na 3.1, pares do Boi no fim da 3.2, eventos `frog`/`mark`/`dance`, 5.3.5 e regra de qualidade 10.9; cor do ET corrigida em 4.13.12; a implementar no P64–P66, só sandbox) · 1.12 (P33: Caramelo na campanha — 2.4, 2.8, 7.5–7.6, campos `tutorial` e `lesson` na seção 9, 10.2–10.4 precisadas, 10.7 e 10.8; P22: ET de Varginha, 1º guardião de temporada, ordem 4 com renumeração da ordem global, campo `target`, soltura e eventos `abduct`/`drop`; P17: Poder por guardião vindo do perfil, estrelas só dos posicionados, `meta.recommended_power` redefinido, regra de qualidade 10.6; meta-jogo em `docs/PROGRESSAO.md`; P15: Mãe-de-Ouro e evento `gold` detalhados; P14: Mula sem Cabeça e fogo detalhados, Influencer precisado; P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3) + 1 de
+temporada (ET de Varginha, 4.13), 7 invasores, 4 terrenos. Especificados para o P64–P66, só
+em fases sandbox: Cuca (paga, 4.14), Caipora (temporada, 4.15) e Boi-bumbá (temporada, 4.16).
 Fora do escopo v1: arte, loja, chefes (ver P21), os outros guardiões de temporada
-(Loira, Homem do Saco, Chupa-cabra, Cuca).
+(Loira, Homem do Saco, Chupa-cabra).
 
 ---
 
@@ -84,14 +85,19 @@ A resolução é **determinística**: mesma fase + mesmo posicionamento + mesmo 
 
 1. **Fase 0 — passivos**, nesta ordem: período (dia/noite; só lido da fase, sem evento,
    seção 6), rio sujo do Garimpeiro,
-   escudos do Influencer, pegadas do Curupira. Cada etapa termina antes da seguinte
-   (todos os `dirty`, depois todos os `shield`, depois todos os `pegadas`). Vários
+   escudos do Influencer, pegadas do Curupira, **marca da Caipora** (4.15), **dança do
+   Boi-bumbá** (4.16). Cada etapa termina antes da seguinte
+   (todos os `dirty`, depois todos os `shield`, depois todos os `pegadas`, depois todos os
+   `mark`, depois todos os `dance`). Vários
    Garimpeiros: na ordem da lista de invasores da fase (`id`), 5.1. Vários
    Influencers: na ordem da lista (`id`), 5.2. Vários
-   Curupiras: um evento `pegadas` por Curupira, na ordem dos posicionamentos.
+   Curupiras: um evento `pegadas` por Curupira, na ordem dos posicionamentos. Várias
+   Caiporas: um `mark` por Caipora, na ordem dos posicionamentos. Vários Bois-bumbás: um
+   `dance` por Boi, na ordem dos posicionamentos.
    A etapa vale por **tipo**, não por invasor: um Influencer com `id` menor que um
    Garimpeiro ainda dá escudo depois de todos os `dirty`.
-2. **Ações**, uma vez por guardião posicionado, na ordem global abaixo.
+2. **Ações**, uma vez por guardião posicionado, na ordem global abaixo; os **pares do
+   Boi-bumbá** (4.16) saem da vez deles e agem depois do último da ordem global.
 3. **Fim**: vence se nenhum invasor estiver vivo.
 
 ### 3.2 Ordem global de ação
@@ -99,35 +105,55 @@ A resolução é **determinística**: mesma fase + mesmo posicionamento + mesmo 
 | Ordem | Guardião | Tipo | Cap. | Raridade |
 | --- | --- | --- | --- | --- |
 | P | Curupira | terrestre, direcional, passivo (sem ação) | 1 | Raro |
-| 1 | Mula sem Cabeça | terrestre, direcional | 3 | Épico |
-| 2 | Caramelo | terrestre, direcional | 1 | Inicial |
-| 3 | Cobra Grande | aquática | 2 | Lendário |
-| 4 | ET de Varginha | terrestre, com alvo (`target`) | T | Mítico |
-| 5 | Boto | terrestre | 2 | Épico |
-| 6 | Saci | terrestre | 1 | Raro |
-| 7 | Batatão | terrestre, direcional | 1 | Raro |
-| 8 | Boitatá | terrestre | 1 | Épico |
-| 9 | Galafuz | aquático | 2 | Épico |
-| 10 | Iara | aquática | 2 | Raro |
-| 11 | Lobisomem | terrestre | 3 | Épico |
-| 12 | Mãe-de-Ouro | terrestre | 3 | Lendário |
+| P | Caipora | terrestre, passiva (sem ação), 4.15 | T | Épico |
+| P | Boi-bumbá | terrestre, passivo (sem ação), 4.16 | T | Épico |
+| 1 | Cuca | terrestre, 4.14 | Pg | Mítico |
+| 2 | Mula sem Cabeça | terrestre, direcional | 3 | Épico |
+| 3 | Caramelo | terrestre, direcional | 1 | Inicial |
+| 4 | Cobra Grande | aquática | 2 | Lendário |
+| 5 | ET de Varginha | terrestre, com alvo (`target`) | T | Mítico |
+| 6 | Boto | terrestre | 2 | Épico |
+| 7 | Saci | terrestre | 1 | Raro |
+| 8 | Batatão | terrestre, direcional | 1 | Raro |
+| 9 | Boitatá | terrestre | 1 | Épico |
+| 10 | Galafuz | aquático | 2 | Épico |
+| 11 | Iara | aquática | 2 | Raro |
+| 12 | Lobisomem | terrestre | 3 | Épico |
+| 13 | Mãe-de-Ouro | terrestre | 3 | Lendário |
+| Fim | pares do Boi-bumbá (4.16), entre si nesta mesma ordem | — | — | — |
 
-Cap. `T` = temporada (fora dos capítulos). P22 renumerou a ordem a partir do Boto (era 4–11,
-agora 5–12) para o ET entrar na ordem 4: a **sequência relativa** dos guardiões antigos não
-mudou, então nenhuma resolução antiga muda.
+Cap. `T` = temporada (fora dos capítulos); `Pg` = paga, fora dos capítulos (PROGRESSAO §15).
+Raridade de Cuca (Mítico), Caipora (Épico) e Boi-bumbá (Épico): provisória, **adotada pelo
+Marco** em 2026-12-18 (DECISOES), com as letras `CC`, `CP` e `BB`; não muda regra.
+P22 renumerou a ordem a partir do Boto (era 4–11, agora 5–12) para o ET entrar na ordem 4;
+a v1.13 renumerou tudo +1 para a Cuca entrar na ordem 1 (Mula 1 → 2, …, Mãe-de-Ouro 12 → 13).
+Nas duas vezes a **sequência relativa** dos guardiões antigos não mudou, então nenhuma
+resolução antiga muda. Dois guardiões do mesmo tipo agem na ordem dos posicionamentos.
+
+**Passivos** (Curupira, Caipora, Boi-bumbá) não agem na fase de ações: a vez deles é a
+etapa da fase 0 (3.1), nesta ordem: pegadas, marca, dança. No `scripts/data/guardians.gd`
+a ordem dessas etapas não sai do campo `order`: ele só precisa ser único, menor que 1 e
+diferente de −1 (valor que `Rules.order_index` devolve para id desconhecido).
 
 A interface mostra a **posição relativa** entre os guardiões da fase (1, 2, 3…),
-não o número global. Curupira mostra "P".
+não o número global. Passivos mostram "P". Guardião que dança (par do Boi, 4.16) mostra
+"Fim".
 
 ### 3.3 Dano
 
 - **Dano de guardião** = multiplicador × Poder do guardião (Poder 1–3; Nv1 = solução pura).
+  No invasor **marcado** pela Caipora (4.15) todo dano de guardião vale **+1** (antes do
+  escudo); dano de ambiente não muda.
 - **Poder**: número único (vale para todos) ou Dictionary por id de guardião
   (`{"caramelo": 2}`; id ausente = 1). Cada guardião usa só o seu Poder: o Poder de um nunca
-  muda o dano de outro. De onde vem (`docs/PROGRESSAO.md` §8): modo Teste = número fixo 1–3;
-  modo Progressão com evolução desligada = 1; com evolução ligada = Poder do nível de cada
-  guardião desbloqueado (Nv 1–9 → 1, 10–19 → 2, 20–30 → 3); guardião bloqueado
-  ("emprestado") = 1. A resolução não sabe de nível, perfil nem modo: só recebe o Poder.
+  muda o dano de outro. De onde vem (`docs/PROGRESSAO.md` §8), **a partir do P43b** (M1; texto
+  do P43, sem mudar a resolução): modo Teste = número fixo 1–3; Progressão (campanha, Treino,
+  sandbox) e Infinito = 1, ou 2 para todos com a `Ajuda: Poder 2` ligada; Desafio do Dia = 1;
+  Prova (P45) = o Poder do JSON da fase. Nenhum Poder vem de nível, ★ da carta, moeda ou
+  compra. **Até o P43b**: modo Teste = número fixo 1–3; Progressão com evolução desligada = 1;
+  com evolução ligada = Poder do nível de cada guardião desbloqueado (Nv 1–9 → 1, 10–19 → 2,
+  20–30 → 3); guardião bloqueado ("emprestado") = 1. A resolução não sabe de nível, perfil, Ajuda
+  nem modo: só recebe o Poder (número ou Dictionary, como acima).
 - **Dano de ambiente** é sempre **1**, independente do Poder: Bateu, Tonto, Queimou.
 - Invasor com vida ≤ 0 é **derrotado na hora**: sai do grid e libera a casa.
 - **Escudo** (do Influencer) absorve 1 ponto do próximo dano de qualquer origem e some.
@@ -141,6 +167,7 @@ Antes de entrar, nesta ordem:
 1. Se o invasor é **Tratorzão** ou **voa** (Caçador de Drone): não se move. Evento `firm` só para o Tratorzão;
    drone: nenhum evento. (O latido ignora o drone e a Cobra não o puxa, 5.3; o passo fica como
    trava. A soltura do ET leva o drone, mas não passa por aqui: regra própria, 4.13.5.)
+   Invasor **sapo** (4.14) não é firme nem voa: nunca para aqui.
 2. Se `destino` está fora do grid, é pedra, tem guardião ou tem invasor vivo:
    não entra, leva **1 (Bateu)**, movimento termina.
 3. Se `destino` tem **pegada** do Curupira: não entra, leva **1 (Tonto)**, movimento termina.
@@ -150,10 +177,10 @@ Antes de entrar, nesta ordem:
    `move`, 4.9; na soltura do ET, `drop`, 4.13).
 5. Se `destino` tem **fogo** da Mula: leva **1 (Queimou)** e continua (escudo absorve:
    `shield_block`, sem `burn`, e continua igual). Fogo só existe em Mata ou Trilha (4.12).
-6. Se `destino` é rio: se o invasor é **Garimpeiro** e a casa ainda não está suja, ela fica
+6. Se `destino` é rio: se o invasor é **Garimpeiro** (não sapo, 4.14) e a casa ainda não está suja, ela fica
    suja (evento `dirty` com `cells: [destino]`, 5.1); depois evento `splash`, movimento
    termina (o Turista para de deslizar). Rio já sujo: só `splash`.
-7. Turista: repete a partir de 1 com a mesma direção. Outros: movimento termina.
+7. Turista (não sapo, 4.14): repete a partir de 1 com a mesma direção. Outros: movimento termina.
    (A soltura do ET não tem direção: o Turista **não** desliza, 4.13.5.)
 
 Um invasor derrotado no meio do movimento para na hora.
@@ -167,9 +194,10 @@ há movimento nenhum (nem Bateu, nem `firm`).
 
 ## 4. Guardiões
 
-`P` = Poder do guardião. "Invasor terrestre" = qualquer invasor que não voa.
+`P` = Poder do guardião. "Invasor terrestre" = qualquer invasor que não voa (drone sapo é
+terrestre, 4.14). Números de ordem dos títulos: os da 3.2 (v1.13).
 
-### 4.1 Caramelo — latido (ordem 2)
+### 4.1 Caramelo — latido (ordem 3)
 Linha a partir da casa vizinha na direção dele, até pedra, guardião ou borda
 (invasores **não** param a linha). Processa os invasores da linha do **mais distante
 para o mais próximo**: cada um leva `P` e depois é empurrado 1 casa na direção do latido.
@@ -177,7 +205,7 @@ Drone na linha (5.3): o latido passa sem efeito: sem dano, sem empurrão, sem ev
 linha continua além dele (os outros invasores da linha são processados normalmente; quem
 é empurrado contra o drone leva Bateu).
 
-### 4.2 Saci — redemoinho (ordem 6)
+### 4.2 Saci — redemoinho (ordem 7)
 Quatro diagonais, até 2 casas cada; um raio para ao encontrar pedra ou borda
 (guardiões e invasores não bloqueiam). Cada invasor alcançado leva `P`, **inclusive drone**.
 
@@ -219,7 +247,7 @@ dano direto. Seu Poder não muda nada (mas conta para as estrelas, seção 7).
    no evento `pegadas`: `Pegadas!` na casa do Curupira (ou `Sem pegadas!` se `cells: []`);
    no evento `tonto`: `Tonto! -1` no invasor.
 
-### 4.4 Batatão — bola de fogo (ordem 7)
+### 4.4 Batatão — bola de fogo (ordem 8)
 Terrestre, **direcional**, sem passivo (não faz nada na fase 0).
 1. **Percurso**: a bola começa na casa do Batatão, com a direção dele, e repete:
    1. `n` = casa atual + direção.
@@ -265,7 +293,7 @@ Terrestre, **direcional**, sem passivo (não faz nada na fase 0).
    dele (também com `cells: []`); `ricochet` mostra `Ricochete!` em `cell`; `hit` mostra
    `-P` no invasor (como os outros guardiões).
 
-### 4.5 Boitatá — trilha em chamas (ordem 8)
+### 4.5 Boitatá — trilha em chamas (ordem 9)
 Terrestre, **não direcional**, sem passivo (não faz nada na fase 0).
 1. **Brasas** = casas de Trilha ortogonalmente vizinhas ao Boitatá (0 a 4).
    Trilha só na diagonal **não** conta.
@@ -282,7 +310,7 @@ Terrestre, **não direcional**, sem passivo (não faz nada na fase 0).
    Se um Influencer é derrotado aqui, os escudos que ele deu somem na hora (5), antes
    das casas seguintes de `F`.
 5. Não move ninguém e **não deixa fogo**: a trilha não vira casa de fogo (3.4.5 é só da
-   Mula). Quem sai da trilha antes da ordem 8 escapa; quem entra antes queima (inclusive
+   Mula). Quem sai da trilha antes da ordem 9 escapa; quem entra antes queima (inclusive
    quem o ET solta na trilha, 4.13).
 6. Alcance (`reach_cells` e `act.cells`) = `F` em ordem de leitura; `[]` sem brasa.
    Não depende de invasores nem de outros guardiões.
@@ -290,7 +318,7 @@ Terrestre, **não direcional**, sem passivo (não faz nada na fase 0).
    sem brasa, a mensagem é `Boitatá posicionado. Sem trilha do lado: ele não vai agir.`
    e, na resolução, o `act` dele com `cells: []` mostra `Sem trilha!` na casa dele.
 
-### 4.6 Iara — canto (ordem 10)
+### 4.6 Iara — canto (ordem 11)
 Aquática, **não direcional**, sem passivo (não faz nada na fase 0).
 1. **Efeito**: percorre os invasores vivos na ordem da lista da fase (`id`), com casa, vida
    e escudo do momento. Para cada invasor terrestre (drone: nada, sem evento):
@@ -301,7 +329,9 @@ Aquática, **não direcional**, sem passivo (não faz nada na fase 0).
    Um invasor recebe no máximo um dos dois efeitos por ação. Resumo para o jogador:
    **rio sujo é terra para a Iara** (só o colado leva).
 2. **Garimpeiro nunca é afogado**: o rio em que ele está é sempre sujo (5.1). Colado na
-   Iara (em terra ou rio) ele leva `P`.
+   Iara (em terra ou rio) ele leva `P`. Exceção: **Garimpeiro sapo** (4.14) não suja o rio
+   em que entra depois do feitiço; solto ou empurrado num rio limpo, é afogado como qualquer
+   terrestre (o item 1 lê só a casa).
 3. Escudo absorve 1 normalmente. Influencer derrotado aqui: os escudos que ele deu somem
    na hora (5), antes dos invasores seguintes da lista.
 4. Não move ninguém, não deixa fogo, não suja nem limpa rio.
@@ -313,12 +343,12 @@ Aquática, **não direcional**, sem passivo (não faz nada na fase 0).
    (Rio sujado no meio da resolução continua no alcance; a ação só não afoga lá.)
 6. **Interface**: `drown` mostra `Afogou! -2P` no invasor; `hit` mostra `-P`.
 
-### 4.7 Boto — encanto (ordem 5)
+### 4.7 Boto — encanto (ordem 6)
 Terrestre, **não direcional**, sem passivo (não faz nada na fase 0).
 1. **Alvo**: no começo da ação, entre os invasores vivos **terrestres** (drone nunca, 5.3),
    o de menor distância de Manhattan (`|dx| + |dy|`) até o Boto, se essa distância for
    **≤ 3**. Empate: ordem de leitura da casa atual (y, depois x). Vale a casa **do momento**:
-   quem foi empurrado, puxado ou solto antes (Mula 1, Caramelo 2, Cobra 3, ET 4) conta na
+   quem foi empurrado, puxado ou solto antes (Mula 2, Caramelo 3, Cobra 4, ET 5) conta na
    casa nova.
    A distância ignora tudo: Pedra, Rio, Trilha, guardiões, outros invasores e drone não
    bloqueiam nem desviam. É **sempre o mais próximo**, mesmo que ele não tenha vizinho
@@ -356,7 +386,7 @@ Terrestre, **não direcional**, sem passivo (não faz nada na fase 0).
    `-P` no invasor atingido; `act` do Boto **sem** `charm` logo depois mostra
    `Ninguém perto!` na casa dele.
 
-### 4.8 Galafuz — fogo no rio (ordem 9)
+### 4.8 Galafuz — fogo no rio (ordem 10)
 Aquático (só fica em Rio, seção 2), **não direcional**, sem passivo (nada na fase 0).
 1. **Efeito**: percorre os invasores vivos na ordem da lista da fase (`id`), com casa, vida
    e escudo do momento; cada invasor terrestre em **qualquer** casa de Rio do mapa
@@ -369,8 +399,8 @@ Aquático (só fica em Rio, seção 2), **não direcional**, sem passivo (nada n
    limpa rio. Pegadas não existem em rio (4.3), então não interagem.
 4. Escudo absorve 1 normalmente (em Poder 1 só `shield_block`). Influencer derrotado aqui:
    os escudos que ele deu somem na hora (5), antes dos invasores seguintes da lista.
-5. **Ordem 9**: quem foi empurrado, puxado ou solto no rio antes (Mula 1, Caramelo 2,
-   Cobra 3, ET 4) já conta; e age **antes da Iara (10)**: um invasor em rio limpo leva `P` do Galafuz e
+5. **Ordem 10**: quem foi empurrado, puxado ou solto no rio antes (Mula 2, Caramelo 3,
+   Cobra 4, ET 5) já conta; e age **antes da Iara (11)**: um invasor em rio limpo leva `P` do Galafuz e
    depois `2 × P` da Iara, se ainda estiver vivo.
 6. **Alcance** (`reach_cells` e `act.cells`) = todas as casas de Rio do mapa exceto a dele,
    em ordem de leitura. Depende só do mapa e da casa dele: não depende de guardiões
@@ -379,7 +409,7 @@ Aquático (só fica em Rio, seção 2), **não direcional**, sem passivo (nada n
    sujo). Mensagem ao posicionar: `Galafuz posicionado.`. Na resolução, `act` mostra o grito
    da tabela na casa dele; `hit` mostra `-P` no invasor.
 
-### 4.9 Cobra Grande — puxão e aperto (ordem 3)
+### 4.9 Cobra Grande — puxão e aperto (ordem 4)
 Aquática (só fica em Rio, seção 2), **não direcional**, sem passivo (nada na fase 0).
 1. **Região `R`** = as casas de Rio ligadas à casa da Cobra por Rio em vizinhança
    ortogonal (inclui a casa dela). Depende **só do mapa**: guardiões (Iara, Galafuz),
@@ -414,9 +444,9 @@ Aquática (só fica em Rio, seção 2), **não direcional**, sem passivo (nada n
    diagonal de `R`); Tratorzão na margem (só `firm`, não leva aperto); **drone** (5.3): não
    é puxado nem apertado, sem evento, mas ocupa a casa (casa de `R` com drone não é livre).
 6. **Rio sujo** não muda nada para a Cobra (região, destino, aperto); só a Iara o lê (5.1.6).
-7. **Ordem 3**: depois de Mula (1) e Caramelo (2), a Cobra vê as casas do momento: quem foi
-   empurrado para a margem é puxado; quem saiu dela escapa. ET (4), Boto (5), Saci, Batatão,
-   Boitatá, Galafuz (9) e Iara (10) já veem o puxado no rio (Galafuz acerta; Iara afoga se o
+7. **Ordem 4**: depois de Mula (2) e Caramelo (3), a Cobra vê as casas do momento: quem foi
+   empurrado para a margem é puxado; quem saiu dela escapa. ET (5), Boto (6), Saci, Batatão,
+   Boitatá, Galafuz (10) e Iara (11) já veem o puxado no rio (Galafuz acerta; Iara afoga se o
    rio estiver limpo).
 8. **Eventos**: `act` (sempre; `cells` = alcance, item 9). Depois, para cada invasor da
    lista do puxão **com destino**, em ordem: `firm` (Tratorzão) ou `pull` (`id`, `from`,
@@ -434,7 +464,7 @@ Aquática (só fica em Rio, seção 2), **não direcional**, sem passivo (nada n
     Mensagem ao posicionar: `Cobra Grande posicionada.`. Na resolução: `act` mostra o
     grito `Ssss!` na casa dela; `pull` mostra `Puxou!` em `to`; `hit` mostra `-P`.
 
-### 4.10 Lobisomem — ataque em volta (ordem 11)
+### 4.10 Lobisomem — ataque em volta (ordem 12)
 Terrestre (só fica em Mata, seção 2: Pedra, Trilha e Rio recusam), **não direcional**, sem
 passivo (nada na fase 0).
 1. **Vizinhas** = as casas a distância de Chebyshev 1 do Lobisomem (inclui as 4 diagonais)
@@ -461,11 +491,11 @@ passivo (nada na fase 0).
 6. **Não acerta**: drone (5.3; nenhum evento, nem de dia nem à noite), guardiões (nenhum
    guardião fere guardião; com posicionamento válido só as 4 diagonais podem ter guardião),
    invasor a 2 casas ou mais.
-7. **Ordem 11**: vê casa, vida e escudo **do momento**: depois de Mula (1), Caramelo (2),
-   Cobra (3) e ET (4) — quem foi empurrado, puxado ou solto numa vizinha é acertado na casa
-   nova; quem saiu escapa — e depois de Boto, Saci, Batatão, Boitatá, Galafuz e **Iara (10)**:
+7. **Ordem 12**: vê casa, vida e escudo **do momento**: depois de Mula (2), Caramelo (3),
+   Cobra (4) e ET (5) — quem foi empurrado, puxado ou solto numa vizinha é acertado na casa
+   nova; quem saiu escapa — e depois de Boto, Saci, Batatão, Boitatá, Galafuz e **Iara (11)**:
    quem eles derrotaram já saiu do grid (sem evento); quem eles feriram chega com a vida que
-   sobrou. Age antes da Mãe-de-Ouro (12), que vê a vida que ele deixou.
+   sobrou. Age antes da Mãe-de-Ouro (13), que vê a vida que ele deixou.
 8. **Eventos**: `act` (sempre; `cells` = alcance, item 9). Depois, vizinha por vizinha, na
    ordem do item 3: `shield_block`, `hit`, `defeat`, `shield_lost` daquele invasor. Não há
    evento próprio do golpe. Sem invasor terrestre vivo nas vizinhas: só o `act`.
@@ -497,14 +527,15 @@ passivo (nada na fase 0).
     tira invasores do grid ou gasta/derruba escudos (Influencer derrotado antes), nunca
     salva alguém. Toda vitória real continua vencendo no gêmeo. Revisto no P15 para a
     Mãe-de-Ouro (4.11 item 12): continua valendo. Rever em qualquer guardião futuro que aja
-    depois da Iara.
+    depois da Iara. Revisto na v1.13: **não vale** com Cuca (4.14.12) nem com Boi-bumbá
+    (4.16.12); vale com Caipora (4.15.12). Os três ficam fora do gerador.
 12. **Interface**: letra `LO`, cor roxo-acinzentada provisória. Pré-visualização: as casas
     de `reach_cells`. Mensagem ao posicionar: de dia `Lobisomem posicionado.`; à noite
     `Lobisomem posicionado. De noite ele bate triplo!`. Na resolução: `act` mostra o grito
     `Auuu!` na casa dele (dia e noite, também sem ninguém em volta); `hit` mostra `-D` (o
     `dmg` do evento) no invasor.
 
-### 4.11 Mãe-de-Ouro — garimpo (ordem 12)
+### 4.11 Mãe-de-Ouro — garimpo (ordem 13)
 Terrestre (só fica em Mata, seção 2: Pedra, Trilha e Rio recusam), **não direcional**, sem
 passivo (nada na fase 0). É a **finalizadora**: só acerta quem já está fraco.
 1. **Área** = as casas a distância de Chebyshev **1 ou 2** da Mãe-de-Ouro (quadrado 5×5
@@ -548,7 +579,8 @@ passivo (nada na fase 0). É a **finalizadora**: só acerta quem já está fraco
    guardião fere guardião; a casa de guardião na Área só não tem efeito), invasor a 3 casas
    ou mais (Chebyshev). Não move ninguém (sem `move`, `firm`, Bateu, `splash`), não deixa
    fogo, não suja nem limpa rio, ignora pegadas. Período (seção 6) não muda nada.
-8. **Ordem 12**: é a **última**; vê casa, vida e escudo **do momento**, depois de todos os
+8. **Ordem 13**: é a **última** da ordem global (só os pares do Boi-bumbá, 4.16, agem
+   depois dela); vê casa, vida e escudo **do momento**, depois de todos os
    outros: quem foi empurrado/puxado/solto (Mula, Caramelo, Cobra, ET) conta na casa nova; quem foi
    ferido (Boto, Saci, Batatão, Boitatá, Galafuz, Iara, **Lobisomem**) chega com a vida que
    sobrou e pode ser finalizado; quem foi derrotado já saiu (sem evento). Escudo gasto antes
@@ -587,7 +619,7 @@ passivo (nada na fase 0). É a **finalizadora**: só acerta quem já está fraco
     `hit` mostra `-P` (o `dmg` do evento) no invasor; `gold` mostra o texto flutuante
     **`+ouro`** (dourado provisório) em `pos`.
 
-### 4.12 Mula sem Cabeça — investida (ordem 1)
+### 4.12 Mula sem Cabeça — investida (ordem 2)
 Terrestre (só fica em Mata, seção 2), **direcional** (4 direções, 0–3), sem passivo (nada
 na fase 0).
 1. **Linha**: para `k = 1, 2, 3…`, a casa `c = Mula + k × direção`. Para (sem incluir `c`
@@ -623,12 +655,13 @@ na fase 0).
    (`shield_block`, sem `burn`) e o invasor entra e continua. Influencer derrotado por
    Queimou: os escudos dele somem (5.2.5) e o movimento dele para.
 7. **Quem lê o fogo**: só o movimento (3.4.5). Os movimentos que entram em terra são o
-   empurrão do Caramelo (2), o deslize do Turista e a soltura do ET (4, 4.13.5); o puxão da
-   Cobra (3) só entra em Rio,
+   empurrão do Caramelo (3), o deslize do Turista e a soltura do ET (5, 4.13.5); o puxão da
+   Cobra (4) só entra em Rio,
    então nunca queima (4.9). Batatão, Boitatá, Saci, Boto, Galafuz, Iara, Lobisomem,
    Mãe-de-Ouro e Curupira ignoram o fogo; o Boitatá não o espalha nem é aceso por ele.
-8. **Ordem 1**: age antes de todos; vê os invasores depois da fase 0 (escudos, rio sujo,
-   pegadas já marcadas). Período (seção 6) não muda nada.
+8. **Ordem 2**: age logo depois da Cuca (1, 4.14), que não fere nem move ninguém; vê os
+   invasores depois da fase 0 (escudos, rio sujo, pegadas e marca já feitos) e o sapo da Cuca
+   (drone sapo leva o golpe dela). Período (seção 6) não muda nada.
 9. **Como guardião**: ocupa a casa dela como qualquer guardião (para linhas, raios, bola,
    pegadas e Bateu de quem for empurrado contra ela) e conta para a regra de linha/coluna.
    A casa dela nunca tem fogo.
@@ -668,7 +701,7 @@ na fase 0).
     pinta as `cells` de fogo (laranja-avermelhado provisório) até o fim da resolução e mostra
     `Fogo!` em cada uma; `burn` mostra `Queimou! -1` no invasor.
 
-### 4.13 ET de Varginha — raio trator (ordem 4)
+### 4.13 ET de Varginha — raio trator (ordem 5)
 Guardião de **temporada**, raridade **Mítico**, id `et_varginha`. Terrestre (só fica em Mata,
 seção 2: Pedra, Trilha e Rio recusam), **não direcional**, sem passivo (nada na fase 0).
 É o único guardião com **alvo** (`target`, 2.7): o jogador escolhe onde ele solta.
@@ -682,7 +715,7 @@ Resumo para o jogador: **"o ET pega o invasor mais perto e solta na casa que voc
 3. **Abduzido**: no começo da ação, entre os invasores vivos **de qualquer tipo** (inclusive
    drone e Tratorzão), o de menor distância de Manhattan até o ET, se ela for **≤ 3**.
    Empate: ordem de leitura da casa atual. Vale a casa **do momento** (quem foi empurrado ou
-   puxado antes por Mula 1, Caramelo 2 ou Cobra 3 conta na casa nova). É sempre o mais perto,
+   puxado antes por Mula 2, Caramelo 3 ou Cobra 4 conta na casa nova). É sempre o mais perto,
    mesmo que a abdução não sirva para nada. Sem ninguém a ≤ 3: só o `act`, nada acontece.
 4. **Abdução**: evento `abduct` (`id`/`pos` = abduzido na casa de origem, `cell` = casa do ET,
    `to` = alvo). Depois, o primeiro caso que valer:
@@ -692,7 +725,8 @@ Resumo para o jogador: **"o ET pega o invasor mais perto e solta na casa que voc
    3. **Drone** (voa, 5.3): alvo com guardião ou invasor vivo → fica, sem evento. Senão vai
       para o alvo (`drop`) e nada mais: ignora pegada, fogo, Trilha e Rio (sem `splash`, sem
       `dirty`; no Rio continua não ficando "na água"). Nunca leva dano do ET.
-   4. **Outro invasor** (terrestre que se move): **soltura** (item 5).
+   4. **Outro invasor** (terrestre que se move): **soltura** (item 5). Tratorzão sapo e drone
+      sapo (4.14) caem aqui: não são firmes nem voam.
 5. **Soltura** = o movimento 3.4 com `destino` = alvo (não precisa ser vizinho), passos 2 a 6:
    1. alvo com **guardião** ou **invasor vivo**: não entra, leva **1 (Bateu)**, fica na casa
       de origem. Quem ocupa o alvo não leva nada.
@@ -700,7 +734,7 @@ Resumo para o jogador: **"o ET pega o invasor mais perto e solta na casa que voc
    3. entra no alvo: evento `drop` (`id`, `from`, `to`) no lugar do `move`.
    4. alvo com **fogo** da Mula: leva **1 (Queimou)** e fica lá.
    5. alvo é **Rio**: Garimpeiro em rio limpo suja a casa (`dirty`, 5.1.4); depois `splash`.
-      Rio já sujo: só `splash`. Soltar no rio **não afoga** por si: quem afoga é a Iara (10).
+      Rio já sujo: só `splash`. Soltar no rio **não afoga** por si: quem afoga é a Iara (11).
    6. Sem passo 7: a soltura não tem direção, então o **Turista não desliza**.
    Escudo: absorve o Bateu, o Tonto ou o Queimou como qualquer dano (`shield_block`, sem
    `bump`/`tonto`/`burn`); com Bateu/Tonto absorvido ele também não entra; com Queimou
@@ -712,17 +746,18 @@ Resumo para o jogador: **"o ET pega o invasor mais perto e solta na casa que voc
    1. **O Poder do ET não muda nada** (como o Curupira, 4.3), mas conta para as estrelas
    (seção 7): ET posicionado com Poder > 1 → no máximo ★. Período (seção 6) não muda nada.
 7. **Interações** (consequências das regras acima, sem regra extra):
-   - **Iara (10)**: solto em Rio **limpo** é afogado (`2 × P`) se a Iara agir com ele vivo lá;
+   - **Iara (11)**: solto em Rio **limpo** é afogado (`2 × P`) se a Iara agir com ele vivo lá;
      solto colado na Iara (em terra ou rio sujo) leva `P`. Garimpeiro solto em rio limpo suja
-     a casa e não é afogado (4.6.2).
-   - **Galafuz (9)**: solto em qualquer Rio (sujo ou não) leva `P`.
-   - **Boitatá (8)**: solto numa Trilha de `F` leva `2 × P`. Drone solto na trilha: nada.
-   - **Cobra (3)** age antes: quem o ET solta na margem ou no rio dela não é puxado nem
+     a casa e não é afogado (4.6.2; Garimpeiro sapo não suja e é afogado, 4.14).
+   - **Galafuz (10)**: solto em qualquer Rio (sujo ou não) leva `P`.
+   - **Boitatá (9)**: solto numa Trilha de `F` leva `2 × P`. Drone solto na trilha: nada.
+   - **Cobra (4)** age antes: quem o ET solta na margem ou no rio dela não é puxado nem
      apertado. O ET pode abduzir quem a Cobra acabou de puxar.
-   - **Mula (1)**: o fogo da linha dela queima quem é solto lá. **Curupira**: pegada no alvo
-     dá Tonto e o invasor não entra. **Caramelo (2)**: empurra antes; o ET vê a casa nova
+   - **Mula (2)**: o fogo da linha dela queima quem é solto lá. **Curupira**: pegada no alvo
+     dá Tonto e o invasor não entra. **Caramelo (3)**: empurra antes; o ET vê a casa nova
      (e o latido, que fere antes de empurrar, já gastou o escudo de quem ele acertou).
-   - **Boto (5)**, **Saci (6)**, **Batatão (7)**, **Lobisomem (11)**, **Mãe-de-Ouro (12)**:
+   - **Cuca (1)**: age antes; o ET leva o Tratorzão sapo e solta o drone sapo como terrestre.
+   - **Boto (6)**, **Saci (7)**, **Batatão (8)**, **Lobisomem (12)**, **Mãe-de-Ouro (13)**:
      veem o solto na casa nova. É o jeito de levar o **drone** para a diagonal do Saci ou para
      o caminho da bola do Batatão (o ET move, quem derruba são eles).
    - **Influencer**: o escudo vai junto com o invasor (5.2.4). Mudar de casa não dá nem tira
@@ -777,8 +812,13 @@ Resumo para o jogador: **"o ET pega o invasor mais perto e solta na casa que voc
     desbloqueios (§5): temporada ainda não agendada. No modo Progressão é sempre
     "emprestado" (Poder 1); no modo Teste usa o Poder fixo (sem efeito, item 6). Só aparece
     nas fases sandbox `data/levels/sandbox/et_*.json`.
-12. **Interface**: letra `ET`, cor verde-limão provisória. Pré-visualização: a zona e o alvo
-    com um **círculo pontilhado verde**. Mensagem ao posicionar:
+12. **Interface**: letra `ET`, cor **vermelha** `#CC2E5C` (`Color(0.80, 0.18, 0.36)`; flutuante
+    `#DE7795`; DECISOES 2026-12-17, era verde-limão). Pré-visualização: a zona e o alvo com um
+    **círculo pontilhado branco** (`Color(1, 1, 1)`, sobre o contorno escuro que já existe com
+    arte), e a linha tracejada fraca do ET até o alvo na cor do ET. Branco, e não ciano: o
+    ciano some sobre o Rio e se confunde com Iara e Galafuz; o vermelho do ET parece fogo da
+    Mula; o amarelo já é a dica. O branco contrasta com Mata, Rio, Pedra e com a pele vermelha
+    e não tem outro significado no tabuleiro. Mensagem ao posicionar:
     `ET de Varginha posicionado. Toque numa casa para ele soltar.`; o próximo toque numa
     casa define o alvo (válido → `O ET vai soltar aqui.`; inválido → a mensagem de 2.6.8 e o
     alvo não muda). Tocar no ET já posicionado reabre a escolha do alvo (com a mesma
@@ -791,6 +831,415 @@ Resumo para o jogador: **"o ET pega o invasor mais perto e solta na casa que voc
     `Ninguém perto!` na casa dele (só na resolução; nunca é mensagem de RESOLVER recusado); `firm`, `bump`, `tonto`, `burn`, `dirty` e `splash` como já
     existem.
 
+### 4.14 Cuca — vira sapo (ordem 1)
+Guardiã **paga** (PROGRESSAO §15), raridade **Mítico** (provisória, adotada pelo Marco em
+2026-12-18), letra `CC`, id `cuca`, artigo `a`.
+Terrestre (só fica em Mata, seção 2), **não direcional**, sem passivo (nada na fase 0), sem
+`target`. Resumo para o jogador: **"a Cuca transforma em sapo o invasor especial mais perto; o
+sapo é um invasor comum"**.
+1. **Zona** = as casas a distância de Manhattan **1 a 3** da Cuca, dentro do grid, que não são
+   Pedra, em ordem de leitura (0 a 24; a mesma do Boto e do ET). Nada bloqueia nem desvia:
+   Pedra, Rio, Trilha, guardiões, invasores, drone, pegadas, fogo e rio sujo.
+2. **Candidatos**: invasores vivos dos tipos `trator`, `turista`, `garimpeiro`, `influencer` e
+   `drone` que ainda **não são sapo**. Lenhador e Grileiro nunca são candidatos (não têm regra
+   especial). **Alvo** = o candidato de menor Manhattan até a Cuca, se ela for **≤ 3**. Empate:
+   ordem de leitura da casa atual. Vale a casa **do momento** (na ordem 1 é a de início; muda
+   só se ela dançar, 4.16).
+3. **Sem alvo**: só o `act`, nada acontece.
+4. **Feitiço**: evento `frog` (`id`/`pos` = alvo na casa atual, `cell` = casa da Cuca). O alvo
+   fica **sapo** até o fim da resolução: mesma casa, vida, escudo, marca da Caipora (4.15) e
+   `id`. Daí em diante ele é um **invasor terrestre comum** para todas as regras:
+   1. não é firme (3.4.1): o Caramelo o empurra, a Cobra o puxa, o ET o solta;
+   2. não voa (5.3): todo guardião que acerta invasor terrestre o acerta; empurrado, puxado
+      ou solto passa pelo movimento 3.4 inteiro (Bateu, Tonto, Queimou, `splash`);
+   3. não desliza (3.4.7);
+   4. não suja rio ao entrar (3.4.6, 5.1.4). Sujeira já feita fica (5.1.5).
+   Drone sapo em Rio passa a estar **na água**, sem `splash` nem `dirty` no feitiço (não
+   entrou): a Iara o afoga se a casa estiver limpa. A vida não muda (drone sapo tem 1).
+5. **Influencer sapo**: logo depois do `frog`, um `shield_lost` por invasor que ainda tem
+   escudo **não gasto dado por ele**, na ordem da lista (`id`). O escudo que o próprio
+   Influencer recebeu de outro fica. Derrota posterior dele não gera mais `shield_lost`.
+6. **Sem dano**: o feitiço não fere, em Poder nenhum (sem `hit`). O Poder da Cuca não muda
+   nada, mas conta para as estrelas (seção 7). Período não muda nada. Não move ninguém, não
+   deixa fogo, não suja nem limpa rio, ignora pegadas e a marca da Caipora.
+7. **Duas Cucas**: agem na ordem dos posicionamentos; a segunda vê o sapo da primeira (não o
+   escolhe de novo e fica com o próximo candidato).
+8. **Ordem 1**: age antes de todos os outros com ação, então todos veem o sapo. Se ela for par
+   do Boi-bumbá (4.16), age no fim, com as casas e vidas daquele momento.
+9. **Eventos**: `act` (sempre; `cells` = zona) → `frog` → `shield_lost` (só Influencer, item 5).
+10. **Interações** (consequências, sem regra extra): Caramelo (3) empurra Tratorzão e drone
+    sapos (podem bater, ficar tontos, queimar, cair no rio); Turista sapo para na primeira casa.
+    Cobra (4) puxa Tratorzão e drone sapos da margem e os aperta. ET (5) solta os dois pela
+    soltura completa (4.13.4.4). Boto (6) pode encantar o drone sapo e o encantado o acerta.
+    Mula, Boitatá, Galafuz, Iara, Lobisomem e Mãe-de-Ouro acertam o drone sapo como terrestre;
+    Saci e Batatão continuam acertando. Iara: Garimpeiro sapo pode ser afogado (4.6.2).
+11. **Alcance** (`reach_cells` e `act.cells`) = a zona (item 1). Depende só do mapa e da casa da
+    Cuca: não lê guardiões (`occ`) nem invasores.
+12. **Solucionador** (contratos da skill `nova-mecanica`, passo 4):
+    - `reach_cuca` = item 11. Superconjunto (só o alvo muda, e ele está na zona; `shield_lost`
+      fora do alcance não é dano, movimento nem derrota, como no Boto); só encolhe trivialmente.
+    - `touch_cuca(st, p)` = `[casa do alvo]` no começo da ação, ou `[]`; usar a **mesma** função
+      de escolha de `act_cuca`.
+    - `max_dmg_cuca(power, etype)` = **0** em todo tipo; `never_clears_cuca` = verdadeiro
+      (nunca derrota). Sem `idle_` (não é direcional), sem `act_class_`.
+    - Estado sapo por invasor, copiado por `copy_from` e zerado por `reset`.
+    - **Tetos dos outros** (otimização 9): `max_dmg_X(power, etype)` precisa valer para o
+      **tipo efetivo** (sapo = terrestre comum: drone sapo não tem teto 0, Tratorzão sapo se
+      move). O `solver-engineer` decide entre ler o tipo efetivo depois da ação da Cuca (ela é
+      a 1ª) ou usar o pior caso entre o tipo e "terrestre comum" quando a Cuca está na mão.
+    - Fora do gerador, do Infinito, do Desafio do Dia e do banco: ela distingue Garimpeiro de
+      Grileiro, o que quebra o `_dirt_decides` (4.10.11).
+13. **Interface**: letra `CC`, cor **anil** `#5A4DBF` (`Color(0.353, 0.302, 0.749)`; flutuante
+    `#948BD5`, `lightened(0.35)`, 4,51:1, não reduzir; DECISOES 2026-12-18), grito
+    `Vira sapo!` (no `act`, na casa dela). Mensagem ao posicionar: `Cuca posicionada.`.
+    Pré-visualização: a zona e um selo verde de sapo no alvo calculado no estado inicial. Na
+    resolução: `frog` mostra `Virou sapo!` no alvo; `act` **sem** `frog` logo depois mostra
+    `Ninguém pra enfeitiçar!` na casa dela. O sapo fica com o selo até o fim da resolução ou
+    até ser derrotado. Passo a passo (CARTOES §5.3): `O <Invasor> virou sapo.`
+14. **Meta-jogo** (PROGRESSAO §15): paga, emprestada em Poder 1 a quem não comprou; só nas
+    fases sandbox `data/levels/sandbox/cuca_*.json`; nunca na campanha, no Treino, no Infinito,
+    no Desafio do Dia nem no banco. Toda fase com ela na mão passa na regra 10.9.
+15. **Casos de exemplo** (mínimo para o `test-writer`; os 12 primeiros são os da PROPOSTA_CUCA
+    §7, com a ordem renumerada). Mapa e peças lado a lado; terreno `.` Mata, `~` Rio, `#` Pedra;
+    invasores (maiúsculas) `T` Tratorzão, `U` Turista, `G` Garimpeiro, `I` Influencer, `D`
+    drone, `L` Lenhador, `R` Grileiro; guardiões (minúsculas) `k` Cuca, `p` Caipora, `b`
+    Boi-bumbá, `c` Caramelo, `s` Saci, `i` Iara, `w` Lobisomem, `m` Mãe-de-Ouro, `e` ET, `u`
+    Mula, `o` Cobra, `g` Galafuz, `r` Curupira; `*` = alvo do ET. `id` = posição na lista de
+    invasores do caso (0, 1, …). Poder 1, dia, salvo indicação. "Sem X" = mesma fase e posições
+    sem X. Linhas não desenhadas são Mata vazia.
+    1. **Básico: Tratorzão sapo bate na pedra.** `c` (0,2) dir 1 · `T` (3,2) · `#` (4,2) · `k`
+       (2,4) (Manhattan 3). `act cuca` → `frog T` → `act caramelo` → `hit T 1` (vida 2) →
+       `bump T 1` (vida 1). Derrota. Sem a Cuca: `hit` (vida 2) → `firm`.
+    2. **Pedra não bloqueia (só sai da zona).** `k` (0,0) · `#` (1,0) · `D` (2,0) · `w` (3,1).
+       `act cuca` com 8 casas (zona do canto sem (1,0)) → `frog D` → `act lobisomem` → `hit D 1`
+       → `defeat D`. Vitória. Sem a Cuca: o Lobisomem não acerta drone; derrota.
+    3. **Guardião não bloqueia; Turista sapo não desliza.** `c` (2,3) dir 1 · `U` (3,3) · `k`
+       (1,4) (Manhattan 3, com o Caramelo no meio). `frog U` → `hit U 1` (vida 1) → `move`
+       (3,3)→(4,3), fim. Derrota. Sem a Cuca: `move` (4,3), `move` (5,3), `bump` na borda →
+       `defeat` → vitória (a Cuca nem sempre ajuda).
+    4. **Borda e limite de 3.** `k` (0,0) · `D` (3,1) (distância 4) · `T` (1,2) (distância 3).
+       `act cuca` `cells` = (1,0),(2,0),(3,0),(0,1),(1,1),(2,1),(0,2),(1,2),(0,3) → `frog T`. D
+       continua drone. Derrota.
+    5. **Rio: drone sapo afogado.** Rio em (4,1),(4,2),(4,3) · `i` (4,1) · `D` (4,2) · `k` (2,3).
+       `frog D` (sem `splash`, sem `dirty`) → `act iara` → `drown D 2` → `defeat`. Vitória. Sem
+       a Cuca: a Iara ignora o drone; derrota.
+    6. **Garimpeiro sapo não suja (ET + Iara).** Rio em (4,1),(4,2),(4,3) · `G` (1,1) · `i`
+       (4,1) · `k` (0,2) · `e` (2,3) com `*` (4,2). Fase 0 sem `dirty` (G sem rio colado).
+       `frog G` → `act et` → `abduct G` → `drop` (1,1)→(4,2) → `splash` (sem `dirty`) → `act iara`
+       → `drown G 2` → `defeat`. Vitória. Sem a Cuca: `drop` → `dirty` (4,2) → `splash` → Iara:
+       rio sujo, G colado → `hit G 1` (vida 1); derrota.
+    7. **Influencer sapo desfaz escudos (Lobisomem + Mãe-de-Ouro).** `I` (2,2) id 0 · `L` (2,1)
+       id 1 · `R` (3,2) id 2 · `w` (3,1) · `k` (0,3) (I a 3) · `m` (5,4). Fase 0: `shield L`,
+       `shield R`. `frog I` → `shield_lost L` → `shield_lost R` → Lobisomem: `hit L 1` `defeat` ·
+       `hit I 1` `defeat` (sem `shield_lost`) · `hit R 1` (vida 1) → Mãe-de-Ouro: `hit R 1` →
+       `defeat` → `gold`. Vitória. Sem a Cuca: L só `shield_block`; I cai e R perde o escudo; R
+       cai pela Mãe; L sobra (fora da área dela); derrota.
+    8. **Cuca enfeitiça, Caramelo empurra, Iara afoga.** Rio em (2,2),(2,3),(2,4) · `k` (1,0) ·
+       `c` (0,2) dir 1 · `T` (1,2) · `i` (2,4). `frog T` → `hit T 1` (vida 2) → `move` (1,2)→(2,2)
+       → `splash` → `act iara` → `drown T 2` → `defeat`. Vitória. Sem a Cuca: `hit` → `firm`; a
+       Iara não alcança T na Mata; derrota.
+    9. **Poder 2 (Bateu continua 1).** Caso 1 em Poder 2: `frog T` → `hit T 2` (vida 1) → `bump T
+       1` (vida 0) → `defeat`. Vitória (no máximo ★). Sem a Cuca: `hit 2` (vida 1) → `firm`. O
+       Poder da Cuca não muda o `frog`.
+    10. **Empate e comuns ignorados.** `L` (2,1) · `k` (2,2) · `U` (4,2) · `D` (2,4). L a 1 não é
+        candidato; U e D a 2: pela leitura (4,2) vem antes de (2,4) → `frog U`. D continua drone.
+    11. **Tratorzão sapo no fogo da Mula.** `k` (1,0) · `c` (0,2) dir 1 · `T` (2,2) · `u` (3,5)
+        dir 0. `frog T` → `act mula` → `fire_trail` (3,4),(3,3),(3,2),(3,1),(3,0) → `act caramelo`
+        → `hit T 1` (vida 2) → `move` (2,2)→(3,2) → `burn T 1` (vida 1). Derrota. Sem a Cuca:
+        `hit` → `firm`, vida 2.
+    12. **Sem candidato.** `k` (2,2) · `R` (3,2) · `L` (2,3). Só o `act` da Cuca (flutuante
+        `Ninguém pra enfeitiçar!`).
+    13. **Duas Cucas.** `k` (0,0) e depois `k` (2,1) nos posicionamentos · `T` (1,1) · `U` (1,2).
+        `act cuca` (0,0) → `frog T` (a 2; U a 3) → `act cuca` (2,1) → `frog U` (T, a 1, já é
+        sapo). Invertendo a ordem dos posicionamentos: a de (2,1) faz `frog T`, a de (0,0) faz
+        `frog U`.
+    14. **Cobra puxa o Tratorzão sapo.** Rio em toda a coluna x = 3 · `T` (2,2) · `k` (0,2) · `o`
+        (3,4). `frog T` → `act cobra` → `pull T` (2,2)→(3,2) → `splash` → `hit T 1` (aperto, vida
+        2). Sem a Cuca: `firm` na margem e nenhum aperto.
+
+### 4.15 Caipora — caçador marcado (passiva, fase 0)
+Guardiã de **temporada** (fora dos capítulos), raridade **Épico** (provisória, adotada pelo Marco
+em 2026-12-18), letra `CP`, id `caipora`, artigo `a`. Terrestre (só fica em Mata, seção 2), **não direcional**, **passiva**: não age na
+ordem global, não emite `act`, não fere e não move ninguém (D8). Sem `target`. Resumo para o
+jogador: **"a Caipora marca o invasor mais forte perto dela; cada golpe de guardião nele tira 1
+a mais"**.
+1. **Zona** = as casas a Manhattan **1 a 3** da Caipora, dentro do grid, sem Pedra, em ordem de
+   leitura (a mesma de 4.14.1). Nada bloqueia nem desvia.
+2. **Quando**: fase 0, depois de todos os `pegadas` e antes de todos os `dance` (3.1). Lê o
+   estado dessa hora: invasores nas casas de início, vida cheia, escudos já dados.
+3. **Alvo**: entre os invasores **terrestres** vivos em casas da zona, o de **maior vida**
+   (`hp`; escudo não conta). Empate: menor Manhattan até a Caipora; depois ordem de leitura da
+   casa. Drone nunca (na fase 0 ele voa; virar sapo depois, 4.14, não o torna marcável).
+   Invasor já marcado por outra Caipora não é escolhido. Sem candidato: sem alvo.
+4. **Marca**: o alvo fica **marcado** até o fim da resolução. A marca é do invasor (vai com ele
+   quando se move; some quando ele é derrotado). Um invasor tem no máximo uma marca: o efeito
+   não acumula.
+5. **Efeito**: todo **dano de guardião** (`hit`, `drown`) que o marcado levar vale **+1**: dano
+   = multiplicador × `P` + 1. Ex.: Caramelo, Saci, Batatão, Galafuz, Mula, Mãe-de-Ouro, golpe
+   do encantado do Boto, aperto da Cobra e Iara colada: `P + 1`; Boitatá e `drown` da Iara:
+   `2 × P + 1`; Lobisomem: `D + 1`. O +1 entra **antes** do escudo: o escudo absorve 1 do total
+   (`shield_block` e, se sobrar, `hit` com total − 1). O `dmg` do evento já vem com o +1.
+   **Dano de ambiente continua 1**: Bateu, Tonto e Queimou não ganham nada. Ação que não fere
+   (puxão da Cobra, abdução do ET, encanto do Boto no próprio alvo, `frog`) não ganha nada.
+6. **Mãe-de-Ouro**: a condição continua `vida ≤ P` (4.11.2; a marca não muda quem ela
+   escolhe); o golpe vale `P + 1`.
+7. O **Poder da Caipora** não muda nada (o +1 é fixo), mas conta para as estrelas (seção 7).
+   Período não muda nada.
+8. **Duas Caiporas**: na ordem dos posicionamentos; a segunda não escolhe quem a primeira
+   marcou (fica com o próximo pela regra do item 3).
+9. **Evento**: um `mark` por Caipora, sempre: `cell` = casa da Caipora; `id`/`pos` = marcado
+   (na casa de início); sem alvo, `id = -1` e `pos` = casa da Caipora. Sem `act`.
+10. **Como guardião**: ocupa a casa dela (linhas, raios, bola, pegadas, Bateu de quem é
+    empurrado contra ela) e conta para a regra de linha/coluna, como o Curupira. Nunca é par
+    do Boi-bumbá (4.16).
+11. **Alcance** (`reach_cells`, pré-visualização) = a zona (item 1). Depende só do mapa e da casa
+    dela. A marca depende só do mapa, da casa da Caipora e do início dos invasores (não de
+    guardiões), então a prévia é exata.
+12. **Solucionador** (contratos da skill `nova-mecanica`):
+    - Passivo de fase 0 (`phase0_caipora`), como o Curupira; `max_dmg_caipora` = 0; sem ação.
+    - O contrato do P10 "fase 0 de passivo não altera invasores" ganha a exceção **"só a
+      marca"**: estado por invasor, copiado por `copy_from` e zerado por `reset`; casa, vida e
+      escudo não mudam na fase 0.
+    - **Tetos** (otimização 9): com a Caipora na mão, `max_dmg_X(power, etype)` + 1 no
+      terrestre para todo X com teto > 0 (cada guardião fere um mesmo invasor no máximo uma vez
+      por ação). Caramelo continua `-1`; ET continua 1 (só ambiente); Cuca continua 0.
+    - Subconjunto com dois tipos passivos (Curupira + Caipora, Caipora + Boi) hoje cai na busca
+      direta (`rules.gd`: passivos "todos do MESMO tipo"); medir.
+    - Não quebra o `_dirt_decides` (fase 0, não lê sujeira, Garimpeiro e Grileiro têm a mesma
+      vida), mas fica fora do gerador, do Infinito, do Desafio e do banco (temporada, sandbox).
+13. **Interface**: letra `CP`, cor **verde-folha** `#73B326` (`Color(0.451, 0.702, 0.149)`;
+    flutuante `#A4CE72`, `lightened(0.35)`; DECISOES 2026-12-18), grito
+    `Marcado!`. Na mão: `P`. Mensagem ao posicionar: `Caipora posicionada.`. Pré-visualização:
+    a zona e uma folha dourada no marcado. Na resolução: `mark` mostra `Marcado!` no marcado
+    (com `id = -1`: `Ninguém pra marcar!` na casa dela) e a vez passa a ser dela (como o
+    `pegadas`, CARTOES §5.4); a folha fica no marcado até ele cair ou a resolução acabar;
+    `hit`/`drown` mostram o `dmg` do evento. Passo a passo: `A Caipora marcou o <Invasor>.`
+    (`id = -1`: `Caipora: ninguém marcado.`).
+14. **Meta-jogo**: temporada, fora de `GUARDIAN_ORDER` e dos desbloqueios (como o ET, 4.13.11);
+    sempre emprestada (Poder 1) na Progressão; só nas fases `data/levels/sandbox/caipora_*.json`.
+15. **Casos de exemplo** (notação de 4.14.15):
+    1. **Básico.** `c` (0,2) dir 1 · `T` (3,2) · `p` (3,3) (T a 1) · `s` (1,4) (diagonal
+       (2,3),(3,2)). Fase 0: `mark T`. `hit T 2` (1 + 1, vida 1) → `firm` → Saci: `hit T 2` →
+       `defeat`. Vitória. Sem a Caipora: `hit 1` → `firm` → Saci `hit 1` → T com 1; derrota.
+    2. **Maior vida vence a distância; drone ignorado.** `p` (2,2) · `D` (3,2) a 1 · `L` (2,3)
+       a 1 (vida 1) · `T` (4,3) a 3 (vida 3). `mark T`.
+    3. **Escudo absorve 1 do total.** `I` (1,1) id 0 · `T` (2,1) id 1 · `s` (4,3) (diagonal
+       (3,2),(2,1)) · `p` (2,4) (T a 3; I a 4, fora). Fase 0: `shield T`, `mark T`. Saci:
+       `shield_block T` → `hit T 1` (vida 2). Sem a Caipora: só `shield_block`.
+    4. **Empate: vida, depois distância, depois leitura.** `p` (2,2) · `R` (2,0) a 2 · `U`
+       (0,2) a 2 · `G` (5,2) a 3 · `L` (2,3) a 1. Vida 2: R, U, G; menor distância: R e U;
+       leitura: (2,0) antes de (0,2) → `mark R`.
+    5. **Pedra e guardião não bloqueiam.** `p` (0,0) · `#` (1,0) · `T` (2,0) · `s` (1,1).
+       `mark T` → `act saci` → `hit T 2` (vida 1). Sem a Caipora: `hit T 1` (vida 2).
+    6. **Borda, fora da zona e sem alvo.** (a) `p` (0,0) · `T` (3,1) a 4 · `L` (0,3) a 3 →
+       `mark L` (T está fora). (b) `p` (0,0) · `T` (5,5) → `mark` com `id = -1`, `pos` (0,0).
+    7. **Rio: afogado com +1.** Rio em (3,1),(3,2),(3,3) · `i` (3,1) · `T` (3,3) · `p` (1,3).
+       `mark T` → `act iara` → `drown T 3` (2 + 1) → `defeat`. Sem a Caipora: `drown 2`, vida 1.
+    8. **Mãe-de-Ouro: escolhe pela vida, bate com +1 (Poder 2).** `m` (2,2) · `R` (3,3) · `p`
+       (0,3) (R a 3). Poder 1: `mark R` → `act mae_de_ouro` e nada (vida 2 > 1). Poder 2: `hit R
+       3` → `defeat` → `gold`. Vitória (no máximo ★).
+    9. **Combo com a Cuca: marcado, enfeitiçado, empurrado, queimado no rio.** Rio em
+       (3,2),(3,3),(3,4) · `k` (2,0) · `c` (0,2) dir 1 · `T` (2,2) · `p` (1,3) · `g` (3,4). Fase 0:
+       `mark T`. `frog T` → `hit T 2` (vida 1) → `move` (2,2)→(3,2) → `splash` → `act galafuz` →
+       `hit T 2` → `defeat`. Vitória. Sem a Caipora: vida 2 → Galafuz 1 → vida 1; derrota. Sem
+       a Cuca: `hit T 2` → `firm`; o Galafuz não acerta T na Mata; derrota.
+    10. **Dano de ambiente continua 1.** `c` (0,2) dir 1 · `T` (3,2) · `#` (4,2) · `k` (2,4) ·
+        `p` (3,3). `mark T` → `frog T` → `hit T 2` (vida 1) → `bump T 1` (vida 0) → `defeat`.
+        Vitória (sem a Caipora é o caso 4.14.15.1: derrota com vida 1).
+    11. **Duas Caiporas.** `p` (0,0) e depois `p` (2,1) · `T` (1,1) · `R` (1,2). `mark T` (cell
+        (0,0)) → `mark R` (cell (2,1); T já marcado).
+
+### 4.16 Boi-bumbá — chama pra dançar (passivo, fase 0)
+Guardião de **temporada** (fora dos capítulos), raridade **Épico** (provisória, adotada pelo
+Marco em 2026-12-18), letra `BB`, id `boi_bumba`, artigo `o`. **Fallback**: se a medição do P66
+passar de 5 s, vale a **alternativa B** (item 16) no que ela substitui. Terrestre (só fica em Mata, seção 2), **não direcional**, **passivo**:
+não age na ordem global, não emite `act`, não fere, não move, não empurra (D8). Sem `target`.
+Resumo para o jogador: **"quem fica colado na diagonal do Boi age por último"**.
+1. **Diagonais** = as 4 casas `(x−1, y−1)`, `(x+1, y−1)`, `(x−1, y+1)`, `(x+1, y+1)` do Boi
+   que estão dentro do grid (canto: 1; borda: 2; meio: 4).
+2. **Pares** = os guardiões **com ação** posicionados nas diagonais (terrestres ou aquáticos).
+   Passivos (Curupira, Caipora, outro Boi) nunca são pares. Pela seção 2 são no máximo 2 (um
+   guardião colado na ortogonal é impossível: mesma linha ou coluna).
+3. **Quando**: fase 0, última etapa (depois de todos os `mark`, 3.1). Depende só dos
+   posicionamentos (casa e tipo): não lê mapa, invasores nem `occ` da resolução.
+4. **Efeito na ordem**: os pares **não agem na vez deles**; agem **depois do último guardião da
+   ordem global** (3.2), entre si na ordem global (dois do mesmo tipo: ordem dos
+   posicionamentos). Quem não é par age na vez de sempre. Ninguém age duas vezes nem deixa de
+   agir. A ação do par é a mesma (mesma casa, direção e alvo do ET), com o estado do momento.
+5. **Vários Bois**: um `dance` por Boi, na ordem dos posicionamentos; os pares são a **união**:
+   um guardião na diagonal de dois Bois dança uma vez só. Boi na diagonal de outro Boi não é
+   par.
+6. O **Poder do Boi** não muda nada, mas conta para as estrelas (seção 7). Período não muda
+   nada. Cada par usa o próprio Poder.
+7. **Evento**: um `dance` por Boi, sempre (mesmo `cells: []`): `cell` = casa do Boi, `cells` =
+   casas dos pares dele, em ordem de leitura. Sem `act`. Na fase de ações, os `act` saem na
+   ordem nova.
+8. **Como guardião**: ocupa a casa dele (linhas, raios, bola, pegadas, Bateu de quem é
+   empurrado contra ele) e conta para a regra de linha/coluna.
+9. **Exceção ao D10** (DECISOES 2026-12-18): a ordem global continua fixa e visível; o jogador
+   só muda a vez de quem ele põe na diagonal do Boi, e só com o Boi na mão (só sandbox).
+10. **Função pura** `Rules.dancers(placements: Array) -> Array`: índices (crescentes) dos
+    posicionamentos que dançam, pelos itens 1–5. A resolução e a interface usam a mesma.
+11. **Alcance** (`reach_cells`, pré-visualização) = as diagonais (item 1) que não são Pedra nem
+    Trilha (onde pode haver guardião), em ordem de leitura (0 a 4). Não toca invasor.
+12. **Solucionador**:
+    - `phase0_boi_bumba` não altera invasores (contrato do P10 intacto); `max_dmg` 0; as ações
+      dos outros não mudam (contratos de cada guardião intactos). Só a **ordem** muda, e ela
+      passa a depender das casas.
+    - A busca incremental posiciona na ordem de ação e não serve direto. Proposta: para cada
+      casa do Boi e cada conjunto `S` de pares possível (até 2 tipos com ação da mão;
+      ≤ 1 + k + C(k, 2)), rodar com a ordem "resto + `S`", exigindo `S` nas diagonais e o resto
+      fora delas. Alternativa correta e lenta: busca direta para subconjunto com Boi.
+      **Medir antes dos testes** (`tools/bench_solver.gd`, Boi + 3 guardiões; teto de 5 s por
+      `solve` em Poder 1 e em Poder 2; critério e gatilho fixos no P66). Pior tempo acima de
+      5,0 s: entra a alternativa B (item 16).
+    - Otimizações que supõem "o último da ordem global age por último" ((j), (k), (l), teto da
+      vida perdida, `idle_` do 1º que age) valem sobre a **ordem efetiva**: conferir uma a uma.
+    - `_dirt_decides` (4.10.11) **não vale** com Boi (um par pode mover depois da Iara, ex.:
+      Caramelo dançando). Fora do gerador, do Infinito, do Desafio e do banco.
+13. **Interface**: letra `BB`, cor **fúcsia** `#E040A0` (`Color(0.878, 0.251, 0.627)`; flutuante
+    `#EB83C1`, `lightened(0.35)`; DECISOES 2026-12-18), grito
+    `Ê, boi!`. Na mão: `P`. Mensagem ao posicionar:
+    `Boi-bumbá posicionado. Na diagonal dele, age por último.`. Pré-visualização: as casas do
+    alcance com uma fita; cada par com a mesma fita. Número da ordem: o par mostra **`Fim`** no
+    lugar do número (ficha da mão e `Agora: Fim · <Guardião>`); os outros mantêm o de
+    `Rules.relative_order`. Na resolução: `dance` mostra `Ê, boi!` na casa dele e
+    `Por último!` em cada casa de `cells` (com `cells: []`: `Ninguém pra dançar!`) e a vez passa
+    a ser dele (como o `pegadas`); a vez dos outros segue a ordem real dos `act`. Passo a passo:
+    `O Boi-bumbá chamou <n> pra dançar.` (n = 0: `Boi-bumbá: ninguém pra dançar.`).
+14. **Meta-jogo**: temporada, fora de `GUARDIAN_ORDER` e dos desbloqueios (como o ET, 4.13.11);
+    sempre emprestado (Poder 1) na Progressão; só nas fases
+    `data/levels/sandbox/boi_bumba_*.json`.
+15. **Casos de exemplo** (notação de 4.14.15):
+    1. **Básico: o Caramelo age depois do Saci.** `s` (0,0) (diagonal (1,1),(2,2)) · `R` (2,2)
+       · `b` (3,4) · `c` (2,5) dir 0. Fase 0: `dance` `cells: [(2,5)]`. Saci: `hit R 1` (vida 1).
+       Caramelo (fim): `hit R 1` → `defeat`. Vitória. Sem o Boi: Caramelo `hit R 1` → `move`
+       (2,2)→(2,1); o Saci não acha ninguém; derrota.
+    2. **Dois pares mantêm a ordem global; o resto age na vez.** `b` (2,2) · `u` (1,1) dir 1 ·
+       `s` (3,3) · `c` (0,5) dir 0 · `L` (5,0). `dance` `cells: [(1,1),(3,3)]` → `act caramelo` →
+       `act mula` → `fire_trail` (2,1),(3,1),(4,1),(5,1) → `act saci`. Derrota. Sem o Boi: mula,
+       caramelo, saci.
+    3. **Passivo não dança; ordem da fase 0.** `r` (1,1) dir 3 · `b` (2,2) · `p` (3,3) · `L`
+       (5,5). `pegadas` (`cells: [(0,1)]`) → `mark` (`id = -1`, `pos` (3,3)) → `dance`
+       (`cells: []`). Nenhum `act`.
+    4. **Canto (1 diagonal); o Boi nem sempre ajuda.** `b` (0,0) · `c` (1,1) dir 1 · `s` (2,3) ·
+       `R` (3,1). `dance` `cells: [(1,1)]` → `act saci` (nada) → `act caramelo` → `hit R 1` →
+       `move` (3,1)→(4,1). Derrota. Sem o Boi: Caramelo empurra R para (4,1) e o Saci (diagonal
+       (3,2),(4,1)) faz `hit R 1` → `defeat`; vitória.
+    5. **Pedra não bloqueia; diagonal de Pedra sai do alcance.** `#` (2,1), (1,2) e (3,3) · `b`
+       (2,2) · `s` (1,1). Alcance = (1,1),(3,1),(1,3). `dance` `cells: [(1,1)]`.
+    6. **Guardião a 2 na diagonal não é par.** `b` (2,2) · `c` (1,1) dir 0 · `s` (4,4).
+       `dance` `cells: [(1,1)]`; o Saci age na vez dele.
+    7. **Rio: Cobra dançando puxa depois da Iara.** Rio em (2,2),(3,2),(4,2),(4,3) · `i` (2,2) ·
+       `o` (4,3) · `b` (3,4) · `R` (3,1). `dance` `cells: [(4,3)]` → `act iara` (R na Mata, só na
+       diagonal dela: nada) → `act cobra` → `pull R` (3,1)→(3,2) → `splash` → `hit R 1` (vida 1).
+       Derrota. Sem o Boi: puxão, aperto (vida 1), Iara `drown R 2` → `defeat`; vitória.
+    8. **Poder 2.** Caso 1 em Poder 2: `dance` → Saci `hit R 2` → `defeat` → `act caramelo`
+       (ninguém). Vitória (no máximo ★). Sem o Boi: Caramelo `hit R 2` → `defeat`; vitória. O
+       Poder do Boi não muda nada.
+    9. **Dois Bois, par comum dança uma vez.** `b` (1,1) e depois `b` (3,3) · `s` (2,2) · `c`
+       (0,4) dir 1. `dance` (1,1) `cells: [(2,2)]` → `dance` (3,3) `cells: [(2,2)]` → `act
+       caramelo` → `act saci` (um só).
+    10. **Combo com a Cuca.** Base do caso 4.14.15.1 (`c` (0,2) dir 1 · `T` (3,2) · `#` (4,2) ·
+        `k` (2,4)). (a) `b` (1,3): `dance` `cells: [(0,2),(2,4)]` → `act cuca` → `frog T` → `act
+        caramelo` → `hit T 1` → `bump T 1` (igual a sem o Boi: os dois pares mantêm a ordem
+        global). (b) `b` (3,5): `dance` `cells: [(2,4)]` → `act caramelo` → `hit T 1` → `firm` →
+        `act cuca` → `frog T` (tarde demais). Derrota com T em 2.
+16. **Alternativa B — "Roda do boi"** (DECISOES 2026-12-18, fallback escolhido pelo designer por
+    delegação do Marco). **Só vale se for ativada** pelo gatilho do P66 (`docs/PROMPTS.md`): pior
+    `solve` com Boi + 3 guardiões acima de 5 s. Até lá, valem os itens 1–15 e este item não vale.
+    Ativada, **substitui** os itens 4, 9, 12, 13 e 15 e o resumo do topo; continuam os itens 1–3
+    (diagonais, pares, quando), 5 (vários Bois = união), 6, 7 (`dance`), 8, 10 (`Rules.dancers`),
+    11 e 14. Resumo para o jogador: **"quem fica colado na diagonal do Boi bate 1 a mais"**.
+    1. **Ordem**: nada muda. Todo guardião age na vez da 3.2; não existe a linha `Fim`; o D10
+       continua sem exceção.
+    2. **Efeito**: todo **dano de guardião** cuja fonte é um **par** vale **+1** (`hit` pela
+       `source`; `drown` é sempre da Iara): dano = multiplicador × `P` + 1. Com dois do mesmo
+       tipo, só o golpe do posicionamento que é par ganha +1. Pela `source`: golpe do encantado conta se o Boto é
+       par; aperto, se a Cobra é par. Iara par: `drown` `2 × P + 1`, colado `P + 1`; Lobisomem
+       par: `D + 1` em cada vizinha; Boitatá par: `2 × P + 1`. Mãe-de-Ouro par: a condição continua
+       `vida ≤ P` (4.11.2), o golpe vale `P + 1`.
+    3. **Sem acumular entre Bois**: par de dois Bois ganha +1 uma vez (união, item 5). **Acumula
+       com a Caipora** (fontes diferentes): par acertando o marcado = multiplicador × `P` + 2.
+       Conta: base, +1 do Boi, +1 da Caipora; depois o escudo absorve 1 do total (`shield_block`
+       e, se sobrar, `hit`/`drown` com total − 1). O `dmg` do evento já vem com tudo.
+    4. **Dano de ambiente continua 1**: Bateu, Tonto e Queimou nunca ganham +1, nem quando o
+       empurrão é de um par. Ação sem dano não ganha nada: puxão, abdução e soltura do ET,
+       `frog`, o encanto em si, o fogo deixado pela Mula. Cuca e ET pares: nada muda.
+    5. O **Poder do Boi** não muda nada (o +1 é fixo), mas conta para as estrelas (seção 7).
+       Período não muda nada.
+    6. **Eventos**: `dance` como no item 7. Na fase de ações os `act` saem na ordem global de
+       sempre. Sem evento novo.
+    7. **Solucionador**: ordem fixa, então a busca incremental atual serve, sem ramificar por
+       casa. O Boi é passivo de fase 0 como Curupira e Caipora; quem é par depende só das casas
+       dos Bois (`Rules.dancers`), já conhecidas quando um guardião com ação é posicionado.
+       `phase0_boi_bumba` não altera invasores (contrato do P10 intacto); `max_dmg_boi_bumba` = 0.
+       O +1 entra no **mesmo ponto único** do +1 da Caipora. **Tetos** (otimização 9): com Boi na
+       mão, `max_dmg_X(power, etype)` + 1 no terrestre para todo X com teto > 0 (+2 com Boi e
+       Caipora); Caramelo continua `-1`, ET 1, Cuca 0. `never_clears_X`: reavaliar com o +1 (o
+       mesmo cuidado da Caipora). `reach_` e `touch_` de todos intactos. `_dirt_decides`: não
+       quebra (ordem fixa, não lê sujeira), mas o Boi continua fora do gerador, do Infinito, do
+       Desafio e do banco. Subconjunto com dois tipos passivos: busca direta, medir. Bench Boi + 3
+       ≤ 5 s com as mesmas mãos do gatilho.
+    8. **Interface**: letra, cor e grito do item 13. Na mão: `P`. Mensagem ao posicionar:
+       `Boi-bumbá posicionado. Na diagonal dele, golpe +1.`. Pré-visualização: as casas do
+       alcance com uma fita; cada par com a fita e um selo `+1`. Número da ordem: o de sempre
+       (`Rules.relative_order`), sem `Fim`. Na resolução: `dance` mostra `Ê, boi!` na casa dele e
+       `Na roda!` em cada casa de `cells` (com `cells: []`: `Ninguém pra dançar!`) e a vez passa a
+       ser dele (como o `pegadas`); `hit`/`drown` mostram o `dmg` do evento. Passo a passo:
+       `O Boi-bumbá chamou <n> pra roda.` (n = 0: `Boi-bumbá: ninguém na roda.`). Cartão (66):
+       `Boi-bumbá: na diagonal dele, cada golpe do guardião tira 1 a mais.`
+    9. **O que muda fora da 4.16 quando ativada** (o designer aplica no P66, tarefa 2): 3.1 item 2
+       (sem pares no fim); 3.2 (some a linha `Fim` e o parágrafo do `Fim`); 3.3 (o +1 do par ao
+       lado do +1 da Caipora); 8 (sai "os `act` dos pares saem depois"; `hit`/`drown` com o +1 do
+       par); CARTOES §2.1 (cartão acima), §3 (linha do Boi) e §5.3 (`dance`); DECISOES (a exceção
+       ao D10 fica sem efeito).
+    10. **Casos de exemplo** (notação de 4.14.15; Poder 1, dia):
+        1. **Básico: o Saci par fere 2.** `b` (2,2) · `s` (1,1) · `R` (0,0). Fase 0: `dance`
+           `cells: [(1,1)]`. `act saci` → `hit R 2` (vida 0) → `defeat R`. Vitória. Sem o Boi:
+           `hit R 1` (vida 1); derrota.
+        2. **Pedra não bloqueia; diagonal de Pedra sai do alcance.** `#` (2,1), (1,2) e (3,3) ·
+           `b` (2,2) · `s` (1,1) · `T` (2,0). Alcance = (1,1),(3,1),(1,3). `dance` `cells:
+           [(1,1)]` → `act saci` → `hit T 2` (vida 1). Sem o Boi: `hit T 1` (vida 2).
+        3. **Guardião não bloqueia; a 2 na diagonal não é par.** `b` (2,2) · `c` (1,1) dir 1 ·
+           `s` (4,4) · `R` (3,1) · `U` (5,5). `dance` `cells: [(1,1)]` → `act caramelo` → `hit R
+           2` → `defeat R` → `act saci` (raio passa pela casa do Boi) → `hit U 1` (vida 1).
+           Derrota. Sem o Boi: `hit R 1` → `move` (3,1)→(4,1); Saci `hit U 1`; derrota.
+        4. **Canto (1 diagonal) e Tratorzão.** `b` (0,0) · `c` (1,1) dir 1 · `T` (3,1). Alcance
+           = (1,1). `dance` `cells: [(1,1)]` → `act caramelo` → `hit T 2` (vida 1) → `firm`. Sem o
+           Boi: `hit T 1` (vida 2) → `firm`.
+        5. **Combo com a Cuca; Bateu continua 1.** `c` (0,2) dir 1 · `T` (3,2) · `#` (4,2) · `k`
+           (2,4) · `b` (1,3). `dance` `cells: [(0,2),(2,4)]` → `act cuca` → `frog T` (sem +1:
+           não é dano) → `act caramelo` → `hit T 2` (vida 1) → `bump T 1` (vida 0; ambiente) →
+           `defeat T`. Vitória. Sem o Boi: caso 4.14.15.1 (derrota com vida 1).
+        6. **Rio: Iara par afoga com 3.** Rio em (3,1),(3,2),(3,3) · `i` (3,1) · `T` (3,3) · `b`
+           (2,2). `dance` `cells: [(3,1)]` → `act iara` → `drown T 3` (2 + 1) → `defeat T`.
+           Vitória. Sem o Boi: `drown T 2` (vida 1); derrota. (T na diagonal do Boi não conta:
+           só guardião é par.)
+        7. **Drone com escudo.** `I` (2,1) id 0 · `D` (2,2) id 1 · `s` (0,4) · `b` (1,5). Fase
+           0: `shield D` → `dance` `cells: [(0,4)]`. `act saci` → `shield_block D` → `hit D 1`
+           (vida 0) → `defeat D`. Derrota (o Influencer fica). Sem o Boi: só `shield_block D`.
+        8. **Garimpeiro: Iara par colada em rio sujo.** Rio em (3,1),(3,2),(3,3) · `G` (3,2) ·
+           `i` (3,1) · `b` (2,2). Fase 0: `dirty` (`cells: [(3,1),(3,2),(3,3)]`) → `dance`
+           `cells: [(3,1)]`. `act iara` → `hit G 2` (1 + 1) → `defeat G`. Vitória. Sem o Boi:
+           `hit G 1` (vida 1); derrota.
+        9. **Turista cai antes de deslizar.** `b` (1,3) · `c` (0,2) dir 1 · `U` (2,2). `dance`
+           `cells: [(0,2)]` → `act caramelo` → `hit U 2` → `defeat U`. Vitória. Sem o Boi: `hit U
+           1` → `move` (2,2)→(3,2) → `move` (4,2) → `move` (5,2) → `bump U 1` (borda) →
+           `defeat U`; vitória, com outros eventos.
+        10. **Poder 2.** Caso 4 em Poder 2: `dance` → `act caramelo` → `hit T 3` (2 + 1) →
+            `defeat T`. Vitória (no máximo ★). Sem o Boi: `hit T 2` (vida 1) → `firm`; derrota.
+            Poder 2 só no Boi: igual ao caso 4.
+        11. **Combo com a Caipora (+2).** `T` (2,0) · `s` (0,2) · `b` (1,3) · `p` (4,1) (T a
+            3). Fase 0: `mark T` → `dance` `cells: [(0,2)]`. `act saci` → `hit T 3` (1 + 1 + 1)
+            → `defeat T`. Vitória. Sem o Boi ou sem a Caipora: `hit T 2` (vida 1); derrota.
+        12. **Dois Bois, +1 uma vez.** `b` (1,1) e depois `b` (3,3) · `s` (2,2) · `T` (0,0).
+            `dance` (1,1) `cells: [(2,2)]` → `dance` (3,3) `cells: [(2,2)]` → `act saci` → `hit T
+            2` (vida 1).
+        13. **A ordem não muda** (base do caso 15.1). `s` (0,0) · `R` (2,2) · `b` (3,4) · `c`
+            (2,5) dir 0. `dance` `cells: [(2,5)]` → `act caramelo` (na vez dele, antes do Saci) →
+            `hit R 2` → `defeat R` → `act saci` (ninguém). Vitória.
+
 ---
 
 ## 5. Invasores
@@ -800,9 +1249,9 @@ Resumo para o jogador: **"o ET pega o invasor mais perto e solta na casa que voc
 | Lenhador Lenhoso | `lenhador` | 1 | 1 | — |
 | Grileiro de Terno | `grileiro` | 2 | 1 | — |
 | Turista do Pau de Selfie | `turista` | 2 | 1 | Desliza ao ser movido (3.4.7) |
-| Tratorzão do Desmate | `trator` | 3 | 1 | Não se move: empurrão, puxão (com destino livre, 4.9) e abdução do ET (4.13) geram `firm`, sem dano |
+| Tratorzão do Desmate | `trator` | 3 | 1 | Não se move: empurrão, puxão (com destino livre, 4.9) e abdução do ET (4.13) geram `firm`, sem dano (sapo da Cuca se move, 4.14) |
 | Garimpeiro de Draga | `garimpeiro` | 2 | 2 | Suja o rio (5.1): fase 0, a casa de início (se for rio) e as de rio ortogonalmente vizinhas a ela; e cada rio em que ele entra |
-| Caçador de Drone | `drone` | 1 | 2 | **Voa** (5.3): só leva dano de Saci e Batatão; nunca se move sozinho nem é empurrado/puxado (só o ET o leva, 4.13); não fica "na água"; bloqueia movimento de outros (Bateu) |
+| Caçador de Drone | `drone` | 1 | 2 | **Voa** (5.3): só leva dano de Saci e Batatão; nunca se move sozinho nem é empurrado/puxado (só o ET o leva, 4.13); não fica "na água"; bloqueia movimento de outros (Bateu). Sapo da Cuca (4.14): vira terrestre comum |
 | Influencer do Mato | `influencer` | 1 | 3 | Fase 0: invasores ortogonalmente vizinhos ao início dele ganham escudo 1. Ao ser derrotado, os escudos não gastos que ele deu somem (evento `shield_lost`). Sem empilhar (5.2) |
 
 ### 5.1 Garimpeiro de Draga — rio sujo
@@ -855,6 +1304,8 @@ Resumo para o jogador: **"o ET pega o invasor mais perto e solta na casa que voc
    o perde, na ordem da lista (`id`), um evento `shield_lost` por invasor. Escudo já gasto:
    nada. Sem efeito em cadeia: escudos dados por outros Influencers ficam; o Influencer que
    perdeu o escudo continua com os escudos que ele mesmo deu. Escudo nunca é dado de novo.
+   Influencer virado **sapo** (4.14.5) perde os escudos que deu do mesmo jeito, logo depois
+   do `frog`, sem ser derrotado.
 6. **Interface**: letra `IN`.
 
 ### 5.3 Caçador de Drone — voo
@@ -867,7 +1318,9 @@ Resumo para o jogador: **"o ET pega o invasor mais perto e solta na casa que voc
    continua, 4.1), Mula (sem dano; a linha continua; fogo na casa dele não muda nada), Cobra
    (não é puxado nem apertado, 4.9), Boto (nunca é alvo nem é acertado pelo encantado, 4.7),
    Boitatá, Galafuz, Iara, Lobisomem, Mãe-de-Ouro. O **ET** (4.13) é o único que o **leva**:
-   pode abduzi-lo e soltá-lo noutra casa, sem dano.
+   pode abduzi-lo e soltá-lo noutra casa, sem dano. A **Cuca** (4.14) é a única que muda a
+   regra dele: drone sapo deixa de voar e, a partir do `frog`, vale para ele tudo o que vale
+   para invasor terrestre (esta seção 5.3 deixa de valer para ele, exceto a vida 1).
 3. **Nunca se move sozinho** (3.4.1): nenhum empurrão, puxão ou deslize o move; só a
    abdução do ET (4.13.4), que não é movimento 3.4. Nunca leva Bateu, Tonto nem Queimou
    (nem na soltura), nunca entra "na água" (sem `splash`), nunca suja rio. Começar ou ser
@@ -878,7 +1331,9 @@ Resumo para o jogador: **"o ET pega o invasor mais perto e solta na casa que voc
    (4.13.5). **Não bloqueia** linhas (Caramelo, Mula), raios (Saci), bola (Batatão), encanto
    (Boto), pegadas (Curupira), trilha (Boitatá) nem a zona do ET.
 5. Conta para a vitória como qualquer invasor: fase com drone precisa de Saci ou Batatão
-   na mão (o validador acusa se não houver solução). O ET sozinho não derruba drone.
+   na mão, **ou da Cuca e de quem acerte invasor terrestre depois dela** (o validador acusa
+   se não houver solução). O ET sozinho não derruba drone; a Cuca sozinha também não (só o
+   torna terrestre).
 6. **Interface**: letra `DR`, cor cinza-azulada provisória. Latido passando por ele: nenhuma
    mensagem.
 
@@ -935,8 +1390,11 @@ Detalhes:
 
 Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invasor), `pos`.
 Todo guardião posicionado (não passivo) emite `act` ao agir, mesmo sem efeito
-(`cells` pode ser `[]`). O Curupira (passivo) não emite `act`: emite `pegadas` na fase 0,
-antes de qualquer `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"batatao"`,
+(`cells` pode ser `[]`). Os passivos não emitem `act`: o Curupira emite `pegadas`, a Caipora
+`mark` e o Boi-bumbá `dance`, todos na fase 0 (nessa ordem de etapas, 3.1), antes de
+qualquer `act`. Com Boi-bumbá, os `act` dos pares saem depois de todos os outros (4.16).
+Cuca, Caipora e Boi-bumbá nunca emitem `hit`. Ordem dos eventos da Cuca: `act` → `frog` →
+`shield_lost` (só Influencer, 4.14.5); sem alvo, só o `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"batatao"`,
 `"galafuz"`, `"iara"`, `"boto"`, `"cobra"`, `"lobisomem"`, `"mula"`, `"mae_de_ouro"`; o golpe do encantado sai com
 `"boto"`; o aperto da Cobra, com `"cobra"`). O ET nunca emite `hit` (4.13.6). O período
 (seção 6) não gera evento: a interface o lê da fase.
@@ -950,11 +1408,13 @@ Sem abduzido ou sem alvo válido: só o `act`.
 | `kind` | Quando | Campos extras |
 | --- | --- | --- |
 | `pegadas` | fase 0, um por Curupira (mesmo sem pegada) | `cell` (Curupira), `cells` (perto→longe; pode ser `[]`) |
+| `mark` | fase 0, um por Caipora, depois de todos os `pegadas` (mesmo sem alvo, 4.15) | `cell` (Caipora); `id`/`pos` = marcado na casa de início, ou `id = -1` e `pos` = casa da Caipora |
+| `dance` | fase 0, um por Boi-bumbá, depois de todos os `mark` (mesmo sem par, 4.16) | `cell` (Boi), `cells` (casas dos pares dele, ordem de leitura; pode ser `[]`) |
 | `dirty` | rio ficou sujo (fase 0: um por Garimpeiro com casa nova; ou Garimpeiro entrou em rio limpo, antes do `splash`) | `id`, `pos` (casa do Garimpeiro: na fase 0, a de início; ao entrar no rio, o destino = `cells[0]`; 5.1), `cells` (só casas novas, ordem de leitura) |
 | `shield` | invasor ganhou escudo (fase 0, 5.2) | — (`id`/`pos` = quem ganhou) |
 | `act` | guardião vai agir | `guardian`, `cell`, `cells` (área afetada) |
-| `hit` | dano direto | `dmg`, `hp`, `source` |
-| `drown` | Iara afogou | `dmg`, `hp` |
+| `hit` | dano direto (no marcado pela Caipora, `dmg` já com o +1, 4.15) | `dmg`, `hp`, `source` |
+| `drown` | Iara afogou (idem) | `dmg`, `hp` |
 | `bump` | Bateu (1) | `dmg`, `hp` |
 | `tonto` | pegada (1) | `dmg`, `hp` |
 | `burn` | entrou no fogo (1) | `dmg`, `hp` |
@@ -970,6 +1430,7 @@ Sem abduzido ou sem alvo válido: só o `act`.
 | `blaze` | Boitatá incendiou a trilha (logo após o `act`, só se `F` não vazia) | `cells` (ordem de leitura) |
 | `ricochet` | Batatão girou (no máximo um por Batatão) | `cell` (casa onde a bola estava ao girar: último passo, ou a do Batatão), `dir` (direção nova, 0–3) |
 | `charm` | Boto encantou (logo após o `act` dele, só se houver alvo, 4.7) | `id`/`pos` = alvo, `cell` (casa do Boto), `cells` (vizinhas ortogonais do alvo dentro do grid e sem Pedra, ordem de leitura) |
+| `frog` | Cuca enfeitiçou (logo após o `act` dela, só se houver alvo; depois, `shield_lost` se for Influencer, 4.14) | `id`/`pos` = alvo, `cell` (casa da Cuca) |
 | `gold` | Mãe-de-Ouro derrotou (um por derrota causada por `hit` dela; logo depois do `defeat` e dos `shield_lost` daquele invasor, antes da casa seguinte; 4.11) | — (`id`/`pos` = o derrotado) |
 | `defeat` | invasor derrotado | — |
 
@@ -994,7 +1455,7 @@ Sem abduzido ou sem alvo válido: só o `act`.
 `meta` é preenchido pelas ferramentas (`validate_levels`), nunca à mão.
 `hand` é a lista exata da fase: o Caramelo aparece nela quando está na fase (o carregador nunca
 acrescenta guardião). A ordem da lista não muda nenhuma regra (a interface ordena pela ordem de
-ação; convenção do Caramelo a mais em 10.7.4). `par` = menor número de guardiões que vence em
+ação; convenção do Caramelo a mais em 10.7.4 e da Cuca em 10.9.3). `par` = menor número de guardiões que vence em
 Poder 1 (10.1, 10.2); com o Caramelo a mais, `par` = tamanho da mão − 1.
 `tutorial` (opcional, booleano; ausente = `false`): fase de ensino, isenta das regras 10.3 e
 10.4 (o validador já faz assim desde a v1; P33 só documenta).
@@ -1052,3 +1513,20 @@ Símbolos do mapa: `. ~ # =`. Invasores podem começar em Mata, Rio ou Trilha; n
    Conferência: `Rules.solve` numa cópia da fase com a mão sem `lesson` e `max_size = par` dá
    `par = -1`; senão `ANCORA SOBRA (<lesson>)`. Obrigatória com o Caramelo a mais (10.7.3),
    tutorial ou não. Com mão = `par` é sempre verdadeira (toda solução usa a mão inteira).
+9. **Cuca, outra rota** (v1.13; PROPOSTA_HABILIDADES §1.4). Vale para **toda** fase com `cuca`
+   em `hand` (hoje só sandbox; o validador confere também lá). A Cuca é **outra forma** de
+   vencer, nunca a única: quem não a tem vence igual, com as mesmas 3★.
+   1. Existe solução em Poder 1 de tamanho `par` **sem** a Cuca. Conferência: `Rules.solve`
+      numa cópia da fase com a mão sem `cuca` e `max_size = par` dá `par` igual ao da fase;
+      senão `SEM VITORIA SEM CUCA`.
+   2. Existe solução em Poder 1 de tamanho `par` **com** a Cuca (no lugar de outro guardião).
+      Conferência: algum subconjunto de `par` guardiões da mão que contém `cuca` tem solução em
+      Poder 1; senão `CUCA SEM ROTA`.
+   3. Mão = `par` + 1, com a Cuca **por último** na lista `hand` (como o Caramelo a mais,
+      10.7.4: a dica e o exemplo do solucionador são os da mão sem ela). Mão de outro tamanho:
+      `FOLGA (mão N, par P)`; Cuca fora do fim: `CUCA FORA DO FIM`.
+   4. A fase **não** declara `lesson: "cuca"` (a âncora 10.8 contradiria o item 1); senão
+      `LESSON CUCA`. Pode declarar outro `lesson` (aí a 10.8 vale para ele, como sempre).
+   5. A mesma fase não tem o Caramelo a mais (10.7.2): a única peça a mais é a Cuca. As regras
+      10.1, 10.2 (que conta todo subconjunto, com ou sem a Cuca) e 10.4 valem como sempre.
+   6. O validador lista todas as mensagens que falharem, nesta ordem: item 3, 4, 1, 2.

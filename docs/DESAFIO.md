@@ -59,8 +59,14 @@ Um code point cada, sem seletor de variação (U+FE0F) e sem ZWJ:
 | `mula` | 🐴 | U+1F434 |
 | `lobisomem` | 🐺 | U+1F43A |
 | `mae_de_ouro` | 💰 | U+1F4B0 |
+| `cuca` | 🐸 | U+1F438 |
 
-Os 12 são distintos; as chaves são exatamente as de `Economy.GUARDIAN_ORDER`.
+Os 13 são distintos; as chaves são exatamente as de `Economy.GUARDIAN_ORDER`. A linha da **Cuca**
+(sapo, confirmado pelo Marco em 2026-12-18) entra no código **junto com o P64**, quando `cuca` entra
+no fim de `GUARDIAN_ORDER`; até lá o código tem os 12 de cima. A Cuca nunca aparece no Desafio
+(RULES 4.14.14): a linha existe só para `GUARDIAN_EMOJI` continuar cobrindo todo `GUARDIAN_ORDER`
+(`tests/test_desafio.gd` caso 18, que não muda). Caipora, Boi-bumbá e ET não estão em
+`GUARDIAN_ORDER` e não têm emoji.
 
 ### 3.2 `make_result(level: Dictionary, placements: Array) -> Dictionary`
 
@@ -161,13 +167,23 @@ A tentativa vale no **primeiro toque em RESOLVER** do dia. Sair antes de resolve
 5. Devolve `{"recorded": true, "coins": coins, "counted": s.counted, "streak": s.streak, "best": s.best, "fragments": fragments, "unlocked": unlocked}`
    (na recusa do item 1, também `"fragments": {}` e `"unlocked": []`; PROGRESSAO §22.5).
 
+6. **Feitos e parcerias** (P43, vale a partir do P43b; PROGRESSAO §20.8): se a tentativa foi
+   gravada (`recorded: true`) e `result.win`, a tela chama, depois de `record_attempt`,
+   `Profile.record_feats(Feats.evaluate(level, result.placements, result.events, true))`.
+   **Feito novo dá fragmentos** ao guardião do feito (bronze 2, prata 3, ouro 5; parceria 2 + 2),
+   uma vez por perfil, e pode desbloquear (`apply_unlocks(guardians, -1)`, como no item 3). O
+   retorno de `record_attempt` **não muda**. As **estrelas do Desafio continuam dando só o
+   fragmento do item 3** (1 por estrela a cada tipo, PROGRESSAO §22.5): a frase antiga do P43
+   "estrelas do Desafio continuam sem fragmento" foi substituída pelo OK-P46 (§22 por cima da
+   §20). O Desafio **nunca** mostra a `Ajuda: Poder 2` (Poder igualado, §1).
+
 `daily` guarda todos os dias jogados (uma entrada pequena por dia; o texto serve para
 copiar de novo). Jogar um dia anterior ao `daily_last` (relógio atrasado) grava a entrada e
 as moedas, mas não mexe na sequência (item 2 da seção 4). O jogo é offline e não tenta
 impedir quem mexe no relógio.
 
-O desafio **não depende do modo** (Progressão/Teste) nem da evolução: sempre `POWER` e
-sempre grava (se o perfil não for `read_only`). Não mexe em `stars`/`gold` da campanha.
+O desafio **não depende do modo** (Progressão/Teste) nem da evolução (nem da Ajuda, a partir do
+P43b): sempre `POWER` e sempre grava (se o perfil não for `read_only`). Não mexe em `stars`/`gold` da campanha.
 
 **Energia** (MD6, PROGRESSAO §19): o Desafio **nunca gasta** (`ENERGY_COST_DAILY = 0`,
 confirmado pelo Marco em 2026-12-09).

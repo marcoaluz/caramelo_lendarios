@@ -446,7 +446,7 @@ nunca como "MELHOR OFERTA!" ou "+18% GRÁTIS" piscando.
 | Skin especial | 200 | R$ 9,90 | inclui efeito na ação |
 | Skin lendária | 400 | R$ 19,90 | visual novo + entrada + vitória |
 | Pacote temático | soma − 25% | degrau mais próximo abaixo | ex.: Arraiá (200 + 100 + 100 = 400) por 300 / R$ 14,90 |
-| **Pacote Curupira** | 200 | **R$ 9,90** | sobe dos R$ 4,90 de exibição de hoje porque passa a incluir estilo e voz |
+| **Pacote Curupira** | 100 | **R$ 4,90** | mantém os R$ 4,90 de exibição do código (Marco, 2026-12-18; a proposta era R$ 9,90 / 200 gemas); estilo e voz entram sem subir o preço |
 | **Pacote Cuca** | 300 | **R$ 14,90** | personagem novo, com fases próprias (abertas a todos) |
 | Passe premium | — | **R$ 39,90** por temporada (MD9, Marco; proposto R$ 14,90) | só em R$ no começo (menos regra de reembolso cruzado); risco do preço no §9.1 |
 | Caramelo Apoiador | — | **R$ 14,90**, uma vez | §10 |
@@ -657,7 +657,7 @@ anúncio desse gema, o que é proibido (§8.2 item 5).
   1. **Valor percebido baixo**: com as 150 gemas da proposta, o premium da §9.3 valia ~R$ 50 a
      preço de loja, ~1,3× o preço (a R$ 14,90 eram ~3,5×); com as 400 gemas (item 5), ~1,6×,
      ainda bem abaixo do que era. O passe vira o item mais caro da loja, igual ao maior pacote de
-     gemas e mais caro que Curupira + Cuca juntos (R$ 24,80).
+     gemas e mais caro que Curupira + Cuca juntos (R$ 19,80).
   2. **Conversão**: o preço novo só rende mais que o antigo se pelo menos **37%** (14,90 ÷
      39,90) de quem compraria a R$ 14,90 comprar a R$ 39,90. Sem dado, ninguém sabe; a §12
      mostra as duas pontas.
@@ -856,8 +856,8 @@ Por tamanho, só o líquido (o modelo é linear em `N`):
 | 10.000 | **1.686** | **4.067** | **9.805** | **1.177** | **3.050** | **7.770** |
 
 **Só a F3a** (Apoiador + Curupira + anúncios, sem skins nem passe), intermediário, por 1.000 MAU:
-Apoiador 59,60 + Curupira (0,3% × R$ 9,90 = 29,70) = 89,30 × 0,85 = 75,91 + anúncios 67,50 ≈
-**R$ 143/mês**.
+Apoiador 59,60 + Curupira (0,3% × R$ 4,90 = 14,70) = 74,30 × 0,85 = 63,16 + anúncios 67,50 ≈
+**R$ 131/mês** (Curupira a R$ 4,90, Marco 2026-12-18; a R$ 9,90 eram R$ 143).
 
 ### 12.4 O modelo sustenta o projeto?
 
@@ -1122,7 +1122,7 @@ resolução idêntica com e sem itens comprados; `revisor` APROVADO; STATUS e CH
 | **MD1** | Sorteio × "sem sorteio para monetizar" (§0.1) | **Opção C: sorteio diário grátis**, 1 por data com o Desafio, guarda até 7, sem custo nenhum, só personagens de temporada, estilos e fragmentos; garantia no 50º; chance do destaque revista (4%). Se o advogado vetar, **opção B** (sem sorteio). A decisão do sorteio de 2026-12-09 continua registrada |
 | **MD2** | Vender gemas | **Sim, só na F3b** (servidor + conta); nunca trocadas por moedas, nunca em sorteio, nunca por ajuda ou progresso |
 | **MD3** | Pacotes e preços | 100 / 220 / 480 / 1.000 gemas por R$ 4,90 / 9,90 / 19,90 / 39,90; **sem** o de R$ 79,90; todo item também em R$ direto (§5.2) |
-| **MD4** | Curupira e Cuca | vender como **pacote** (personagem + estilo exclusivo + voz): Curupira **R$ 9,90** ou 200 gemas; Cuca **R$ 14,90** ou 300 gemas; texto sem "forte" (§3.3) |
+| **MD4** | Curupira e Cuca | vender como **pacote** (personagem + estilo exclusivo + voz): Curupira **R$ 4,90** ou 100 gemas (Marco, 2026-12-18; era R$ 9,90 ou 200 gemas, o código sempre teve R$ 4,90); Cuca **R$ 14,90** ou 300 gemas; texto sem "forte" (§3.3) |
 | **MD5** | Caminho grátis para os pagos | **Curupira sim**: carta ★5 jogando o deixa seu (MUDANÇA DE REGRA na PROGRESSAO §15.2); Cuca só por compra no lançamento dela, rever em 6 meses |
 | **MD6** | Energia | ~~Não implementar~~ → **Decidido (Marco, 2026-12-09): haverá energia.** Só no Infinito, 1 por entrada; campanha, Treino e Desafio sem energia; máx. 5, +1/30 min; anúncio falso +1, 2/data; nunca comprada (§7.3, PROGRESSAO §19) |
 | **MD7** | Intersticiais e "remover anúncios" | **Nenhum intersticial nem banner, nunca.** No lugar de "sem anúncios", **Caramelo Apoiador** R$ 14,90 (recompensas sem assistir com os mesmos limites + garantia + bandana). Variante: sem a dica no Apoiador, se "dinheiro nunca compra ajuda" for absoluto |

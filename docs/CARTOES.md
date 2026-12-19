@@ -6,7 +6,8 @@ cartão resume; nunca muda regra). Conferido contra a RULES em 2026-12-07.
 
 ## 1. Contrato
 
-- Um cartão por guardião de `scripts/data/guardians.gd` (13, inclusive o ET).
+- Um cartão por guardião de `scripts/data/guardians.gd` (13, inclusive o ET; 16 depois do
+  P64–P66, §2.1).
 - Começa por `<name> + ":"`, com o `name` exato de `guardians.gd` (ex.: `Mula sem Cabeça:`).
 - Até **70** caracteres contados por `String.length()` (acentos pré-compostos, NFC; `ª` conta 1).
 - Uma frase, termina em `.`, sem emoji. Texto de interface em português do Brasil.
@@ -29,6 +30,36 @@ cartão resume; nunca muda regra). Conferido contra a RULES em 2026-12-07.
 | `mae_de_ouro` | Mãe-de-Ouro: até 2 casas em volta, acerta quem tem vida até o Poder. | 68 |
 | `et_varginha` | ET de Varginha: pega o invasor mais perto e solta onde você marcar. | 67 |
 
+### 2.1 Cartões a entrar no P64–P66 (aprovados pelo Marco em 2026-12-18)
+
+Conferidos contra a RULES 1.13 (4.14–4.16). **Ficam aqui, fora da tabela da §2, até o
+guardião existir em `scripts/data/guardians.gd`**: o `test_clareza` lê como cartão toda linha
+que começa com pipe + espaço + crase e exige 13. O prompt que cria o guardião (P64 Cuca, P65
+Caipora, P66 Boi-bumbá) **move a linha** para a §2, com o id entre crases, copia o texto para
+`data/cartoes.json` e sobe o 13 do teste para 14, 15 e 16 (com registro em DECISOES). Nenhuma
+linha desta subseção começa com pipe + espaço + crase.
+
+| id | Cartão | Caracteres |
+| --- | --- | --- |
+| cuca | Cuca: transforma em sapo o invasor especial mais perto. | 55 |
+| caipora | Caipora: marca o invasor mais forte; cada golpe nele tira 1 a mais. | 67 |
+| boi_bumba | Boi-bumbá: o guardião colado na diagonal dele age por último. | 61 |
+
+Raridade e letra (raridade provisória, **adotada pelo Marco em 2026-12-18**, DECISOES; não muda
+regra nem texto do cartão): Cuca, Mítico, letra `CC`; Caipora, Épico, letra `CP`; Boi-bumbá, Épico,
+letra `BB`. As três letras são únicas entre guardiões e invasores.
+
+Se a **alternativa B** do Boi-bumbá for ativada (RULES 4.16.16, gatilho do P66), o cartão dele
+passa a ser `Boi-bumbá: na diagonal dele, cada golpe do guardião tira 1 a mais.` (66 caracteres)
+e a linha do Boi na §3 passa a ser: só guardião com ação; diagonal colada; +1 só em dano de
+guardião, nunca em Bateu/Tonto/Queimou; dois Bois não somam; com a Caipora soma +2 (selo `+1` no
+par, interface). Sem ativação, valem a tabela acima e a §3 como estão.
+
+Ordem na §2 depois de entrar: a Cuca logo depois da Mãe-de-Ouro (fim da ordem fixa da
+PROGRESSAO §5.4, onde ela entra); ET, Caipora e Boi-bumbá por último, nessa ordem (temporada,
+fora da ordem fixa). Nomes exatos para o `guardians.gd`: `Cuca` (artigo `a`), `Caipora` (`a`),
+`Boi-bumbá` (`o`).
+
 ## 3. O que cada frase deixa de fora (a pré-visualização e a RULES cobrem)
 
 Nenhuma regra muda. Fica de fora do texto, de propósito:
@@ -48,6 +79,9 @@ Nenhuma regra muda. Fica de fora do texto, de propósito:
 | Lobisomem | drone não leva; "8 casas" é no meio do mapa (borda 5, canto 3) (4.10) | — |
 | Mãe-de-Ouro | escudo absorve 1; não olha escudo para decidir; drone não (4.11) | marcar na pré-visualização quem ela finaliza (interface, não regra) |
 | ET de Varginha | até 3 casas; Tratorzão fica; Bateu/Tonto/Queimou na soltura (4.13) | — |
+| Cuca | "especial" = Tratorzão, Turista, Garimpeiro, Influencer ou drone; até 3 casas; empate por leitura; sapo = invasor comum (não firme, não voa, não desliza, não suja); Influencer sapo perde os escudos que deu; não fere (4.14) | prévia com o selo de sapo no alvo (interface, não regra) |
+| Caipora | "mais forte" = maior vida, até 3 casas, empate pela distância e depois leitura; só terrestre; "golpe" = dano de guardião (Bateu/Tonto/Queimou continuam 1); escudo absorve 1 do total (4.15) | prévia com a folha no marcado (interface, não regra) |
+| Boi-bumbá | só guardião com ação (passivos não); a diagonal é a colada (1 casa); vários pares mantêm a ordem entre si (4.16) | ficha do par mostra `Fim` (interface, não regra) |
 
 ## 4. Onde aparece (P28)
 
@@ -180,6 +214,9 @@ diagnóstico for igual; a ordem de leitura e o pisca-pisca no tabuleiro mostram 
 | abduct | `O ET pegou o <Invasor>.` |
 | drop | `O ET soltou o <Invasor>.` |
 | gold | `A Mãe-de-Ouro achou ouro.` |
+| frog | `O <Invasor> virou sapo.` (P64, RULES 4.14) |
+| mark | `A Caipora marcou o <Invasor>.` · `id = -1`: `Caipora: ninguém marcado.` (P65, RULES 4.15) |
+| dance | `O Boi-bumbá chamou <n> pra dançar.` · n = 0: `Boi-bumbá: ninguém pra dançar.` (P66, RULES 4.16) |
 | defeat | `<Invasor> foi derrotado!` |
 | outro | `?` |
 
@@ -209,6 +246,10 @@ diagnóstico for igual; a ordem de leitura e o pisca-pisca no tabuleiro mostram 
 - Como os `act` saem na ordem global (RULES 3.2), a sequência de vezes sem repetição seguida e
   sem `""` é: `curupira` (se posicionado) e depois os outros posicionados ordenados por
   `Rules.order_index`, um de cada.
+- **P65/P66** (RULES 4.15–4.16): `mark` faz a vez ser `"caipora"` e `dance` faz a vez ser
+  `"boi_bumba"`, como o `pegadas`; `frog` herda a vez (da Cuca). Com Boi-bumbá a sequência
+  segue a ordem real dos `act` (pares no fim) e o `<n>` de `Agora:` de um par é `Fim`
+  (`Agora: Fim · Caramelo`, 21 caracteres; o maior, `Agora: Fim · Mula sem Cabeça`, 28 ≤ 30).
 - Durante a animação, a cada evento: `turn_gid = turns[i]`; a casa do guardião fica marcada
   (`board.active_cell`, como hoje, até a próxima vez); a ficha dele na mão aparece marcada
   (mesmo visual de selecionada; as outras não); `msg_label` =
@@ -263,6 +304,15 @@ muda quando o P43b entrar; a "Ajuda: Poder 2" do M1 ainda não existe). Logo: na
   `power_dict` saem; a única fonte de Poder > 1 na campanha passa a ser a `Ajuda: Poder 2`
   (todos em Poder 2). A condição vira "Ajuda ligada" e o texto `Ajuda ligada: vale no máximo ★.`
   O prompt que fizer isso reescreve esta seção e os testes do aviso com "MUDANÇA DE REGRA".
+- **MUDANÇA DE REGRA (P43, M1) — vale a partir do P43b** (PROGRESSAO §8 e §12; DECISOES
+  2026-12-18): **condição** = Ajuda ligada (`Ajuda ligada: Poder 2`, Progressão ou Infinito)
+  **e** pelo menos um guardião posicionado; **texto** `power_warn_label` =
+  `Ajuda ligada: vale no máximo ★.`; mesma linha, mesmo tamanho, sempre no layout. **Aparece** ao
+  ligar a Ajuda com alguém posicionado ou ao posicionar com ela ligada; **some** ao desligar, ao
+  tirar o último guardião, em `Limpar` e ao abrir outra fase. `hand_power_label` sai (não há mais
+  Poder por guardião). Não aparece no Modo Teste nem no Desafio. Os testes do aviso
+  (`test_derrota_clara`, `test_tabuleiro_limpo`, `test_p29_ajustes`, `test_tipografia`) são
+  reescritos no P43b, sem apagar caso.
 
 ### 5.7 Limites de comprimento
 
@@ -1778,3 +1828,79 @@ Marco), `Capítulo aberto: <nome>!` (continua só no resultado, §17.4).
 Todo `Button` visível ≥ 72×72 (`Kit.TOUCH`); nós ≥ 104×104. Os testes P52-11 e P52-13
 (PROGRESSAO §23.14) conferem os textos desta lista; um texto novo aqui só entra com caso de
 teste.
+
+## 11. Verso da carta (P43) — textos
+
+Escrito em 2026-12-18 (P43, C1). **Só texto**: a tela que mostra o verso é a do P44 ou de um
+P48b (D5 do PROGRESSAO §22.12, ainda sem decisão). Regras: PROGRESSAO §20 (com a §22 por cima),
+§20.8 (feitos) e RULES 3.3. Nenhuma linha desta seção começa com pipe + espaço + crase (o
+`test_clareza` lê só a §2). Português do Brasil, sem emoji.
+
+### 11.1 Partes do verso, de cima para baixo
+
+1. **Habilidade**: a frase da tabela 11.2 (o que muda nas Provas, únicas fases em que o Poder do
+   guardião muda; PROGRESSAO §20.5). Curupira, ET e Cuca (e, no sandbox, Caipora e Boi-bumbá):
+   `O golpe do <Nome> é o mesmo em toda categoria.` (`da` com `article == "a"`). É o texto do
+   §22.10, que substitui o "a mesma em todo nível" do §20.5: com o M1 e a §22 não existe mais
+   Nível de guardião.
+2. **Feitos**: 3 linhas (bronze, prata, ouro), textos da 11.3. Ganho: `✓ <texto>`; não ganho:
+   o texto em `TEXT_SOFT`. Bronze é sempre `Vencer com <o/a> <Nome>.`
+3. **Álbum** (só Caramelo): `Álbum: <k>/<N> parcerias`, `N` = guardiões de
+   `Econ.visible_guardians()` menos o Caramelo (11 no build completo, 8 no lançamento, 12 depois
+   do P64); abaixo, os nomes dos parceiros já ganhos na ordem fixa.
+4. **Posse** (uma linha): dono `Seu`/`Sua`; pago não comprado `Emprestado`/`Emprestada`;
+   bloqueado não pago `Bloqueado`/`Bloqueada`; Caipora e Boi-bumbá `Temporada · só sandbox`
+   (gênero pelo `article`).
+
+### 11.2 Frase da habilidade (≤ 70 caracteres)
+
+| Guardião | Frase |
+| --- | --- |
+| Caramelo | Na Prova, o latido tira o Poder da fase; o Bateu continua 1. |
+| Saci | Na Prova, cada raio do redemoinho tira o Poder da fase. |
+| Iara | Na Prova, afoga com o dobro do Poder; quem está colado leva o Poder. |
+| Curupira | O golpe do Curupira é o mesmo em toda categoria. |
+| Batatão | Na Prova, a bola de fogo tira o Poder da fase de cada invasor. |
+| Boitatá | Na Prova, a trilha queima com o dobro do Poder da fase. |
+| Cobra Grande | Na Prova, o aperto tira o Poder da fase; o puxão não fere. |
+| Boto | Na Prova, o encantado bate com o Poder da fase. |
+| Galafuz | Na Prova, o fogo no rio tira o Poder da fase. |
+| Mula sem Cabeça | Na Prova, a investida tira o Poder da fase; o fogo no chão tira 1. |
+| Lobisomem | Na Prova, ataca com o Poder da fase; à noite, o triplo. |
+| Mãe-de-Ouro | Na Prova, finaliza quem tem vida até o Poder da fase. |
+| ET de Varginha | O golpe do ET de Varginha é o mesmo em toda categoria. |
+| Cuca | O golpe da Cuca é o mesmo em toda categoria. |
+| Caipora (sandbox) | O golpe da Caipora é o mesmo em toda categoria. |
+| Boi-bumbá (sandbox) | O golpe do Boi-bumbá é o mesmo em toda categoria. |
+
+### 11.3 Feitos (prata e ouro; ids e condição exata na PROGRESSAO §20.8)
+
+| Guardião | Prata | Ouro |
+| --- | --- | --- |
+| Caramelo | Fazer um invasor bater. | Juntar 3 parcerias no Álbum. |
+| Saci | Derrubar um drone com o redemoinho. | Derrubar 3 invasores num redemoinho. |
+| Iara | Afogar e derrubar um invasor. | Afogar quem caiu no rio. |
+| Curupira | Deixar um invasor tonto. | Deixar invasores tontos 2 vezes. |
+| Batatão | Acertar alguém depois do ricochete. | Derrubar um drone depois do ricochete. |
+| Boitatá | Derrubar um invasor na trilha em chamas. | Derrubar na trilha quem já tinha andado. |
+| Cobra Grande | Puxar um invasor para o rio. | Puxar e ver a Iara ou o Galafuz derrubar. |
+| Boto | Encantar um invasor. | Derrubar 2 invasores num encanto. |
+| Galafuz | Acertar alguém no rio sujo. | Acertar 3 invasores de uma vez. |
+| Mula sem Cabeça | Fazer um invasor queimar no fogo. | Derrubar um invasor no fogo. |
+| Lobisomem | Vencer à noite com o Lobisomem. | Derrubar 3 invasores num ataque. |
+| Mãe-de-Ouro | Achar ouro. | Achar 3 ouros numa fase. |
+| ET de Varginha | Soltar um invasor. | Soltar um invasor onde ele se machuca. |
+| Cuca | Virar um invasor em sapo. | Derrubar um sapo. |
+| Caipora (sandbox) | Derrubar o marcado. | Derrubar o marcado com o golpe +1. |
+| Boi-bumbá (sandbox) | Chamar alguém pra dançar. | Fechar a festa: o último golpe é de um par. |
+
+Feitos do ET, da Caipora e do Boi-bumbá são gravados mas não pagam fragmento (não estão em
+`GUARDIAN_ORDER`) e, enquanto eles só existirem no sandbox, nunca são ganhos (o sandbox não grava).
+
+### 11.4 Carta grande do P48 a partir do P43b (M1)
+
+Linha de dados `Fragmentos F` (bloqueado não pago `Fragmentos F/10`), sem `Nv` nem `Poder`; sai o
+1º botão `Evoluir (C)`/`Máximo` da tabela do §8.3 (o dono fica com `Subir estrela (C)`/
+`Ultimate`); a mensagem do Modo Teste vira `Modo Teste: só consulta.` (PROGRESSAO §12). Os casos
+P48-07 e os que esperam `["Evoluir (25)", "Subir estrela (10)"]` são reescritos no P43b, sem
+apagar caso (DECISOES 2026-12-18).

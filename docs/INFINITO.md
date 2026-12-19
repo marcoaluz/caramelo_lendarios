@@ -268,12 +268,26 @@ desbloqueio: PROGRESSAO §22.5 (OK-P46, P46b).
   moedas (a campanha dá 2.100 em 3★). Rejogar não paga moedas nem fragmentos (sem farm).
 - **Não entra** na simulação do jogador sem gastar (PROGRESSAO §10): a tabela do §10 e a
   checagem 10.6 não mudam.
+- **Fragmento por fase nova** (P43 confirma o M7, já implementado no P46b): **1 a cada tipo
+  distinto posicionado** na primeira vitória da fase (`first == true`); rejogar dá 0.
+- **Feitos e parcerias** (P43, vale a partir do P43b; PROGRESSAO §20.8): em **toda** vitória no
+  Infinito (primeira ou não, em qualquer modo), depois de `record_win`, a tela chama
+  `Profile.record_feats(Feats.evaluate(lv, placements, events, true))`. Feito novo dá fragmentos
+  ao guardião do feito (bronze 2, prata 3, ouro 5; parceria 2 + 2), **uma vez por perfil**: rejogar
+  a mesma fase não repete feito já ganho, então não há farm. O retorno de `record_win` não muda.
 
 ## 8. Poder, dica e modo
 
-- **Poder** = o da Progressão (PROGRESSAO §8): evolução desligada → Poder 1; ligada →
-  `power_dict(hand)` (desbloqueado = Poder do nível; **bloqueado ou Curupira não comprado =
-  1**). Estrelas como RULES 7 (`Economy.power_in_use`).
+- **Poder — MUDANÇA DE REGRA (P43, M1), vale a partir do P43b**: **1** para todos; **2** para
+  todos com a `Ajuda: Poder 2` ligada (PROGRESSAO §8 e §12). A Ajuda aparece depois de **2
+  derrotas** na mesma fase do Infinito (`inf-NNNN`) na sessão; desliga ao abrir outra fase,
+  inclusive por `Próxima` e por `Jogar de novo`; com ela a vitória vale **no máximo ★**. Nenhum
+  Poder vem de nível, de ★ da carta ou de compra; Curupira não comprado joga igual a todos.
+  Estrelas como RULES 7 (`Economy.power_in_use`). A energia (§8, último item) não muda: a Ajuda
+  não gasta nem devolve energia.
+- **Poder até o P43b** (texto antigo): o da Progressão (PROGRESSAO §8): evolução desligada →
+  Poder 1; ligada → `power_dict(hand)` (desbloqueado = Poder do nível; **bloqueado ou Curupira
+  não comprado = 1**). Estrelas como RULES 7 (`Economy.power_in_use`).
 - **Não depende do modo** Progressão/Teste (como o Desafio): no modo Teste o Infinito também
   usa o Poder da Progressão, grava e respeita a liberação.
 - **Dica**: igual à Progressão (PROGRESSAO §13.5, linhas 1–4 e 6–8: gasta 1 do saldo; saldo

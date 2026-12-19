@@ -12,7 +12,9 @@ O Modo Infinito (P26) está em `docs/INFINITO.md`; aqui ficam os campos dele no 
 tela (§16). Estrelas como chave de capítulo (P28): §17. Versão de lançamento (P28): §18.
 Energia (MD6, 2026-12-09): §19, a implementar no P42. Nível do herói, ★ da carta e habilidade
 (pedido do Marco, 2026-12-09, sobre a PROPOSTA_EVOLUCAO_COLECAO aprovada): §20, a implementar
-do P43 ao P45; **até lá valem os §2, §3, §6 e §8 como estão**. Treino (o antigo Protótipo fora
+do P43 ao P45. **P43 (2026-12-18) escreveu a MUDANÇA DE REGRA do M1** nos §2, §3, §6, §8, §10 e
+§12 (o Poder sai do nível; `Evoluir` e o nível comprado saem; entra a `Ajuda: Poder 2`): cada
+seção traz o bloco "a partir do P43b" e, embaixo, o texto que o código segue **até o P43b**. Treino (o antigo Protótipo fora
 do caminho principal, D4, P32b): §21. Estrelas do guardião e categoria da carta (Fase J): §22,
 **aprovada no OK-P46 (Marco, 2026-12-11)**, a implementar no P46b; substitui partes da §20
 (lista no §22.10). Mapa em trilha (P52, só interface; substitui a tela Capítulos e a lista de
@@ -39,9 +41,14 @@ perfil + mesmo resultado = mesmo perfil novo.
 | `HINT_PRICE` | 60 | moedas por 1 dica comprada (§13.3) |
 | `ADS_PER_DAY` | 3 | dicas por anúncio por data (§13.4) |
 | `PAID_GUARDIANS` | `["curupira"]` | guardiões pagos: só desbloqueiam por compra (§15) |
-| `PRICE_LABELS` | `{"curupira": "R$ 4,90"}` | preço **só de exibição**, nunca cobrado (§15.5; valor a confirmar pelo Marco) |
+| `PRICE_LABELS` | `{"curupira": "R$ 4,90"}` | preço **só de exibição**, nunca cobrado (§15.5; MD4: Curupira **R$ 4,90**, confirmado pelo Marco em 2026-12-18; a Cuca entra com `"R$ 14,90"` no P64, §15.1) |
 
 ## 2. Nível → Poder (`power_for_level`)
+
+> **MUDANÇA DE REGRA (P43, M1) — vale a partir do P43b:** **nenhum Poder vem de nível**, de ★ da
+> carta, de moeda ou de compra. `power_for_level` sai do jogo (sem chamador; o P43b a remove do
+> `economy.gd` ou a deixa só para teste antigo reescrito). As fontes de Poder ficam no §8. O
+> texto abaixo vale **até o P43b**.
 
 | Nível | Poder |
 | --- | --- |
@@ -53,6 +60,12 @@ Fora da faixa 1–30 a função **satura** (não dá erro). O Poder máximo cont
 Decisão em `docs/DECISOES.md` (o GDD dizia +1 a cada 5 níveis).
 
 ## 3. Custo de nível (`level_cost`)
+
+> **MUDANÇA DE REGRA (P43, M1) — vale a partir do P43b:** **o nível comprado sai.** Moeda nunca
+> mais compra nível nem Poder. `level_cost`, `total_cost`, `COST_PER_LEVEL` e `MAX_LEVEL` ficam
+> **só para o reembolso** da migração v5 → v6 (§20.6, M6): `moedas += total_cost(1, nivel)`.
+> Nenhuma tela mostra custo de nível. O texto abaixo vale **até o P43b** (e as fórmulas continuam
+> sendo as do reembolso).
 
 `level_cost(n)` = moedas para ir do nível `n` ao `n+1`:
 
@@ -125,9 +138,17 @@ fase é jogável com a mão inteira, desbloqueada ou não.
    `["cobra", "saci", "batatao", "boitata"]` se não era.
    **Ordem fixa dos guardiões** (`Economy.GUARDIAN_ORDER`, usada aqui, na tela "Guardiões" e
    no arquivo): `caramelo, saci, iara, curupira, batatao, boitata, cobra, boto, galafuz, mula,
-   lobisomem, mae_de_ouro` (Caramelo e depois as linhas da tabela acima, em ordem).
+   lobisomem, mae_de_ouro` (Caramelo e depois as linhas da tabela acima, em ordem). A partir do
+   P64 a **Cuca** entra no **fim**: `…, mae_de_ouro, cuca` (§15.1).
 
 ## 6. Evoluir (gastar moedas)
+
+> **MUDANÇA DE REGRA (P43, M1) — vale a partir do P43b:** **`Evoluir` sai**: `Profile.evolve`, o
+> botão `Evoluir (C)`/`Máximo` (tela Guardiões e carta grande do P48) e as mensagens `… subiu
+> para o Nv N!` deixam de existir. **Fica** só o texto do item 1 (`O Saci ainda está
+> bloqueado.`, `A Iara ainda está bloqueada.`, gênero pelo `article`), que o `raise_star` usa
+> (§22.3 item 3) e o §15.3 cita. As moedas passam a comprar só dicas (§13) e, quando existirem,
+> estilos visuais (PROPOSTA §4.5). O texto abaixo vale **até o P43b**.
 
 `Profile.evolve(gid) -> String` (texto vazio = deu certo). Checagens, nesta ordem, com estes
 textos exatos (artigo + nome de `guardians.gd`):
@@ -160,6 +181,37 @@ modo Progressão; no Teste não é chamado). `next_id` = id da próxima fase do 
 6. Devolve `{"coins", "fragments", "unlocked": Array, "hints": got}` para a tela de resultado.
 
 ## 8. Poder usado na resolução
+
+> **MUDANÇA DE REGRA (P43, M1) — vale a partir do P43b.** O Poder é sempre um **número único**,
+> igual para todos os guardiões da fase:
+>
+> | Onde | Poder |
+> | --- | --- |
+> | Modo Teste (campanha, Treino, sandbox) | 1, 2 ou 3 da fileira `Poder: Nv1 Nv2 Nv3` (como hoje) |
+> | Progressão: campanha, Treino, sandbox | **1**; **2** com a `Ajuda: Poder 2` ligada |
+> | Modo Infinito (qualquer modo, INFINITO §8) | **1**; **2** com a Ajuda ligada |
+> | Desafio do Dia | **1** sempre (`Daily.POWER`; a Ajuda nunca aparece) |
+> | Prova (P45) | o `power` do JSON da fase, igual para todos que entram |
+>
+> **Ajuda: Poder 2** (M1; tela no §12):
+> 1. **Contador**: `defeats[id]` = derrotas desta fase (`id` da fase; no Infinito, `inf-NNNN`) na
+>    **sessão**, só em memória (zera ao fechar o app; nunca vai para o perfil nem para a nuvem).
+>    Soma 1 a cada RESOLVER que termina em derrota. Vitória não zera.
+> 2. **Aparece** quando `defeats[id] ≥ 2`, na Progressão (campanha, Treino, sandbox) e no
+>    Infinito. **Nunca** no Desafio, no modo Teste (lá já existe a fileira de Poder), em Prova ou
+>    no `Monte a equipe`.
+> 3. **Ligada**: todo guardião posicionado resolve em **Poder 2** (`_resolve_power()` = 2). Poder 3
+>    só existe no modo Teste.
+> 4. **Desliga** ao abrir qualquer fase (outra fase, `Próxima`, a mesma fase pela trilha); o
+>    contador continua. Não desliga sozinha com `Limpar` nem com `Tentar de novo`.
+> 5. **Estrelas**: `Rules.stars` com `Economy.power_in_use(2, placements)` → **no máximo ★** (RULES
+>    7.1, sem mudança). Recompensas, fragmentos e feitos (§20.8) seguem as regras de sempre com
+>    essas estrelas. A dica (§13) continua mostrando a solução em Poder 1.
+> 6. Igual para todos e grátis: nada pago liga, adianta ou dispensa a Ajuda.
+>
+> Saem: `Profile.power_dict`, `evolution`, o botão `Evolução` e a linha de Poder da mão. Fica
+> `Economy.power_in_use` (as estrelas). `Rules.resolve`/`Rules.solve` não mudam (recebem número).
+> O texto abaixo vale **até o P43b**.
 
 - **Teste (Nv fixo)**: Poder = número único 1, 2 ou 3 para todos (como hoje).
 - **Progressão, evolução desligada** (padrão): Poder = `1` (número) — a solução pura, vale 3★.
@@ -339,6 +391,21 @@ Na tabela abaixo, "`progresso.cfg`" quer dizer "o arquivo em `legacy_path`".
 
 ## 10. Jogador sem gastar (simulação para o validador)
 
+> **MUDANÇA DE REGRA (P43, M1) — vale a partir do P43b:** como nenhum Poder vem de nível, o
+> jogador sem gastar joga **tudo em Poder 1** e **não gasta moedas em nada** (sem `Evoluir`; dica
+> e Ajuda ficam fora da simulação, como hoje). `simulate_free_player(entries)` continua pura e
+> com a mesma entrada; muda:
+> 1. item 1: `power[g] = 1` para todo tipo da mão; `min_power = 1`; sai `levels`;
+> 2. item 4 (gastar) **sai**: `coins` só acumula;
+> 3. saída: as chaves `id`, `coins`, `power`, `min_power`, `unlocked`, `stars`, `three_stars`
+>    (sem `levels`);
+> 4. a tabela das 70 fases abaixo deixa de valer (não há Nível); `min_power = 1` em toda fase;
+> 5. validador (§11 item 5): a linha de resumo passa a ser
+>    `Jogador sem gastar: 3★ em X/Y fases.` (sem `Caramelo NvN (Poder P)` e sem `Poder 2 a partir
+>    de`); o item 6 continua igual (com `min_power = 1`, lista toda fase com `boost_power ≥ 2`). A
+>    checagem 10.6 e as tags do item 4 não mudam; nenhuma fase muda de resultado.
+> O texto abaixo vale **até o P43b**.
+
 "Sem gastar" = **não paga dinheiro real**; gasta as moedas que ganha. Definição exata
 (`Economy.simulate_free_player(entries: Array) -> Array`, pura, sem chamar `Rules`):
 
@@ -441,6 +508,31 @@ em c2-19, não em c2-09; só informativo (§11 item 7: a checagem 10.6 não repr
    (ex.: chefes, P21). Quem quiser saber "onde o Poder ajuda" olha o item 6.
 
 ## 12. Interface (sem arte)
+
+> **MUDANÇA DE REGRA (P43, M1) — vale a partir do P43b.** Textos exatos:
+> - **Tela de jogo, Progressão e Infinito**: saem o botão `Evolução: desligada`/`Evolução: ligada`
+>   e a linha de Poder da mão (`C P2 · S P1`; `hand_power_label`). No lugar (mesma fileira
+>   `evo_row`), o botão **`Ajuda: Poder 2`**, **invisível** até `defeats[id] ≥ 2` (§8). Alvo de
+>   toque ≥ 72 px. Tocar alterna:
+>   - liga: botão `Ajuda ligada: Poder 2` (destacado); mensagem
+>     `Ajuda ligada: todos em Poder 2, vale 1★ no máximo.`
+>   - desliga: botão `Ajuda: Poder 2`; mensagem `Ajuda desligada: todos em Poder 1, vale 3★.`
+>   - ao aparecer pela 1ª vez na fase (2ª derrota), a linha de mensagem diz
+>     `Travou? A Ajuda: Poder 2 está liberada.`
+>   O aviso de Poder do P36 (CARTOES §5.6) passa a ser `Ajuda ligada: vale no máximo ★.`, com a
+>   condição "Ajuda ligada **e** algum guardião posicionado".
+> - **Resultado**: a linha `Venceu com guardião evoluído. Desligue a evolução para mais estrelas.`
+>   vira `Venceu com a Ajuda. Sem ela, vale até 3★.` (vitória com a Ajuda ligada). A linha de
+>   recompensa não muda. Feitos e parcerias novos ganham linhas próprias (§20.8).
+> - **Modo Teste**: igual a hoje (fileira `Poder: Nv1 Nv2 Nv3`, nada salvo). A mensagem da tela
+>   Guardiões no Teste passa a ser `Modo Teste: só consulta.` (o verbo "evoluir" some).
+> - **Tela Guardiões** (e carta grande do P48): a linha de dados vira só `Fragmentos F` (bloqueado
+>   não pago: `Fragmentos F/10`); saem `Nv N` e `Poder P`. Sai o botão `Evoluir (C)`/`Máximo`:
+>   o dono fica só com `Subir estrela (C)`/`Ultimate` (§22.7); bloqueado e pago continuam como no
+>   §15.6 e no P48 (`Bloqueado` em texto, `Comprar`, `Emprestado`). O medalhão de Nível da carta
+>   (P47/P48) sai; a categoria (★) fica.
+> - **Moedas** continuam no topo (`Moedas: N`): servem para dicas (§13).
+> O texto abaixo vale **até o P43b**.
 
 - **Seletor de modo** no topo da tela de jogo: dois botões `Progressão` e `Teste (Nv fixo)`
   (o ativo destacado); salvo em `modo`.
@@ -602,20 +694,30 @@ P18: o Desafio do Dia dá 10 moedas por estrela, uma vez por data — `docs/DESA
 dicas saíram no P25: §13.) O formato do perfil já guarda `fragmentos` e `estrelas` por
 guardião para isso.
 
-## 15. Guardiões pagos (Curupira; Cuca só registrada) — Marco, 2026-12-07
+## 15. Guardiões pagos (Curupira; Cuca a partir do P64) — Marco, 2026-12-07 e 2026-12-18
 
-"Emprestado nas fases": quem não paga joga **toda** fase que tem o Curupira na mão; pagar deixa
-o guardião **seu** (evoluir e coleção). Nenhuma fase exige pagamento. A compra é **falsa**
-(§15.5): sem dinheiro, sem rede, só no debug. Nada aqui muda `scripts/rules*.gd` nem a RULES.
+"Emprestado nas fases": quem não paga joga **toda** fase que tem o Curupira (ou a Cuca) na mão;
+pagar deixa o guardião **seu** (evoluir e coleção). Nenhuma fase exige pagamento. A compra é
+**falsa** (§15.5): sem dinheiro, sem rede, só no debug. Nada aqui muda `scripts/rules*.gd` nem
+a RULES.
 
 ### 15.1 Quais guardiões
 
-- `Economy.PAID_GUARDIANS = ["curupira"]`; `Economy.is_paid(gid) -> bool` (`gid in PAID_GUARDIANS`).
+- Hoje: `Economy.PAID_GUARDIANS = ["curupira"]`; `Economy.is_paid(gid) -> bool`
+  (`gid in PAID_GUARDIANS`).
 - O Curupira continua na ordem fixa (§5.4), no mesmo lugar, e no perfil como os outros.
-- **Cuca**: também é paga, mas **não existe no jogo** (RULES: guardiã de temporada fora da v1).
-  Não entra em `PAID_GUARDIANS`, `GUARDIAN_ORDER`, `guardians.gd` nem no perfil até ter
-  habilidade (RULES), fases e arte. A arte, quando vier, é desenho **original do folclore**,
-  nunca o do Sítio do Picapau Amarelo. Preço: a definir quando ela existir.
+- **Cuca** (aprovada pelo Marco em 2026-12-18: RULES 4.14 "Vira sapo!"; entra no **P64**, junto
+  com a regra e as fases sandbox dela):
+  - `PAID_GUARDIANS = ["curupira", "cuca"]`.
+  - `GUARDIAN_ORDER` = os 12 de hoje + `cuca` **no fim** (depois de `mae_de_ouro`). Motivo: a
+    lista é "Caramelo + linhas de capítulo" e ela não é de capítulo; no fim, as posições dos 12
+    não mudam (ordem de `unlocked`, galeria, arquivo).
+  - `PRICE_LABELS["cuca"] = "R$ 14,90"` (MD4; só texto de exibição da compra falsa, §15.5).
+  - No build de lançamento fica escondida (`LAUNCH_HIDDEN`) enquanto as fases dela não
+    estiverem nele (como O Interior, §18.2): nem galeria, nem cartas da Início, nem desbloqueio.
+  - Sem arte aprovada, a interface usa letra e cor (`CC`, azul do capuz; RULES 4.14.13), como
+    os guardiões antes do P29. A arte, quando vier, é desenho **original do folclore**, nunca o
+    do Sítio do Picapau Amarelo, e só pelo `/gerar-arte`.
 
 ### 15.2 Como fica dono
 
@@ -624,6 +726,7 @@ o guardião **seu** (evoluir e coleção). Nenhuma fase exige pagamento. A compr
 - Dono = `unlocked == true`, o mesmo campo dos outros guardiões. Não há campo novo.
 - Vencer c1-20 anuncia só `Saci desbloqueado!` (se o Saci ainda não era seu, §21.5),
   `Batatão desbloqueado!` e `Boitatá desbloqueado!`. Nenhuma linha sobre o Curupira no resultado.
+- O mesmo vale para a Cuca (P64): nenhum capítulo a desbloqueia e fragmentos também não.
 
 ### 15.3 Emprestado (não comprado)
 
@@ -667,7 +770,8 @@ Mesmo padrão do `AdProvider` (§13.4):
   OS.is_debug_build()`. Resultado: só funciona com **Debug ligado num build de debug**.
 - Sem rede, sem SDK, sem plugin, sem permissão Android nova, sem dinheiro; nenhum dado sai do
   aparelho.
-- Preço de exibição: `Economy.PRICE_LABELS[gid]` (texto; proposta **`R$ 4,90`**, a confirmar).
+- Preço de exibição: `Economy.PRICE_LABELS[gid]` (texto; MD4: Curupira **`R$ 4,90`**, confirmado
+  pelo Marco em 2026-12-18 e igual ao código; Cuca `R$ 14,90`, §15.1).
   Nunca é cobrado nem enviado a lugar nenhum.
 
 ### 15.6 Tela "Guardiões"
@@ -679,6 +783,11 @@ Linha do Curupira (as outras linhas não mudam, §12):
 | comprado (`unlocked`) | `Nv N · Poder P · Fragmentos F` (§12) | — | `Evoluir (C)` ou `Máximo` (§12) |
 | não comprado, `is_available()` | `Nv N · Poder 1 · Fragmentos F` (**sem** `/10`) | `Emprestado nas fases · R$ 4,90 (compra de teste)` | `Comprar` (ativo só na Progressão) |
 | não comprado, sem provedor | `Nv N · Poder 1 · Fragmentos F` | `Emprestado nas fases` | `Emprestado` (desativado) |
+
+A Cuca (P64) usa as mesmas linhas com o preço dela (`Emprestado nas fases · R$ 14,90 (compra de
+teste)`) e os textos no feminino pelo `article` (§6): `A Cuca agora é sua! Já pode evoluir.`,
+`A Cuca já é sua.`, `A Cuca está emprestada: só sobe de estrela quando for sua.`; a etiqueta
+da miniatura (CARTOES §8.2) continua `Emprestado` (texto fixo do P48).
 
 - Modo Teste: mesmos textos, botão sempre desativado; nada é chamado (§12).
 - Tocar `Comprar`: `purchase_provider.purchase(gid, on_done)`.
@@ -711,6 +820,38 @@ Linha do Curupira (as outras linhas não mudam, §12):
 - Migração v0 → v1 (§9.3): o desbloqueio por capítulo usa a tabela nova; legado com o cap. 1
   vencido **não** recebe o Curupira (o v0 não guardava guardiões; nada se perde).
 - Perfil novo: Curupira bloqueado (emprestado), como hoje.
+- **Cuca** (P64): sem mudança de formato nem versão nova. O perfil passa a ter
+  `[guardioes] cuca` porque grava por `GUARDIAN_ORDER`; arquivo antigo sem a linha carrega com o
+  padrão (bloqueada, Nv 1, 1★, 0 fragmentos), em silêncio. O P64 confere os testes que comparam
+  `to_dict()` ou a lista de guardiões do arquivo (§15.9).
+
+### 15.9 Cuca, Caipora e Boi-bumbá no meta-jogo (Marco, 2026-12-18; P64–P66)
+
+| | Cuca (P64) | Caipora (P65) | Boi-bumbá (P66) |
+| --- | --- | --- | --- |
+| Regra | RULES 4.14 | RULES 4.15 | RULES 4.16 |
+| Tipo | paga (§15.1) | temporada | temporada |
+| `GUARDIAN_ORDER` | sim, no fim | não (como o ET, RULES 4.13.11) | não |
+| `PAID_GUARDIANS` / preço | sim / `R$ 14,90` | não | não |
+| Poder na Progressão | 1 emprestada; dona = Poder do perfil (sem efeito, RULES 4.14.6) | sempre 1 (emprestada) | sempre 1 (emprestado) |
+| Onde aparece | só `data/levels/sandbox/cuca_*.json` | só `sandbox/caipora_*.json` | só `sandbox/boi_bumba_*.json` |
+| Campanha, Treino, Infinito, Desafio do Dia, banco (`Monte a equipe`) | nunca | nunca | nunca |
+| Cartão | CARTOES §2.1 | CARTOES §2.1 | CARTOES §2.1 |
+
+- O Poder dos três não muda nada na resolução; posicionar um deles com Poder > 1 continua
+  limitando a ★ (RULES 7.1), como o Curupira e o ET.
+- Sandbox não grava nada (estrelas, moedas, fragmentos), então enquanto só existirem lá
+  nenhum dos três rende fragmento. A simulação do jogador sem gastar (§10) e o validador não
+  mudam: sandbox não entra na simulação.
+- Caipora e Boi-bumbá **não** entram em `guardians_screen`, cartas da Início nem perfil antes de
+  uma temporada agendada (MD1 C, sorteio diário grátis): esse prompt de temporada é outro.
+- Testes que mudam no P64 por causa do `GUARDIAN_ORDER` (sem apagar caso, sem afrouxar;
+  registro em DECISOES): `test_economia::test_caramelo_mais_desbloqueios_sao_os_12_guardioes`
+  (a união passa a ter 13, com `PAID_GUARDIANS`), `test_galeria` P48-01 (`grid_ids` com `cuca` no
+  fim) e P48-02 (lançamento sem `cuca`), `test_guardiao_pago` (Cuca paga, textos femininos),
+  e conferir `test_tela_inicial` (as 3 cartas nunca mostram pago emprestado), `test_estrelas`,
+  `test_p29_ajustes` (retrato de cada gid da grade: a Cuca sem arte), `test_carta_animada`
+  (`ART`), `test_perfil`/`test_salvar_carregar` (`[guardioes] cuca`) e `tools/simulate_stars.gd`.
 
 ## 16. Modo Infinito na interface (P26)
 
@@ -1130,7 +1271,28 @@ Notação: `(energia, âncora, now) → (energia, âncora)`; `R = 1800`.
 19. **Lançamento**: com `launch_chapters` ligado e sem provedor de anúncio, o painel mostra só a
     contagem, a linha da campanha e `Voltar`.
 
-## 20. Nível do herói, ★ da carta e habilidade — especificado, implementar do P43 ao P45
+## 20. Nível do herói, ★ da carta e habilidade — regra em vigor a partir do P43b (texto do P43, 2026-12-18), com a §22 por cima
+
+> **Estado (P43, 2026-12-18):** esta seção deixa de ser "especificada" e passa a ser **regra em
+> vigor a partir do P43b**, **depois de aplicada a §22.10** (a §22 substitui a §20 onde conflitam,
+> decisão do Marco de 2026-12-10). O que vale no P43b, item por item:
+> - **Vale**: princípio 1 (só jogar dá fragmento, ★ e porta de Prova; dinheiro nunca); princípio 2
+>   (tudo em Poder 1, exceto a `Ajuda: Poder 2`, §8); 20.1 (fontes; Infinito e Desafio já entraram
+>   no P46b, §22.5); **feitos e parcerias** (§20.8, lista exata); 20.5 nos pontos "onde vale" e
+>   "nunca vale"; 20.6 (perfil v6: `feitos`, `parcerias`, reembolso do `nivel`, `evolucao`
+>   descartada); 20.7 casos 8, 9 (a Prova abre no Ouro), 10 (sem o "Nv calculado 15": fica
+>   `nivel` reembolsado, 1.750 moedas, `feitos = {}`, `parcerias = []`), 11 e 12 (sem
+>   `level_ups`).
+> - **Não vale (caiu na §22.10)**: princípio 3 ("fragmentos nunca gastos"); 20.2 (`hero_level`,
+>   tabela de Nv); 20.3 (`level_ups`, `COINS_PER_HERO_LEVEL`); 20.4 (★ calculada,
+>   `card_stars`); 20.5 `ability_level`/"Habilidade N" (a porta da Prova é a categoria: Ouro abre
+>   Poder 2, Platina abre Poder 3, D3 do §22.12); 20.7 casos 1–7 (reescritos na §22.8).
+> - Com o M1 e a §22 juntos **não existe mais Nível** de guardião (nem comprado, nem calculado): a
+>   carta mostra a categoria (★) e os fragmentos. "Nível do herói" fica só como nome histórico do
+>   P43.
+> - A habilidade continua **valendo só nas Provas** (P45). Curupira, ET, Cuca (e, no sandbox,
+>   Caipora e Boi-bumbá): o Poder não muda nada na regra deles; a carta diz
+>   `O golpe do <Nome> é o mesmo em toda categoria.` (CARTOES §11).
 
 Pedido do Marco (2026-12-09): "ter nivel que hero vai ganhando e tal, upar habilidade tbm".
 Encaixe na `docs/PROPOSTA_EVOLUCAO_COLECAO.md` **aprovada** (C + B2 agora, D depois; M1: o
@@ -1225,11 +1387,13 @@ carregar e depois de cada ganho).
   (P45), sem esperar o banco. As Provas dos outros guardiões esperam o relatório do piloto e o
   banco (M5).
 - **Nunca vale** na campanha, no Treino, no Monte a equipe, no Infinito nem no Desafio.
-- Curupira, ET e Cuca: o Poder não muda nada na regra deles. A carta diz com franqueza `A
-  habilidade do Curupira é a mesma em todo nível.`; as Provas deles são só quebra-cabeças
-  difíceis.
-- Antes das Provas existirem, a carta mostra `Habilidade 2 aprendida.` e a frase do que ela faz;
-  o botão `Provas` só aparece no guardião que tem Provas no jogo.
+- Curupira, ET e Cuca: o Poder não muda nada na regra deles; a habilidade é a mesma em todo nível
+  (e em toda categoria). A carta diz com franqueza, pelo texto do §22.10 (P43):
+  `O golpe do Curupira é o mesmo em toda categoria.` (ET e Cuca iguais, `do`/`da` pelo `article`;
+  Caipora e Boi-bumbá também, no sandbox); as Provas deles são só quebra-cabeças difíceis.
+- Antes das Provas existirem, a carta mostra no verso a frase do que a habilidade faz na Prova
+  (CARTOES §11); `Habilidade 2 aprendida.` caiu com o `ability_level` (§22.10). O botão `Provas`
+  só aparece no guardião que tem Provas no jogo.
 
 ### 20.6 Perfil
 
@@ -1239,6 +1403,18 @@ carregar e depois de cada ganho).
 - `feitos` (Dictionary gid → Array de ids) entra na mesma migração, na próxima versão livre
   depois da energia (DECISOES 2026-12-09).
 - `evolucao` é descartada (vira a Ajuda do M1, que vive só em memória).
+- **Exato para o P43b (P43, 2026-12-18)**: `FORMAT_VERSION` 5 → **6**; migração v5 → v6
+  (`_migrate_v5_to_v6`, silenciosa, em cadeia depois da v4 → v5):
+  1. para cada guardião com `nivel > 1`: `coins += Economy.total_cost(1, nivel)` (ex.: Nv 12 →
+     +1.650); depois o campo some. `guardians[gid]` passa a ser `{unlocked, fragments, stars}`;
+  2. `evolution`/`evolucao` some do modelo e do arquivo (a Ajuda vive em memória, §8);
+  3. entram `feitos` (Dictionary gid → Array de graus `"bronze"`, `"prata"`, `"ouro"`, nessa
+     ordem, sem repetir; padrão `{}`) e `parcerias` (Array de gids na ordem fixa, sem repetir;
+     padrão `[]`), na seção nova `[colecao]` do arquivo (`feitos={...}`, `parcerias=[...]`);
+  4. nenhum feito retroativo, nenhuma estrela muda, nada é avisado; `versao > 6` fica somente
+     leitura (§9.3). Carga leniente: gid desconhecido, grau desconhecido ou valor de tipo errado
+     → descartado.
+  O arquivo só vira v6 no próximo `save_to`. Os testes de versão "5" passam a "6" (DECISOES).
 
 ### 20.7 Casos de teste mínimos (P43b, além dos 12 da PROPOSTA §6)
 
@@ -1278,6 +1454,89 @@ carregar e depois de cada ganho).
     escreve `fragments`/`feitos`; anúncio, compra e passe não mudam `hero_level` de ninguém.
 12. **Determinismo**: o mesmo perfil + o mesmo resultado dá o mesmo perfil e os mesmos
     `level_ups`; `economy.gd` sem `Time` e sem `randi`.
+
+### 20.8 Feitos e parcerias — lista exata com ids (P43; implementar no P43b)
+
+Base: PROPOSTA_EVOLUCAO_COLECAO §4.3, sem mudar nenhum feito de lá (só precisões marcadas com *).
+Funções puras em `scripts/progress/feats.gd` (`extends RefCounted`, só `static`, sem `Time` nem
+`randi`).
+
+**Ids.** Feito = `"<gid>:<grau>"`, grau ∈ `bronze`, `prata`, `ouro` (ex.: `"iara:ouro"`).
+Parceria = `"parceria:<gid>"` (ex.: `"parceria:iara"`). No perfil: `feitos[gid]` guarda os graus,
+`parcerias` guarda os gids (§20.6).
+
+**Vocabulário.**
+- **Posicionado**: o tipo aparece em `placements`.
+- **Trecho de X**: os eventos entre um `act` com `guardian == X` e o `act` seguinte (ou o fim da
+  lista); com dois X, a união dos dois trechos. Passivos (Curupira, Caipora, Boi-bumbá) não têm
+  trecho: os feitos deles olham a lista inteira.
+- **Drone**: `level.enemies[id].type == "drone"` (o tipo de início; drone sapo continua contando
+  como drone).
+- **"Seguido de"**: o próximo evento da lista com o mesmo `id` de invasor.
+- **Antes**: em qualquer ponto anterior da lista, nesta resolução.
+
+**Feitos** (bronze é sempre "vencer com X posicionado"; tudo só em vitória):
+
+| Guardião (gid) | Prata (`<gid>:prata`) | Ouro (`<gid>:ouro`) |
+| --- | --- | --- |
+| caramelo | `bump` no trecho dele | `parcerias` com ≥ 3 gids, contando as desta vitória (* lido do perfil, item 3 abaixo) |
+| saci | `defeat` de drone no trecho dele | 3 `defeat` no trecho dele |
+| iara | `drown` seguido de `defeat` do mesmo invasor | `drown` de um invasor que teve `splash` antes |
+| curupira | um `tonto` | 2 `tonto` |
+| batatao | `hit` depois do `ricochet`, no trecho dele | `defeat` de drone depois do `ricochet`, no trecho dele |
+| boitata | `defeat` no trecho dele | `defeat` no trecho dele de invasor que teve `move` antes |
+| cobra | um `pull` | invasor que teve `pull` sofre `defeat` no trecho de `iara` ou `galafuz` |
+| boto | um `charm` | 2 `defeat` no trecho dele |
+| galafuz | `hit` com `source: "galafuz"` numa casa de rio sujo (* casa que apareceu em algum `dirty.cells` antes do `hit`) | 3 `hit` no trecho dele |
+| mula | um `burn` | `burn` seguido de `defeat` do mesmo invasor |
+| lobisomem | vencer com ele numa fase `period == "noite"` | 3 `defeat` no trecho dele |
+| mae_de_ouro | um `gold` | 3 `gold` |
+| et_varginha | um `drop` | no trecho dele, `bump`, `tonto` ou `burn` como desfecho da soltura (* logo depois do `abduct`, ou do `drop` no caso do fogo, RULES 8) |
+| cuca | um `frog` | invasor que teve `frog` sofre `defeat` |
+| caipora (sandbox) | o marcado (`mark` com `id ≥ 0`) sofre `defeat` (* novo) | o marcado leva `hit` ou `drown` que deixa `hp == 0` (o +1 decidiu) (* novo) |
+| boi_bumba (sandbox) | `dance` com `cells` não vazio (* novo) | o último `defeat` da resolução está no trecho de um par (casa em algum `dance.cells`) (* novo) |
+
+**Parcerias (Álbum do Caramelo).** Só com o Caramelo posicionado, em vitória. `parceria:X` (X ≠
+`caramelo`, X posicionado) quando um invasor tem `move` no trecho do Caramelo e, **depois**,
+`defeat` no trecho de X. Casos especiais: `parceria:curupira` = `tonto` no trecho do Caramelo;
+`parceria:mula` = `burn` no trecho do Caramelo. Caipora e Boi-bumbá (passivos sem trecho) não têm
+parceria.
+
+**Funções e ordem.**
+1. `Feats.evaluate(level: Dictionary, placements: Array, events: Array, win: bool) -> Array` = ids
+   cumpridos nesta resolução, sem olhar o perfil. `win == false` → `[]`. Ordem: feitos por gid na
+   ordem fixa (§5.4), depois `et_varginha`, `caipora`, `boi_bumba`; dentro do gid, bronze → prata
+   → ouro; depois as parcerias na ordem fixa. `caramelo:ouro` **nunca** sai daqui (depende do
+   perfil).
+2. `Profile.record_feats(ids: Array) -> Dictionary`: grava só o que é novo (feito já tido ou
+   parceria já tida não paga de novo); fragmentos **bronze 2 · prata 3 · ouro 5** ao gid do feito;
+   **parceria 2 + 2** ao Caramelo e ao parceiro; depois, se `parcerias.size() ≥ 3` e não tem
+   `caramelo:ouro`, grava e paga 5 ao Caramelo; depois `unlocked =
+   Economy.apply_unlocks(guardians, -1)`. Devolve `{"new": Array de ids (na ordem do item 1, com
+   caramelo:ouro por último), "fragments": Dictionary (chaves em ordem alfabética, sem 0),
+   "unlocked": Array}`. Só soma fragmentos de gid de `GUARDIAN_ORDER` (como `fragments_for`):
+   feito do ET, da Caipora ou do Boi é gravado mas não paga.
+3. **Quem chama**: a tela, em toda **vitória** que grava progresso, depois da função de sempre:
+   campanha e Treino só na Progressão (depois de `record_result`); Desafio depois de
+   `record_attempt` (qualquer modo, só se a tentativa foi gravada); Infinito depois de
+   `record_win` (qualquer modo; primeira vitória **ou não**: feito é uma vez por perfil, então
+   rejogar não dá farm). **Nunca** no sandbox, no modo Teste da campanha nem em perfil
+   `read_only` fora da memória. Com a Ajuda ligada, conta igual (Ajuda é grátis e igual para todos).
+   O retorno de `record_result`, `record_attempt` e `record_win` **não muda**.
+4. **Resultado** (uma linha por item novo, depois das linhas de desbloqueio; no máximo 3 e depois
+   `E mais N feitos.`): feito `Feito novo: <Nome> (<grau>) +F fragmentos` (ex.:
+   `Feito novo: Iara (ouro) +5 fragmentos`); parceria
+   `Parceria nova: Caramelo + <Nome> (+2 fragmentos cada)`. Os desbloqueios que o `record_feats`
+   trouxer usam a linha de sempre (`<Nome> desbloqueado!`), sem repetir quem já saiu.
+5. Nada pago (compra, anúncio, gemas, passe, sorteio, dica, energia) escreve `feitos`,
+   `parcerias` ou fragmentos (§22.5, última linha).
+6. **Casos de teste** (P43b): os 12 da PROPOSTA §6 (o 11 com v5 → v6; o 12 caiu na §22.10, troca
+   por: `G[saci] = (sim, 2, 0)` faz `saci:prata` → `(sim, 2, 3)`, a ★ não muda sozinha) e mais:
+   (a) `caramelo:ouro` na 3ª parceria nova, com 5 fragmentos; (b) feito do ET em resolução
+   direta: gravado, `fragments {}`; (c) Desafio vencido com `iara:prata` novo: `record_attempt`
+   igual ao de hoje e `record_feats` dá `{"iara": 3}`; (d) Infinito rejogado com feito novo:
+   `record_win` com `first false` e o feito pago; (e) Ajuda ligada + vitória com feito: feito
+   pago, estrela no máximo 1.
 
 ## 21. Treino (P32b, D4)
 

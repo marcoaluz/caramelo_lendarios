@@ -1723,6 +1723,8 @@ lançamento ou atualização; Coronel; modo de escolha livre, com o Caramelo com
 obrigatório; coleção de soluções; personagens novos da PLANO §1.8: Cuca paga, a partir de
 `docs/PROPOSTA_CUCA.md`; Negrinho do Pastoreio só com as condições do D9; monetização só depois).
 **Depende de:** R2, OK-E7
+A Cuca (e, depois dela, Caipora e Boi-bumbá) ganhou prompt próprio em 2026-12-18: P64–P66
+(Fase N), com a mesma dependência de R2 e OK-E7.
 
 ---
 
@@ -2519,3 +2521,205 @@ quebra; perfil antigo migra antes de subir.
 
 ### Pronto quando
 - [ ] Troca de aparelho testada; `GATE: OK`; revisor `APROVADO`
+
+---
+
+# Fase N — Guardiões novos: Cuca, Caipora e Boi-bumbá (P64–P66)
+
+Origem: aprovação do Marco em 2026-12-18 das opções recomendadas da
+`docs/PROPOSTA_HABILIDADES.md` §6 (DECISOES 2026-12-18). Regras já escritas na RULES **1.13**
+(4.14 Cuca, 4.15 Caipora, 4.16 Boi-bumbá, 3.1, 3.2, 8, 10.9), PROGRESSAO §15 e §15.9, CARTOES §2.1.
+
+**Ordem:** R2 → OK-E7 → P64 → P65 → P66. A dependência de R2 e OK-E7 é a do P41 (personagem novo
+jogável é Etapa 7) e só cai com registro do Marco em DECISOES. **O Marco confirmou em 2026-12-18
+que ela continua**; as cartas de Cuca, Caipora e Boi já estão em produção (arte, fora da fila) e
+isso não libera nenhum dos três prompts.
+
+Convenções da Fase N:
+- Valem as das Fases H e I. Os três só existem em fases **sandbox**: nunca na campanha, no
+  Treino, no Infinito, no Desafio do Dia nem no banco (`Monte a equipe`); gerador, Infinito e
+  Desafio não os sorteiam.
+- As 70 fases, os goldens, o hash de `determinism`, `meta` e `data/infinite/`/`data/daily/`
+  ficam iguais: a sequência relativa dos 12 + ET não muda (RULES 3.2).
+- Cada guardião novo cumpre os contratos da skill `nova-mecanica` antes dos testes de tela.
+- Arte só pelo `/gerar-arte` (nunca pela fila); até lá, letra e cor provisórias da RULES.
+- `docs/CARTOES.md` só o `designer-regras` edita: mover o cartão da §2.1 para a §2 é tarefa
+  dele, no mesmo prompt que cria o guardião.
+
+---
+
+## P64 — Cuca: "Vira sapo!" (guardiã paga, sandbox)
+
+**Agentes:** `designer-regras` (Opus, só o cartão e ajustes pedidos pelo solver) →
+`solver-engineer` (Opus) → `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) →
+`level-designer` (Sonnet) → `/gate-validacao` → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** R2, OK-E7 (P41) · regra já escrita: RULES 4.14 e 10.9 (v1.13), PROGRESSAO §15.1
+e §15.9, CARTOES §2.1 · base: PROPOSTA_CUCA §6–§7, PROPOSTA_HABILIDADES §1.1 e §1.4
+
+### Objetivo
+A Cuca transforma em sapo o invasor especial mais perto (Tratorzão, Turista, Garimpeiro,
+Influencer ou drone, até 3 casas); o sapo vira invasor comum para todos os outros. Não fere,
+não move. Paga, emprestada em Poder 1, só em 2 fases sandbox, sempre como **outra rota** (10.9).
+
+### Tarefas
+1. **designer-regras**: mover a linha `cuca` da CARTOES §2.1 para a §2 (id entre crases, ordem
+   da §2.1); só mudar a RULES 4.14 se o `solver-engineer` pedir, com registro em DECISOES.
+2. **solver-engineer** (antes dos testes): `reach_cuca`, `touch_cuca` (mesma função de escolha
+   do `act_cuca`), `max_dmg_cuca` = 0, `never_clears_cuca` = verdadeiro; estado sapo em
+   `copy_from`/`reset`; **tetos dos outros com o tipo efetivo** (RULES 4.14.12: drone sapo não tem
+   teto 0, Tratorzão sapo se move); conferência 10.9 no `tools/validate_levels.gd` (desenho;
+   o código pode ser do `dev-gdscript`); bench em `tools/bench_solver.gd` com Cuca + 3 guardiões
+   (pior caso ≤ 5 s em Poder 1 e 2).
+3. **test-writer** (testes falhando antes do código; ≥ 30): os 14 casos da RULES 4.14.15; os
+   contratos (`reach_` superconjunto e só-encolhe, `touch_` cobre tudo que a ação altera,
+   `max_dmg_` e `never_clears_` com Cuca sorteada, tipo efetivo nos tetos); `frog` com campos
+   exatos; Influencer sapo com 2 escudos (ordem por `id`); drone sapo no rio sem `splash`;
+   uma regra 10.9 reprovando por mensagem (`SEM VITORIA SEM CUCA`, `CUCA SEM ROTA`,
+   `FOLGA (mão N, par P)`, `CUCA FORA DO FIM`, `LESSON CUCA`) e uma fase passando; interface
+   (letra `CC`, `Cuca posicionada.`, `Virou sapo!`, `Ninguém pra enfeitiçar!`, selo do sapo,
+   passo a passo `O <Invasor> virou sapo.`); economia (`PAID_GUARDIANS`, `GUARDIAN_ORDER` com
+   `cuca` no fim, `PRICE_LABELS`, escondida no lançamento, textos femininos da compra falsa);
+   Desafio: `GUARDIAN_EMOJI["cuca"]` = 🐸 (U+1F438, DESAFIO §3.1; Marco, 2026-12-18), sem mexer
+   no caso 18 do `test_desafio` (ele já exige as chaves de `GUARDIAN_ORDER`).
+4. **dev-gdscript**: `act_cuca` e o estado sapo em `scripts/rules*.gd` (sem `randi`/`Time`);
+   `guardians.gd` com `cuca` (`order` 1, quem age +1, passivos com `order` único < 1 e ≠ −1;
+   letra, cor, grito, artigo `a`); `Economy` (PROGRESSAO §15.1); `Daily.GUARDIAN_EMOJI["cuca"]`
+   = 🐸 (DESAFIO §3.1); `data/cartoes.json`; prévia,
+   flutuantes e `step_text`; compra falsa como a do Curupira. Reescrever os testes da lista
+   da DECISOES 2026-12-18 (sem apagar caso, sem afrouxar) e registrar o que mudou.
+5. **level-designer**: `data/levels/sandbox/cuca_1.json` (com drone) e `cuca_2.json` (com
+   Tratorzão ou Influencer); mão = `par` + 1 com a Cuca por último; passam na 10.9 e no `validate`.
+
+### Testes exigidos (≥ 30)
+Os da tarefa 3; `validate` com as 70 fases iguais e as 2 sandbox da Cuca passando; goldens e
+hash de `determinism` iguais; playtest `all` sem falha.
+
+### Não fazer
+Cuca na campanha, Treino, Infinito, Desafio ou banco; compra real; arte pela fila; mudar as 70
+fases ou a sequência relativa da ordem; dar dano ao sapo (decisão D3 de 2026-12-09); mexer em
+Caipora ou Boi-bumbá.
+
+### Pronto quando
+- [ ] `GATE: OK`; `validate` igual nas 70 fases e com `cuca_1`/`cuca_2` passando na 10.9
+- [ ] goldens e hash iguais; bench Cuca + 3 ≤ 5 s
+- [ ] DECISOES com os testes reescritos; revisor `APROVADO`; STATUS e CHANGELOG atualizados
+
+---
+
+## P65 — Caipora: "Caçador marcado" (temporada, sandbox)
+
+**Agentes:** `designer-regras` (Opus, só o cartão) → `solver-engineer` (Opus) →
+`test-writer` (Sonnet) → `dev-gdscript` (Sonnet) → `level-designer` (Sonnet) →
+`/gate-validacao` → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P64 (portanto R2 e OK-E7) · regra já escrita: RULES 4.15 (v1.13), PROGRESSAO
+§15.9, CARTOES §2.1 · base: PROPOSTA_HABILIDADES §2.1
+
+### Objetivo
+Passiva de fase 0: a Caipora marca o invasor terrestre de maior vida a até 3 casas; todo dano
+de guardião nele vale +1 (antes do escudo); dano de ambiente continua 1. Não fere sozinha, não
+move, não tem caminho nem pegada (isso é do Curupira).
+
+### Tarefas
+1. **designer-regras**: mover a linha `caipora` da CARTOES §2.1 para a §2.
+2. **solver-engineer** (antes dos testes): exceção "só a marca" no contrato do P10 (fase 0 de
+   passivo); marca em `copy_from`/`reset`; tetos `max_dmg_X` + 1 no terrestre com a Caipora na
+   mão (Caramelo `-1`, ET 1, Cuca 0); subconjunto com dois tipos passivos (Curupira + Caipora)
+   hoje cai na busca direta: medir e, se preciso, estender a busca incremental; bench Caipora +
+   3 guardiões ≤ 5 s.
+3. **test-writer** (falhando antes do código; ≥ 24): os 11 casos da RULES 4.15.15; `mark` com
+   `id = -1`; +1 em cada fonte de dano de guardião (Caramelo, Saci, Batatão, Boitatá, Galafuz,
+   Iara `hit` e `drown`, Boto, Cobra, Lobisomem de dia e de noite, Mula, Mãe-de-Ouro) e nenhum
+   +1 em Bateu, Tonto, Queimou, puxão, abdução e `frog`; Influencer marcado derrotado com
+   `shield_lost`; contratos do solucionador; interface (`CP`, `P` na mão, `Marcado!`,
+   `Ninguém pra marcar!`, folha no marcado, vez da Caipora no `mark`, passo a passo).
+4. **dev-gdscript**: `phase0_caipora`; marca no estado; o +1 num único ponto do dano de guardião
+   (nunca no de ambiente); `guardians.gd` (passiva, `order` único < 1 e ≠ −1, letra, cor,
+   grito, artigo `a`); `data/cartoes.json`; prévia e flutuantes; testes que crescem com o
+   `guardians.gd` (DECISOES 2026-12-18), com registro.
+5. **level-designer**: `data/levels/sandbox/caipora_1.json` (Mãe-de-Ouro ou escudo) e
+   `caipora_2.json` (combo com Caramelo); passam no `validate`.
+
+### Testes exigidos (≥ 24)
+Os da tarefa 3; `validate` igual nas 70 fases e com as 2 sandbox; goldens e hash iguais.
+
+### Não fazer
+Caipora em `GUARDIAN_ORDER`, perfil, galeria, cartas da Início ou sorteio (isso é o prompt da
+temporada); campanha, Treino, Infinito, Desafio, banco; pegada, caminho ou "confundir a trilha";
++1 em dano de ambiente; acumular marcas.
+
+### Pronto quando
+- [ ] `GATE: OK`; `validate` igual nas 70 fases e com as 2 sandbox; goldens e hash iguais
+- [ ] bench Caipora + 3 ≤ 5 s; revisor `APROVADO`; STATUS e CHANGELOG atualizados
+
+---
+
+## P66 — Boi-bumbá: "Chama pra dançar" (temporada, sandbox)
+
+**Agentes:** `solver-engineer` (Opus, medição primeiro) → `designer-regras` (Opus, cartão e,
+se a medição pedir, ajuste da RULES 4.16) → `test-writer` (Sonnet) → `dev-gdscript` (Sonnet) →
+`level-designer` (Sonnet) → `/gate-validacao` → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P65 (a dança vem depois da marca na fase 0; portanto P64, R2 e OK-E7) · regra já
+escrita: RULES 4.16 (v1.13), PROGRESSAO §15.9, CARTOES §2.1 e §5.4 · exceção ao D10 aprovada
+(DECISOES 2026-12-18)
+
+### Objetivo
+Passivo de fase 0: os guardiões com ação colados na diagonal do Boi agem depois do último da
+ordem global. Não fere, não move, não empurra. É o único que muda a vez de outro guardião, e só
+com o Boi na mão.
+
+### Tarefas
+1. **solver-engineer — medição antes de tudo** (busca nova): implementar num ramo de medição a
+   busca por "casa do Boi × conjunto de pares `S`" (RULES 4.16.12) e comparar com a busca direta
+   para subconjunto com Boi; bench em `tools/bench_solver.gd` com Boi + 3 guardiões em mãos
+   caras (com ET, Mula, Mãe-de-Ouro, Lobisomem); **limite de 5 s** por `solve` em Poder 1 e em
+   Poder 2 no PC de referência. Conferir sobre a **ordem efetiva** as otimizações (j), (k), (l),
+   o `idle_` do 1º que age e o teto da vida perdida. Relatório no STATUS com tempos e a
+   abordagem escolhida.
+   **Critério de medição** (fixo antes de medir; DECISOES 2026-12-18):
+   - `Rules.solve` **completo** (todas as soluções, como `validate` e margem), em Poder 1 e em
+     Poder 2, no PC de referência (o das calibrações do P26), pelo wrapper.
+   - Mãos: Boi + 3 guardiões com ação = as **20** combinações de 3 entre `caramelo`, `mula`,
+     `et_varginha`, `mae_de_ouro`, `lobisomem` e `cobra`.
+   - Mapas: **2 fixos**, gravados no `tools/bench_solver.gd` e no STATUS **antes** da primeira
+     medição (um aberto, só Mata e 1 Pedra; um com uma coluna de Rio e 2 Pedras; 4 invasores
+     cada, sem drone) e mais as fases sandbox do Boi, se já existirem.
+   - Tempo de cada `solve` = **mediana de 3** execuções; vale a **melhor** abordagem (busca
+     "casa do Boi × `S`" ou busca direta), escolhida uma só para todas as mãos.
+   **Gatilho**: se o **pior** tempo (máximo entre as 20 mãos, os mapas e os 2 Poderes) passar de
+   **5,0 s**, entra a **alternativa B** da RULES 4.16.16 ("Roda do boi": a ordem não muda; golpe
+   de par +1). Até 5,0 s, fica a regra atual (itens 1–15). A decisão é tomada **uma vez**, com a
+   tabela de tempos, numa linha da DECISOES; não se reavalia sem nova ordem do Marco. Com B:
+   o mesmo bench (mesmas mãos e mapas) precisa ficar ≤ 5 s; se B também passar, registrar em
+   `docs/BLOQUEIOS.md`, marcar `[!]` e parar o prompt.
+2. **designer-regras**: mover a linha `boi_bumba` da CARTOES §2.1 para a §2. **Se B entrou**:
+   aplicar a RULES 4.16.16 (itens 4, 9, 12, 13 e 15 trocados pelos de B; 3.1, 3.2, 3.3, 8 e
+   CARTOES §2.1/§3/§5.3 pela lista de 4.16.16.9), com o cartão de B, e registrar em DECISOES; o
+   `test-writer` usa os 13 casos de 4.16.16.10 no lugar dos de 4.16.15.
+3. **test-writer** (falhando antes do código; ≥ 24): os 10 casos da RULES 4.16.15;
+   `Rules.dancers` (canto, borda, meio, dois Bois, passivo vizinho, aquático no rio); `dance`
+   com campos exatos e sempre emitido; ordem dos `act` com 0, 1 e 2 pares; oráculo: soluções do
+   solucionador iguais às da busca direta em fases pequenas com Boi; interface (`BB`, `P` na
+   mão, `Fim` na ficha do par, `Agora: Fim · <Guardião>`, `Ê, boi!`, `Por último!`,
+   `Ninguém pra dançar!`, `EventFx.turns` com `dance`, passo a passo).
+4. **dev-gdscript**: `phase0_boi_bumba`, `Rules.dancers` (função única para resolução e
+   interface), ordem da fase de ações com os pares no fim, a busca escolhida na tarefa 1;
+   `guardians.gd` (passivo, `order` único < 1 e ≠ −1, letra, cor, grito, artigo `o`);
+   `data/cartoes.json`; prévia com fitas; testes que crescem com o `guardians.gd`, com registro.
+5. **level-designer**: `data/levels/sandbox/boi_bumba_1.json` (o Boi ajuda) e
+   `boi_bumba_2.json` (o Boi é armadilha: tirar o par da diagonal vence); passam no `validate`
+   dentro dos 5 s.
+
+### Testes exigidos (≥ 24)
+Os da tarefa 3; `validate` igual nas 70 fases e com as 2 sandbox; goldens e hash iguais;
+nenhuma fase sem Boi muda de tempo de `solve` além do ruído.
+
+### Não fazer
+Boi que investe, empurra ou fere; arte de "touro bravo", estrela ou coração na testa
+(ESTILO_ARTE §5); Boi fora do sandbox; ordem escolhida pelo jogador sem o Boi (o D10 continua);
+o Boi no gerador (o `_dirt_decides` não vale com ele, RULES 4.10.11).
+
+### Pronto quando
+- [ ] medição do `solver-engineer` no STATUS antes dos testes, com a decisão A (≤ 5 s) ou B
+  (> 5 s, RULES 4.16.16) registrada em DECISOES; a regra que entrou fica ≤ 5 s no bench
+- [ ] `GATE: OK`; `validate` igual nas 70 fases e com as 2 sandbox; goldens e hash iguais
+- [ ] revisor `APROVADO`; STATUS e CHANGELOG atualizados
