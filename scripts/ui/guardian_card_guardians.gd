@@ -5,6 +5,9 @@ extends RefCounted
 ## Camadas "silver" e "platinum": recortes {region} desenhados em region.position + offset;
 ## sem "region", a peça inteira. "round" recorta a região em círculo, "at" fixa o destino
 ## e "size" redimensiona o recorte.
+## "pose_box_ultimate" e "pose_margin_ultimate" (opcionais): substituem pose_box/pose_margin na
+## Ultimate, para o corpo ter o mesmo tamanho da carta comum. Margem negativa = a base do
+## desenho (fitas) passa do fundo da janela, e os pés continuam na linha da comum.
 ## "epic_rect" (opcional): onde o ornamento épico da Ultimate é desenhado.
 ## Borda de metal comum (comum/borda_metal.png, a da carta do Caramelo): com COMMON_BORDER ligado,
 ## todo guardião cujo "border" está vazio recebe a mesma borda (COMMON_BORDER_RECT) e o mesmo fundo
@@ -48,6 +51,7 @@ const TABLE := {
 		"scenery_anchor": Vector2(0.5, 0.5),
 		"pose_box": Vector2(0.92, 0.86),
 		"pose_margin": 0.04,
+		"pose_box_ultimate": Vector2(0.81, 0.927),
 		"pose_alpha": 40,
 		"front_region": Rect2(0, 114, 640, 702),
 		"front_width": 1.0,
@@ -140,6 +144,8 @@ const TABLE := {
 		"scenery_anchor": Vector2(0.5, 0.5),
 		"pose_box": Vector2(0.88, 0.80),
 		"pose_margin": 0.10,
+		"pose_box_ultimate": Vector2(0.92, 0.728),
+		"pose_margin_ultimate": 0.078,
 		"pose_alpha": 40,
 		"front_region": Rect2(0, 274, 640, 345),
 		"front_width": 1.0,
@@ -295,6 +301,8 @@ const TABLE := {
 		"scenery_anchor": Vector2(0.5, 0.5),
 		"pose_box": Vector2(0.90, 0.78),
 		"pose_margin": 0.10,
+		"pose_box_ultimate": Vector2(1.022, 0.814),
+		"pose_margin_ultimate": 0.041,
 		"pose_alpha": 40,
 		"front_region": Rect2(0, 590, 640, 274),
 		"front_width": 1.0,
@@ -325,6 +333,7 @@ const TABLE := {
 		"scenery_anchor": Vector2(0.5, 0.5),
 		"pose_box": Vector2(0.80, 0.80),
 		"pose_margin": 0.10,
+		"pose_box_ultimate": Vector2(0.918, 0.805),
 		"pose_alpha": 40,
 		"front_region": Rect2(0, 437, 640, 427),
 		"front_width": 1.0,
@@ -414,8 +423,10 @@ const TABLE := {
 		"window": Rect2(191, 165, 258, 302),
 		"scenery_zoom": 1.08,
 		"scenery_anchor": Vector2(0.5, 0.5),
-		"pose_box": Vector2(0.80, 0.80),
-		"pose_margin": 0.10,
+		"pose_box": Vector2(0.92, 0.86),
+		"pose_margin": 0.04,
+		"pose_box_ultimate": Vector2(1.261, 0.876),
+		"pose_margin_ultimate": 0.037,
 		"pose_alpha": 40,
 		"front_region": Rect2(0, 563, 640, 293),
 		"front_width": 1.0,
@@ -445,8 +456,8 @@ const TABLE := {
 		"window": Rect2(191, 165, 258, 302),
 		"scenery_zoom": 1.08,
 		"scenery_anchor": Vector2(0.5, 0.5),
-		"pose_box": Vector2(0.80, 0.80),
-		"pose_margin": 0.10,
+		"pose_box": Vector2(0.92, 0.786),  # corpo na mediana das cartas aprovadas
+		"pose_margin": 0.05,
 		"pose_alpha": 40,
 		"front_region": Rect2(0, 380, 640, 476),
 		"front_width": 1.0,
@@ -476,8 +487,10 @@ const TABLE := {
 		"window": Rect2(191, 165, 258, 302),
 		"scenery_zoom": 1.08,
 		"scenery_anchor": Vector2(0.5, 0.5),
-		"pose_box": Vector2(0.80, 0.80),
-		"pose_margin": 0.10,
+		"pose_box": Vector2(0.96, 0.86),
+		"pose_margin": 0.04,
+		"pose_box_ultimate": Vector2(1.656, 1.136),
+		"pose_margin_ultimate": -0.227,
 		"pose_alpha": 40,
 		"front_region": Rect2(0, 565, 640, 291),
 		"front_width": 1.0,
@@ -527,6 +540,16 @@ const DEFAULT := {
 	"side_gems": true,
 	"corner_medals": true,
 }
+
+
+## Caixa e margem da pose: {"box": Vector2, "margin": float}.
+static func pose_fit(geo: Dictionary, ultimate: bool) -> Dictionary:
+	var box: Vector2 = geo["pose_box"]
+	var margin: float = geo["pose_margin"]
+	if ultimate:
+		box = geo.get("pose_box_ultimate", box)
+		margin = geo.get("pose_margin_ultimate", margin)
+	return {"box": box, "margin": margin}
 
 
 static func geometry(id: String) -> Dictionary:

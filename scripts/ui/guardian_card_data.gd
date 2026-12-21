@@ -4,6 +4,7 @@ extends RefCounted
 
 const Econ = preload("res://scripts/progress/economy.gd")
 const GuardianData = preload("res://scripts/data/guardians.gd")
+const CardGuardians = preload("res://scripts/ui/guardian_card_guardians.gd")
 const Rules = preload("res://scripts/rules.gd")
 
 const PATH := "res://data/cartas.json"
@@ -71,8 +72,9 @@ static func resolve_layers(gid: String, entry: Dictionary) -> Dictionary:
 	return out
 
 
+## Guardiões só de prévia (fora de GuardianData) usam o nome do catálogo de cartas.
 static func name_of(gid: String) -> String:
-	var row: Dictionary = GuardianData.GUARDIANS.get(gid, {})
+	var row: Dictionary = GuardianData.GUARDIANS.get(gid, CardGuardians.TABLE.get(gid, {}))
 	return str(row.get("name", gid))
 
 

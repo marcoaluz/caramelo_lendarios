@@ -512,16 +512,20 @@ func _build_pose(clip: Node2D, style: Dictionary) -> void:
 	if texture == null:
 		return
 	var used := _used_rect(texture, int(_guardian["pose_alpha"]))
-	var box_ratio: Vector2 = _guardian["pose_box"]
+	var fit := Guardians.pose_fit(_guardian, _category == Styles.Category.ULTIMATE)
+	var box_ratio: Vector2 = fit["box"]
 	var box := window.size * box_ratio
 	var k := minf(box.x / used.size.x, box.y / used.size.y)
 	var drawn := used.size * k
-	var margin: float = _guardian["pose_margin"]
+	var margin: float = fit["margin"]
 	var bottom := window.end.y - window.size.y * margin
+	# A sombra fica sempre na linha dos pés, que é a da pose comum.
+	var common_margin: float = _guardian["pose_margin"]
+	var floor_y := window.end.y - window.size.y * common_margin
 	var rect := Rect2(Vector2(window.get_center().x - drawn.x * 0.5, bottom - drawn.y), drawn)
 	var group := _group(clip, 0.28)
 	var shadow := _sprite(group, _dot_texture(), Rect2(
-			Vector2(rect.get_center().x - drawn.x * 0.48, bottom - 17), Vector2(drawn.x * 0.96, 30)))
+			Vector2(rect.get_center().x - drawn.x * 0.48, floor_y - 17), Vector2(drawn.x * 0.96, 30)))
 	shadow.modulate = Color(0.05, 0.04, 0.0, 0.6)
 	if _category == Styles.Category.ULTIMATE:
 		var halo := _sprite(group, _dot_texture(), rect.grow(34))

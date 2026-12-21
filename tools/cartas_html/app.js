@@ -326,11 +326,15 @@ function faceSvg(g, cat, st) {
 function poseRect(g, poseKey, ult) {
   const geom = g.geom, win = geom.window, used = g.pose_used[poseKey];
   if (!used) return null;
-  const box = [win[2] * geom.pose_box[0], win[3] * geom.pose_box[1]];
+  // mesma regra de guardian_card_guardians.gd::pose_fit
+  const ratio = (ult && geom.pose_box_ultimate) || geom.pose_box;
+  const margin = (ult ? geom.pose_margin_ultimate : null) ?? geom.pose_margin;
+  const box = [win[2] * ratio[0], win[3] * ratio[1]];
   const k = Math.min(box[0] / used[2], box[1] / used[3]);
   const dw = used[2] * k, dh = used[3] * k;
-  const bottom = win[1] + win[3] - win[3] * geom.pose_margin;
-  return { rect: [win[0] + win[2] / 2 - dw / 2, bottom - dh, dw, dh], used, bottom };
+  const bottom = win[1] + win[3] - win[3] * margin;
+  const floor = win[1] + win[3] - win[3] * geom.pose_margin;  // sombra: linha dos pés da comum
+  return { rect: [win[0] + win[2] / 2 - dw / 2, bottom - dh, dw, dh], used, floor };
 }
 
 function buildCard(g, cat, poseKey, opt = {}) {
@@ -375,7 +379,7 @@ function buildCard(g, cat, poseKey, opt = {}) {
   if (pr) {
     const pg = group(clip, 0.28), tex = L[poseKey];
     const dw = pr.rect[2];
-    h('div', 'abs', `left:${pr.rect[0] + pr.rect[2] / 2 - dw * 0.48}px;top:${pr.bottom - 17}px;width:${dw * 0.96}px;height:30px;background:radial-gradient(closest-side, rgba(13,10,0,.57), rgba(13,10,0,.28) 45%, rgba(13,10,0,0));`, pg);
+    h('div', 'abs', `left:${pr.rect[0] + pr.rect[2] / 2 - dw * 0.48}px;top:${pr.floor - 17}px;width:${dw * 0.96}px;height:30px;background:radial-gradient(closest-side, rgba(13,10,0,.57), rgba(13,10,0,.28) 45%, rgba(13,10,0,0));`, pg);
     if (ult) h('div', 'abs blend glow', `left:${pr.rect[0] - 34}px;top:${pr.rect[1] - 34}px;width:${pr.rect[2] + 68}px;height:${pr.rect[3] + 68}px;background:${dotCss([1, 0.8, 0.45])};`, pg);
     const ps = sprite(pg, tex, pr.rect, pr.used);
     const pt = st.pose_tint;
