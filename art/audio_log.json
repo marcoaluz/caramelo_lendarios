@@ -91,5 +91,33 @@
     "bytes": null,
     "status_http": null,
     "creditos": "3354 (primeira leva) + ver painel da ElevenLabs"
+  },
+  {
+    "nome": "sfx_combo_c",
+    "texto": "three quick ascending notes on a wooden marimba, warm and bouncy, cheerful acoustic cartoon game reward, clean and dry, no voice",
+    "duracao_pedida_s": 0.6,
+    "bytes": 10492,
+    "status_http": 200
+  },
+  {
+    "nome": "sfx_combo_d",
+    "texto": "one quick upward strum on a small Brazilian cavaquinho ending in a bright tiny bell ding, happy and playful, clean and dry, no voice",
+    "duracao_pedida_s": 0.7,
+    "bytes": 12163,
+    "status_http": 200
+  },
+  {
+    "nome": "sfx_derrota_invasor_c",
+    "texto": "a cork pop followed by a descending slide whistle fading into the distance, silly lighthearted cartoon exit, gentle, no voice",
+    "duracao_pedida_s": 0.9,
+    "bytes": 15089,
+    "status_http": 200
+  },
+  {
+    "nome": "sfx_derrota_invasor_d",
+    "texto": "fast tiptoe scampering on wood blocks running away and fading out, ending with a soft puff, funny gentle cartoon retreat, no voice",
+    "duracao_pedida_s": 1.0,
+    "bytes": 17179,
+    "status_http": 200
   }
 ]

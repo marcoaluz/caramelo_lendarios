@@ -1,5 +1,12 @@
 # Changelog
 
+## Efeitos sonoros aprovados e estudo de evolução (2026-12-21)
+- Marco aprovou os 12 efeitos sonoros (botao, estrela, impacto, splash, vitoria, derrota, abducao, fogo, combo, derrota_invasor, latido, redemoinho), em `assets/audio/sfx/` e listados como `sfx` em `data/audio_aprovados.json`; combo e derrota_invasor foram refeitos e a escolha foi a candidata C nos dois
+- Fecha a pendência (b) do P38: os efeitos passam a tocar no jogo, junto com voz, música e ambiente
+- Pendência (a) do P38 (ouvir uma cadeia por capítulo com música e ambiente) segue aberta
+- Criado `docs/ESTUDO_EVOLUCAO.md` (estudo; aguarda decisões do Marco)
+- Gate: `GATE: OK` com 1233 testes; revisor APROVADO. Nenhum arquivo de arte foi apagado
+
 ## Cartas de Cuca, Caipora e Boi-bumbá, ET remontado, RULES 1.14 e site — commits Fase N / cartas (2026-12-18)
 - Lotes 20 a 23 aprovados pelo Marco (28 itens; 48 créditos gerados; saldo 173,01). ET t3c aplicado (escala ≤ 1,05) e carta do ET remontada com as peças aprovadas
 - Cartas de Cuca, Caipora e Boi-bumbá montadas com 9 camadas cada, só em `card_preview` e na página de cartas; fora de `GUARDIAN_ORDER`, Galeria e `guardians.gd` até P64–P66 (ajuste de `flora_clear` do Boi no P66)

@@ -153,7 +153,7 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
   - Entregue: tabela kind→som e voz por guardião (12 vozes aprovadas no A1); música do menu e uma por capítulo (Treino usa a da Mata); ambiente por capítulo (um por vez); música e ambiente abaixam na resolução; volumes separados Música (padrão 70) e Efeitos (migração do `volume` antigo); ícone `icone_musica`; "Pular animação" corta os sons da cadeia; arquivo ausente = silêncio
   - Filtro: só toca o que está aprovado em `data/audio_aprovados.json` (filtro em `Sfx.play`); `leave()` solta o abaixar; música não reinicia ao voltar do mudo; pular no meio da cadeia testado
   - Gate: `GATE: OK` com 1182 testes (rodado antes da última correção; os testes de áudio P38 agora são 31). Playtest `all`: 92 fases, 0 falhas (720x1280), 350 s, sem erro de áudio. Revisor APROVADO na 2ª volta (a 1ª reprovou: efeitos não aprovados tocavam)
-  - Pendências: (a) Marco ouviu uma cadeia por capítulo com música e ambiente — AINDA NÃO FEITO, pendente de validação do Marco; (b) os 10 efeitos refeitos (botao, estrela, combo, impacto, splash, derrota_invasor, vitoria, derrota, abducao, fogo) aguardam a escolha do Marco, por isso NENHUM efeito sonoro toca hoje no jogo (só voz, música e ambiente); para liberar, mover o id de `pendentes` para `sfx` em `data/audio_aprovados.json` e marcar `sfx_<id>` como aprovado no `art/manifesto.json`; (c) Desafio do Dia e Infinito usam cap1_mata + vento_leve provisoriamente
+  - Pendências: (a) Marco ouviu uma cadeia por capítulo com música e ambiente — AINDA NÃO FEITO, pendente de validação do Marco; (b) os 12 efeitos sonoros foram aprovados pelo Marco em 2026-12-21 (botao A, estrela B, impacto A, splash A, vitoria B, derrota A, abducao A, fogo A; combo e derrota_invasor refeitos, escolha C nos dois), estão em `assets/audio/sfx/` e listados como `sfx` em `data/audio_aprovados.json`; (c) Desafio do Dia e Infinito usam cap1_mata + vento_leve provisoriamente
 - [ ] R2 — Rodada 2 do teste humano, 4 pessoas: portão para ampliar escopo (parada do Marco, fora da fila) · depende: P35, P36, P37 (vídeos aprovados), P38
 - [ ] P39 — Monte a equipe: especificação e protótipo de papel (Etapa 5, só design) · depende: R2
 - [ ] OK-P39 — Marco aprova a especificação do banco e o resultado do papel (parada do Marco, fora da fila) · depende: P39
@@ -403,6 +403,16 @@ Pendências do Marco (não marcadas pelo doc-keeper):
 7. Memória de textura/VRAM antes do APK.
 8. R1, P35 e R2: só o Marco (não marcar).
 
+## Registro 2026-12-21 (SFX e estudo de evolução) — sem Pxx, sem commit
+
+Sem linha `[x]` nova e nenhum `[ ]` mudou.
+
+- **SFX (P38, pendência b):** o Marco escolheu os efeitos sonoros: botao A, estrela B, impacto A, splash A, vitoria B, derrota A, abducao A, fogo A; combo e derrota_invasor foram refeitos (candidatas C e D) e o Marco escolheu C nos dois. Os 12 efeitos estão aprovados e em `assets/audio/sfx/`. A ElevenLabs gerou 4 candidatas (saldo informado 43684 de 49967 caracteres; o custo exato não apareceu na API).
+- **Gate:** `GATE: OK` com 1233 testes. Revisor APROVADO.
+- **Estudo:** criado `docs/ESTUDO_EVOLUCAO.md` (estudo; aguarda decisões do Marco).
+- **Arte:** nenhum arquivo de arte foi apagado.
+- Pendência (a) do P38 (ouvir uma cadeia por capítulo com música e ambiente) segue aberta.
+
 ## Uso de modelos
 
 | Agente | Modelo | Motivo |
@@ -625,3 +635,22 @@ Opus no pedido principal: 3 (gerente, designer-regras, revisor pendente). Opus n
 | doc-keeper (STATUS, CHANGELOG, STATUS_ARTE) | Haiku | padrão |
 
 Opus neste pedido: 3 (gerente, designer-regras, revisor).
+
+### Pedido 2026-12-21 — uso de modelos
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| **Pedido do estudo (`docs/ESTUDO_EVOLUCAO.md`)** | | |
+| gerente | Opus | padrão |
+| dev-gdscript | Sonnet | padrão |
+| designer-regras | Opus | padrão |
+| qa-runner | Haiku | padrão |
+| **Pedido dos sons (SFX)** | | |
+| gerente | Opus | padrão |
+| arte-runner (3 chamadas) | Haiku | padrão |
+| diretor-arte | Sonnet | padrão |
+| qa-runner (2 chamadas) | Haiku | padrão |
+| revisor | Opus | padrão |
+| doc-keeper | Haiku | padrão |
+
+Opus neste pedido: 2 chamadas de modelo Opus por pedido (estudo: gerente, designer-regras; sons: gerente, revisor). Demais: padrão.

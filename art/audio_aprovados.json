@@ -32,19 +32,18 @@
   "efeitos": {
     "mantidos": [
       "latido",
-      "redemoinho"
-    ],
-    "refeitos_aguardando_escolha": [
+      "redemoinho",
       "botao",
       "estrela",
-      "combo",
       "impacto",
       "splash",
-      "derrota_invasor",
       "vitoria",
       "derrota",
       "abducao",
-      "fogo"
-    ]
+      "fogo",
+      "combo",
+      "derrota_invasor"
+    ],
+    "refeitos_aguardando_escolha": []
   }
 }

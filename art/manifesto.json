@@ -4762,8 +4762,8 @@
       "comando": "ElevenLabs sound-generation (chave em .env)",
       "prompt": "a short cartoon fire whoosh",
       "destino": "assets/audio/sfx/fogo.mp3",
-      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar",
-      "status": "gerado",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar | [Marco 2026-12-21] escolha A",
+      "status": "aprovado",
       "credito_estimado": 2
     },
     {
@@ -4775,8 +4775,8 @@
       "comando": "ElevenLabs sound-generation (chave em .env)",
       "prompt": "a cartoon water splash",
       "destino": "assets/audio/sfx/splash.mp3",
-      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar",
-      "status": "gerado",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar | [Marco 2026-12-21] escolha A",
+      "status": "aprovado",
       "credito_estimado": 2
     },
     {
@@ -4788,8 +4788,8 @@
       "comando": "ElevenLabs sound-generation (chave em .env)",
       "prompt": "a comic bonk impact",
       "destino": "assets/audio/sfx/impacto.mp3",
-      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar",
-      "status": "gerado",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar | [Marco 2026-12-21] escolha A",
+      "status": "aprovado",
       "credito_estimado": 2
     },
     {
@@ -4800,9 +4800,25 @@
       "categoria": "audio",
       "comando": "ElevenLabs sound-generation (chave em .env)",
       "prompt": "a comic cartoon yelp and swoosh away",
+      "candidatas": {
+        "c": {
+          "prompt": "a cork pop followed by a descending slide whistle fading into the distance, silly lighthearted cartoon exit, gentle, no voice",
+          "duracao_s": 0.9,
+          "status": "aprovado",
+          "arquivo": "art/raw/audio/sfx_derrota_invasor_c.mp3",
+          "bytes": 15089
+        },
+        "d": {
+          "prompt": "fast tiptoe scampering on wood blocks running away and fading out, ending with a soft puff, funny gentle cartoon retreat, no voice",
+          "duracao_s": 1.0,
+          "status": "nao_escolhida",
+          "arquivo": "art/raw/audio/sfx_derrota_invasor_d.mp3",
+          "bytes": 17179
+        }
+      },
       "destino": "assets/audio/sfx/derrota_invasor.mp3",
-      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar",
-      "status": "gerado",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar | [Marco 2026-12-21] escolha C",
+      "status": "aprovado",
       "credito_estimado": 2
     },
     {
@@ -4814,8 +4830,8 @@
       "comando": "ElevenLabs sound-generation (chave em .env)",
       "prompt": "a short joyful Brazilian forro style victory jingle",
       "destino": "assets/audio/sfx/vitoria.mp3",
-      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar",
-      "status": "gerado",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar | [Marco 2026-12-21] escolha B",
+      "status": "aprovado",
       "credito_estimado": 2
     },
     {
@@ -4827,8 +4843,8 @@
       "comando": "ElevenLabs sound-generation (chave em .env)",
       "prompt": "a short sad comic trombone",
       "destino": "assets/audio/sfx/derrota.mp3",
-      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar",
-      "status": "gerado",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar | [Marco 2026-12-21] escolha A",
+      "status": "aprovado",
       "credito_estimado": 2
     },
     {
@@ -4840,8 +4856,8 @@
       "comando": "ElevenLabs sound-generation (chave em .env)",
       "prompt": "a soft wooden UI click",
       "destino": "assets/audio/sfx/botao.mp3",
-      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar",
-      "status": "gerado",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar | [Marco 2026-12-21] escolha A",
+      "status": "aprovado",
       "credito_estimado": 2
     },
     {
@@ -4853,8 +4869,8 @@
       "comando": "ElevenLabs sound-generation (chave em .env)",
       "prompt": "a sparkling chime",
       "destino": "assets/audio/sfx/estrela.mp3",
-      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar",
-      "status": "gerado",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar | [Marco 2026-12-21] escolha B",
+      "status": "aprovado",
       "credito_estimado": 2
     },
     {
@@ -4865,9 +4881,25 @@
       "categoria": "audio",
       "comando": "ElevenLabs sound-generation (chave em .env)",
       "prompt": "a rising arcade combo chime",
+      "candidatas": {
+        "c": {
+          "prompt": "three quick ascending notes on a wooden marimba, warm and bouncy, cheerful acoustic cartoon game reward, clean and dry, no voice",
+          "duracao_s": 0.6,
+          "status": "aprovado",
+          "arquivo": "art/raw/audio/sfx_combo_c.mp3",
+          "bytes": 10492
+        },
+        "d": {
+          "prompt": "one quick upward strum on a small Brazilian cavaquinho ending in a bright tiny bell ding, happy and playful, clean and dry, no voice",
+          "duracao_s": 0.7,
+          "status": "nao_escolhida",
+          "arquivo": "art/raw/audio/sfx_combo_d.mp3",
+          "bytes": 12163
+        }
+      },
       "destino": "assets/audio/sfx/combo.mp3",
-      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar",
-      "status": "gerado",
+      "nota": "Opcional: 2 créditos cada. Áudio fora do plano de arte (MIGRACAO §2). | [2026-12-06] gerado pela ElevenLabs em mp3 (era wav); falta o Marco ouvir e aprovar | [Marco 2026-12-21] escolha C",
+      "status": "aprovado",
       "credito_estimado": 2
     },
     {
@@ -4879,8 +4911,8 @@
       "comando": "ElevenLabs sound-generation (chave em .env)",
       "prompt": "playful alien beam whoosh",
       "destino": "assets/audio/sfx/abducao.mp3",
-      "nota": "[2026-12-06] ET de Varginha; gerado pela ElevenLabs; falta o Marco ouvir e aprovar",
-      "status": "gerado"
+      "nota": "[2026-12-06] ET de Varginha; gerado pela ElevenLabs; falta o Marco ouvir e aprovar | [Marco 2026-12-21] escolha A",
+      "status": "aprovado"
     },
     {
       "id": "icone_app_v3",

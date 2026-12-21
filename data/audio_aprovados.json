@@ -1,4 +1,17 @@
 {
-  "sfx": ["latido", "redemoinho"],
-  "pendentes": ["botao", "estrela", "combo", "impacto", "splash", "derrota_invasor", "vitoria", "derrota", "abducao", "fogo"]
+  "sfx": [
+    "latido",
+    "redemoinho",
+    "botao",
+    "estrela",
+    "impacto",
+    "splash",
+    "vitoria",
+    "derrota",
+    "abducao",
+    "fogo",
+    "combo",
+    "derrota_invasor"
+  ],
+  "pendentes": []
 }
