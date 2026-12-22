@@ -489,6 +489,10 @@ const TABLE := {
 		"scenery_anchor": Vector2(0.5, 0.5),
 		"pose_box": Vector2(0.96, 0.86),
 		"pose_margin": 0.04,
+		# Box exceeds the frame on purpose: the Boi body in boi_bumba/pose_ultimate.png is small inside
+		# the ribbon ring, so matching its body height to the common card scales the image ~1.66x and
+		# crops the ring/ribbons and a bit of the tail. Hand-calibrated for the current art; revisit if
+		# the art changes. Approved by Marco on 2026-12-21 (V1).
 		"pose_box_ultimate": Vector2(1.656, 1.136),
 		"pose_margin_ultimate": -0.227,
 		"pose_alpha": 40,
