@@ -274,7 +274,28 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
     - (f) Posição do balão antes do layout (opcional).
     - (g) Mudança sem efeito em `ui_kit.gd` `stars_text` (opcional desfazer).
   - Uso de modelos: designer-regras Opus alto; test-writer Sonnet médio e baixo; dev-gdscript Sonnet médio, três chamadas; qa-runner Haiku baixo, duas rodadas; revisor Opus médio; doc-keeper Haiku. Motivo: padrão.
-- [ ] P69 — Build de teste para Android e preparação da R1 · depende: P68
+- [x] P69 — Build de teste para Android e preparação da R1 · depende: P68 — concluído 2026-12-22 (parcial: APK gerado; teste no celular pendente)
+  - Gate: `GATE: OK`; 1319 ok, 0 falhas. Revisor: REPROVADO só por docs (Tabela C sem a coluna de `após vencer` e T1 com a métrica antiga); corrigido em `docs/TESTE_HUMANO.md`. Não houve mudança de código nem novo APK por causa disso.
+  - Preset Android: `export_presets.cfg` versionado, sem segredos. arm64-v8a; pacote `com.caramelo.lendarios.teste`; versão `0.1.0-r1`; debug; VIBRATE sim; INTERNET não; tags `lancamento,teste_humano`.
+  - Tag `lancamento` carrega só Treino, A Mata e O Rio (cap3 fora).
+  - APK: `export/caramelo_r1.apk` (fora do git), 209.053.902 bytes (~199 MiB), acima do teto de 150 MB da Play Store. Gerado a partir do commit 2c861b4 + docs, em 2026-12-22.
+  - **NÃO testado em celular** (nenhum aparelho conectado).
+  - **R1 liberada para o Marco:** APK gerado. A R1 continua `[ ]`; só o Marco marca.
+  - Diagnóstico do tamanho: 281 texturas `.ctex` em Lossless (163 MiB, igual aos PNG de origem); `assets/ui/cartas` 97 MB (cerca de 15 `cenario.png` 1080x1879 de ~3,2 MB cada); backgrounds 22 MB; `libgodot_android.so` 76 MB.
+  - Propostas NÃO aplicadas (decisão do Marco):
+    - Lossy WebP ~0.8 em `cenario.png` e backgrounds: seguro, corta ~60 MB, fica abaixo de 150 MB; não economiza VRAM.
+    - VRAM Compressed: economiza memória, com risco de bandas em gradientes (conferir capturas).
+    - Excluir cap3 NÃO é seguro: as cartas de guardião do cap3 e a tela de Guardiões dependem dele.
+  - O limite de 150 MB vale só para a Play Store. Instalação manual custa só transferência e ~300 MB livres. Medir FPS e memória no aparelho antes de culpar o APK.
+  - Roteiro no celular (~10 min; adb em `D:\DEV\android-tools\sdk\platform-tools`):
+    1. Desinstalar o app antigo, depois `adb install -r export\caramelo_r1.apk`.
+    2. Conferir c1-01 com a dica e o guia.
+    3. Jogar c1-01 a c1-05 (vencer e perder).
+    4. Confirmar que Modo de jogo, Arte, Debug e Sair não aparecem.
+    5. Exportar a telemetria em Dados do teste.
+    6. `adb shell dumpsys gfxinfo com.caramelo.lendarios.teste` e `adb shell dumpsys meminfo`.
+    7. Sem permissão de internet, conferir que a vibração funciona.
+  - Uso de modelos: qa-runner Haiku baixo, duas rodadas; dev-gdscript Sonnet médio; doc-keeper Haiku, duas chamadas; revisor Opus médio, REPROVADO só por docs; o resto no padrão.
 - **Decisões do Marco 2026-12-21 (avaliação, 8 itens):**
   - Chefes guardião: (a) + (b) só no papel, depois do P69 (`docs/FICHA_CHEFES.md`; sem RULES, sem código, sem arte). (c) fica como está. **OK-E6 e OK-E7 NÃO foram dados**; P40 e P41 seguem paradas.
   - 1. Versão enxuta para a R1: autorizada (P68 e P69). 2. Balão e véu bege: autorizado (P68). 8. Português e feedback: autorizado (P68).

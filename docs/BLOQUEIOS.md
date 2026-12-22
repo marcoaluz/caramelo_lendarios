@@ -46,9 +46,11 @@ Travam só o P30c (rede); o P30b (merge puro, sem rede) pode andar com as respos
 4. **Regra não escrita.** Escolher outro guardião na mão cancela a escolha do alvo (`scripts/ui/game_screen.gd` ~492). RULES 4.13.12 não diz isso. O designer-regras deve registrar uma linha (sem alteração de código).
 5. **Fora do meta-jogo.** O ET não tem emoji no Desafio do Dia e fica fora de desbloqueios e Progressão (só sandbox).
 
-## Android: APK debug não gerado (P20, tarefa 5) — NÃO bloqueante do gate
+## Android: APK debug não gerado (P20, tarefa 5) — RESOLVIDO em 2026-12-22
 
-**Estado:** aberto. Não há `export_presets.cfg` nem pasta `export/` no projeto.
+**Estado:** resolvido em 2026-12-22 (P69). Export padrão, sem gradle e sem NDK. Ambiente: modelos de exportação 4.7.2, JDK 17, build-tools 36.0.0, platforms android-36. O export funcionou; o APK está em `export/caramelo_r1.apk` (fora do git).
+
+Histórico (passos originais, mantidos):
 
 Passo a passo para gerar o APK de debug:
 

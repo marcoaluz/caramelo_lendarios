@@ -1,5 +1,13 @@
 # Changelog
 
+## P69 — Build de teste para Android e preparação da R1 (2026-12-22)
+- Preset Android versionado (`export_presets.cfg`, sem segredos): arm64-v8a, pacote `com.caramelo.lendarios.teste`, `0.1.0-r1`, debug, sem permissão de internet, vibração ligada; tags `lancamento,teste_humano`
+- APK `export/caramelo_r1.apk` gerado (209.053.902 bytes, ~199 MiB, acima do teto de 150 MB da Play Store); ainda não testado em celular
+- Roteiro da R1 e diagnóstico de tamanho em `docs/TESTE_HUMANO.md` e `docs/STATUS.md`; propostas de compressão não aplicadas
+- Métrica "Repete por vontade" trocada: alguma fase com `após vencer` ≥ 1; coluna nova na Tabela C
+- BLOQUEIOS: "APK debug não gerado" marcado como RESOLVIDO
+- Gate: `GATE: OK` com 1319 testes, 0 falhas; revisor REPROVADO só por docs, corrigido
+
 ## P68 — Tela de jogo sem atrapalhar (2026-12-22)
 - Balões do objetivo e da carta na faixa entre o tabuleiro e a mão (`BalloonLayout`), na largura toda, sem cobrir casa, mão, mensagem ou ações
 - `evo_row` escondida com todos os guardiões em Nível 1; prévia com texto novo; plurais por função única (`count_text`)

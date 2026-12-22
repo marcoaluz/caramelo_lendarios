@@ -25,6 +25,16 @@ problema visto em **2 ou mais pessoas é real**; em 1, é hipótese.
 Uma vez por rodada:
 1. Mesmo build para as 4 pessoas; anotar o commit e a data. Celular Android (preferido) ou PC em
    janela 720x1280.
+   - **Build da R1 = o do P69** (fase O): a `c1-03` é nova ("Todo mundo pra água!"), não a antiga
+     "Fila de lenhadores".
+   - **Aparelho limpo:** antes de instalar o build da R1, desinstale o app, para não herdar `Debug`
+     nem `Modo Teste` salvos.
+   - **Build de debug:** o APK de debug traz `OS.is_debug_build()` verdadeiro; por isso desinstalar
+     antes é obrigatório (aparelho limpo), senão as opções de desenvolvimento podem aparecer.
+   - **Licenças das fontes:** Baloo 2, Nunito e DejaVu Sans são OFL e não vão no pacote; antes de
+     publicar, mostrar o crédito delas.
+   - O build da R1 **esconde** as opções de desenvolvimento (`Modo de jogo`, `Arte` e `Debug`) e o
+     botão `Sair`. O cartão `Dados do teste` (exportar a telemetria) **continua visível**.
 2. Ensaio sozinho num perfil zerado: o jogo abre; o Início mostra `Continuar` com `A Mata · Fase 1`;
    `Jogar` abre a `Trilha`; Exportar dados do teste funciona. Depois, zerar de novo.
 3. Só na R2: preparar o **perfil pronto em c2-01**: num perfil zerado (sem `debug`), **sem jogar
@@ -147,10 +157,19 @@ Formato e linhas: "Telemetria local: formato exato", T1 e T7, abaixo.
 
 **Tabela C — da telemetria** (linhas do texto exportado, T7):
 
-| Pessoa | Sessão | `tempo até o 1º RESOLVER:` | `travou (mais de 5 derrotas):` | `repetiu por estrelas:` | `dicas usadas:` | `fases jogadas:` |
-| --- | --- | --- | --- | --- | --- | --- |
-| P1 | 1 | | | | | |
-| … | | | | | | |
+| Pessoa | Sessão | `tempo até o 1º RESOLVER:` | `travou (mais de 5 derrotas):` | `repetiu por estrelas:` | `dicas usadas:` | `fases jogadas:` | fase com `após vencer` ≥ 1 (ids) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P1 | 1 | | | | | | |
+| … | | | | | | | |
+
+**Tabela D — notas da R1 (build do P69)** (uma linha por pessoa; texto literal, sem interpretar na hora):
+
+| Pessoa | `c1-01`: posicionou, girou e apertou RESOLVER sem ajuda? | `c1-03`: reagiu à cadeia (riu, comentou, repetiu)? | `c1-03`: entendeu que o latido empurrou e a Iara afogou? | Abriu a tela Guardiões sozinha? |
+| --- | --- | --- | --- | --- |
+| P1 | | | | |
+| P2 | | | | |
+| P3 | | | | |
+| P4 | | | | |
 
 ## 7. Metas e como contar
 
@@ -165,7 +184,7 @@ sessão 2 da R2 entra só em "Trava" e nas observações do Cap. 2. Depois da R1
 | Entende habilidades | perguntas 2 e 3 | ≥ 6 de 8 | pessoa conta se acertar as duas |
 | Explica a derrota | pergunta 1 | ≥ 3 de 4 na R2 (R1 = linha de base) | entre as pessoas da R2 com derrota na sessão 1; menos de 4 com derrota: ≥ 75 % delas |
 | Interesse | Tabela A | ≥ 5 de 8 | continuou ≥ 5 min depois de "pode parar" (teto conta) |
-| Repete por vontade | Tabela C | ≥ 3 de 8 | `repetiu por estrelas: sim, …` |
+| Repete por vontade | Tabela C | ≥ 3 de 8 | a pessoa tem **alguma** fase com `após vencer` ≥ 1 (linha `fase c1-NN:` da telemetria; sem código novo). Anotar também se ela abriu a tela Guardiões sozinha |
 | Decide × faz conta | perguntas 4 e 5 | ≥ 5 de 8 | cita uma fase em que "pensou e acertou" **e** nota ≥ 4 |
 | Trava | Tabelas A e C (sessões 1 e 2) | anotar a fase | > 5 derrotas na mesma fase ou > 3 min parado; **2+ pessoas na mesma fase = ajustar** |
 
@@ -199,7 +218,7 @@ pessoal. Interface, não regra: `scripts/ui/telemetry.gd` (nada em `scripts/rule
 | --- | --- |
 | Tempo até o 1º RESOLVER | `tempo até o 1º RESOLVER:` (e `1º RESOLVER:` de cada sessão) |
 | Trava (> 5 derrotas na mesma fase) | `travou (mais de 5 derrotas):` e `onde travou:` |
-| Repete por vontade (volta a fase vencida e sobe estrela) | `repetiu por estrelas:` e `subiu estrelas` por fase |
+| Repete por vontade (alguma fase com após vencer ≥ 1) | após vencer nas linhas fase … |
 | Explica a derrota (resposta × eventos) | linhas `derrota na tentativa N:` (quem sobrou, com vida) |
 | Dicas | `dicas usadas:` e `dicas` por fase |
 | Pular animação | `pular animação:` e `pular animação` por fase |
