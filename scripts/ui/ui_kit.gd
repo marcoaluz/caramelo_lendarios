@@ -270,7 +270,8 @@ static func coins_box(font := 24) -> Array:
 
 
 static func stars_text(s: int) -> String:
-	return "★".repeat(s) + "☆".repeat(3 - s)
+	var full := "★".repeat(s)
+	return full + "☆".repeat(3 - s)
 
 
 ## Três estrelas do kit em linha; `set_stars` troca quais estão cheias.

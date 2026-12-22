@@ -124,7 +124,8 @@ A função é pura: só lê `result` e `date_str` (não lê arquivo, perfil nem 
 
 `c` = o `combo` que `Rules.resolve` já devolve = número de eventos de dano com
 `dmg ≥ 1` (`hit`, `drown`, `bump`, `tonto`, `burn`). `shield_block` que absorveu tudo não
-conta. É o mesmo número de `Combo: N golpes.` do resultado da campanha.
+conta. É o mesmo número da linha de combo do resultado da campanha (`Combo: 1 golpe.` /
+`Combo: N golpes.`; 0 = `Combo: nenhum golpe.`; CARTOES §7.8, P68).
 
 ## 4. Sequência (streak) — `update_streak(profile, date_str: String, won: bool) -> Dictionary`
 
@@ -216,7 +217,9 @@ de 2027-01-01 (`n` 1, sexta) a 2027-03-31 (`n` 90).
 - **RESOLVER**: `make_result` → `record_attempt` → **salva o perfil antes da animação**
   (fechar o app no meio não devolve a tentativa) → anima `events`.
 - **Resultado**: título = estrelas (vitória) ou `Invadiram a vila!` (derrota). Texto, uma
-  linha cada: `Desafio #<n> vencido!` ou `Sobrou N invasor(es) de pé.`; `Combo: <c> golpes.`;
+  linha cada: `Desafio #<n> vencido!` ou a linha de sobreviventes; a linha de combo (as duas
+  no plural da CARTOES §7.8, P68: `Sobrou 1 invasor de pé.` / `Sobraram N invasores de pé.`,
+  `Combo: nenhum golpe.` / `Combo: 1 golpe.` / `Combo: <c> golpes.`);
   `+<coins> moedas` (só se `coins > 0`), com a parte dos fragmentos quando houver
   (`+30 moedas · +3 fragmentos (Iara, Saci)`, mesma forma da campanha; PROGRESSAO §22.7 e
   CARTOES §6); `<Nome> desbloqueado!`/`desbloqueada!` para cada id de `unlocked`; `<Nome> pode

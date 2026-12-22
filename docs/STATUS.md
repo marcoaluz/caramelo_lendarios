@@ -258,7 +258,22 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
   - Gate: `GATE: OK`; 1267 ok, 0 falhas, 66 arquivos; `validate` e Desafio 90 dias ok; playtest all (92 fases) 0 falhas. Revisor: APROVADO.
   - Capturas em `reports/shots/fase_o/` (antes, p67), fora do git.
   - Pontos abertos: Iara desbloqueia na c2-03 (aceito pelo Marco em 2026-12-21). Próximo: P68.
-- [ ] P68 — Tela de jogo sem atrapalhar · depende: P67
+- [x] P68 — Tela de jogo sem atrapalhar · depende: P67 — concluído 2026-12-22
+  - Gate: `GATE: OK`; 1319 ok, 0 falhas, 67 arquivos; playtest all (92 fases) 0 falhas; Desafio 90 dias ok. Revisor: APROVADO.
+  - Capturas em `reports/shots/fase_o/{antes,depois,p68}`, fora do git.
+  - Conclusões das tarefas 4, 9 e 10:
+    - (4) Confirmada e corrigida: placa escura atrás dos textos flutuantes.
+    - (9) Confirmada e corrigida: partículas em bolinha, por código.
+    - (10) O "véu bege" na c1-03 ERA BUG real, não a prévia de alcance: `_shrink_ghost` (cópia do balão do objetivo) nascia com 684x1479 e cobria o tabuleiro por ~0,2 s. Corrigido copiando a largura dos Labels. A primeira conclusão ("não é bug"), feita com a c2-02, estava errada para a c1-03. A prévia de alcance também pinta casas em outras fases, mas é outra coisa. A estrela cinza é a estrela ainda no ar ou a vazia do recorde.
+  - Pendências do revisor (não bloqueantes, a decidir/tratar depois):
+    - (a) `_refresh()` em `game_screen.gd:908` pode desfazer o modo compacto do balão (`preview_label.visible` sem olhar `card_bubble_compact`).
+    - (b) `_shrink_ghost` sem teste.
+    - (c) Vão vazio de ~400 px em 1080x2400 entre a grade e a mensagem sem balão (grade no alto, decisão do designer). **O Marco deve olhar `reports/shots/fase_o/depois/1080` antes da R1.** Saída simples: ancorar o balão logo abaixo da grade em tela alta.
+    - (d) Cópia do balão aparece encolhendo na captura "posicionado" (provável só o instante da captura).
+    - (e) Settings só esconde, não força valores: aparelho com Debug/Modo Teste salvo continua assim. No roteiro do P69, mandar desinstalar antes de instalar.
+    - (f) Posição do balão antes do layout (opcional).
+    - (g) Mudança sem efeito em `ui_kit.gd` `stars_text` (opcional desfazer).
+  - Uso de modelos: designer-regras Opus alto; test-writer Sonnet médio e baixo; dev-gdscript Sonnet médio, três chamadas; qa-runner Haiku baixo, duas rodadas; revisor Opus médio; doc-keeper Haiku. Motivo: padrão.
 - [ ] P69 — Build de teste para Android e preparação da R1 · depende: P68
 - **Decisões do Marco 2026-12-21 (avaliação, 8 itens):**
   - Chefes guardião: (a) + (b) só no papel, depois do P69 (`docs/FICHA_CHEFES.md`; sem RULES, sem código, sem arte). (c) fica como está. **OK-E6 e OK-E7 NÃO foram dados**; P40 e P41 seguem paradas.

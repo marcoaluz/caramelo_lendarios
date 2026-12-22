@@ -24,6 +24,7 @@ const ResultFx = preload("res://scripts/ui/result_fx.gd")
 const Haptics = preload("res://scripts/ui/haptics.gd")
 const Terrain = preload("res://scripts/data/terrain.gd")
 const FirstGuide = preload("res://scripts/ui/first_guide.gd")
+const BalloonLayout = preload("res://scripts/ui/balloon_layout.gd")
 
 const STEP := Signatures.STEP  # ESTILO_ARTE 14.7 (era 0,32)
 const SLIDE_TIME := 0.14
@@ -33,7 +34,7 @@ const SCARE_TIME := 0.5  # derrota: o susto aparece antes de o Resultado escurec
 const EVOLVED_TEXT := "Venceu com guardião evoluído. Desligue a evolução para mais estrelas."
 const ET_WAIT_TEXT := "Toque numa casa para o ET soltar."
 const DIR_NAMES := ["cima", "a direita", "baixo", "a esquerda"]
-const PREVIEW_TEXT := "Sozinho, faria isto."
+const PREVIEW_TEXT := "Prévia: só este guardião, sem os outros."
 const POWER_WARN_TEXT := "Com evoluído: vale no máximo ★."  # CARTOES §5.6
 ## ESTILO_ARTE §15.5: plaquinha do nome na ficha da mão (com arte).
 const PLATE_RECT := Rect2(6, 84, 128, 30)
@@ -41,16 +42,17 @@ const PLATE_WOOD := Color("#7E5536")
 const PLATE_SIZE := 22
 const PLATE_MIN_SIZE := 18
 const DEFEAT_TITLE_SIZE := 40  # CARTOES §5.1: só na derrota da campanha
-const BALLOON_GAP := 8.0  # CARTOES §7.3: entre o balão do guardião e o que ele não pode cobrir
-const GOAL_GAP := 6.0     # CARTOES §7.2: entre a faixa e o balão do objetivo
 const GOAL_SHRINK := 0.2  # CARTOES §7.2: encolher até a faixa
 const STRIP_FONT := 20
+const NEXT_FONT := 34    # CARTOES §7.11: Próxima fase, o botão principal da vitória
+const NEXT_HEIGHT := 100.0
 const SEPIA := Color("#3A2A20")
 ## P54: partículas da vitória. Cor por capítulo (índice = book): piso do capítulo; o resto, dourado.
 const CHAPTER_TILES := [".", ".", "~", "="]
 const DEFAULT_GOLD := Color(1.0, 0.80, 0.22)  # barra de estrelas (chapter_art)
 const WIN_PARTICLES := 48
 const WIN_PARTICLES_LIFE := 1.0
+const DOT_SIZE := 64  # textura da bolinha do confete (P68)
 const ENEMY_PLURALS := {
 	"lenhador": "Lenhadores", "grileiro": "Grileiros", "turista": "Turistas", "trator": "Tratorzões",
 	"garimpeiro": "Garimpeiros", "drone": "Caçadores de Drone", "influencer": "Influencers",
@@ -96,8 +98,11 @@ var _strip_key := ""
 var goal_popup: PanelContainer  # CARTOES §7.2: texto completo do objetivo
 var _goal_auto := false        # aberto sozinho ao abrir a fase (fecha encolhendo até a faixa)
 var card_bubble: PanelContainer  # CARTOES §7.3: cartão e prévia do guardião tocado
-var card_bubble_side := ""     # "hand", "below", "above"; "" fechado
-var _card_cell := Vector2i(-1, -1)
+var card_bubble_side := ""     # CARTOES §7.7: "lower" ou "upper"; "" fechado
+var card_bubble_compact := false  # sem a linha da prévia (só quando falta altura)
+var goal_popup_side := ""      # idem, para o balão do objetivo
+var goal_popup_compact := false   # sem o band_label (a faixa de ícones já resume)
+var msg_plate: PanelContainer  # placa do msg_label: o balão nunca a cobre
 var _placing := false          # _place_balloons em andamento (resized dispara de novo)
 var coins_chip: PanelContainer
 var hand_bar: PanelContainer
@@ -142,6 +147,7 @@ var copy_btn: Button
 var overlay_next: Button
 var list_btn: Button
 var campaign_box: VBoxContainer
+var result_row: HBoxContainer  # CARTOES §7.11: Tentar de novo (e Trilha ou Ver passo a passo)
 var daily_row: HBoxContainer
 var hint_panel: HintPanel
 ## CARTOES §7.5: Resultado animado da vitória.
@@ -200,16 +206,17 @@ func setup(main: Control) -> void:
 	band.item_rect_changed.connect(_place_balloons)
 	board.item_rect_changed.connect(_place_balloons)
 	hand_bar.item_rect_changed.connect(_place_balloons)
+	msg_plate.item_rect_changed.connect(_place_balloons)
 	_build_guide()
 
 
 ## Mensagem da jogada embaixo do tabuleiro (CARTOES §7.3: o cartão e a prévia vão ao balão).
 func _build_texts(col: VBoxContainer) -> void:
-	var plate := Kit.panel("Plate")
+	msg_plate = Kit.panel("Plate")
 	msg_label = Kit.label("", 24, "MsgLabel")
 	msg_label.custom_minimum_size = Vector2(0, 34)
-	plate.add_child(msg_label)
-	col.add_child(plate)
+	msg_plate.add_child(msg_label)
+	col.add_child(msg_plate)
 
 
 ## CARTOES §7.2/§7.3: os dois balões, fora da coluna (não empurram o tabuleiro) e sem pegar
@@ -438,21 +445,24 @@ func _build_overlay() -> void:
 	box.add_child(reward_minis)
 	campaign_box = VBoxContainer.new()
 	campaign_box.add_theme_constant_override("separation", 12)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	# CARTOES §7.11 (P68): "Próxima fase" sozinha na 1ª linha; Tentar de novo e Trilha embaixo.
+	overlay_next = Kit.button("Próxima fase", next_level, NEXT_FONT)
+	overlay_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	overlay_next.custom_minimum_size.y = NEXT_HEIGHT
+	campaign_box.add_child(overlay_next)
+	result_row = HBoxContainer.new()
+	result_row.add_theme_constant_override("separation", 12)
 	retry_btn = Kit.button("Tentar de novo", retry, 26)
 	retry_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Kit.icon(retry_btn, "icone_tentar_de_novo")
-	overlay_next = Kit.button("Próxima fase", next_level, 26)
-	overlay_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	steps_btn = Kit.button("Ver passo a passo", start_steps, 26)
 	steps_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	steps_btn.visible = false
-	row.add_child(retry_btn)
-	row.add_child(steps_btn)
-	row.add_child(overlay_next)
-	campaign_box.add_child(row)
+	result_row.add_child(retry_btn)
+	result_row.add_child(steps_btn)
+	campaign_box.add_child(result_row)
 	list_btn = Kit.button("Lista de fases", func(): app.go_back(), 26)
+	list_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Kit.icon(list_btn, "icone_voltar")
 	campaign_box.add_child(list_btn)
 	box.add_child(campaign_box)
@@ -560,7 +570,7 @@ func _daily_saved_text(entry: Dictionary) -> String:
 		lines.append("Vencido: %s" % Kit.stars_text(int(entry.get("stars", 0))))
 	else:
 		lines.append("Invadiram a vila.")
-	lines.append("Combo: %d golpes." % int(entry.get("combo", 0)))
+	lines.append(combo_text(int(entry.get("combo", 0))))
 	lines.append("Sequência: %d · Melhor: %d" % [Daily.current_streak(app.profile, daily_date), app.profile.best_streak])
 	lines.append("Volte amanhã para um desafio novo.")
 	return "\n".join(lines)
@@ -659,12 +669,41 @@ func _show_backdrop() -> void:
 func _apply_mode_ui() -> void:
 	var testing := _testing()
 	power_row.visible = testing and not _daily_any()
-	evo_row.visible = not testing and not _daily_any()
+	evo_row.visible = shows_evo_row(testing, _daily_any(), app.profile.guardians, level["hand"])
 	for i in power_buttons.size():
 		var b: Button = power_buttons[i]
 		b.set_pressed_no_signal(i + 1 == app.profile.test_power)
 	evo_btn.text = "Evolução: ligada" if app.profile.evolution else "Evolução: desligada"
 	hint_btn.visible = not _daily_any()
+
+
+## CARTOES §7.9 (P68): a linha de Evolução e Poder só aparece quando algum guardião da mão tem
+## Nível > 1 (até lá o botão não muda nada). Provisório: o P43b troca o botão.
+## P68: plural em um lugar só (n negativo vale 0).
+static func count_text(n: int, zero: String, one: String, many: String) -> String:
+	if n <= 0:
+		return zero
+	if n == 1:
+		return one
+	return many % n
+
+
+static func combo_text(n: int) -> String:
+	return count_text(n, "Combo: nenhum golpe.", "Combo: 1 golpe.", "Combo: %d golpes.")
+
+
+static func left_text(n: int) -> String:
+	return count_text(n, "Nenhum invasor de pé.", "Sobrou 1 invasor de pé.", "Sobraram %d invasores de pé.")
+
+
+static func shows_evo_row(testing: bool, daily: bool, guardians: Dictionary, hand: Array) -> bool:
+	if testing or daily:
+		return false
+	for gid in hand:
+		var row: Dictionary = guardians.get(gid, {})
+		if int(row.get("level", 1)) > 1:
+			return true
+	return false
 
 
 func _daily_any() -> bool:
@@ -965,6 +1004,14 @@ func _on_band_input(event: InputEvent) -> void:
 ## Pergaminho com arte; sem arte, o painel liso do tema.
 func _balloon_style(p: PanelContainer) -> void:
 	p.theme_type_variation = &"CardPanel" if Kit.art_on() else &""
+	# CARTOES §7.7: margem de cima e de baixo = PAD_Y, numa cópia só deste balão (o tema não muda)
+	p.remove_theme_stylebox_override("panel")
+	var base: StyleBox = p.get_theme_stylebox("panel")
+	if base != null:
+		var sb: StyleBox = base.duplicate()
+		sb.content_margin_top = BalloonLayout.PAD_Y
+		sb.content_margin_bottom = BalloonLayout.PAD_Y
+		p.add_theme_stylebox_override("panel", sb)
 
 
 func _auto_open_goal() -> void:
@@ -988,14 +1035,25 @@ func close_goal(animate := true) -> void:
 	if not goal_popup.visible:
 		return
 	goal_popup.visible = false
+	goal_popup_side = ""
+	goal_popup_compact = false
 	if animate and _goal_auto and is_inside_tree() and not instant:
 		_shrink_ghost()
 	_goal_auto = false
 
 
 func _shrink_ghost() -> void:
-	var ghost: Control = goal_popup.duplicate()
+	var ghost: PanelContainer = goal_popup.duplicate()
 	ghost.visible = true
+	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# a cópia nasce sem largura: o texto com quebra ficaria alto (684x1479). Fixa a largura de cada
+	# Label na do original para o fantasma ter o mesmo tamanho do balão.
+	var src_labels := _balloon_labels(goal_popup)
+	var ghost_labels := _balloon_labels(ghost)
+	for k in mini(src_labels.size(), ghost_labels.size()):
+		var src: Control = src_labels[k]
+		var dst: Control = ghost_labels[k]
+		dst.custom_minimum_size = Vector2(src.size.x, 0)
 	add_child(ghost)
 	ghost.position = goal_popup.position
 	ghost.size = goal_popup.size
@@ -1018,12 +1076,6 @@ func open_card(gid: String) -> void:
 	if card_label.text == "" and preview_label.text == "":
 		return
 	close_goal()
-	var i := placement_index(gid)
-	_card_cell = board.placements[i]["cell"] if i >= 0 else Vector2i(-1, -1)
-	if i < 0:
-		card_bubble_side = "hand"
-	else:
-		card_bubble_side = "below" if _card_cell.y <= 2 else "above"
 	_balloon_style(card_bubble)
 	card_bubble.visible = true
 	_fit_balloon(card_bubble)
@@ -1033,6 +1085,7 @@ func open_card(gid: String) -> void:
 func close_card() -> void:
 	card_bubble.visible = false
 	card_bubble_side = ""
+	card_bubble_compact = false
 
 
 func _close_balloons() -> void:
@@ -1074,27 +1127,47 @@ func _refit_balloons() -> void:
 	_place_balloons()
 
 
-## CARTOES §7.2: objetivo logo abaixo da faixa. §7.3: guardião acima da mão, abaixo da casa
-## (y <= 2) ou acima dela (y >= 3), sempre a BALLOON_GAP.
+## CARTOES §7.7: cada balão aberto vai para a faixa entre o tabuleiro e a placa da mensagem
+## (lower) ou, se não couber, acima da grade (upper); sem altura, perde a linha de cima.
 func _place_balloons() -> void:
 	if _placing or goal_popup == null or card_bubble == null:
 		return
 	_placing = true
-	var origin := get_global_rect().position
 	if goal_popup.visible:
-		goal_popup.position = Vector2(Kit.MARGIN, band.get_global_rect().end.y + GOAL_GAP - origin.y)
+		var r := _place_one(goal_popup, band_label, true)
+		goal_popup_side = r["side"]
+		goal_popup_compact = r["compact"]
 	if card_bubble.visible:
-		var h := card_bubble.size.y
-		var y := 0.0
-		match card_bubble_side:
-			"hand":
-				y = hand_bar.get_global_rect().position.y - BALLOON_GAP - h
-			"below":
-				y = _cell_global(_card_cell).end.y + BALLOON_GAP
-			_:
-				y = _cell_global(_card_cell).position.y - BALLOON_GAP - h
-		card_bubble.position = Vector2(Kit.MARGIN, y - origin.y)
+		var r := _place_one(card_bubble, preview_label, preview_label.text != "")
+		card_bubble_side = r["side"]
+		card_bubble_compact = r["compact"]
 	_placing = false
+
+
+## Mede o balão inteiro e sem a linha de cima, pergunta ao BalloonLayout e aplica.
+func _place_one(p: PanelContainer, top: Label, has_top: bool) -> Dictionary:
+	top.visible = has_top
+	if msg_plate.size.x < _balloon_width() * 0.5:  # layout ainda não resolvido (tela recém-montada): nada a medir
+		p.reset_size()
+		return {"side": "lower", "compact": false}
+	p.reset_size()
+	var full_h := p.get_combined_minimum_size().y
+	top.visible = false
+	p.reset_size()
+	var compact_h := p.get_combined_minimum_size().y if has_top else full_h
+	var r := BalloonLayout.place(full_h, compact_h, board_rect(), msg_plate.get_global_rect().position.y,
+			get_global_rect().position.y + Kit.MARGIN)
+	var compact: bool = r["compact"] and has_top
+	top.visible = has_top and not compact
+	p.reset_size()
+	p.position = Vector2(Kit.MARGIN, float(r["y"]) - get_global_rect().position.y)
+	return {"side": r["side"], "compact": compact}
+
+
+## CARTOES §7.4: as 36 casas, em coordenadas globais (a moldura fica de fora).
+func board_rect() -> Rect2:
+	var cs: float = board.cell_size()
+	return Rect2(board.global_position + board.origin(), Vector2(cs, cs) * float(Rules.SIZE))
 
 
 func _cell_global(c: Vector2i) -> Rect2:
@@ -2081,7 +2154,7 @@ func _fill_result(result: Dictionary, s: int) -> void:
 			why = EVOLVED_TEXT
 		elif s < 2:
 			why = "Venceu com poder Nv%d. Tente no Nv1 para mais estrelas." % app.profile.test_power
-		overlay_text.text = "%s\n%s\nCombo: %d golpes." % [info["win"], why, result["combo"]]
+		overlay_text.text = "%s\n%s\n%s" % [info["win"], why, combo_text(int(result["combo"]))]
 		if _records():
 			overlay_text.text += "\n\n" + _reward_text(last_reward)
 		elif app.is_sandbox(level_index):
@@ -2100,7 +2173,7 @@ func _fill_result(result: Dictionary, s: int) -> void:
 		overlay_text.text = DefeatText.body(result)
 		overlay_next.visible = false
 		steps_btn.visible = true
-	_mark_main_choice()
+	_mark_main_choice(result["win"])
 
 
 ## Título do painel; com arte, uma nota em estrelas vira as três estrelas do kit.
@@ -2116,9 +2189,14 @@ func _set_title(text: String, variation := "PanelTitle") -> void:
 
 
 ## O botão dourado é o próximo passo: "Próxima" quando existe, senão tentar de novo.
-func _mark_main_choice() -> void:
+func _mark_main_choice(win := false) -> void:
 	overlay_next.theme_type_variation = Kit.PRIMARY
 	retry_btn.theme_type_variation = &"" if overlay_next.visible else StringName(Kit.PRIMARY)
+	# CARTOES §7.11: na vitória, Tentar de novo e Trilha dividem a linha; na derrota a Trilha desce
+	var target: Control = result_row if win else campaign_box
+	if list_btn.get_parent() != target:
+		list_btn.get_parent().remove_child(list_btn)
+		target.add_child(list_btn)
 
 
 func _alive_count(result: Dictionary) -> int:
@@ -2399,8 +2477,8 @@ func _show_daily_result(result: Dictionary) -> void:
 	else:
 		var alive: Array = result["alive"]
 		_set_title("Invadiram a vila!", "PanelWarn")
-		lines.append("Sobrou %d invasor(es) de pé." % alive.size())
-	lines.append("Combo: %d golpes." % int(result["combo"]))
+		lines.append(left_text(alive.size()))
+	lines.append(combo_text(int(result["combo"])))
 	if int(daily_attempt.get("coins", 0)) > 0:
 		lines.append(_reward_text(daily_attempt))
 	lines.append("Sequência: %d · Melhor: %d" % [Daily.current_streak(app.profile, daily_date), app.profile.best_streak])
@@ -2458,11 +2536,11 @@ func _show_infinite_result(result: Dictionary, s: int) -> void:
 	else:
 		_set_title("Invadiram a vila!", "PanelWarn")
 	overlay_next.visible = win and _infinite_open(int(level["n"]) + 1)
-	_mark_main_choice()
+	_mark_main_choice(win)
 	if win:
 		overlay_text.text = "\n".join(_infinite_win_lines(s))
 	else:
-		overlay_text.text = "Sobrou %d invasor(es) de pé." % _alive_count(result)
+		overlay_text.text = left_text(_alive_count(result))
 	overlay.visible = true
 	var first := bool(last_reward.get("first", false))
 	var frags: Variant = last_reward.get("fragments", {})
@@ -2725,8 +2803,11 @@ func _spawn_win_particles() -> void:
 	p.gravity = Vector2(0, 900)
 	p.initial_velocity_min = 380.0
 	p.initial_velocity_max = 620.0
-	p.scale_amount_min = 6.0
-	p.scale_amount_max = 12.0
+	# P68 (tarefa 9): bolinha macia em vez do quadrado chapado (sem textura, cada partícula era
+	# um bloco serrilhado em 1080x2400). Tamanho em tela igual ao de antes: 6 a 12 px.
+	p.texture = _dot_texture()
+	p.scale_amount_min = 6.0 / DOT_SIZE
+	p.scale_amount_max = 12.0 / DOT_SIZE
 	p.color = chapter_color(int(level.get("book", -1)))
 	var ramp := Gradient.new()  # some no fim em vez de sumir de repente
 	ramp.set_color(0, Color.WHITE)
@@ -2737,6 +2818,23 @@ func _spawn_win_particles() -> void:
 	p.finished.connect(p.queue_free)  # liberada sozinha quando o estouro acaba
 	p.emitting = true
 	win_particles = p
+
+
+static var _dot_tex: GradientTexture2D
+
+static func _dot_texture() -> Texture2D:
+	if _dot_tex == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.7, 1.0])
+		g.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
+		_dot_tex = GradientTexture2D.new()
+		_dot_tex.gradient = g
+		_dot_tex.fill = GradientTexture2D.FILL_RADIAL
+		_dot_tex.fill_from = Vector2(0.5, 0.5)
+		_dot_tex.fill_to = Vector2(1.0, 0.5)
+		_dot_tex.width = DOT_SIZE
+		_dot_tex.height = DOT_SIZE
+	return _dot_tex
 
 
 func _free_win_particles() -> void:

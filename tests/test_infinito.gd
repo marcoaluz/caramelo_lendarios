@@ -774,7 +774,7 @@ func test_abrir_mostra_a_fase_atual_e_voltar_vai_para_a_inicio() -> void:
 	var game: Control = app.game
 	eq(game.title_label.text, "Infinito · Fase 1", "título")
 	eq(game.level.get("id"), "inf-0001", "fase atual")
-	ok(game.evo_row.visible and not game.power_row.visible, "Evolução, sem fileira de Nv")
+	ok(not game.evo_row.visible and not game.power_row.visible, "P68: todos em Nível 1, sem a linha de Evolução e sem fileira de Nv (era: Evolução visível)")
 	eq(game.hint_btn.text, "Dica (3)", "dica do saldo")
 	ok(game.hint_btn.visible, "botão de dica")
 	ok(game.band_label.text.contains("Recorde"), "faixa com o recorde")
@@ -890,7 +890,11 @@ func test_derrota_nao_muda_o_perfil_e_oferece_tentar_de_novo() -> void:
 	UiDriver.place(game, ruim)
 	game.resolve()
 	eq(game.overlay_title.text, "Invadiram a vila!", "título da derrota")
-	ok(game.overlay_text.text.contains("Sobrou %d invasor(es) de pé." % vivos), "quantos sobraram")
+	var gs: GDScript = load("res://scripts/ui/game_screen.gd")
+	var left_ok: bool = gs.get_script_method_list().any(func(m): return str(m["name"]) == "left_text")
+	ok(left_ok, "game_screen.gd sem left_text (P68)")
+	if left_ok:
+		ok(game.overlay_text.text.contains(str(gs.call("left_text", vivos))), "quantos sobraram (left_text(%d), P68)" % vivos)
 	var botoes := _textos(game.overlay)
 	botoes.sort()
 	eq(botoes, ["Tentar de novo", "Voltar"], "botões da derrota")
@@ -940,7 +944,7 @@ func test_dica_vem_do_arquivo_e_gasta_1_do_saldo_tambem_no_modo_teste() -> void:
 		_close(app)
 		return
 	var game: Control = app.game
-	ok(game.evo_row.visible and not game.power_row.visible, "Teste não muda a tela do Infinito")
+	ok(not game.evo_row.visible and not game.power_row.visible, "Teste não muda a tela do Infinito (P68: Nível 1 em todos, sem a linha de Evolução)")
 	eq(game.hint_btn.text, "Dica (3)", "sem 'grátis' no Teste")
 	game.use_hint()
 	eq(game.board.hint, exemplo(1)[0], "marca o primeiro de meta.example")

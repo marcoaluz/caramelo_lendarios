@@ -402,7 +402,13 @@ func open_about() -> void:
 
 ## "Sair" não existe onde o sistema não deixa o app se fechar.
 func can_quit() -> bool:
-	return not (feature_check.call("ios") or feature_check.call("web"))
+	return not (feature_check.call("ios") or feature_check.call("web") or feature_check.call("android"))
+
+
+## P68 (CARTOES 7.10): Modo de jogo, Arte e Modo debug só no editor; somem nas
+## exportações de teste humano e de lançamento.
+func dev_options_visible() -> bool:
+	return not (feature_check.call("teste_humano") or feature_check.call("lancamento"))
 
 
 func quit_game() -> void:

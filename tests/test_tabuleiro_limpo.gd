@@ -46,7 +46,7 @@ const CELL_BEFORE_NO_ART := 104.0
 const C105_BAND := "Dia · Recorde ★★☆ · Para 3★: vença com 2 guardiões no Poder 1"
 const C105_HINT := "Empurre primeiro, depois o Saci acerta quem parou na diagonal."
 const C105_REWARD := "+30 moedas · +3 fragmentos (Caramelo, Saci)"
-const PREVIEW_TEXT := "Sozinho, faria isto."
+const PREVIEW_TEXT := "Prévia: só este guardião, sem os outros."  # P68 (CARTOES §7.8); antes: "Sozinho, faria isto."
 const WARN := "Com evoluído: vale no máximo ★."
 
 ## Hash dos `Rules.resolve` (Poder 1, 2 e 3) do exemplo da Dica de cada uma das 70 fases,
@@ -667,7 +667,10 @@ func test_balao_do_objetivo_abre_sozinho_fecha_no_toque_e_reabre() -> void:  # P
 	var r := popup.get_global_rect()
 	_near(r.position.x, float(Kit.MARGIN), "x = Kit.MARGIN", 1.0)
 	_near(r.size.x, 684.0, "largura 684", 1.0)
-	_near(r.position.y, (game.band as Control).get_global_rect().end.y + 6.0, "topo = fundo da faixa + 6", 1.0)
+	# P68 (CARTOES §7.2/§7.7): nunca cobre as casas; abre na faixa dos balões (lower ou upper); antes: topo = fundo da faixa + 6
+	if _need(game, ["board_rect", "goal_popup_side"]):
+		ok(not r.intersects(game.board_rect()), "não cruza as 36 casas")
+		ok(["lower", "upper"].has(game.get("goal_popup_side")), "goal_popup_side lower ou upper")
 	# toque na faixa: continua aberto
 	game.screen_pressed((game.band as Control).get_global_rect().get_center())
 	ok(popup.visible, "toque na faixa com ele aberto: fica aberto")
@@ -762,30 +765,28 @@ func test_balao_do_objetivo_sem_dica_fica_so_com_a_linha_1() -> void:  # 7.2
 	_close(app)
 
 
-func test_toque_atravessa_o_balao_do_objetivo_e_posiciona() -> void:  # 7.2 (IGNORE), 7.3 (_input)
+func test_toque_atravessa_o_balao_do_objetivo_e_posiciona() -> void:  # 7.2 (IGNORE), 7.3 (_input); P68: o balão não cobre mais casas
 	var app := _app()
 	var game: Control = app.game
 	app.set_mode(Econ.MODE_TEST)
 	app.play_level(_index_of(app, "c1-05"))
 	_layout(app)
 	var sel: String = game.selected
-	var target := Vector2i(-1, -1)
 	var popup: Variant = game.get("goal_popup")
+	var target := Vector2i(-1, -1)
 	if popup != null and (popup as Control).visible:
 		var pr := (popup as Control).get_global_rect()
 		for y in 6:
 			for x in 6:
 				var c := Vector2i(x, y)
-				if target.x < 0 and pr.has_point(_cell_rect(game, c).get_center()) \
-						and Rules.placement_error(game.level, [], sel, c) == "":
-					target = c
-		ok(target.x >= 0, "o balão cobre alguma casa válida do tabuleiro")
+				ok(not pr.has_point(_cell_rect(game, c).get_center()), "o balão não cobre a casa (%d,%d) (P68)" % [x, y])
+		target = _free_cell(game, sel, 0, 1)
 	else:
 		ok(false, "goal_popup aberto ao abrir a fase")
 	if target.x < 0:
 		target = _free_cell(game, sel, 0, 1)
 	_click(_cell_rect(game, target).get_center())
-	eq(game.placement_index(sel), 0, "o toque passou pelo balão e posicionou o %s" % sel)
+	eq(game.placement_index(sel), 0, "o toque posicionou o %s" % sel)
 	if game.placement_index(sel) >= 0:
 		eq(game.board.placements[0]["cell"], target, "na casa tocada")
 	if popup != null:
@@ -798,7 +799,7 @@ func test_toque_atravessa_o_balao_do_objetivo_e_posiciona() -> void:  # 7.2 (IGN
 func test_balao_do_guardiao_ao_selecionar_na_mao() -> void:  # P53-04
 	var app := _app(false, Econ.MODE_TEST)
 	var game: Control = app.game
-	if not _need(game, CARD_API):
+	if not _need(game, CARD_API + ["board_rect", "msg_plate"]):
 		_close(app)
 		return
 	app.play_level(_index_of(app, "c1-20"))
@@ -817,12 +818,13 @@ func test_balao_do_guardiao_ao_selecionar_na_mao() -> void:  # P53-04
 		game.select(gid)
 		_layout(app)
 		ok(bubble.visible, "%s: balão aberto" % gid)
-		eq(game.get("card_bubble_side"), "hand", "%s: lado hand" % gid)
+		ok(["lower", "upper"].has(game.get("card_bubble_side")), "%s: lado lower ou upper (P68, §7.7; era hand)" % gid)
 		eq(game.card_label.text, Cards.text_of(gid), "%s: cartão" % gid)
 		eq(game.msg_label.text, msg, "%s: msg_label não muda" % gid)
 		eq(game.board.size, board_size, "%s: abrir não muda o tabuleiro" % gid)
-		var hand_top: float = game.hand_scroll.get_parent().get_global_rect().position.y
-		_near(bubble.get_global_rect().end.y, hand_top - 8.0, "%s: 8 px acima da mão" % gid, 1.0)
+		ok(not bubble.get_global_rect().intersects(game.board_rect()), "%s: não cruza as 36 casas (P68)" % gid)
+		ok(not bubble.get_global_rect().intersects((game.msg_plate as Control).get_global_rect()), "%s: não cruza a msg_plate (P68)" % gid)
+		ok(not bubble.get_global_rect().intersects(game.hand_scroll.get_parent().get_global_rect()), "%s: não cobre a mão (P68)" % gid)
 		last = gid
 		game.screen_pressed(_cell_rect(game, Vector2i(2, 2)).get_center())
 		_layout(app)
@@ -839,74 +841,90 @@ func test_balao_do_guardiao_ao_selecionar_na_mao() -> void:  # P53-04
 	_close(app)
 
 
-func test_balao_do_guardiao_lado_no_tabuleiro_e_previa() -> void:  # P53-05
-	var app := _app(false, Econ.MODE_TEST)
+func test_balao_do_guardiao_lado_no_tabuleiro_e_previa() -> void:  # P53-05 (reescrito no P68, §7.12)
+	for size in [SCREEN, TALL]:
+		_p53_05(size)
+
+
+func _p53_05(size: Vector2i) -> void:
+	var app := _app(true, Econ.MODE_PROGRESSION)
 	var game: Control = app.game
-	if not _need(game, CARD_API):
+	if not _need(game, CARD_API + ["board_rect", "msg_plate"]):
 		_close(app)
 		return
+	_tree().root.size = size
 	app.settings.show_reach = true
 	app.settings.arrastar = true
+	app.profile.liberadas.append("c1-05")
 	app.play_level(_index_of(app, "c1-05"))
 	_layout(app)
+	var tag := "%dx%d" % [size.x, size.y]
 	var bubble: Control = game.get("card_bubble")
 	eq(game.selected, "caramelo", "Caramelo selecionado ao abrir")
-	# Caramelo numa casa com y >= 3: balão em cima da casa, cartão do Caramelo (não do Saci)
+	var clear := func(who: String) -> void:
+		ok(not bubble.get_global_rect().intersects(game.board_rect()), "%s: %s: não cruza as 36 casas" % [tag, who])
+		ok(not bubble.get_global_rect().intersects((game.msg_plate as Control).get_global_rect()), "%s: %s: não cruza a msg_plate" % [tag, who])
+	# Caramelo numa casa com y >= 3: cartão do Caramelo (não do Saci), balão embaixo
 	var low := _free_cell(game, "caramelo", 3, 5)
 	game.tap_cell(low)
 	_layout(app)
-	eq(game.selected, "saci", "o Saci virou o selecionado")
-	ok(bubble.visible, "posicionar abre o balão")
-	eq(game.card_label.text, Cards.text_of("caramelo"), "cartão do posicionado")
-	eq(game.get("card_bubble_side"), "above", "y >= 3: above")
-	ok(bubble.get_global_rect().end.y <= _cell_rect(game, low).position.y - 8.0 + 0.5, "fundo do balão ≤ topo da casa − 8")
-	eq(game.preview_label.text, PREVIEW_TEXT, "legenda da prévia")
-	ok(game.preview_label.visible, "legenda visível")
-	# Saci numa casa com y <= 2: balão embaixo da casa
+	eq(game.selected, "saci", "%s: o Saci virou o selecionado" % tag)
+	ok(bubble.visible, "%s: posicionar abre o balão" % tag)
+	eq(game.card_label.text, Cards.text_of("caramelo"), "%s: cartão do posicionado" % tag)
+	eq(game.get("card_bubble_side"), "lower", "%s: y >= 3: lower" % tag)
+	clear.call("Caramelo")
+	var bottom: float = bubble.get_global_rect().end.y
+	eq(game.preview_label.text, PREVIEW_TEXT, "%s: legenda da prévia" % tag)
+	ok(game.preview_label.visible, "%s: legenda visível" % tag)
 	game.screen_pressed(Vector2(360, 5))
-	ok(not bubble.visible, "toque fecha")
-	ok(not game.board.preview.is_empty(), "a prévia no tabuleiro não some com o balão")
+	ok(not bubble.visible, "%s: toque fecha" % tag)
+	ok(not game.board.preview.is_empty(), "%s: a prévia no tabuleiro não some com o balão" % tag)
+	# Saci numa casa com y <= 2: mesmo lugar (lower, fundo no mesmo y)
 	var high := _free_cell(game, "saci", 0, 2)
 	game.tap_cell(high)
 	_layout(app)
-	eq(game.card_label.text, Cards.text_of("saci"), "cartão do Saci")
-	eq(game.get("card_bubble_side"), "below", "y <= 2: below")
-	ok(bubble.get_global_rect().position.y >= _cell_rect(game, high).end.y + 8.0 - 0.5, "topo do balão ≥ fundo da casa + 8")
-	# girar o Caramelo
+	eq(game.card_label.text, Cards.text_of("saci"), "%s: cartão do Saci" % tag)
+	eq(game.get("card_bubble_side"), "lower", "%s: y <= 2: lower também" % tag)
+	_near(bubble.get_global_rect().end.y, bottom, "%s: fundo do balão no mesmo y" % tag, 1.0)
+	clear.call("Saci")
+	# girar o Caramelo: abre no mesmo lugar
 	game.select("caramelo")
 	game.tap_cell(low)
 	_layout(app)
-	eq(game.get("card_bubble_side"), "above", "girar: above")
-	eq(game.card_label.text, Cards.text_of("caramelo"), "girar: cartão do Caramelo")
+	eq(game.get("card_bubble_side"), "lower", "%s: girar: lower" % tag)
+	eq(game.card_label.text, Cards.text_of("caramelo"), "%s: girar: cartão do Caramelo" % tag)
+	_near(bubble.get_global_rect().end.y, bottom, "%s: girar: fundo no mesmo y" % tag, 1.0)
 	# alcance desligado: só o cartão
 	app.settings.show_reach = false
 	game.select("caramelo")
 	game.tap_cell(low)
-	eq(game.preview_label.text, "", "sem alcance: legenda vazia")
-	ok(not game.preview_label.visible, "sem alcance: legenda invisível")
-	ok(bubble.visible, "sem alcance: o balão abre só com o cartão")
+	eq(game.preview_label.text, "", "%s: sem alcance: legenda vazia" % tag)
+	ok(not game.preview_label.visible, "%s: sem alcance: legenda invisível" % tag)
+	ok(bubble.visible, "%s: sem alcance: o balão abre só com o cartão" % tag)
 	# casa inválida (pedra): erro, sem balão
 	game.close_card()
 	game.select("caramelo")
 	game.close_card()
 	game.tap_cell(Vector2i(5, 5))
-	eq(str(game.msg_label.theme_type_variation), Kit.WARN, "pedra: mensagem de erro")
-	ok(not bubble.visible, "erro de posicionamento não abre o balão")
+	eq(str(game.msg_label.theme_type_variation), Kit.WARN, "%s: pedra: mensagem de erro" % tag)
+	ok(not bubble.visible, "%s: erro de posicionamento não abre o balão" % tag)
 	# tirar o Saci (tocar nele com outro selecionado): volta para a mão
 	game.select("caramelo")
 	game.tap_cell(high)
-	eq(game.placement_index("saci"), -1, "Saci voltou para a mão")
-	eq(game.get("card_bubble_side"), "hand", "tirado: hand")
-	eq(game.card_label.text, Cards.text_of("saci"), "tirado: cartão do Saci")
+	eq(game.placement_index("saci"), -1, "%s: Saci voltou para a mão" % tag)
+	eq(game.get("card_bubble_side"), "lower", "%s: tirado: lower" % tag)
+	eq(game.card_label.text, Cards.text_of("saci"), "%s: tirado: cartão do Saci" % tag)
 	# arrastar da mão e arrastar um posicionado
 	var high2 := _free_cell(game, "saci", 0, 2)
 	game.drag_from_hand("saci", high2)
-	eq(game.placement_index("saci"), 1, "arrastou o Saci da mão")
-	eq(game.get("card_bubble_side"), "below", "arrastar da mão para y <= 2: below")
-	eq(game.card_label.text, Cards.text_of("saci"), "arrastar da mão: cartão do Saci")
+	eq(game.placement_index("saci"), 1, "%s: arrastou o Saci da mão" % tag)
+	eq(game.get("card_bubble_side"), "lower", "%s: arrastar da mão: lower" % tag)
+	eq(game.card_label.text, Cards.text_of("saci"), "%s: arrastar da mão: cartão do Saci" % tag)
 	var low2 := _free_cell(game, "saci", 3, 5, [low])
 	game.drag_placed(high2, low2)
-	eq(game.get("card_bubble_side"), "above", "arrastar posicionado para y >= 3: above")
+	_layout(app)
+	eq(game.get("card_bubble_side"), "lower", "%s: arrastar posicionado: lower" % tag)
+	clear.call("arrastar")
 	_close(app)
 
 

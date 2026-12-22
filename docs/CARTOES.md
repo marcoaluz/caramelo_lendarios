@@ -138,9 +138,10 @@ peças não dividem casa, então não há empate. `vida` = `hp` final (sempre �
      K = sobreviventes − 3.
   4. Uma linha vazia.
   5. `Mude onde os guardiões ficam.`
-- Somem do painel de derrota da campanha: `Invadiram a vila!` e
-  `Sobrou %d invasor(es) de pé.\nMude a posição ou a ordem do combo.`. A expressão
-  `ordem do combo` não aparece em nenhum texto do jogo.
+- Somem do painel de derrota da campanha: `Invadiram a vila!` e a linha antiga de sobreviventes
+  (contagem + "mude a posição ou a ordem do combo"). A expressão `ordem do combo` não aparece em
+  nenhum texto do jogo. O Infinito e o Desafio continuam com uma linha de sobreviventes, no
+  plural certo da §7.8 (P68).
 - **Botões**: `Tentar de novo` (principal, como hoje), `Ver passo a passo` (novo, na mesma
   fileira, no lugar do `Próxima fase`, que já fica escondido na derrota) e `Lista de fases`.
 - **Sobreviventes piscam**: depois do último evento e antes do painel abrir, cada sobrevivente
@@ -276,8 +277,9 @@ Cadeia (foi puxado antes). O golpe do encantado do Boto não é (ninguém se mov
 
 Na animação, o `COMBO x<n>` sai: no evento de `chain_indices` o tabuleiro mostra `Cadeia!`
 (mesmo lugar, cor, crescimento e sumiço de 1,6 s do contador antigo, em `board.combo_text`); em
-nenhum outro evento aparece texto de combo. **Não mudam**: `result["combo"]`, a linha
-`Combo: N golpes.` da vitória e do Desafio do Dia, o texto copiado do Desafio, e
+nenhum outro evento aparece texto de combo. **Não mudam**: `result["combo"]`, a linha de
+combo da vitória e do Desafio do Dia (o número; o plural é o da §7.8 desde o P68:
+`Combo: 1 golpe.` / `Combo: N golpes.`), o texto copiado do Desafio, e
 `EventFx.sounds_for` (o som `combo` continua igual; alinhar o som com a Cadeia fica para o P38).
 
 ### 5.6 Aviso de Poder antes do RESOLVER
@@ -290,6 +292,9 @@ muda quando o P43b entrar; a "Ajuda: Poder 2" do M1 ainda não existe). Logo: na
 - **Condição**: o modo mostra a linha de Evolução (Progressão, campanha/Treino/sandbox/Infinito;
   `evo_row` visível) **e** algum valor de `Economy.power_in_use(_resolve_power(), placements)`
   é > 1. É a mesma conta das estrelas: o aviso aparece exatamente quando elas ficam limitadas.
+  **P68** (§7.9): com todos os guardiões da mão em Nível 1 o `evo_row` fica escondido; como aí
+  todo Poder é 1, o aviso já não apareceria. Com algum em Nível > 1, condição, texto e lugar
+  iguais aos de hoje.
 - **Texto**: `power_warn_label` = `Com evoluído: vale no máximo ★.`; sem a condição, `""`.
   Linha própria embaixo de `hand_power_label`, no `evo_row` (20 px, cor de aviso), sempre no
   layout: a altura da linha é a mesma com e sem aviso (o tabuleiro não pula). `hand_power_label`
@@ -488,7 +493,8 @@ evoluído de hoje (`Venceu com guardião evoluído. Desligue a evolução para m
 **P36-15 · Nada muda fora da interface**
 Para as 70 fases, `Rules.solve(lv, 1)["example"]` e o posicionamento errado do playtest
 `falha`: `chain_indices` ⊆ índices de eventos de dano; `combo` = nº de eventos de dano
-(como hoje); `Combo: N golpes.` da vitória igual ao de antes. `bash tools/godot.sh determinism`
+(como hoje); a linha de combo da vitória com o mesmo número de antes (texto da §7.8 desde o
+P68). `bash tools/godot.sh determinism`
 dá o mesmo hash (`82e0d953…8c39`) e os goldens não mudam. Nenhum arquivo de `scripts/` contém
 `ordem do combo` nem `COMBO x`. Limites de 5.7 conferidos em 720×1280 e 720×1600 com o caso
 P36-02 (título), P36-05 (painel mais alto) e P36-13 (`Agora: 1 · Mula sem Cabeça`).
@@ -537,6 +543,15 @@ os textos de hoje só mudam de lugar (ficam num balão que abre ao tocar). Nenhu
 por código (`Token.ring`/`Token.leaves`/`Token.medal`). Escrito em 2026-12-11, conferido contra
 `scripts/ui/game_screen.gd` do `main` (P50) e as capturas `reports/p50/depois/c1-05_*`.
 
+**P68 (Tela de jogo sem atrapalhar), revisto em 2026-12-22** contra o `main` do P67 e as capturas
+`reports/shots/fase_o/antes/{720,1080}` (`c1-03`, `c1-16`, `c2-18`, `c2-20`, `c3-19`, Desafio),
+onde os balões tapam uma linha inteira do tabuleiro. Continua só interface: `docs/RULES.md`,
+`scripts/rules*.gd`, goldens, hash de `determinism`, fases e economia **iguais aos do P67**.
+Mudam: onde os balões abrem (§7.2, §7.3, §7.7: **nunca** em cima do tabuleiro), o lugar da grade
+dentro do `board` (§7.4), quando o `evo_row` aparece (§7.9), três textos (§7.8: prévia e
+plurais), as opções de desenvolvimento e o `Sair` (§7.10) e os botões da vitória (§7.11). Quando
+cada balão abre e fecha **não muda**.
+
 **O que o P36 deixou claro e não pode sumir** (continua fixo, no mesmo nó): `msg_label` com
 `Agora: <n> · <Guardião>` (5.4) e `<k>/<N> · …` (5.3); `power_warn_label` no `evo_row` (5.6);
 painel de derrota, pisca-pisca, `Ver passo a passo` e `Cadeia!` (5.1–5.5) **sem nenhuma mudança**.
@@ -549,14 +564,20 @@ Contratos para os testes (nomes fixos; código em inglês):
   `timeline(stars, coins, fragments) -> Dictionary`, `total(stars, coins, fragments, speed) -> float`,
   `star_pose(u) -> Dictionary`, `arc_point(from, to, u) -> Vector2`,
   `counter_at(before, amount, landed, n) -> int`.
+- `scripts/ui/balloon_layout.gd` (P68; `extends RefCounted`, só `static`, puro): `GAP`, `PAD_Y`,
+  `place(full_h, compact_h, cells, msg_top, top_min) -> Dictionary` (§7.7).
 - Tela de jogo (`game_screen.gd`): `band` (agora a faixa de ícones), `goal_parts`, `goal_popup`,
   `open_goal()`, `close_goal()`, `card_bubble`, `card_bubble_side`, `open_card(gid)`,
-  `close_card()`, `screen_pressed(pos: Vector2)`, `coins_chip`; no resultado: `result_fx`,
+  `close_card()`, `screen_pressed(pos: Vector2)`, `coins_chip`; P68: `goal_popup_side`,
+  `goal_popup_compact`, `card_bubble_compact`, `msg_plate`, `board_rect()`,
+  `static combo_text(n)`, `static left_text(n)`, `static count_text(n, zero, one, many)`,
+  `static shows_evo_row(testing, daily, guardians, hand)`; no resultado: `result_fx`,
   `result_anim_running`, `result_anim_t`, `advance_result(dt)`, `skip_result_anim()`,
   `result_stars_landed`, `result_coins_label`, `result_coins_shown`, `reward_minis`,
   `result_frags_shown`. Continuam com o mesmo nome e o mesmo texto: `band_label`, `hint_label`,
   `card_label`, `preview_label`, `msg_label`, `power_warn_label`, `resolve_btn`,
-  `overlay_stars`, `overlay_text`.
+  `overlay_stars`, `overlay_text` (P68: `preview_label` e as linhas de combo e de sobreviventes
+  do `overlay_text` passam aos textos da §7.8; o resto do texto não muda).
 
 ### 7.1 Topo: placa da fase e faixa de ícones
 
@@ -597,7 +618,12 @@ Entre itens vizinhos, um `·` (texto 20), exceto entre `goal` e `guardians` e an
 
 - `PanelContainer` com o painel do tema (pergaminho, como o Resultado), **fora da coluna** (não
   empurra nada), filho da tela de jogo, `mouse_filter = IGNORE` nele e nos filhos (o toque passa
-  para o tabuleiro embaixo). Posição: x = `Kit.MARGIN`, largura 684, topo = fundo da faixa + 6.
+  para o que estiver embaixo). **Posição (P68)**: x = `Kit.MARGIN`, largura = largura da tela −
+  2·`Kit.MARGIN` (684 na largura lógica 720), y pela faixa dos balões (§7.7):
+  `goal_popup_side` = `"lower"` (entre o tabuleiro e a placa da mensagem) ou `"upper"` (acima do
+  tabuleiro), `""` fechado. A posição antiga (topo = fundo da faixa + 6, por cima das primeiras
+  linhas do tabuleiro) sai. Modo compacto (§7.7): `band_label.visible = false` (o texto continua
+  em `band_label.text`; a faixa de ícones mostra o mesmo resumo).
 - Conteúdo, nesta ordem (os dois `Label` de hoje, mesmo texto, mesma função que preenche):
   1. `band_label` (20, `CardText`, quebra ligada): **exatamente** o texto de hoje de `_refresh()`:
      `<Dia|Noite> · Recorde <★★☆> · Para 3★: vença com <N> <guardião|guardiões> no Poder 1`;
@@ -619,14 +645,17 @@ Entre itens vizinhos, um `·` (texto 20), exceto entre `goal` e `guardians` e an
 
 ### 7.3 Balão do guardião (`card_bubble`): regra só ao tocar
 
-- Saem da coluna fixa: a placa de dica (`hint_label`, vai para 7.2), `preview_label`
-  (`Sozinho, faria isto.`) e `card_label`. Os dois últimos vão para o `card_bubble`. Na coluna
-  fica só a placa com `msg_label` (1 linha, 34 px, como hoje).
+- Saem da coluna fixa: a placa de dica (`hint_label`, vai para 7.2), `preview_label` (a legenda
+  da prévia, `PREVIEW_TEXT`, texto da §7.8) e `card_label`. Os dois últimos vão para o
+  `card_bubble`. Na coluna fica só a placa com `msg_label` (`msg_plate`, 1 linha, 34 px, como
+  hoje).
 - `card_bubble`: `PanelContainer` pergaminho, fora da coluna, `mouse_filter = IGNORE` (nele e
-  nos filhos), x = `Kit.MARGIN`, largura 684. Conteúdo: `preview_label` (18, `CardNote`) em cima
-  e `card_label` (22, `CardText`, até 2 linhas, quebra ligada). Os textos são **os de hoje**:
-  `card_label.text = Cards.text_of(gid)` e `preview_label.text` calculado em `_refresh()` como
-  hoje (`PREVIEW_TEXT` só com prévia na tela); `preview_label` vazio fica `visible = false`.
+  nos filhos), x = `Kit.MARGIN`, largura = largura da tela − 2·`Kit.MARGIN` (684). Conteúdo:
+  `preview_label` (18, `CardNote`) em cima e `card_label` (22, `CardText`, até 2 linhas, quebra
+  ligada). `card_label.text = Cards.text_of(gid)` (como hoje) e `preview_label.text` calculado em
+  `_refresh()` como hoje (`PREVIEW_TEXT` só com prévia na tela; o valor de `PREVIEW_TEXT` é o da
+  §7.8); `preview_label` vazio fica `visible = false`. Modo compacto (§7.7):
+  `preview_label.visible = false` (a prévia desenhada no tabuleiro continua).
 - **Abre** (`open_card(gid)`) em todo toque que envolve um guardião, com o guardião do toque:
   | Toque | gid | Onde ele fica depois |
   | --- | --- | --- |
@@ -638,10 +667,12 @@ Entre itens vizinhos, um `·` (texto 20), exceto entre `goal` e `guardians` e an
   | tirar do tabuleiro (volta para a mão) | o tirado | mão |
   Erro de posicionamento (`placement_error`) não abre (só a mensagem vermelha, como hoje). Sem
   cartão e sem prévia (os dois textos vazios) não abre.
-- **Lado** (`card_bubble_side`), pelo lugar do guardião **depois** do toque:
-  `"hand"` → fundo do balão 8 px acima do topo da barra da mão; `"below"` (casa com y ≤ 2) →
-  topo do balão 8 px abaixo do fundo da casa; `"above"` (y ≥ 3) → fundo do balão 8 px acima do
-  topo da casa. Fechado: `""`. Assim o guardião tocado nunca fica embaixo do balão.
+- **Lugar (P68)** (`card_bubble_side`): o mesmo para qualquer toque, pela faixa dos balões
+  (§7.7): `"lower"` (entre o tabuleiro e a placa da mensagem) ou `"upper"` (acima do tabuleiro);
+  fechado: `""`. Não depende mais da casa nem de o guardião estar na mão: o balão nunca cobre
+  casa do tabuleiro, a mão nem a placa da mensagem, então o guardião tocado e a mensagem da
+  jogada (`… posicionado. Toque nele para girar.`) ficam sempre à vista. Os três lados antigos
+  (acima da mão, abaixo da casa, acima da casa) saem.
 - **Fecha** (`close_card()`): no próximo toque em qualquer lugar (`screen_pressed`, antes de o
   toque ser tratado; se o toque for em outro guardião, o balão dele abre em seguida), ao abrir o
   `goal_popup`, ao RESOLVER, `Limpar`, `Dica`, Resultado, passo a passo, sair da tela e abrir
@@ -649,13 +680,15 @@ Entre itens vizinhos, um `·` (texto 20), exceto entre `goal` e `guardians` e an
   ao abrir a fase), então `card_label.text` e `card_bubble.visible` são conferidos separados.
 - A prévia desenhada no tabuleiro (P23) **não** some quando o balão fecha; só a legenda some.
 - **Como o jogador novo descobre**: o balão abre sozinho no primeiro gesto que todo jogador faz
-  (tocar na ficha da mão ou pôr o guardião na casa), colado no guardião; e a faixa do topo
+  (tocar na ficha da mão ou pôr o guardião na casa), logo acima da mensagem da jogada (P68: não
+  mais colado no guardião, para não tapar o tabuleiro); e a faixa do topo
   abre aberta na entrada da fase e, ao fechar, encolhe até a faixa, que termina com o `?`.
   Não há tutorial novo nem marca no perfil. **P67**: a única exceção é o guia da primeira
   partida (§12), só na `c1-01`, também sem marca no perfil.
 - **Fica fixo** (sem balão): `msg_label` (resumo de invasores ao abrir, mensagens de jogada e
   erro, `Agora: <n> · <Guardião>`, passo a passo), a mão, `evo_row` com `hand_power_label` e
-  `power_warn_label` (P36 §5.6, sem mudança), a fileira `Poder: Nv1 Nv2 Nv3` do Modo Teste e a
+  `power_warn_label` (P36 §5.6, sem mudança; P68: só quando visível, §7.9), a fileira
+  `Poder: Nv1 Nv2 Nv3` do Modo Teste e a
   fileira de ações. Durante a resolução os dois balões estão fechados e não abrem.
 - `screen_pressed(pos)` é chamado pelo `_input` em todo `InputEventMouseButton` (esquerdo) ou
   `InputEventScreenTouch` com `pressed`, sem consumir o evento. Com o Resultado aberto, não faz
@@ -667,12 +700,27 @@ Entre itens vizinhos, um `·` (texto 20), exceto entre `goal` e `guardians` e an
   `band` · `board` (`SIZE_EXPAND_FILL`) · placa do `msg_label` · mão · `evo_row`/`power_row` ·
   ações. Nada novo entra na coluna; balões ficam por cima, fora dela, e abrir ou fechar balão
   **não muda** `board.size`.
+- **Grade no alto do `board` (P68)**: `board.origin()` passa a ser
+  `Vector2((size.x − 6·cs) / 2, topo)`, com `topo = FRAME_PAD·cs` com arte (a moldura encosta no
+  alto do `board`) e `0` sem arte. A horizontal continua centrada. Toda a sobra vertical do
+  `board` (o que passa de 6,24·cs com arte, 6·cs sem) fica **embaixo** da grade, onde abre o
+  balão (§7.7). `cell_size()` não muda (mesma fórmula). Com o `evo_row` escondido (§7.9), a
+  altura dele vai para o `board` (`SIZE_EXPAND_FILL`) e, portanto, para essa sobra.
+- **`board_rect()`** (P68) = retângulo **global** das 36 casas:
+  `Rect2(board.global_position + board.origin(), Vector2(6·cs, 6·cs))`. É "o tabuleiro" para a
+  regra "nenhum balão cobre o tabuleiro". A moldura de madeira (`FRAME_PAD·cs`, ~13 px) fica
+  fora dele: o balão pode encostar nela (o `GAP` de §7.7 já deixa 6 px livres em volta das
+  casas).
+- **Nunca diminui (P68)**: em toda tela e modo, `board.cell_size()` ≥ o do P67 na mesma tela e
+  `board.size.y` ≥ o do P67 (o test-writer mede no `main` do P67 e põe os números no
+  comentário). Nenhum `font_size` de balão, mensagem, mão ou botão diminui.
 - **Meta em 720×1280** (lógico, com arte, Progressão, mão de 2, ex. c1-05): hoje
   `board.cell_size()` ≈ 92 (grade 552 px, limitada pela altura). Saem ~66 px da placa de dica e
   80 px da placa de textos (24 da prévia + 56 do cartão); o tabuleiro precisa de ~108 a mais
   para encostar na largura. **Meta**: `board.size.y ≥ board.size.x` (limitado pela largura de
   684) e `board.cell_size() ≥ 108` (com arte: `floor(684 / 6,24)` = 109; grade ~654 px, +18 %).
-  Sem arte: `cell_size() == 114`. Em 720×1600 vale o mesmo (sobra vertical em volta).
+  Sem arte: `cell_size() == 114`. Em 720×1600 vale o mesmo (a sobra vertical fica embaixo da
+  grade desde o P68).
 - **RESOLVER continua o mais forte**: único botão `Kit.PRIMARY` fora do Resultado enquanto se
   posiciona; tamanho e fonte de hoje (`custom_minimum_size` 216×88, fonte 32/34, `stretch_ratio`
   1,6); mais largo que `Limpar` e `Dica`. A faixa e os balões não são `Button` e nunca cobrem a
@@ -811,20 +859,23 @@ selecionado **foi posicionado** pelo mesmo toque (com o `tap_cell` que o segue).
 
 **P53-04 · Balão do guardião ao selecionar (mão)**
 Modo Teste, c1-20 (P28). Ao abrir: `card_label.text == ""`, `card_bubble.visible == false`.
-Para cada gid da mão: `select(gid)` → `card_bubble.visible`, `card_bubble_side == "hand"`,
-`card_label.text == Cards.text_of(gid)`; `msg_label` não muda. `screen_pressed(...)` →
+Para cada gid da mão: `select(gid)` → `card_bubble.visible`, `card_bubble_side` ∈
+{`"lower"`, `"upper"`} (P68, §7.7; era `"hand"`), `card_label.text == Cards.text_of(gid)`;
+`msg_label` não muda. `screen_pressed(...)` →
 `card_bubble.visible == false` e `card_label.text` continua o último. `play_level(p01)` →
 `card_label.text == ""`. `board.size` igual antes e depois de cada abrir/fechar.
 
-**P53-05 · Lado do balão no tabuleiro; prévia só dentro dele**
-c1-05, mão [caramelo, saci]. Posicionar o Caramelo numa casa válida com y ≥ 3 (ex.: (0,4)) →
-`card_label` = cartão do Caramelo (não do Saci, que virou o selecionado),
-`card_bubble_side == "above"`, fundo do balão ≤ topo da casa − 8;
-`preview_label.text == "Sozinho, faria isto."` (alcance ligado). Posicionar o Saci numa casa
-válida com y ≤ 2 → `"below"`, topo do balão ≥ fundo da casa + 8. Tocar no Caramelo com
-o Caramelo selecionado → gira e abre `"above"`. Alcance desligado → `preview_label.text == ""`
-e invisível, o balão abre só com o cartão. Casa inválida (pedra) → mensagem de erro, balão não
-abre. Tirar o Saci (tocar nele com outro selecionado) → `"hand"`, cartão do Saci (P28 linha 255).
+**P53-05 · Balão do guardião fora do tabuleiro; prévia só dentro dele** (reescrito no P68)
+c1-05, mão [caramelo, saci], Progressão, todos em Nível 1, 720×1280 e 720×1600. Posicionar o
+Caramelo numa casa válida com y ≥ 3 (ex.: (0,4)) → `card_label` = cartão do Caramelo (não do
+Saci, que virou o selecionado), `card_bubble_side == "lower"`, o retângulo global do balão não
+cruza `board_rect()` nem `msg_plate.get_global_rect()`; `preview_label.text ==
+"Prévia: só este guardião, sem os outros."` (alcance ligado). Posicionar o Saci numa casa
+válida com y ≤ 2 → mesmo lugar (`"lower"`, fundo do balão no mesmo y). Tocar no Caramelo com o
+Caramelo selecionado → gira e abre no mesmo lugar. Alcance desligado → `preview_label.text == ""` e
+invisível, o balão abre só com o cartão. Casa inválida (pedra) → mensagem de erro, balão não
+abre. Tirar o Saci (tocar nele com outro selecionado) → mesmo lugar, cartão do Saci (P28
+linha 255).
 
 **P53-06 · O que o P36 deixou fixo continua à vista** (mapa do P36-13)
 RESOLVER: a cada `act`, `msg_label` = `Agora: 1 · Mula sem Cabeça`, `Agora: 2 · Caramelo`,
@@ -892,6 +943,275 @@ Arte desligada, vitória c1-05: painel como hoje (título `★★★`, sem chip 
 (`to_dict()`) depois de vencer com e sem pular a animação é o mesmo; os testes do P28
 (`test_clareza`), P29 (`test_p29_ajustes`), P36 e P50 passam sem mudança. Limites de 5.7
 conferidos de novo com os textos dentro dos balões (cartão ≤ 2 linhas, `band_label` ≤ 2 linhas).
+
+### 7.7 Faixa dos balões (P68): onde `goal_popup` e `card_bubble` abrem
+
+**Objetivo**: nenhum balão cobre casa do tabuleiro, a mão, a placa da mensagem (`msg_plate`) nem
+a fileira de ações; abrir ou fechar balão não mexe no layout. Vale para os dois balões, em todo
+modo (campanha, Treino, sandbox, Modo Teste, Infinito, Desafio), com e sem arte.
+
+**Retângulos** (globais, na tela de jogo). `cells = board_rect()` (§7.4);
+`msg_top = msg_plate.get_global_rect().position.y`;
+`top_min = get_global_rect().position.y + Kit.MARGIN`.
+
+| Zona | Topo da zona | Fundo da zona | Espaço |
+| --- | --- | --- | --- |
+| lower (1ª escolha) | `cells.end.y + GAP` | `msg_top − GAP` | `lower_space` = fundo − topo |
+| upper (reserva) | `top_min` | `cells.position.y − GAP` | `upper_space` = fundo − topo |
+
+`scripts/ui/balloon_layout.gd`: `const GAP := 6.0`; `const PAD_Y := 10.0` (margem interna de
+cima e de baixo dos dois balões, com e sem arte, por cópia do stylebox no próprio balão; o
+tema `CardPanel`, usado também nas Configurações, **não muda**; margem horizontal = a do tema).
+Os antigos `GOAL_GAP` (6) e `BALLOON_GAP` (8) dão lugar ao `GAP`.
+
+**Alturas**: `full_h` = altura mínima do balão com todo o conteúdo, na largura do balão;
+`compact_h` = a mesma sem a linha de cima (`goal_popup`: sem `band_label`; `card_bubble`: sem
+`preview_label`). Com `preview_label` já escondido (texto vazio), `compact_h = full_h`; o
+`band_label` nunca é vazio.
+
+**Ordem** — `BalloonLayout.place(full_h, compact_h, cells, msg_top, top_min) -> Dictionary`
+(`{"side": String, "compact": bool, "y": float}`, `y` = topo global do balão). A primeira linha
+que couber vale; empate (altura == espaço) cabe:
+
+| Passo | Condição | side | compact | y |
+| --- | --- | --- | --- | --- |
+| 1 | `full_h ≤ lower_space` | lower | não | `msg_top − GAP − full_h` |
+| 2 | `full_h ≤ upper_space` | upper | não | `cells.position.y − GAP − full_h` |
+| 3 | `compact_h ≤ lower_space` | lower | sim | `msg_top − GAP − compact_h` |
+| 4 | senão | upper | sim | `cells.position.y − GAP − compact_h` |
+
+- Na zona lower o balão **encosta embaixo** (fundo fixo, `GAP` acima da placa da mensagem) e
+  cresce para cima; na upper encosta logo acima da grade e cresce para cima (cobre o topo e a
+  faixa de ícones, que não mudam durante a jogada; como o balão ignora o toque, tocar ali
+  continua chegando ao Voltar ou à faixa embaixo, e o toque fecha o balão como hoje).
+- O passo 4 com `compact_h > upper_space` não acontece com os textos reais (cartão e dica ≤ 2
+  linhas, §5.7; o caso P68-04 confere todas as telas). Se acontecer é falha de teste; a saída
+  **nunca** é cobrir o tabuleiro: `y` fica como no passo 4.
+- `goal_popup_side`/`card_bubble_side` = `side` (`""` fechado); `goal_popup_compact`/
+  `card_bubble_compact` = `compact` (`false` fechado). O compacto só esconde o `Label`
+  (`visible = false`); o `text` não muda.
+- `place` recebe as duas alturas medidas, então ligar ou desligar o compacto não muda a
+  escolha (sem laço). Recalcula ao abrir cada balão e em `_place_balloons()` (já ligado às
+  mudanças de retângulo de `band`, `board` e `hand_bar`; ligar também `msg_plate`).
+
+**Prioridade quando falta altura (720×1280)**, que a ordem acima implementa:
+1. O espaço do `evo_row` escondido (§7.9): a altura dele vai para o `board` e, com a grade no
+   alto (§7.4), toda para a zona lower. É o primeiro espaço usado.
+2. Se o balão inteiro ainda não couber embaixo (`evo_row` visível, fileira `Poder: Nv1 Nv2 Nv3`
+   do Modo Teste, objetivo do Desafio em 4 linhas), ele abre inteiro **acima** da grade.
+3. Só se não couber inteiro em nenhum dos dois, sai a linha redundante (compacto): a faixa de
+   ícones já resume o objetivo, e a prévia continua desenhada no tabuleiro.
+4. **Nunca**: diminuir `board.size`, `cell_size()` ou qualquer `font_size`; cobrir casa, mão,
+   `msg_plate` ou ações; abrir balão dentro da coluna.
+
+**Estimativas** (720×1280, com arte, medidas nas capturas "antes"; o test-writer mede no código
+e põe no comentário, a regra é a tabela acima, não estes números): Progressão com o `evo_row`
+escondido e Desafio, `lower_space` ≈ 120 e `upper_space` ≈ 155; cartão com prévia + 2 linhas
+≈ 110 e objetivo da campanha (1 + 2 linhas) ≈ 114 → lower; objetivo do Desafio (2 + 2 linhas)
+≈ 145 → upper. Com o `evo_row` visível ou no Modo Teste, `lower_space` ≈ 45 → upper. Em
+720×1600, `lower_space` ≈ 440 → sempre lower.
+
+**Mensagem da jogada junto com o balão**: `msg_plate` nunca é coberta (a zona lower termina
+`GAP` acima dela; a upper fica acima da grade). Ao posicionar um direcional, o balão e
+`<Nome> posicionado. Toque nele para girar.` (ou `posicionada … nela`) aparecem juntos e
+inteiros: o retângulo da `msg_plate` não cruza o do balão e
+`msg_label.get_visible_line_count() == msg_label.get_line_count()`.
+
+**Guia da primeira partida (§12)**: o guia não esconde balão e balão não esconde o guia. Como
+nenhum balão cobre casa, mão nem RESOLVER, nenhum retângulo de `guide_rects()` cruza um balão
+aberto, em nenhum dos três passos. `guide_layer` continua por cima de tudo e `IGNORE`. Na
+`c1-01` (mão de 1, Nível 1, `evo_row` escondido) os dois balões abrem na zona lower.
+
+**Encolher do `goal_popup`** (§7.2): igual, do lugar onde ele estiver até o centro da faixa.
+
+### 7.8 Textos do P68 (prévia e plurais)
+
+| Onde | Texto exato | Caracteres |
+| --- | --- | --- |
+| Legenda da prévia (`PREVIEW_TEXT`, `preview_label`, 18) | `Prévia: só este guardião, sem os outros.` | 40 |
+| Combo, n = 0 | `Combo: nenhum golpe.` | 20 |
+| Combo, n = 1 | `Combo: 1 golpe.` | 15 |
+| Combo, n ≥ 2 | `Combo: <n> golpes.` | 17 (n = 2) |
+| Sobreviventes, n = 0 | `Nenhum invasor de pé.` | 21 |
+| Sobreviventes, n = 1 | `Sobrou 1 invasor de pé.` | 23 |
+| Sobreviventes, n ≥ 2 | `Sobraram <n> invasores de pé.` | 28 (n = 12) |
+
+- A prévia fica com o texto do pedido, sem encurtar: cabe numa linha de 18 px nos 656 px do
+  balão e diz o que a prévia mostra (o guardião sozinho, sem a cadeia dos outros).
+- **Uma função só** (em `game_screen.gd`, estáticas e puras):
+  `count_text(n: int, zero: String, one: String, many: String) -> String` = `zero` se n ≤ 0;
+  `one` se n == 1; senão `many % n`. `combo_text(n)` = `count_text(n, "Combo: nenhum golpe.",
+  "Combo: 1 golpe.", "Combo: %d golpes.")`; `left_text(n)` = `count_text(n,
+  "Nenhum invasor de pé.", "Sobrou 1 invasor de pé.", "Sobraram %d invasores de pé.")`.
+- Usadas nos **5** lugares de hoje: painel de já jogado do Desafio (`_daily_saved_text`,
+  combo), vitória da campanha/Treino/sandbox (`_fill_result`, combo), resultado do Desafio
+  (sobreviventes na derrota e combo), derrota do Infinito (sobreviventes). Nenhum outro texto
+  desses painéis muda.
+- **0 golpes** acontece de verdade (derrota no Desafio sem nenhum dano): mostra
+  `Combo: nenhum golpe.` (a linha continua, o painel não muda de altura). **0 invasores** não
+  acontece numa derrota (derrota = sobrou alguém); a função responde `Nenhum invasor de pé.`
+  só para ser total. n negativo = 0.
+- O número continua `result["combo"]` / `entry["combo"]` e a contagem de vivos de hoje (§5.5,
+  DESAFIO §3.4). O painel de derrota da campanha (§5.1) não usa `left_text`: ele tem
+  `E mais 1 invasor de pé.` / `E mais K invasores de pé.`, sem mudança.
+- Limite (§5.7, linha do `overlay_text`, 36): o maior caso, `Sobraram 12 invasores de pé.`,
+  tem 28.
+
+### 7.9 Linha de Evolução e Poder (`evo_row`) só com guardião evoluído (P68)
+
+- `shows_evo_row(testing: bool, daily: bool, guardians: Dictionary, hand: Array) -> bool`
+  (estática, pura) = `not testing` **e** `not daily` **e** algum `gid` de `hand` com
+  `int(guardians.get(gid, {}).get("level", 1)) > 1`. A tela usa
+  `evo_row.visible = shows_evo_row(_testing(), _daily_any(), app.profile.guardians,
+  level["hand"])` em `_apply_mode_ui()` (chamada ao abrir cada fase, como hoje).
+- Guardião bloqueado ou pago não comprado não sobe de Nível, então fica em 1 e não conta.
+  "Nível > 1" segue o pedido do Marco, mesmo que o Poder só suba no Nível 10: quem evoluiu
+  passa a ver o botão desde o primeiro Nível comprado.
+- **Escondido**: some a linha inteira (`evo_btn`, `hand_power_label`, `power_warn_label`); a
+  altura dela vai para o `board` (§7.4). `hand_power_label.text` e `power_warn_label.text`
+  continuam calculados em `_refresh()` (o aviso dá `""`, porque todo Poder é 1);
+  `app.profile.evolution` não muda.
+- **Visível** (algum em Nível > 1): tudo como no P67, inclusive o aviso de Poder do P36 (§5.6:
+  condição, texto `Com evoluído: vale no máximo ★.`, lugar e altura fixa).
+- Modo Teste: `evo_row` escondido e `power_row` visível, como hoje. Desafio: os dois
+  escondidos, como hoje. Infinito: mesma regra da campanha.
+- **Provisório**: o P43b (M1) troca esse botão pela `Ajuda: Poder 2` e reescreve esta seção.
+  Nada do M1 entra aqui.
+
+### 7.10 Opções de desenvolvimento e botão Sair (P68)
+
+- **Uma função**: `main.gd` `dev_options_visible() -> bool` =
+  `not (feature_check.call("teste_humano") or feature_check.call("lancamento"))` (o mesmo
+  `feature_check` injetável que `can_quit()` usa). É o **único** lugar que lê essas duas tags
+  para isso. No editor e em build sem essas tags: `true`.
+- Na tela Configurações, `visible = app.dev_options_visible()` em: cartão `Modo de jogo`
+  inteiro; botão `Arte: ligada`/`Arte: desligada` e a nota `Desligada: tabuleiro em formas e
+  letras.` (o cartão `Visual` fica, com `Mostrar alcance`); cartão `Modo debug` inteiro.
+  Conferido em `setup` e em `refresh()`.
+- Continuam visíveis em todo build: `Velocidade padrão da resolução`, `Visual` (alcance), `Som`,
+  `Ritmo` e **`Dados do teste`** (registrar, exportar, apagar), inclusive com `teste_humano`.
+- **Não força valor**: com as opções escondidas valem os valores salvos. Aparelho novo = os
+  padrões de hoje (`Progressão`, `Arte: ligada`, `Debug: desligado`), então a placa
+  `Modo: Progressão · debug` e o capítulo `Sandbox` não aparecem (já é assim com o Debug
+  desligado; o teste só confirma; o Sandbox não muda de nome).
+- **Sair** (tela inicial, §9.2): `can_quit()` = `not (ios or web or android)`; escondido no
+  Android (o Voltar do sistema já sai), visível no PC como hoje.
+
+### 7.11 Tela de vitória: `Próxima fase` em linha própria (P68)
+
+| Painel | Linha 1 | Linha 2 | Linha 3 |
+| --- | --- | --- | --- |
+| Vitória com próxima (campanha, Treino, sandbox, Infinito) | `overlay_next` sozinho | `retry_btn` e `list_btn` lado a lado, mesma largura | — |
+| Vitória sem próxima (última fase aberta, Infinito sem a próxima) | — (`overlay_next` escondido) | `retry_btn` (`PRIMARY`, como hoje) e `list_btn` | — |
+| Derrota da campanha, Treino, sandbox | `retry_btn` (`PRIMARY`) e `steps_btn`, como §5.1 | `list_btn` | — |
+| Derrota do Infinito; Desafio (`daily_row`) | como hoje | como hoje | — |
+
+- `overlay_next`: `Kit.PRIMARY` (como hoje), fonte **34** (era 26), `custom_minimum_size.y` =
+  **100**, largura da linha inteira do painel. `retry_btn` e `list_btn`: fonte 26 e altura
+  natural de hoje (nenhum texto diminui; "menores" é em relação ao principal).
+- Textos iguais: `Próxima fase`, `Tentar de novo`, `Trilha`/`Lista de fases`; no Infinito
+  `Próxima`, `Jogar de novo`, `Voltar`.
+- Critérios (720×1280 e 720×1600, com e sem arte): `overlay_next.size.y > retry_btn.size.y` e
+  `> list_btn.size.y`; `overlay_next.size.x >` cada um deles; nenhum outro botão visível do
+  painel tem faixa vertical que cruze a do `overlay_next` (linha própria); `retry_btn` e
+  `list_btn` com o mesmo `global_position.y`, abaixo de `overlay_next.get_global_rect().end.y`;
+  sem corte: todo botão visível com `size` ≥ `get_combined_minimum_size()`, texto em 1 linha, e
+  o painel inteiro dentro da tela.
+- O Resultado animado (§7.5) não muda: o toque durante a animação continua engolido pelo
+  `result_fx` (P53-10 vale com o botão no lugar novo).
+- Fora desta seção, só conferência (tarefas 4, 9 e 10 do P68): flutuantes dourados sobre casa
+  dourada, partículas das estrelas em 1080×2400 e "véu bege"/estrela cinza. Corrigir só se a
+  captura confirmar; a cor do flutuante continua a do guardião (P50) e a duração não muda.
+
+### 7.12 Casos de teste (P68)
+
+Telas em 720×1280 e 720×1600, com arte, Progressão, todos os guardiões em Nível 1, salvo quando
+dito. "Não cruza" = `Rect2.intersects()` falso entre os retângulos globais. Referência dos
+números "iguais": o `main` do P67.
+
+**P68-01 · Plurais (puro)**: `combo_text(0) == "Combo: nenhum golpe."`, `(1) == "Combo: 1
+golpe."`, `(2) == "Combo: 2 golpes."`, `(-1) == combo_text(0)`; `left_text(0) == "Nenhum invasor
+de pé."`, `(1) == "Sobrou 1 invasor de pé."`, `(2) == "Sobraram 2 invasores de pé."`. Em
+`scripts/`: nenhum texto de interface com plural entre parênteses `(es)`; o literal `Combo: %d golpes.` aparece uma vez só (dentro
+de `combo_text`). Mesma entrada = mesma saída.
+
+**P68-02 · Plurais na tela**: Desafio perdido sem nenhum dano → `overlay_text` contém
+`Combo: nenhum golpe.`; o painel de já jogado também. Infinito perdido com 1 vivo →
+`Sobrou 1 invasor de pé.`; com 2 → `Sobraram 2 invasores de pé.` (o `test_infinito` linha 893
+passa a esperar `left_text(vivos)`, sem afrouxar). Vitória da campanha → contém
+`combo_text(int(result["combo"]))`.
+
+**P68-03 · Prévia**: `PREVIEW_TEXT == "Prévia: só este guardião, sem os outros."` (40); com o
+balão aberto e alcance ligado, `preview_label` em 1 linha, visível inteira. A legenda antiga
+(a que o P68, tarefa 3, em `docs/PROMPTS.md`, manda trocar) não aparece em `scripts/`.
+
+**P68-04 · Nenhum balão cobre o tabuleiro** (matriz): telas `c1-01`, `c1-03`, `c1-16`,
+`c2-18`, `c2-20`, `c3-19`, Desafio do Dia e Infinito fase 1, nos dois tamanhos. (a) Ao abrir:
+`goal_popup.visible`, retângulo não cruza `board_rect()`. (b) `select(gid)` para cada gid da mão:
+`card_bubble` não cruza `board_rect()`. (c) Posicionar, um a um, o exemplo de
+`Rules.solve(level, 1)` (tirar e repor também): depois de cada toque, idem. Em todos:
+`side == BalloonLayout.place(...)["side"]` com as alturas medidas.
+
+**P68-05 · Ordem da faixa (puro)**: `cells = Rect2(18, 181, 654, 654)`, `msg_top = 972`,
+`top_min = 18` (lower 841→966 = 125; upper 18→175 = 157):
+`place(110, 80, …)` → lower, não compacto, y 856; `place(125, 90, …)` → lower, y 841 (empate
+cabe); `place(145, 114, …)` → upper, y 30; `place(160, 114, …)` → lower, compacto, y 852;
+`place(160, 130, …)` → upper, compacto, y 45. Com `msg_top = 897` (lower = 50):
+`place(110, 80, …)` → upper, y 65. Mesma entrada = mesma saída.
+
+**P68-06 · Balão e mensagem de girar juntos**: `c1-01`, perfil novo (guia ligado), 720×1280:
+`tap_cell((1,0))` → `msg_label.text == "Caramelo posicionado. Toque nele para girar."`,
+`card_bubble.visible`, o balão não cruza `msg_plate` nem `board_rect()`,
+`msg_label.get_visible_line_count() == msg_label.get_line_count()`, e nenhum dos 2 retângulos
+de `guide_rects()` cruza o balão. Nos passos (a) e (b) do guia, idem com `goal_popup` e
+`card_bubble`. `c1-03`: posicionar o Caramelo → mesma checagem; posicionar a Iara →
+`Iara posicionada.` e o balão não cruza `msg_plate`.
+
+**P68-07 · Reserva acima da grade**: `c1-05` com o Caramelo desbloqueado em Nível 2 (`evo_row`
+visível), 720×1280: `select("caramelo")` → `card_bubble_side` igual ao `place(...)` medido; se
+`"upper"`, o fundo do balão ≤ `board_rect().position.y − GAP`. Em 720×1600 → `"lower"`. Modo
+Teste (fileira de Nv) e objetivo do Desafio: mesma conferência. Em todos, o balão não cruza
+`board_rect()`, `msg_plate`, `hand_bar` nem a fileira de ações.
+
+**P68-08 · `evo_row`**: puro: `shows_evo_row(false, false, {caramelo: {level: 1}}, [caramelo])`
+falso; com `level: 2` verdadeiro; com `testing = true` ou `daily = true` falso; gid fora de
+`guardians` não conta. Tela: `c1-05` todos em Nível 1 → `evo_row.visible == false`,
+`hand_power_label.text == "Poder: Caramelo 1 · Saci 1"`, `power_warn_label.text == ""`.
+Caramelo Nível 2 → visível, textos iguais aos do P67. P36-14 (Nível 10, evolução ligada,
+Caramelo posicionado) → `Com evoluído: vale no máximo ★.` como antes. Infinito: mesma regra.
+Modo Teste: `evo_row` escondido e `power_row` visível. Desafio: os dois escondidos.
+
+**P68-09 · Tabuleiro não diminui**: em cada tela da P68-04, no Modo Teste e com Nível 2:
+`board.cell_size()` e `board.size.y` ≥ os do P67 na mesma tela; `board.size.y ≥ board.size.x`;
+`board_rect().position.y == board.global_position.y + FRAME_PAD·cs` com arte (`+ 0` sem arte);
+centro x de `board_rect()` = centro x do `board` (±0,5). `board.size` igual antes e depois de
+abrir e fechar cada balão.
+
+**P68-10 · Mão, mensagem e ações nunca cobertas**: em todos os casos da P68-04 e P68-07, cada
+balão aberto não cruza `hand_bar`, `msg_plate`, `clear_btn`, `hint_btn` (quando visível) nem
+`resolve_btn`.
+
+**P68-11 · Opções de desenvolvimento**: `feature_check` falso com `{}` (editor): cartões
+`Modo de jogo` e `Modo debug`, `art_btn` e a nota dele visíveis. Com `{"teste_humano"}`, com
+`{"lancamento"}` e com as duas: os quatro escondidos; `Dados do teste` com `export_btn`
+visível, `Mostrar alcance` e `Velocidade padrão da resolução` visíveis. A string
+`teste_humano` só aparece em `main.gd` em `scripts/`. Padrões: `Settings.new()` com `debug`
+falso e `arte` verdadeiro; perfil novo em Progressão; tela inicial com `mode_plate`
+escondida e `app.chapter_count() == app.game_chapter_count()` (sem Sandbox).
+
+**P68-12 · Sair**: `{"android"}` → `quit_btn.visible == false`; `{}` e `{"windows"}` → `true`;
+`{"ios"}` e `{"web"}` → `false` (como hoje).
+
+**P68-13 · Vitória**: P53-09 (`c1-05`, 1ª vitória 3★), depois de `skip_result_anim()`, nos dois
+tamanhos: critérios da §7.11. Última fase aberta (sem próxima): `overlay_next` escondido,
+`retry_btn` `PRIMARY` na mesma linha do `list_btn`. Derrota do P36-01: textos e botões da §5.1
+iguais. Infinito, 1ª vitória: `Próxima` em linha própria, `Jogar de novo` e `Voltar` embaixo.
+Desafio: `daily_row` igual. P53-10 passa com o botão no lugar novo.
+
+**P68-14 · Nada muda fora da interface**: `Rules.resolve` e `Rules.solve` das 70 fases, goldens e
+hash de `determinism` iguais aos do P67; perfil (`to_dict()`) igual depois de abrir e fechar
+balões; Modo Teste com o mesmo fluxo; `test_clareza` continua achando só as linhas de cartão
+da §2 (nenhuma linha nova começa com pipe + espaço + crase).
 
 ## 8. Galeria de Guardiões (P48)
 
@@ -1363,7 +1683,7 @@ na miniatura (P48). Sem arte (`Kit.art_on()` falso ou sem `has_art("caramelo")`)
 | 9 | `top_cards` (`Cartas`, HBox centrado, separação 24) | 3 miniaturas (9.7) | 198 |
 | 10 | `news_strip` (`Novidades`, `Plate`) | 9.9; some se não houver item | 0 ou ≤ 60 |
 | 11 | espaçador B | `EXPAND_FILL`, razão 1 | sobra |
-| 12 | `Rodapé` (HBox centrado, separação 14) | `settings_btn` `Configurações` (`icone_config`), `about_btn` `Sobre o jogo`, `quit_btn` `Sair` (`Kit.DANGER`, `icone_fechar`; escondido em iOS/web como hoje); fonte 24, altura 72 | 72 |
+| 12 | `Rodapé` (HBox centrado, separação 14) | `settings_btn` `Configurações` (`icone_config`), `about_btn` `Sobre o jogo`, `quit_btn` `Sair` (`Kit.DANGER`, `icone_fechar`; escondido em iOS/web e, desde o P68, no Android: §7.10); fonte 24, altura 72 | 72 |
 | 13 | `bottom_bar` (`BarraInferior`, HBox, separação 10) | 9.10 | 96 |
 
 - Botões com rótulo de estado (`continue_btn`, `daily_btn`, `infinite_btn`): o título é o `text`
@@ -1587,7 +1907,7 @@ visíveis: (684 − 30) / 4 = 163 ≥ 72.
 | Desafio do Dia | faixa `daily_btn` (9.4), mesmo texto e ícone |
 | Modo Infinito + linha de energia | `infinite_btn` com a linha de estado (9.5), mesmo texto e ícone |
 | Guardiões | barra inferior + as 3 cartas (9.7) |
-| Configurações, Sobre o jogo, Sair | fileira `Rodapé` (9.2), mesmos textos, ícones e regras (Sair só onde o sistema deixa) |
+| Configurações, Sobre o jogo, Sair | fileira `Rodapé` (9.2), mesmos textos, ícones e regras (Sair só onde o sistema deixa; P68: nunca no Android, §7.10) |
 | botão de som | igual, sobreposto no canto, último botão visível |
 | plaqueta `Modo: …` | só em Teste ou Debug (9.8); escolha nas Configurações |
 | linha de mensagem `msg_label` (altura fixa 64) | some quando vazia (9.2) |
@@ -2000,8 +2320,9 @@ Na tela de jogo, `context`:
 `guide_rects() == []` enquanto: resolve (`busy`), passo a passo (`stepping`), Resultado aberto
 (`overlay.visible`), painel de dicas aberto (`hint_panel.visible`). No passo (b), também enquanto
 a marca da Dica estiver no tabuleiro (`board.hint` não vazio): a Dica já diz onde, e duas marcas
-pulsando confundem. Os balões (`goal_popup`, `card_bubble`) **não** escondem o guia; casa que
-fica embaixo de um balão simplesmente não aparece (o P68 tira os balões de cima do tabuleiro).
+pulsando confundem. Os balões (`goal_popup`, `card_bubble`) **não** escondem o guia. Desde o
+P68 nenhum balão cobre casa, mão nem RESOLVER (§7.7), então nenhum retângulo de `guide_rects()`
+fica embaixo de um balão aberto, em nenhum passo.
 
 ### 12.6 Como pulsa (e o que não faz)
 

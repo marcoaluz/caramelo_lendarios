@@ -905,8 +905,8 @@ baixo). Trancado, a linha de estado do botão mostra o `lock_message` (CARTOES �
 
   Botões: `Próxima` (só se `N < TOTAL` e a próxima liberada; abre `N + 1`), `Jogar de novo`
   (mesma fase; não paga de novo, só pode subir o recorde de estrelas), `Voltar`.
-- **Derrota** — título `Invadiram a vila!`, linha `Sobrou K invasor(es) de pé.` (texto da
-  campanha). Botões: `Tentar de novo` (mesma fase, como na campanha) e `Voltar`.
+- **Derrota** — título `Invadiram a vila!`, linha `Sobrou 1 invasor de pé.` /
+  `Sobraram K invasores de pé.` (CARTOES §7.8, P68). Botões: `Tentar de novo` (mesma fase, como na campanha) e `Voltar`.
 - `Voltar` (botão, Esc ou Voltar do Android) na tela de jogo do Infinito → tela Início.
 
 ### 16.4 Fechar e abrir

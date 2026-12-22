@@ -1,5 +1,12 @@
 # Changelog
 
+## P68 — Tela de jogo sem atrapalhar (2026-12-22)
+- Balões do objetivo e da carta na faixa entre o tabuleiro e a mão (`BalloonLayout`), na largura toda, sem cobrir casa, mão, mensagem ou ações
+- `evo_row` escondida com todos os guardiões em Nível 1; prévia com texto novo; plurais por função única (`count_text`)
+- Opções de desenvolvimento escondidas em `teste_humano`/`lancamento`; `Sair` escondido no Android; `Próxima fase` como botão principal na vitória
+- Placa atrás dos textos flutuantes e partículas em bolinha; correção do `_shrink_ghost` (véu bege na c1-03, cópia do balão nascia grande demais)
+- 52 testes novos; Gate: `GATE: OK` com 1319 testes, 0 falhas
+
 ## P67 — Os primeiros minutos: aprender a jogar e ver a Iara cedo (2026-12-22)
 - Guia da primeira partida, só na `c1-01`; a estrela do Treino não conta como campanha e, no Modo Teste, o guia não liga
 - Nova `c1-03` "Todo mundo pra água!": Caramelo + Iara emprestada, par 2; o latido joga os grileiros no rio e a Iara afoga quem caiu

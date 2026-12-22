@@ -715,7 +715,7 @@ func test_infinito_mantem_o_painel_de_derrota_de_hoje() -> void:  # DECISOES 202
 	UiDriver.place(game, c["pl"])
 	game.resolve()
 	eq(game.overlay_title.text, "Invadiram a vila!", "título antigo no Infinito")
-	eq(game.overlay_text.text, "Sobrou 1 invasor(es) de pé.", "texto antigo no Infinito")
+	eq(game.overlay_text.text, "Sobrou 1 invasor de pé.", "texto do Infinito (P68: plural por left_text; era 'invasor(es)')")
 	var textos: Array = _visible_buttons(game.overlay).map(func(b): return b.text)
 	ok(not textos.has("Ver passo a passo"), "sem Ver passo a passo no Infinito")
 	_close(app)

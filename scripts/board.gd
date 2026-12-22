@@ -180,8 +180,9 @@ func cell_size() -> float:
 
 
 func origin() -> Vector2:
+	# CARTOES §7.4 (P68): grade no alto do board; a sobra vertical fica embaixo, onde abrem os balões.
 	var cs := cell_size()
-	return (size - Vector2(cs, cs) * Rules.SIZE) / 2.0
+	return Vector2((size.x - cs * Rules.SIZE) / 2.0, FRAME_PAD * cs if _art_on else 0.0)
 
 
 func cell_center(c: Vector2) -> Vector2:
@@ -663,6 +664,15 @@ func _draw() -> void:
 		draw_string(_font, cpos, combo_text, HORIZONTAL_ALIGNMENT_CENTER, cs * Rules.SIZE, fs, Color(1, 0.88, 0.3, ca))
 
 
+var _plate_box: StyleBoxFlat
+
+func _floater_plate() -> StyleBoxFlat:
+	if _plate_box == null:
+		_plate_box = StyleBoxFlat.new()
+		_plate_box.set_corner_radius_all(10)
+	return _plate_box
+
+
 ## §15.4: escala da entrada do flutuante (0,5 -> 1,0 com o passo do BACK, pico ~1,05).
 static func floater_scale(t: float) -> float:
 	var e := minf(t, FLOATER_ENTER)
@@ -686,6 +696,12 @@ func _draw_floater(f: Dictionary, cs: float) -> void:
 	if t < FLOATER_ENTER:
 		y -= FLOATER_HOP * cs * sin(PI * t / FLOATER_ENTER)
 	var pos := Vector2(x, y)
+	# P68 (tarefa 4): placa escura atrás do texto; sem ela o dourado do guardião some sobre as
+	# casas douradas do golpe. A cor do texto e a duração não mudam.
+	var asc := _font.get_ascent(fs)
+	var plate := Rect2(pos + Vector2(-9, -asc - 2), Vector2(w + 18, asc + _font.get_descent(fs) + 4))
+	_floater_plate().bg_color = Color(TEXT_OUTLINE, 0.62 * a)
+	draw_style_box(_floater_plate(), plate)
 	draw_string_outline(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, outline, Color(TEXT_OUTLINE, a))
 	draw_string(_font, pos, f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 

@@ -18,6 +18,9 @@ var volume_label: Label
 var music_label: Label
 var mute_btn: Button
 var art_btn: Button
+var mode_card: Control   # P68: cartões de desenvolvimento (main.dev_options_visible)
+var art_note: Label
+var debug_card: Control
 var telemetry_btn: Button
 var export_btn: Button
 var erase_btn: Button
@@ -47,6 +50,7 @@ func setup(main: Control) -> void:
 
 func _build_game_cards(list: VBoxContainer) -> void:
 	var box := _card(list, "Modo de jogo")
+	mode_card = box.get_parent()
 	var modes := _choice_row(box)
 	var mgroup := ButtonGroup.new()
 	for m in [[Econ.MODE_PROGRESSION, "Progressão"], [Econ.MODE_TEST, "Teste (Nv fixo)"]]:
@@ -66,7 +70,8 @@ func _build_game_cards(list: VBoxContainer) -> void:
 
 	box = _card(list, "Visual")
 	art_btn = _switch(box, _on_art)
-	box.add_child(Kit.label("Desligada: tabuleiro em formas e letras.", 22, "CardNote"))
+	art_note = Kit.label("Desligada: tabuleiro em formas e letras.", 22, "CardNote")
+	box.add_child(art_note)
 	reach_btn = _switch(box, _on_reach)
 
 
@@ -105,6 +110,7 @@ func _build_comfort_cards(list: VBoxContainer) -> void:
 	_build_telemetry_card(list)
 
 	box = _card(list, "Modo debug")
+	debug_card = box.get_parent()
 	debug_btn = _switch(box, _on_debug)
 	box.add_child(Kit.label("O debug libera todas as fases e o capítulo Sandbox.", 22, "CardNote"))
 
@@ -175,6 +181,11 @@ func _build_telemetry_card(list: VBoxContainer) -> void:
 
 
 func refresh() -> void:
+	var dev: bool = app.dev_options_visible()
+	mode_card.visible = dev
+	art_btn.visible = dev
+	art_note.visible = dev
+	debug_card.visible = dev
 	for mid in mode_buttons:
 		var mb: Button = mode_buttons[mid]
 		mb.set_pressed_no_signal(mid == app.profile.mode)
