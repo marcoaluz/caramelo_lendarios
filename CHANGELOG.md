@@ -1,5 +1,12 @@
 # Changelog
 
+## Cartas V1 (Ultimate de Cuca e Boi-bumbá, ajustes de pose, nomes corretos) e teste de guarda da TABLE de poses (2026-12-21)
+- Marco aprovou a V1 das cartas: Ultimate de Cuca e Boi-bumbá na mesma altura de corpo da carta comum (chaves `pose_box_ultimate` e `pose_margin_ultimate`)
+- Ajustes de pose na Ultimate de Saci, Batatão, Mula e Lobisomem (chaves `_ultimate`); Caipora ajustada só na carta comum
+- Nomes exibidos corrigidos para Cuca, Boi-bumbá e Caipora, sem mudar os ids; nenhuma regra muda
+- Novo `tests/test_carta_pose_table.gd`, teste de guarda da TABLE de poses
+- Gate: `GATE: OK` com 1242 testes; revisor APROVADO
+
 ## Efeitos sonoros aprovados e estudo de evolução (2026-12-21)
 - Marco aprovou os 12 efeitos sonoros (botao, estrela, impacto, splash, vitoria, derrota, abducao, fogo, combo, derrota_invasor, latido, redemoinho), em `assets/audio/sfx/` e listados como `sfx` em `data/audio_aprovados.json`; combo e derrota_invasor foram refeitos e a escolha foi a candidata C nos dois
 - Fecha a pendência (b) do P38: os efeitos passam a tocar no jogo, junto com voz, música e ambiente

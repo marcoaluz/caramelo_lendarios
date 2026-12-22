@@ -413,6 +413,18 @@ Sem linha `[x]` nova e nenhum `[ ]` mudou.
 - **Arte:** nenhum arquivo de arte foi apagado.
 - Pendência (a) do P38 (ouvir uma cadeia por capítulo com música e ambiente) segue aberta.
 
+## Registro 2026-12-21 (cartas V1, M1, chefes e avaliação) — sem Pxx, sem commit
+
+Sem linha `[x]` nova e nenhum `[ ]` mudou.
+
+- **Cartas V1 aprovadas pelo Marco (só arte e interface; RULES intocada):** Ultimate na mesma altura de corpo da carta comum; chaves `_ultimate` em saci, batatao, mula, lobisomem, cuca e boi_bumba; Caipora só na carta comum; nomes exibidos Cuca, Boi-bumbá e Caipora (ids não mudam). Comparação em `reports/shots/cartas_tamanho/comparacao.png` (arquivo local, fora do git).
+- **Teste de guarda:** `tests/test_carta_pose_table.gd` cobre a TABLE de poses. Gate: `GATE: OK` com 1242 testes. Revisor APROVADO.
+- **M1 confirmado pelo Marco:** continua valendo; o D1 de PROGRESSAO §22.12 não será adotado. P43 aguarda revisor; P43b não iniciado.
+- **Chefes, Arena e sequência (DECISOES, 2026-12-21):** recomendações de chefes aceitas, com os itens "depois da R2" para depois do piloto e da R2; a Arena só terá protótipo manual com cartas, e a implementação não está aprovada; sequência de referência R1 → P35 → R2. **OK-E6 e OK-E7 não foram dados**; cada um é parada separada do Marco.
+- **Pergunta aberta ao Marco sobre "chefes guardião":** (a) vilões da proposta; (b) Ecos; (c) Cuca, Caipora e Boi-bumbá jogáveis; e se antecipa OK-E6 e OK-E7.
+- **Avaliação do jogo por Opus em andamento** (só leitura).
+- **Abertas e dependentes do Marco:** arte nova do anel da Ultimate de Cuca e Boi-bumbá; protótipo de cartas de papel; inventário de artes (`reports/inventario_artes_nao_usadas.md`, nada apagado).
+
 ## Uso de modelos
 
 | Agente | Modelo | Motivo |
@@ -654,3 +666,20 @@ Opus neste pedido: 3 (gerente, designer-regras, revisor).
 | doc-keeper | Haiku | padrão |
 
 Opus neste pedido: 2 chamadas de modelo Opus por pedido (estudo: gerente, designer-regras; sons: gerente, revisor). Demais: padrão.
+
+### Pedido 2026-12-21 (cartas V1, registro de decisões, avaliação) — uso de modelos
+
+| Agente | Modelo | Motivo |
+| --- | --- | --- |
+| gerente | Opus | padrão |
+| designer-regras (M1/D1; avaliação em Opus alto) | Opus | padrão |
+| diretor-arte (inventário e parecer) | Sonnet | padrão |
+| diretor-arte (avaliação do jogo) | Opus | subiu: pedido do Marco ("Opus 5.6"); usado o Opus mais recente do ambiente |
+| dev-gdscript (comparação de cartas) | Sonnet | subiu: de Haiku para Sonnet |
+| test-writer | Sonnet | padrão |
+| revisor | Opus | padrão |
+| doc-keeper (STATUS, CHANGELOG, DECISOES) | Haiku | padrão |
+| qa-runner (gate) | Haiku | padrão |
+| arte-runner | Haiku | padrão |
+
+Opus neste pedido: 4 (gerente, designer-regras, diretor-arte na avaliação, revisor).
