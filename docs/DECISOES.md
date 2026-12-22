@@ -175,3 +175,22 @@ Razão de contraste WCAG contra o contorno `#3A2A20` (referência: ET `#CC2E5C` 
 | Caipora | `#73B326`, 5,36:1 | `#A4CE72`, 7,60:1 | 0 (a base já passa) |
 | Boi-bumbá | `#E040A0`, 3,53:1 (não passa; só anotado) | `#EB83C1`, 5,58:1 | 0,20 (`#E666B3`, 4,51:1) |
 **Clareamento a usar:** `lightened(0.35)` nos três, igual ao ET; todos os floaters ficam >= 4,5:1. Cuca é o caso apertado (4,51:1): não reduzir abaixo de 0,35. Cor-base inalterada; as bases de Cuca e Boi-bumbá não passam 4,5:1 sozinhas, então o texto do floater nunca deve usar a base crua.
+
+## 2026-12-21 — Monetização: dois planos em conflito (nenhum preço escolhido)
+1. `docs/PLANO_PRODUTO.md` §4 e `docs/PLANO_MONETIZACAO.md` se contradizem (valores e forma de monetizar).
+2. **Nenhum preço vale até o P55** (Economia completa, OK-P55). Nenhum valor dos dois planos é vigente.
+3. O Marco não escolheu entre os dois planos; esta entrada não fixa preço nem modelo.
+**Motivo:** avaliação de 2026-12-21, item 5. Registrado sem escolha do orquestrador.
+
+## 2026-12-21 — P67: hashes esperados dos testes mudam só por causa de c1-01 e c1-03 (autorizado pelo Marco)
+O Marco autorizou trocar a `c1-03` ("Todo mundo pra água!", Caramelo + Iara emprestada) e a dica da `c1-01` (igual à da `p01`) e atualizar os hashes esperados só por isso. **Prova fase por fase** (SHA-256 de cada JSON sem CR, commit `0c20af7` contra a árvore de trabalho): das 70 fases do jogo (cap0–cap3), **68 idênticas e 2 mudadas** (`c1-01`: só o campo `hint`; `c1-03`: fase nova, id mantido). Sandbox e `_candidatas` não mudaram. A tabela das 68 ficou em `tests/fixtures/levels_sha_p67.json`, conferida por `tests/test_guia_primeira_partida.gd`.
+**Valores trocados** (nenhum teste removido nem afrouxado; `Rules.resolve`, `scripts/rules*.gd`, goldens do cap0 e `data/golden` intocados):
+- Hash do `determinism` (`DETERMINISM_SHA`) em `test_assinaturas`, `test_derrota_clara` e `test_tipografia`: `82e0d953…5618c39` → `d84f1e26…b7e41d`.
+- Hash do `Rules.resolve` das 70 fases (`RESOLVE_SHA`) em `test_carta_animada`, `test_sensacao` e `test_tabuleiro_limpo`: `068275e4…adc375cd20` → `e16ab2e3…ceabbd1d`.
+- `data/hint_examples.json` regravado por `bash tools/godot.sh hints` (só a entrada da `c1-03`: agora 2 guardiões).
+**Por que só a `c1-03` mexe nos hashes**: os dois hashes leem apenas o resultado do solucionador e do `resolve` (id, par, contagem, exemplo, eventos); a dica da `c1-01` não entra na conta. Os 6 testes falhavam só nessa primeira asserção, e os três de cada tipo deram o mesmo valor novo. `test_trilha` e `test_dicas` continuam verdes sem mudança (a vitória de `c1-03` posiciona o exemplo inteiro, e a dica pré-calculada já bate).
+
+## 2026-12-22 — P67: Iara desbloqueia na c2-03; guia da primeira partida
+1. **Iara na c2-03, e não na c2-05.** A regra de desbloqueio (PROGRESSAO §21.5) não muda. Muda o momento: vencer a `c1-03` com a Iara emprestada dá fragmentos a ela (PROGRESSAO §6, passo 4), e os 10 chegam na `c2-03`. Aceito pelo Marco em 2026-12-21.
+2. **Guia da primeira partida (só `c1-01`):** a estrela do Treino não conta como campanha; no Modo Teste o guia não liga.
+**Motivo:** P67 (Fase O, pedido do Marco de 2026-12-21).

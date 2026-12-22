@@ -1,55 +1,25 @@
 {
   "id": "c1-03",
   "chapter": 1,
-  "name": "Fila de lenhadores",
-  "hint": "Um latido pega a fila inteira. Escolha bem a linha e a direção.",
+  "name": "Todo mundo pra água!",
+  "hint": "O latido joga na água. A Iara afoga quem caiu no rio.",
   "period": "dia",
-  "map": [
-    "......",
-    "......",
-    "..#...",
-    "......",
-    "......",
-    "..#..."
-  ],
+  "map": ["......", "......", "..~..~", "..~~~~", "......", "......"],
   "enemies": [
-    {
-      "type": "lenhador",
-      "x": 3,
-      "y": 3
-    },
-    {
-      "type": "lenhador",
-      "x": 3,
-      "y": 2
-    },
-    {
-      "type": "lenhador",
-      "x": 3,
-      "y": 1
-    },
-    {
-      "type": "grileiro",
-      "x": 3,
-      "y": 0
-    }
+    {"type": "grileiro", "x": 1, "y": 2},
+    {"type": "lenhador", "x": 3, "y": 2},
+    {"type": "grileiro", "x": 4, "y": 2}
   ],
-  "hand": [
-    "caramelo"
-  ],
-  "par": 1,
+  "hand": ["caramelo", "iara"],
+  "par": 2,
   "margin_cap": 20,
   "meta": {
-    "solutions_nv1": 2,
-    "wins_nv2": 2,
+    "solutions_nv1": 4,
+    "wins_nv2": 9,
     "par_nv2": 1,
-    "events": [
-      "bump",
-      "defeat",
-      "hit"
-    ],
+    "events": ["defeat", "drown", "hit", "move", "move_then_hit", "push_drown", "splash"],
     "difficulty": 1,
-    "teaches": "Escolher a linha e a direção do latido",
+    "teaches": "Combo: o latido empurra para o rio e a Iara afoga quem caiu",
     "recommended_power": 1,
     "boost_power": 1
   }

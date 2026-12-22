@@ -20,6 +20,11 @@ extends SceneTree
 ##   sintéticos e salva `NN_<estado>_<tamanho>.png` (começo, meio e fim do capítulo, portão, transição
 ##   entre capítulos, nós bloqueado/atual/vencido, token andando, "Fase atual", fim da trilha).
 ##   Ex.: bash tools/godot.sh playtest trilha reports/shots/p52 ; ... trilha reports/shots/p52 tamanho 1080x2400
+## `guia <pasta> [sem_arte] [tamanho LxA]` (P67, CARTOES §12): perfil novo, c1-01 em cada passo do guia
+##   (guia_c1-01_<tamanho>_1_ficha, _2_casas, _3_posicionado, _4_resolvendo, _5_resultado) e c1-03 em
+##   posicionado, resolvendo e resultado (c1-03_<tamanho>_1/2/3_*.png). Cada captura espera o pico do pulso.
+##   Os dois tamanhos: rodar duas vezes, sem "tamanho" (720x1280) e com "tamanho 1080x2400".
+##   Ex.: bash tools/godot.sh playtest guia reports/shots/guia ; ... guia reports/shots/guia tamanho 1080x2400
 ## Joga no modo Progressão com perfil e ajustes isolados (apagados no começo e no fim): nunca
 ## toca em user://perfil.cfg nem user://ajustes.cfg. Fase avulsa, capítulo avulso e o sandbox
 ## ligam o debug (libera as fases); all-chapters/cap0 jogam só o que a Progressão libera.
@@ -93,6 +98,12 @@ func _run() -> void:
 		_finish(0 if ok else 1)
 		return
 	var out: String = args[1] if args.size() > 1 else "user://"
+	if alvo == "guia":
+		DirAccess.make_dir_recursive_absolute(out)
+		var guia_ok := await _guide_shots(out, "%dx%d%s" % [px.x, px.y, "_sem_arte" if sem_arte else ""])
+		print("PLAYTEST GUIA: %s (%dx%d)" % ["OK" if guia_ok else "FALHOU", px.x, px.y])
+		_finish(0 if guia_ok else 1)
+		return
 	if alvo == "infinito":
 		DirAccess.make_dir_recursive_absolute(out)
 		var erros := await _play_infinite(out)
@@ -206,6 +217,63 @@ func _play(i: int, out: String, tag: String) -> bool:
 	var titulo: String = game.overlay_title.text
 	print("Fase %s — Vitória: %s | %s" % [id, titulo, game.overlay_text.text.replace("\n", " / ")])
 	return titulo.contains("★")
+
+
+## P67: o guia da primeira partida passo a passo na c1-01 e a c1-03 nova (perfil novo, Progressão).
+func _guide_shots(out: String, tag: String) -> bool:
+	var i1 := _index_of("c1-01")
+	var i3 := _index_of("c1-03")
+	if i1 < 0 or i3 < 0:
+		print("c1-01 ou c1-03 não encontrada.")
+		return false
+	main.settings.debug = false
+	main.open_home()
+	main.open_chapters()
+	main.open_levels(1)
+	main.play_level(i1)
+	if main.current != "game":
+		print("c1-01 não abriu.")
+		return false
+	await _frames(5)
+	var base := "%s/guia_c1-01_%s" % [out, tag]
+	var ok: bool = game.guide_step == "hand"
+	await _guide_peak()
+	await _shot(base + "_1_ficha.png")
+	game.select("caramelo")
+	await _frames(3)
+	ok = ok and game.guide_step == "cells"
+	await _guide_peak()
+	await _shot(base + "_2_casas.png")
+	game.tap_cell(Vector2i(1, 0))
+	await _frames(3)
+	ok = ok and game.guide_step == "board"
+	await _guide_peak()
+	await _shot(base + "_3_posicionado.png")
+	game.resolve()
+	await create_timer(1.3).timeout
+	await _shot(base + "_4_resolvendo.png")
+	while game.busy:
+		await process_frame
+	await _frames(10)
+	await _shot(base + "_5_resultado.png")
+	ok = ok and game.overlay_title.text.contains("★") and game.guide_step == ""
+	main.settings.debug = true  # abre a c1-03 sem jogar as anteriores
+	var venceu := await _play(i3, out, "_" + tag)
+	return ok and venceu
+
+
+## Espera o pulso do guia chegar perto do pico (ou desiste); sem guia, não espera.
+func _guide_peak() -> void:
+	var t0 := Time.get_ticks_msec()
+	while game.guide_step != "" and (game.guide_t < 0.6 or game.guide_t > 0.8) and Time.get_ticks_msec() - t0 < 3000:
+		await process_frame
+
+
+func _index_of(id: String) -> int:
+	for i in main.levels.size():
+		if main.levels[i]["id"] == id:
+			return i
+	return -1
 
 
 ## Posiciona pela interface (toques), girando os direcionais até a direção certa.

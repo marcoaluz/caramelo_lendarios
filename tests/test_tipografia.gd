@@ -87,7 +87,7 @@ const WARN := "Com evoluído: vale no máximo ★."
 const SCREENS := [Vector2i(720, 1280), Vector2i(1080, 2400)]
 
 ## Mesmos hashes do P36/P37 (tests/test_derrota_clara.gd, tests/test_assinaturas.gd).
-const DETERMINISM_SHA := "82e0d953c21e8b8afcb6bcdb9336d8f1e271943585dade0b4421c1dbf5618c39"
+const DETERMINISM_SHA := "d84f1e26971ae7a5fb8405076281832064e5ab63af8e466d483c3d5593b7e41d"  # P67: só a c1-03 trocada (DECISOES 2026-12-21); antes: 82e0d953c21e8b8afcb6bcdb9336d8f1e271943585dade0b4421c1dbf5618c39
 const GOLDEN := "res://tests/golden/prototipo.json"
 const GOLDEN_SHA := "04ca1692848e5f4c2f369987da0f2911dba050cb4ae0a0606f43469579763a46"  # sem \r
 

@@ -23,6 +23,7 @@ const GoalStrip = preload("res://scripts/ui/goal_strip.gd")
 const ResultFx = preload("res://scripts/ui/result_fx.gd")
 const Haptics = preload("res://scripts/ui/haptics.gd")
 const Terrain = preload("res://scripts/data/terrain.gd")
+const FirstGuide = preload("res://scripts/ui/first_guide.gd")
 
 const STEP := Signatures.STEP  # ESTILO_ARTE 14.7 (era 0,32)
 const SLIDE_TIME := 0.14
@@ -163,6 +164,19 @@ var _fx_minis: Dictionary = {}        # gid -> coluna da miniatura
 var _was_skipping := false     # "Pular animação" (ou instant) valia nesta resolução
 var win_particles: CPUParticles2D  # P54: estouro de confete da vitória (só com arte)
 
+# P67 (CARTOES §12): guia da primeira partida. Só desenho; nada vai para o perfil.
+var guide_touched := false     # tocou a ficha do Caramelo (select); zera ao abrir a fase e em Limpar
+var guide_layer: Control       # por cima de tudo, ignora o toque
+var guide_t := 0.0             # segundos desde a última troca de passo (só apresentação)
+var _guide_last := ""
+var _guide_tween: Tween
+var guide_step: String:
+	get:
+		return _guide_step()
+var guide_cells: Array:
+	get:
+		return FirstGuide.cells(level, board.placements) if _guide_step() != "" else []
+
 
 func setup(main: Control) -> void:
 	app = main
@@ -186,6 +200,7 @@ func setup(main: Control) -> void:
 	band.item_rect_changed.connect(_place_balloons)
 	board.item_rect_changed.connect(_place_balloons)
 	hand_bar.item_rect_changed.connect(_place_balloons)
+	_build_guide()
 
 
 ## Mensagem da jogada embaixo do tabuleiro (CARTOES §7.3: o cartão e a prévia vão ao balão).
@@ -558,6 +573,7 @@ func _daily_title(lv: Dictionary) -> void:
 
 
 func leave() -> void:
+	_guide_stop()
 	app.telemetry.leave()
 	_duck(false)  # P38: sair no meio da resolução não deixa a música abaixada
 	_cancel_hand_drag()
@@ -595,6 +611,7 @@ func _show_level(lv: Dictionary) -> void:
 	hint_label.visible = hint_label.text != ""  # CARTOES §7.2: sem dica, só a linha 1
 	TextStyles.apply(title_label, "title")  # §15.3: a arte pode ter mudado
 	card_label.text = ""
+	guide_touched = false
 	speed = app.settings.speed
 	_set_msg(enemy_summary(level["enemies"]))
 	_rebuild_hand()
@@ -851,6 +868,7 @@ func _refresh() -> void:
 	preview_label.text = PREVIEW_TEXT if board.previewing() and not board.preview.is_empty() else ""
 	preview_label.visible = preview_label.text != ""
 	board.queue_redraw()
+	_guide_sync()
 
 
 # ------------------------------------------------------------------ faixa e balões (CARTOES §7)
@@ -1194,6 +1212,7 @@ func select(gtype: String) -> void:
 	if _locked():
 		return
 	selected = gtype
+	guide_touched = true  # §12.3: só o botão da mão chama select
 	_show_card(gtype)
 	_set_aiming("")  # escolher outro guardião da mão cancela a escolha do alvo (o ET fica sem alvo)
 	_refresh()
@@ -1464,6 +1483,7 @@ func _on_clear() -> void:
 	if _locked():
 		return
 	_close_balloons()
+	guide_touched = false
 	board.placements = []
 	board.preview = {}
 	board.hint = {}
@@ -2477,6 +2497,113 @@ func _result_animates(win: bool) -> bool:
 func _process(delta: float) -> void:
 	if result_anim_running:
 		advance_result(delta)
+
+
+# ------------------------------------------------------------------ guia da primeira partida (P67)
+
+func _build_guide() -> void:
+	guide_layer = Control.new()
+	guide_layer.name = "GuideLayer"
+	guide_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	guide_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	guide_layer.draw.connect(_draw_guide)
+	add_child(guide_layer)
+
+
+func _guide_context() -> String:
+	if daily_saved:
+		return "daily_saved"
+	if daily_mode:
+		return "daily"
+	if infinite_mode:
+		return "infinite"
+	if app.is_sandbox(level_index):
+		return "sandbox"
+	return "treino" if int(level.get("book", 0)) < 1 else "campaign"
+
+
+func _guide_step() -> String:
+	if level.is_empty() or app == null or str(level.get("id", "")) != FirstGuide.LEVEL_ID:
+		return ""
+	var ids: Array = []
+	for i in mini(app.game_count, app.levels.size()):
+		var lv: Dictionary = app.levels[i]
+		if int(lv["book"]) >= 1:
+			ids.append(str(lv["id"]))
+	var on := FirstGuide.active(str(level["id"]), _guide_context(), _testing(), app.profile.stars, ids)
+	return FirstGuide.step(on, placement_index(FirstGuide.GID) >= 0, guide_touched)
+
+
+## Retângulos globais que pulsam agora; [] quando nada pulsa (§12.3 e §12.5). Lê o estado na hora.
+func guide_rects() -> Array:
+	var s := _guide_step()
+	if s == "" or busy or stepping or overlay.visible or hint_panel.visible:
+		return []
+	var out: Array = []
+	match s:
+		"hand":
+			if hand_buttons.has(FirstGuide.GID):
+				var b: Button = hand_buttons[FirstGuide.GID]
+				out.append(b.get_global_rect().grow(4.0))
+		"cells":
+			if not board.hint.is_empty():
+				return []
+			for c in FirstGuide.cells(level, board.placements):
+				var cr := _cell_global(c)
+				out.append(cr.grow(-cr.size.x * 0.04))
+		"board":
+			var i := placement_index(FirstGuide.GID)
+			if i >= 0:
+				out.append(_cell_global(board.placements[i]["cell"]).grow(-4.0))
+			out.append(resolve_btn.get_global_rect().grow(4.0))
+	return out
+
+
+## Um pulso por passo; o tempo só existe aqui, na apresentação (a decisão do guia é pura).
+## Chamado por _refresh (toda troca de passo passa por ele) e por leave() (apaga).
+func _guide_sync() -> void:
+	if guide_layer == null or not is_inside_tree():
+		return
+	var s := _guide_step()
+	if s == _guide_last:
+		return
+	_guide_last = s
+	guide_t = 0.0
+	if _guide_tween != null:
+		_guide_tween.kill()
+		_guide_tween = null
+	if s != "":
+		_guide_tween = create_tween().set_loops()
+		_guide_tween.tween_method(_guide_tick, 0.0, FirstGuide.PERIOD, FirstGuide.PERIOD)
+	guide_layer.queue_redraw()
+
+
+func _guide_stop() -> void:
+	_guide_last = ""
+	if _guide_tween != null:
+		_guide_tween.kill()
+		_guide_tween = null
+	if guide_layer != null:
+		guide_layer.queue_redraw()
+
+
+func _guide_tick(t: float) -> void:
+	guide_t = t
+	guide_layer.queue_redraw()
+
+
+## Só contorno cor creme, sem preenchimento (§12.6).
+func _draw_guide() -> void:
+	var rects := guide_rects()
+	if rects.is_empty():
+		return
+	var cells_step := _guide_step() == "cells"
+	var a := FirstGuide.alpha(guide_t, FirstGuide.CELL_HIGH if cells_step else FirstGuide.HIGH)
+	var color := Color(Token.CREAM, a)
+	var origin := guide_layer.get_global_rect().position
+	for r in rects:
+		var rect: Rect2 = r
+		guide_layer.draw_rect(Rect2(rect.position - origin, rect.size), color, false, 3.0 if cells_step else 4.0)
 
 
 ## Painel de vitória: estrelas, moedas (`coins` = o que o texto diz) e fragmentos. Sem `anim`,

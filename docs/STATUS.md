@@ -120,7 +120,7 @@ Origem: `docs/PLANO_EVOLUCAO.md` (D1–D11 em `docs/DECISOES.md`). Detalhes e co
   - Feito: jogador novo começa em c1-01; Protótipo vira "Treino" opcional no fim da tela Capítulos, mesmas recompensas; Saci também vem com c1-20 e Iara com c2-20; perfis antigos não perdem nada; modo do P39 passa a se chamar "Monte a equipe".
   - Gate: `GATE: OK` com 940 testes; playtest all 92 fases (launch_chapters desligado) e 50 (ligado), 0 falhas; revisor `APROVADO`.
   - Pendência do Marco: o plano de monetização promete "uso livre no Treino" a quem compra Curupira/Cuca, e o Treino não oferece isso; decidir antes de qualquer ficha de loja.
-- [ ] R1 — Rodada 1 do teste humano, 4 pessoas (parada do Marco, fora da fila) · depende: P32, P32b
+- [ ] R1 — Rodada 1 do teste humano, 4 pessoas (parada do Marco, fora da fila) · depende: P32, P32b, P69
 - [x] P34 — Lote A do Cap. 2: c2-05, c2-10, c2-03, c2-09, c2-18, c2-20 com o Caramelo (D1, D5) · depende: P32 — concluído 2026-12-10
   - Feito: as 6 fases refeitas; Caramelo necessário e empurrão muda o resultado em todas; audit sem soma nas 6; empurrão muda outro guardião em 76% das fases (meta 75%). 3 direções do plano adaptadas por serem impossíveis com as regras atuais (detalhes em `docs/DECISOES.md`, P34).
   - Revisão: 1ª volta REPROVADO (c2-10 travava com Caramelo evoluído; teste do Galafuz sem cobertura); 2ª APROVADO.
@@ -169,7 +169,7 @@ Origem: resposta do Marco ao `docs/PLANO_MONETIZACAO.md` em 2026-12-09. Regras e
 **Ordem recomendada:** P42 (já pode rodar) → … P37 … → P43 → P43b → P43c → P44 → P45. Sem paradas do Marco pendentes nesta fase.
 - [x] P42 — Energia no Modo Infinito (MD6) · depende: P25, P26 (regra já escrita: PROGRESSAO §19) — concluído 2026-12-09 · pendências opcionais do revisor: (a) comentário em `energy_panel.gd` sobre §19.4 passo 2; (b) painel aberto continua com o título "Sem energia" depois de recarregar +1
 - [ ] P43 — Coleção e nível do herói: texto das regras (C1) · depende: P37 (M9), OK-P46 (a Fase J pode substituir partes da §20; o P46 diz o quê) · **aguarda revisão do revisor e decisão D1 do Marco (M1)**: textos das tarefas 1–3 escritos pelo designer-regras em 2026-12-18 (PROGRESSAO §2/§3/§6/§8/§10/§12/§20/§20.8, INFINITO §7–§8, DESAFIO §5, RULES 3.3, CARTOES §5.6 e §11, DECISOES); nenhum código ou teste alterado
-- [ ] P43b — Coleção e nível do herói: regras, perfil e Ajuda (C2 + C3, sem tela nova) · depende: P43
+- [ ] P43b — Coleção e nível do herói: regras, perfil e Ajuda (C2 + C3, sem tela nova) · depende: P43 · bloqueado: decisão do Marco depois da R1 ("Ajuda: Poder 2 que não ajuda")
 - [ ] P43c — Calibração do nível e feitos alcançáveis (C4) · depende: P43b
 - [ ] P44 — Tela Coleção (C5) · depende: P43b, P37 (golpe base) · o banco (P39b) não é esperado
 - [ ] P45 — Provas: a habilidade que sobe (C6, piloto do Caramelo) · depende: P44 (piloto antes do banco, OK-P45 dada em 2026-12-09)
@@ -250,6 +250,27 @@ Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver libe
 - [ ] P66 — Boi-bumbá: "Chama pra dançar" (temporada, sandbox) · depende: P65
 
 Aguardando: R2 e OK-E7 (dependência herdada do P41; parada do Marco, ainda sem linha própria nesta lista). **O Marco confirmou em 2026-12-18 que o P64 segue esperando R2 e OK-E7**; as cartas de Cuca, Caipora e Boi-bumbá já estão montadas (arte, só em `card_preview` e na página; não libera os prompts). Regras já escritas na RULES 1.14 (4.14 Cuca, 4.15 Caipora, 4.16 Boi-bumbá com a alternativa B em 4.16.16 se a medição do P66 passar de 5 s, 10.9). Os três só existem em fases sandbox, sem temporada na campanha.
+
+## Fase O — Ajustes de gameplay antes da R1 (P67–P69)
+Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.md` (Fase O).
+**Ordem recomendada:** P67 → P68 → P69 → R1. A R1 passa a depender do P69 (a pessoa testa a versão ajustada).
+- [x] P67 — Os primeiros minutos: aprender a jogar e ver a Iara cedo · depende: P53 — concluído 2026-12-22
+  - Gate: `GATE: OK`; 1267 ok, 0 falhas, 66 arquivos; `validate` e Desafio 90 dias ok; playtest all (92 fases) 0 falhas. Revisor: APROVADO.
+  - Capturas em `reports/shots/fase_o/` (antes, p67), fora do git.
+  - Pontos abertos: Iara desbloqueia na c2-03 (aceito pelo Marco em 2026-12-21). Próximo: P68.
+- [ ] P68 — Tela de jogo sem atrapalhar · depende: P67
+- [ ] P69 — Build de teste para Android e preparação da R1 · depende: P68
+- **Decisões do Marco 2026-12-21 (avaliação, 8 itens):**
+  - Chefes guardião: (a) + (b) só no papel, depois do P69 (`docs/FICHA_CHEFES.md`; sem RULES, sem código, sem arte). (c) fica como está. **OK-E6 e OK-E7 NÃO foram dados**; P40 e P41 seguem paradas.
+  - 1. Versão enxuta para a R1: autorizada (P68 e P69). 2. Balão e véu bege: autorizado (P68). 8. Português e feedback: autorizado (P68).
+  - 3. Ajuda: Poder 2 que não ajuda: **P43b BLOQUEADO** até o Marco decidir, depois da R1. Não implementar.
+  - 4. Moeda sem destino: **pergunta aberta**, o Marco decide depois da R1.
+  - 5. Monetização em conflito: os dois planos se contradizem; **nenhum preço vale até o P55**. Ver `docs/DECISOES.md` (2026-12-21). Nenhuma escolha feita.
+  - 6. "Repete por vontade": métrica trocada no P69 (tarefa 5), sem código: alguma fase com `após vencer` ≥ 1; meta continua 3 de 8.
+  - 7. Curva dos capítulos: fica no P35 com os dados da R1. Exceção: a `c1-03` do P67.
+  - R1 continua `[ ]` (parada do Marco).
+  - **Aceitação do Marco (2026-12-21):** a Iara passa a ser desbloqueada na `c2-03` (não mais na `c2-05`) por causa da `c1-03` nova. Escolhas do guia da primeira partida: (a) a estrela do Treino não conta como "campanha"; (b) no Modo Teste o guia não liga.
+  - **Pendência da economia (antes do P55):** o teste de metas do simulador (`bash tools/godot.sh stars`, Meta 3) falha em duas tabelas de custo, `10-25-50-100`, nos builds normal e lançamento. Meta 3 = "ninguém Ultimate antes do dia 90 e Caramelo Ultimate até o 365 (B)". Normal: Caramelo Ultimate no dia 19 (71 dias antes do dia 90), Saci 51, Iara 50, Cobra Grande 63, Lobisomem 71. Lançamento: Caramelo no dia 24 (66 dias antes), Saci 70, Iara 55, Cobra Grande 84. A tabela `10-30-80-200` passa nos dois builds (Caramelo Ultimate no dia 96, ninguém antes do 90). Anterior ao P67 (mesmo resultado com as fases originais), não corrigido agora. A decisão (mudar preços ou a meta) é do Marco.
 
 ## Notas e pendências
 
@@ -681,5 +702,13 @@ Opus neste pedido: 2 chamadas de modelo Opus por pedido (estudo: gerente, design
 | doc-keeper (STATUS, CHANGELOG, DECISOES) | Haiku | padrão |
 | qa-runner (gate) | Haiku | padrão |
 | arte-runner | Haiku | padrão |
+| designer-regras (P67) | Opus (esforço alto) | padrão |
+| level-designer (P67, c1-01 e c1-03) | Sonnet (esforço médio) | padrão |
+| test-writer (P67) | Sonnet (esforço médio) | padrão |
+| dev-gdscript (P67) | Sonnet (esforço médio) | padrão |
+| qa-runner (P67, gate e playtest; retomado após limite de uso) | Haiku (esforço baixo) | padrão |
+| revisor (P67) | Opus (esforço médio) | padrão |
+| doc-keeper (P67) | Haiku | padrão |
+| gerente (P67) | Opus | padrão |
 
 Opus neste pedido: 4 (gerente, designer-regras, diretor-arte na avaliação, revisor).

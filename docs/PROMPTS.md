@@ -2723,3 +2723,208 @@ o Boi no gerador (o `_dirt_decides` não vale com ele, RULES 4.10.11).
   (> 5 s, RULES 4.16.16) registrada em DECISOES; a regra que entrou fica ≤ 5 s no bench
 - [ ] `GATE: OK`; `validate` igual nas 70 fases e com as 2 sandbox; goldens e hash iguais
 - [ ] revisor `APROVADO`; STATUS e CHANGELOG atualizados
+---
+
+## Fase O — Ajustes de gameplay antes da R1
+Origem: pedido do Marco de 2026-12-21 (avaliação de 8 itens; respostas em `docs/STATUS.md`, "Decisões do Marco 2026-12-21").
+**Ordem obrigatória:** P67 → P68 → P69 → R1. A R1 passa a depender do P69 (a pessoa testa a versão ajustada).
+**Limites:** nada de RULES, Poder, preços ou economia; goldens do cap0 intocados; sem arte nova e sem créditos Ludo/ElevenLabs; sem push. Cada prompt termina em commit local com `GATE: OK` e revisor `APROVADO`.
+
+## P67 — Os primeiros minutos: aprender a jogar e ver a Iara cedo
+
+**Agentes:** `designer-regras` (Opus, textos) → `level-designer` (Sonnet) → `test-writer` (Sonnet) →
+`dev-gdscript` (Sonnet) → `/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) →
+`doc-keeper` (Haiku)
+**Depende de:** P53
+
+### Por quê
+1. Desde o P32b o jogador novo começa em `c1-01`, mas a instrução "Toque no Caramelo, depois numa
+   casa" só existe no Treino (`p01`). **Quem começa não recebe instrução de como posicionar.**
+2. O melhor momento do jogo (empurrar no rio e a Iara afogar) só aparece em `c2-02`, a 22ª fase da
+   campanha. As 4 primeiras têm um guardião só.
+
+### Tarefas
+1. **Dica da `c1-01`** passa a ser: `Toque no Caramelo, depois numa casa. Toque nele de novo para
+   girar.` (o mesmo texto da `p01`).
+2. **Guia visual da primeira partida**, só em `c1-01` e só enquanto o jogador não tem nenhuma
+   estrela na campanha. Um pulso suave, uma coisa por vez:
+   - a ficha do Caramelo na mão;
+   - depois de selecionar, as casas onde ele pode ficar (todas; **nunca** apontar a solução);
+   - depois de posicionar, o Caramelo no tabuleiro (para girar) e o botão RESOLVER.
+   Não bloqueia toque, não escurece a tela, some na primeira vitória e não cria campo no perfil.
+3. **Trocar a `c1-03`** (hoje "Fila de lenhadores", só Caramelo) por esta fase, mantendo o id:
+
+```json
+{
+  "id": "c1-03",
+  "chapter": 1,
+  "name": "Todo mundo pra água!",
+  "hint": "O latido joga na água. A Iara afoga quem caiu no rio.",
+  "period": "dia",
+  "map": ["......", "......", "..~..~", "..~~~~", "......", "......"],
+  "enemies": [
+    {"type": "grileiro", "x": 1, "y": 2},
+    {"type": "lenhador", "x": 3, "y": 2},
+    {"type": "grileiro", "x": 4, "y": 2}
+  ],
+  "hand": ["caramelo", "iara"],
+  "par": 2,
+  "margin_cap": 20,
+  "meta": {
+    "solutions_nv1": 4,
+    "wins_nv2": 9,
+    "par_nv2": 1,
+    "events": ["defeat", "drown", "hit", "move", "move_then_hit", "push_drown", "splash"],
+    "difficulty": 1,
+    "teaches": "Combo: o latido empurra para o rio e a Iara afoga quem caiu",
+    "recommended_power": 1,
+    "boost_power": 1
+  }
+}
+```
+
+   Já conferi esta fase no motor (Godot 4.7, `main` de 2026-12-21): `[OK]` no
+   `validate`, 4 soluções em Poder 1, todas com a mão inteira. Em todas, **um latido acerta os 3
+   invasores, derruba o lenhador, joga os 2 grileiros no rio e a Iara afoga os dois**. Playtest da
+   fase sem falhas. Confirme de novo e recalcule o `meta` com a ferramenta; não confie só nos meus
+   números.
+4. **O que quebra ao trocar a `c1-03`** (medido: 1235 ok, 7 falhas, todas esperadas):
+   - `test_dicas.gd`: rodar `bash tools/godot.sh hints` e atualizar `data/hint_examples.json`;
+   - hash ou resultado fixo das 70 fases em `test_assinaturas.gd`, `test_carta_animada.gd`,
+     `test_derrota_clara.gd`, `test_sensacao.gd`, `test_tabuleiro_limpo.gd` e `test_tipografia.gd`:
+     provar primeiro que **só** `c1-01` e `c1-03` mudaram (comparar fase por fase) e só então
+     atualizar o valor esperado, com registro em DECISOES. Não remover nem afrouxar teste.
+5. Atualizar `docs/capitulos/cap1.md` (tabela, "Sem Iara no capítulo", contagem de `bump`, `splash`,
+   `drown` e rio, decisões 1 a 3), e onde mais o texto antigo estiver citado. A `c1-02` continua
+   ensinando o Bateu. O desbloqueio da Iara **não muda**: na `c1-03` ela joga emprestada.
+6. Conferir que a fase seguinte (`c1-04`, só o Saci) continua fazendo sentido depois desta.
+
+### Testes exigidos (≥ 12)
+dica da `c1-01`; guia aparece no perfil novo, em cada passo, e some depois da 1ª vitória; guia
+ausente em outra fase, no Treino, no Desafio e no Infinito; guia não revela a solução nem consome
+toque; em toda solução de Poder 1 da `c1-03` há 2 `drown` e 2 `splash`; nenhuma vitória com 1
+guardião em Poder 1; `hint_examples` cobre as 70; as outras 68 fases idênticas; simulação do jogador
+sem gastar ok.
+
+### Pronto quando
+- [ ] Capturas de `c1-01` (cada passo do guia) e `c1-03` (posicionado, resolvendo, resultado)
+- [ ] `validate` e playtest `all` sem falhas; `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P68 — Tela de jogo sem atrapalhar
+
+**Agentes:** `designer-regras` (Opus, revisar CARTOES §7) → `test-writer` (Sonnet) → `dev-gdscript`
+(Sonnet) → `/gate-validacao` → `qa-runner` (Haiku) → `revisor` (Opus) → `doc-keeper` (Haiku)
+**Depende de:** P67
+
+### Por quê
+Nas capturas de hoje, os balões tapam uma linha inteira do tabuleiro, com invasores embaixo
+(`c1-03`, `c1-16`, `c2-18`, `c2-20`, `c3-19` e a abertura do Desafio do Dia). A linha
+"Evolução: desligada · Poder: …" aparece desde a primeira fase sem explicar nada, e com 4 guardiões
+quebra em duas linhas.
+
+### Tarefas
+1. **Nenhum balão cobre o tabuleiro.** `card_bubble` e `goal_popup` passam a abrir entre o fim do
+   tabuleiro e a mão, na largura toda. Isso **substitui** as posições da CARTOES §7.2 e §7.3
+   (`"below"` e `"above"` saem). Quando abrem e fecham continua igual. A mensagem que ensina a girar
+   (`Toque nele para girar.`) precisa continuar legível junto com o balão. Se faltar altura em
+   720×1280, usar o espaço liberado pela tarefa 2 antes de diminuir o tabuleiro ou o texto.
+2. **Esconder a linha de Evolução e Poder** (`evo_row`) enquanto nenhum guardião da mão tiver Nível
+   maior que 1: até lá o botão não faz diferença. Com Nível maior que 1, tudo como hoje, inclusive o
+   aviso de Poder do P36. É solução provisória: o P43b (M1) troca esse botão pela
+   "Ajuda: Poder 2". Não antecipar o M1.
+3. **Texto da prévia:** trocar `Sozinho, faria isto.` por `Prévia: só este guardião, sem os outros.`
+   (`designer-regras` pode encurtar, mantendo o sentido).
+4. **Textos flutuantes legíveis:** na `c1-03`, durante o golpe do Caramelo, `Andou!`, `-1` e
+   `Derrotado!` saem dourados sobre casas douradas. Conferir numa captura do momento em que o texto
+   está no auge. Se confirmar, reforçar o contorno ou escurecer a casa atrás; a cor continua a do
+   guardião (P50) e a duração não muda. (Já existe contorno em `board.gd`; o problema provável é o
+   contraste e o texto sumindo cedo, não a falta de contorno.)
+5. **Configurações para quem testa:** `Modo de jogo` (Progressão / Teste), `Arte: ligada` e
+   `Modo debug` são opções de desenvolvimento. Criar **uma** função que diga se elas aparecem:
+   somem no build com a feature tag `teste_humano` e no de `lancamento`; no editor continuam. O
+   cartão `Dados do teste` (exportar telemetria) **continua visível** com `teste_humano`.
+   Com o Debug desligado, a placa `Modo: Progressão · debug` e o botão `Sandbox` já não aparecem:
+   só confirmar com teste, sem renomear o Sandbox.
+6. **Botão `Sair` da tela inicial:** esconder no Android (o gesto ou botão Voltar já resolve);
+   continua no PC.
+7. **Plurais:** `Combo: 1 golpe.` / `Combo: N golpes.` e `Sobrou 1 invasor de pé.` / `Sobraram N
+   invasores de pé.` em todos os lugares de `game_screen.gd` onde aparecem (hoje, 5 linhas), por uma
+   função só. Atualizar os testes e a CARTOES que citam o texto antigo.
+8. **Tela de vitória:** `Próxima fase` vira o botão principal: maior que os outros dois e em linha
+   própria. `Tentar de novo` e `Trilha` ficam embaixo, menores.
+9. **Partículas das estrelas:** conferir em 1080×2400 se saem pixeladas; corrigir só se confirmar.
+10. **Véu bege e estrelas cinzas:** confirmar antes de mexer. Hipótese: o "véu" é a prévia de
+    alcance pintando muitas casas (Iara, Cobra), e a estrela cinza é o meio da animação. Se for
+    isso, registrar "não é bug".
+
+### Testes exigidos (≥ 18)
+plurais com 0, 1 e 2; `Sair` escondido no Android e visível no PC; `Próxima fase` maior que os
+outros botões e sem corte nos dois tamanhos; retângulo de cada balão não cruza o do tabuleiro em
+`c1-01`, `c1-03`, `c1-16`, `c2-20`, `c3-19`, Desafio e Infinito, nos dois tamanhos; balão e
+mensagem de girar visíveis ao mesmo tempo; mão, Limpar, Dica e RESOLVER nunca cobertos; `evo_row`
+escondida com todos em Nível 1, visível com um em Nível 2, aviso de Poder do P36 igual; Modo Teste
+igual; opções de desenvolvimento somem com cada tag e aparecem no editor; exportar telemetria
+visível com `teste_humano`; tamanho do tabuleiro não diminui; `Rules.resolve`, goldens e hash
+inalterados **em relação ao P67**.
+
+### Pronto quando
+- [ ] Capturas antes e depois, nos dois tamanhos; `GATE: OK`; revisor `APROVADO`
+
+---
+
+## P69 — Build de teste para Android e preparação da R1
+
+**Agentes:** `dev-gdscript` (Sonnet) → `qa-runner` (Haiku) → `/gate-validacao` → `revisor` (Opus) →
+`doc-keeper` (Haiku)
+**Depende de:** P68
+
+### Tarefas
+1. Seguir `docs/BLOQUEIOS.md` ("Android: APK debug não gerado"): conferir modelos de exportação do
+   Godot 4.7, JDK e Android SDK. **Se faltar algo na minha máquina, não instale sozinho:** diga
+   exatamente o que falta, com o passo a passo, e pare neste ponto.
+2. Criar o preset Android: `arm64-v8a`, pacote provisório, assinatura de **debug**, permissão
+   `VIBRATE` e nenhuma permissão de internet. Feature tags: `lancamento` e `teste_humano`.
+   Nenhuma chave ou senha vai para o git.
+3. Gerar `export/caramelo_r1.apk` (fora do git). Registrar tamanho, commit e data. Hoje a pasta
+   `assets/` tem cerca de 209 MB no projeto: se o APK passar de 150 MB, listar os 10 arquivos que
+   mais pesam e **propor** o que reduzir, sem apagar nada.
+4. Com um celular ligado (`adb`): instalar, abrir, jogar `c1-01` a `c1-05`, girar, vencer, perder,
+   exportar a telemetria e medir FPS e memória. Sem celular, deixar uma lista curta para eu fazer à
+   mão, em até 10 minutos.
+5. Atualizar `docs/TESTE_HUMANO.md`:
+   - o build da R1 é o do P69 e a `c1-03` é nova;
+   - **anotar na `c1-03`**: a pessoa reagiu à cadeia (riu, comentou, repetiu)? entendeu que o latido
+     empurrou e a Iara afogou?
+   - **anotar na `c1-01`**: posicionou, girou e apertou RESOLVER sem ajuda?
+   - **"Repete por vontade"**: a métrica atual (`repetiu por estrelas`) quase não pode acontecer no
+     Capítulo 1, porque quem vence sem evoluir já ganha 3★. Nova contagem: a pessoa tem **alguma
+     fase com `após vencer` ≥ 1**. Esse número já existe na telemetria; não mudar código. A meta
+     continua 3 de 8. Anotar também se ela abriu a tela Guardiões sozinha;
+   - as outras metas e perguntas não mudam.
+
+### Pronto quando
+- [ ] APK gerado (ou a lista exata do que falta); roteiro atualizado; `GATE: OK`; revisor `APROVADO`
+- [ ] STATUS com a linha: "R1 liberada para o Marco"
+
+_Notas da Fase O (não são prompts numerados)._
+
+## Ficha dos chefes (só papel, depois do P69 pronto)
+
+**Agente:** `designer-regras` (Opus), 1 chamada → `revisor` (Opus). Escrever
+`docs/FICHA_CHEFES.md` com **três** lutas só: **Rei do Desmate** (fim da Mata), **Draga Monstra**
+(fim do Rio) e **Eco do Saci** (Revanche). Base: `PROPOSTA_CHEFES_E_MODO.md` §C3–C4 e
+`ESTUDO_EVOLUCAO.md` §5. Para cada uma: regra em uma frase, texto no formato da RULES, casos de
+teste, fase de exemplo, lugar depois da fase 20, lista de arte com custo em créditos e risco.
+
+Ligar os três numa história: o vilão humano cria a cópia corrompida do guardião; vencer desfaz a
+cópia. Não escrever na RULES, não implementar, não gerar arte. O P40 continua esperando R2 e OK-E6.
+Se o limite de uso estiver baixo, pule esta parte e me avise: o APK vem primeiro.
+
+## Arte dos invasores: só registrar, não fazer agora
+
+Guardiões e invasores têm acabamentos diferentes: os invasores são mais saturados, com contorno e
+sombra mais fortes. Registrar em `docs/IDEIAS.md` como item **para depois da R1**, começando por
+Lenhador e Grileiro, com uma tentativa sem créditos primeiro (ajuste de cor por shader). Só vira
+tarefa se as pessoas do teste comentarem ou se eu pedir.

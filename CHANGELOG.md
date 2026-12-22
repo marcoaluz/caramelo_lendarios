@@ -1,5 +1,13 @@
 # Changelog
 
+## P67 — Os primeiros minutos: aprender a jogar e ver a Iara cedo (2026-12-22)
+- Guia da primeira partida, só na `c1-01`; a estrela do Treino não conta como campanha e, no Modo Teste, o guia não liga
+- Nova `c1-03` "Todo mundo pra água!": Caramelo + Iara emprestada, par 2; o latido joga os grileiros no rio e a Iara afoga quem caiu
+- Dica da `c1-01` trocada (igual à da `p01`)
+- 30 testes novos (`tests/test_guia_primeira_partida.gd` e ajustes); hashes esperados atualizados só por causa de `c1-01` e `c1-03`, com prova fase a fase em `tests/fixtures/levels_sha_p67.json`
+- Iara desbloqueia na `c2-03` (aceito pelo Marco em 2026-12-21), e não na `c2-05`
+- Gate: `GATE: OK` com 1267 ok, 0 falhas, 66 arquivos; `validate` e Desafio 90 dias ok; playtest all (92 fases) 0 falhas; revisor APROVADO
+
 ## Cartas V1 (Ultimate de Cuca e Boi-bumbá, ajustes de pose, nomes corretos) e teste de guarda da TABLE de poses (2026-12-21)
 - Marco aprovou a V1 das cartas: Ultimate de Cuca e Boi-bumbá na mesma altura de corpo da carta comum (chaves `pose_box_ultimate` e `pose_margin_ultimate`)
 - Ajustes de pose na Ultimate de Saci, Batatão, Mula e Lobisomem (chaves `_ultimate`); Caipora ajustada só na carta comum

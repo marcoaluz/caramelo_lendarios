@@ -651,7 +651,8 @@ Entre itens vizinhos, um `·` (texto 20), exceto entre `goal` e `guardians` e an
 - **Como o jogador novo descobre**: o balão abre sozinho no primeiro gesto que todo jogador faz
   (tocar na ficha da mão ou pôr o guardião na casa), colado no guardião; e a faixa do topo
   abre aberta na entrada da fase e, ao fechar, encolhe até a faixa, que termina com o `?`.
-  Não há tutorial novo nem marca no perfil.
+  Não há tutorial novo nem marca no perfil. **P67**: a única exceção é o guia da primeira
+  partida (§12), só na `c1-01`, também sem marca no perfil.
 - **Fica fixo** (sem balão): `msg_label` (resumo de invasores ao abrir, mensagens de jogada e
   erro, `Agora: <n> · <Guardião>`, passo a passo), a mão, `evo_row` com `hand_power_label` e
   `power_warn_label` (P36 §5.6, sem mudança), a fileira `Poder: Nv1 Nv2 Nv3` do Modo Teste e a
@@ -1904,3 +1905,198 @@ Linha de dados `Fragmentos F` (bloqueado não pago `Fragmentos F/10`), sem `Nv` 
 `Ultimate`); a mensagem do Modo Teste vira `Modo Teste: só consulta.` (PROGRESSAO §12). Os casos
 P48-07 e os que esperam `["Evoluir (25)", "Subir estrela (10)"]` são reescritos no P43b, sem
 apagar caso (DECISOES 2026-12-18).
+
+## 12. Guia da primeira partida (P67)
+
+Só interface. **Nenhuma regra muda**: `Rules.resolve`, `scripts/rules*.gd`, goldens, hash de
+`determinism`, Poder e `Economy.rewards_for` ficam intocados. **Nenhum texto novo**: o guia é só
+desenho (contorno que pulsa); quem fala é a dica da fase (§12.7) e as mensagens de hoje.
+**Nenhum campo novo no perfil**: o guia lê as estrelas que já existem. Escrito em 2026-12-21,
+conferido contra `scripts/ui/game_screen.gd` do `main` (`select`, `tap_cell`, `_place_selected`,
+`drag_from_hand`, `_on_clear`, `retry`, `_records`).
+
+### 12.1 Contratos (nomes fixos; código em inglês)
+
+- `scripts/ui/first_guide.gd` (`extends RefCounted`, só `static`, puro):
+  - `const LEVEL_ID := "c1-01"`, `const GID := "caramelo"`.
+  - `const PERIOD := 1.4` (s, um pulso), `const LOW := 0.2`, `const HIGH := 0.7` (ficha, Caramelo
+    no tabuleiro, RESOLVER), `const CELL_HIGH := 0.45` (casas: mais fraco, porque são muitas).
+  - `campaign_stars(stars: Dictionary, campaign_ids: Array) -> int` = soma de
+    `int(stars.get(id, 0))` para cada id de `campaign_ids`.
+  - `active(level_id: String, context: String, testing: bool, stars: Dictionary,
+    campaign_ids: Array) -> bool` = `level_id == LEVEL_ID` **e** `context == "campaign"` **e**
+    `not testing` **e** `campaign_stars(stars, campaign_ids) == 0`. `context` ∈ `"campaign"`,
+    `"treino"`, `"sandbox"`, `"infinite"`, `"daily"`, `"daily_saved"`.
+  - `step(on: bool, placed: bool, touched: bool) -> String`: `""` se `not on`; senão `"board"` se
+    `placed`; senão `"cells"` se `touched`; senão `"hand"`.
+  - `cells(level: Dictionary, placements: Array) -> Array`: todas as casas `Vector2i` (ordem de
+    leitura: y, depois x) com `Rules.placement_error(level, placements, GID, c, i) == ""`, onde
+    `i` = índice do Caramelo em `placements` ou -1.
+  - `alpha(t: float, high: float) -> float` = `LOW + (high − LOW)·(0,5 − 0,5·cos(2π·t / PERIOD))`
+    (começa fraco em t = 0, pico em t = 0,7, volta em 1,4).
+- Tela de jogo (`game_screen.gd`): `guide_step: String`, `guide_touched: bool`,
+  `guide_cells: Array`, `guide_layer` (`Control` por cima de tudo, fora da coluna,
+  `mouse_filter = IGNORE`, sem fundo), `guide_rects() -> Array` (os `Rect2` **globais** que pulsam
+  agora; `[]` quando nada pulsa).
+
+### 12.2 Quando aparece
+
+Na tela de jogo, `context`:
+- `"campaign"`: aberta por `start_level` (ou `next_level`), fase de `book ≥ 1`, sem sandbox;
+- `"treino"`: `book == 0`; `"sandbox"`: `app.is_sandbox(level_index)`;
+- `"infinite"`, `"daily"`, `"daily_saved"`: `infinite_mode`, `daily_mode`, `daily_saved`.
+
+`campaign_ids` = ids de `app.levels` com `book ≥ 1` (sem sandbox). `testing` = `app.testing()`.
+`stars` = `app.profile.stars`.
+
+- **Liga** só na `c1-01`, na Progressão, enquanto **nenhuma fase dos capítulos 1 a 3 tem
+  estrela**. Estrela do Treino (`p01`–`p10`) **não conta**: o pedido diz "na campanha", e o Treino
+  é fora do caminho principal (PROGRESSAO §21); quem fez o Treino vê o pulso uma vez, sem
+  prejuízo. Modo Debug (Progressão) segue a mesma regra.
+- **Nunca** em outra fase, no Treino (inclusive `p01`), no sandbox, no Infinito, no Desafio do Dia
+  (nem no painel de já jogado) e no **Modo Teste** (lá a vitória não grava estrela, `_records()`
+  é falso, e o guia nunca sumiria).
+- `active(...)` é recalculado em todo `_refresh()`. Como a vitória grava a estrela antes de abrir
+  o Resultado, **depois da primeira vitória o guia nunca mais volta**: nem em `Tentar de novo`,
+  nem ao reabrir a `c1-01`. Qualquer vitória serve (na `c1-01`, toda vitória dá ≥ 1★).
+
+### 12.3 Os três passos (um por vez)
+
+`guide_step = FirstGuide.step(on, placed, guide_touched)`, com `on = active(...)` e
+`placed = placement_index("caramelo") >= 0`.
+
+| Passo | `guide_step` | O que pulsa (`guide_rects()`) | Alfa de pico |
+| --- | --- | --- | --- |
+| (a) | `"hand"` | a ficha do Caramelo na mão: `hand_buttons["caramelo"]`, retângulo crescido 4 px | `HIGH` |
+| (b) | `"cells"` | **todas** as casas de `guide_cells = FirstGuide.cells(level, board.placements)`, uma por casa, retângulo da casa encolhido 8 % | `CELL_HIGH` |
+| (c) | `"board"` | a casa do Caramelo (retângulo da casa encolhido 4 px) **e** `resolve_btn` (crescido 4 px), juntos, mesma fase | `HIGH` |
+
+- **`guide_touched`** vira `true` quando o jogador toca a ficha (`select(gid)`: é chamado só pelo
+  botão da mão). Apertar a ficha para um possível arrasto (`_hand_down`) não conta sozinho.
+  Volta a `false` ao abrir a fase (`_show_level`) e em `Limpar`. Nada mais muda esse valor.
+- Na abertura o Caramelo **já vem selecionado** (`_rebuild_hand`), mas o passo é (a): o guia
+  ensina o gesto, não o estado. Quem toca direto numa casa (ou arrasta da mão) posiciona e pula
+  para (c); o guia nunca exige seguir a ordem.
+- Girar (toque no Caramelo posicionado) e arrastar o posicionado para outra casa mantêm (c).
+- (c) mostra os dois juntos porque o latido já sai virado para a melhor direção (`_best_dir`):
+  girar é opcional e o RESOLVER não pode esperar um giro.
+- **Nunca aponta a solução**: em (b) pulsam todas as casas livres, com o mesmo alfa no mesmo
+  instante; nenhuma casa é diferente das outras. Na `c1-01` (sem pedra, 2 lenhadores) são 34
+  casas, das quais 3 são soluções.
+
+### 12.4 Voltar um passo
+
+| O que o jogador faz | Passo depois |
+| --- | --- |
+| Aperta Limpar | (a): tudo como ao abrir a fase (tira o Caramelo, `guide_touched = false`) |
+| Tira o Caramelo do tabuleiro com outro guardião selecionado (na `c1-01` não acontece: a mão só tem ele) | (b) se já tinha tocado a ficha; senão (a) |
+| Derrota → `Tentar de novo` (o posicionamento fica, como hoje) | (c) |
+| Derrota → `Ver passo a passo` | escondido durante o passo a passo; (c) ao sair dele |
+| Sai da fase e volta (sem vitória) | (a) |
+| Vitória (qualquer) | nenhum, para sempre (§12.2) |
+
+### 12.5 Quando fica escondido (o passo continua o mesmo)
+
+`guide_rects() == []` enquanto: resolve (`busy`), passo a passo (`stepping`), Resultado aberto
+(`overlay.visible`), painel de dicas aberto (`hint_panel.visible`). No passo (b), também enquanto
+a marca da Dica estiver no tabuleiro (`board.hint` não vazio): a Dica já diz onde, e duas marcas
+pulsando confundem. Os balões (`goal_popup`, `card_bubble`) **não** escondem o guia; casa que
+fica embaixo de um balão simplesmente não aparece (o P68 tira os balões de cima do tabuleiro).
+
+### 12.6 Como pulsa (e o que não faz)
+
+- Só **contorno**, sem preenchimento: linha de 4 px (3 px nas casas), cor `Token.CREAM`, alfa
+  `FirstGuide.alpha(t, pico)`, com `t` = segundos desde a última troca de passo (volta a 0 a cada
+  troca). Diferente da marca da Dica (amarela, com preenchimento, `board.gd` `_draw_hint`): o
+  jogador não confunde as duas.
+- Desenho por código (sem arte nova), igual com arte ligada e desligada.
+- **Não bloqueia toque**: `guide_layer` e tudo dentro dele com `mouse_filter = IGNORE`; nenhum
+  `Button`; `screen_pressed`, `select`, `tap_cell`, `drag_from_hand` e os balões fazem
+  exatamente o que fazem sem o guia.
+- **Não escurece**: nenhum retângulo de cor cobrindo a tela; só os contornos da tabela de 12.3.
+- **Não muda layout**: `board.size`, mão e botões iguais com e sem guia.
+- Telemetria, perfil (`to_dict()`), arquivo salvo e recompensa: nada muda.
+
+### 12.7 Textos confirmados (designer, 2026-12-21)
+
+| Onde | Campo | Texto | Caracteres |
+| --- | --- | --- | --- |
+| c1-01 | `hint` | `Toque no Caramelo, depois numa casa. Toque nele de novo para girar.` | 67 |
+| c1-03 | `name` | `Todo mundo pra água!` | 20 |
+| c1-03 | `hint` | `O latido joga na água. A Iara afoga quem caiu no rio.` | 53 |
+| c1-03 | `meta.teaches` | `Combo: o latido empurra para o rio e a Iara afoga quem caiu` | 59 |
+
+Nenhuma linha desta seção começa com pipe + espaço + crase (o `test_clareza` conta essas linhas
+como cartões, §2.1).
+
+- `c1-01`: igual à `p01` (pedido do Marco). Confere com o jogo: na `c1-01` a mão só tem o
+  Caramelo, então ele continua selecionado depois de posicionado e o segundo toque gira
+  (`tap_cell`). Sai a dica antiga (`O latido empurra todo mundo da linha. Alinhe os
+  lenhadores!`); o `teaches` (`O latido empurra e acerta todos na linha`) continua.
+- `c1-03`: os três ficam como no pedido. Dica sem posição, ≤ 90 caracteres (cap1, decisão 6);
+  "joga na água" é o que acontece (o latido empurra 1 casa e o grileiro cai no rio, `splash`) e
+  "afoga" é a palavra do cartão da Iara (§2). O `meta` numérico é recalculado pelo
+  `level-designer` com a ferramenta.
+
+### 12.8 Casos de teste (P67, guia)
+
+Perfil novo = `Profile.fresh` + `open_due_chapters` (`liberadas = [p01, c1-01]`, `stars = {}`),
+Progressão, 720×1280 e 720×1600. `c1-01` = mapa vazio, lenhadores em (1,1) e (1,3), mão
+`[caramelo]`.
+
+**G-01 · Puro**: `campaign_stars({}, ids) == 0`; `campaign_stars({"p01": 3}, ["c1-01"]) == 0`;
+`campaign_stars({"c1-02": 1}, ["c1-01", "c1-02"]) == 1`. `active("c1-01", "campaign", false, {},
+ids)` verdadeiro; falso com `"treino"`, `"sandbox"`, `"infinite"`, `"daily"`, `"daily_saved"`,
+com `testing = true`, com `level_id = "c1-02"` ou `"p01"`, e com `{"c1-01": 1}`. `step(false, *, *)
+== ""`; `step(true, true, *) == "board"`; `step(true, false, true) == "cells"`; `step(true, false,
+false) == "hand"`. `alpha(0, HIGH) == LOW`; `alpha(0.7, HIGH) == HIGH`; `alpha(1.4, CELL_HIGH) ==
+LOW` (±0,001). Mesma entrada = mesma saída.
+
+**G-02 · Abre no passo (a)**: perfil novo, `play_level(c1-01)`: `selected == "caramelo"`,
+`guide_step == "hand"`, `guide_rects()` = 1 retângulo que contém
+`hand_buttons["caramelo"].get_global_rect()` e cabe nele crescido 4 px.
+
+**G-03 · Passo (b): todas as casas**: `select("caramelo")` → `guide_step == "cells"`,
+`guide_cells.size() == 34`, igual à lista de casas com `placement_error == ""` (ordem de
+leitura); contém as 3 casas das soluções de Poder 1 (`Rules.solve`) **e** pelo menos uma casa
+que não é solução; `guide_rects().size() == 34`, um por casa.
+
+**G-04 · Passo (c) e giro**: `tap_cell((1,0))` → `guide_step == "board"`, `guide_rects()` = 2
+retângulos (casa (1,0) e `resolve_btn`). `tap_cell((1,0))` de novo → o Caramelo gira (mensagem
+`Caramelo virou para …` de hoje) e o passo continua `"board"`.
+
+**G-05 · Pula passo**: perfil novo, sem tocar a ficha, `tap_cell((1,4))` → `"board"`. Com
+`arrastar` ligado, `drag_from_hand("caramelo", (1,5))` → `"board"`; arrasto solto fora do grid →
+passo não muda.
+
+**G-06 · Voltar**: no passo (c), `Limpar` → `guide_step == "hand"`, `guide_touched == false`,
+`board.placements == []`. Derrota (Caramelo em (0,0): nenhuma direção acerta), `retry()` →
+`"board"`. `Ver passo a passo` → `guide_rects() == []` durante; ao sair, 2 retângulos. Sair da
+fase e reabrir → `"hand"`.
+
+**G-07 · Some na 1ª vitória**: vencer com o Caramelo em (1,0) para baixo → antes do Resultado,
+`stars["c1-01"] ≥ 1`; com o Resultado aberto `guide_rects() == []`; `retry()` → `guide_step ==
+""`; `play_level(c1-01)` de novo → `""`.
+
+**G-08 · Ausente fora da regra**: `guide_step == ""` e `guide_rects() == []` em: `c1-02` (perfil
+com `c1-01` vencida), `c1-03`, `p01` (perfil novo), sandbox, Infinito fase 1, Desafio do Dia,
+painel de já jogado, `c1-01` no Modo Teste, `c1-01` com `stars = {"c1-02": 1}` (Debug). `c1-01`
+com `stars = {"p01": 3}` (Treino feito, campanha sem estrela) → `"hand"`.
+
+**G-09 · Não consome toque**: `guide_layer.mouse_filter == IGNORE` e todo descendente também;
+nenhum `Button` dentro dele. Mesmo roteiro (tocar a ficha, tocar (1,4), girar, RESOLVER) na
+`c1-01` com o guia ligado (perfil novo) e com o guia desligado (mesmo perfil no Modo Teste, ou
+`stars = {"c1-02": 1}`): mesmas `board.placements`, `selected`, `msg_label.text`,
+`card_bubble.visible` e o mesmo `Rules.resolve` a cada passo.
+
+**G-10 · Não escurece nem mexe no layout**: em cada passo, todo retângulo de `guide_rects()` está
+dentro do alvo da tabela 12.3 (ficha, casas, `resolve_btn`), nenhum tem o tamanho da tela;
+`board.size`, `hand_scroll.size` e `resolve_btn.size` iguais com e sem guia.
+
+**G-11 · Escondido sem mudar o passo**: durante `resolve()` (`busy`) e com `hint_panel` aberto,
+`guide_rects() == []` e `guide_step` igual ao de antes. No passo (b), usar a Dica (`board.hint`
+preenchido) → `guide_rects() == []`; posicionar na casa da Dica → `"board"` com 2 retângulos.
+
+**G-12 · Nada no perfil**: `to_dict()` depois de abrir a `c1-01`, tocar a ficha e sair é igual ao
+de antes; depois de vencer, difere só pelo que `record_result` já grava hoje (estrelas, moedas,
+fragmentos, `liberadas`). Nenhuma chave nova no arquivo salvo.

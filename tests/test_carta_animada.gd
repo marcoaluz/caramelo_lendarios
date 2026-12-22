@@ -65,7 +65,7 @@ const LAYERS := [
 ]
 
 ## Mesmos hashes do P54 (tests/test_sensacao.gd): o P47 não muda regra nenhuma.
-const RESOLVE_SHA := "068275e44773e42354619bd8cd29b979f93f8fdb1b4198583cdfe9adc375cd20"
+const RESOLVE_SHA := "e16ab2e3c7f3635562108bfd24a78a76ce2a65af4134f7c714d69954ceabbd1d"  # P67: só a c1-03 trocada (DECISOES 2026-12-21); antes: 068275e44773e42354619bd8cd29b979f93f8fdb1b4198583cdfe9adc375cd20
 const GOLDEN := "res://tests/golden/prototipo.json"
 const GOLDEN_SHA := "04ca1692848e5f4c2f369987da0f2911dba050cb4ae0a0606f43469579763a46"  # sem \r
 

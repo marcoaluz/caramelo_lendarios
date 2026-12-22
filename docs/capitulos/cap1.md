@@ -1,16 +1,18 @@
 # Capítulo 1 — A Mata (plano das 20 fases)
 
 Escopo: guardiões Caramelo, Saci, Curupira, Batatão, Boitatá; invasores lenhador, grileiro,
-turista, trator; terrenos mata, pedra, trilha (rio raro, sem Iara). Ids `c1-01` … `c1-20`,
+turista, trator; terrenos mata, pedra, trilha (rio raro). A Iara aparece uma vez, emprestada,
+na c1-03 (P67). Ids `c1-01` … `c1-20`,
 arquivos em `data/levels/cap1_mata/`. Plano feito antes de gerar (skill `nova-fase`, passo 1).
 A tabela abaixo traz os valores **finais** (soluções Nv1 e vitórias/margem Nv2 medidas pelo
 validador); o bloco JSON da seção "Especificação para o gerador" foi atualizado com os ajustes
 da geração (ver "Ajustes feitos nas specs durante a geração").
 
 Legenda de eventos exigidos: `tonto` (pegada do Curupira), `ricochet` (Batatão gira na pedra),
-`bump` (Bateu), `splash` (invasor cai no rio), `blaze` (Boitatá incendeia a trilha).
+`bump` (Bateu), `splash` (invasor cai no rio), `drown` (a Iara afoga quem caiu), `blaze` (Boitatá incendeia a trilha).
 "Exige" = o evento acontece em **toda** solução de Poder 1 da fase (modo `all`), não só na
-solução de exemplo. Sem Iara no capítulo, não há `drown`.
+solução de exemplo. **Iara só na c1-03** (P67, emprestada em Poder 1): é a única fase do
+capítulo com `drown`; nas outras, o rio é só fim de deslize (`splash`).
 
 ## Tabela do capítulo (valores finais, medidos pelo validador)
 
@@ -23,7 +25,7 @@ acontecem em **toda** solução de Poder 1 (modo `all`), conferidos com `bash to
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | c1-01 | Late, Caramelo! | O latido empurra e acerta todos na linha | caramelo | lenhador 2 | 0 pedras | 1 | sim | — | 1 | 3 | 3 (par 1) | 25 |
 | c1-02 | Pedra no caminho | Empurrão contra pedra dá Bateu e derruba o grileiro | caramelo | grileiro 1, lenhador 1 | 2 pedras | 1 | não | bump | 1 | 1 | 1 (par 1) | 20 |
-| c1-03 | Fila de lenhadores | Escolher a linha e a direção do latido | caramelo | lenhador 3, grileiro 1 | 2 pedras | 1 | não | bump | 1 | 2 | 2 (par 1) | 20 |
+| c1-03 | Todo mundo pra água! | Combo: o latido empurra para o rio e a Iara afoga quem caiu | caramelo, iara (emprestada) | grileiro 2, lenhador 1 | 0 pedras, 6 de rio | 2 | não | splash, drown | 1 | 4 | 9 (par 1) | 20 |
 | c1-04 | Saci no redemoinho | O Saci acerta as quatro diagonais, até 2 casas | saci | lenhador 2 | 0 pedras | 1 | sim | — | 1 | 2 | 2 (par 1) | 25 |
 | c1-05 | Empurra e roda | Combo: empurrar para a diagonal do Saci | caramelo, saci | grileiro 1, lenhador 2 | 1 pedras | 2 | não | empurra+golpe | 2 | 4 | 4 (par 2) | 20 |
 | c1-06 | Selfie na beira | Empurrar contra a borda dá Bateu; o Saci derruba o invasor no rio | caramelo, saci | turista 1, lenhador 1, grileiro 1 | 0 pedras, 3 de rio | 2 | não | bump, empurra+golpe, splash | 2 | 4 | 13 (par 2) | 15 |
@@ -44,18 +46,20 @@ acontecem em **toda** solução de Poder 1 (modo `all`), conferidos com `bash to
 
 ## Curva e verificação dos requisitos
 
-- Par por fase: 1 1 1 1 2 · 2 2 2 3 1 · 2 3 1 2 3 · 3 3 3 4 4.
-  Médias por bloco de 5: 1,2 · 2,0 · 2,2 · 3,4 (sobe). Fases 1–5: par 1–2 (média 1,2).
+- Par por fase: 1 1 2 1 2 · 2 2 2 3 1 · 2 3 1 2 3 · 3 3 3 4 4.
+  Médias por bloco de 5: 1,4 · 2,0 · 2,2 · 3,4 (sobe). Fases 1–5: par 1–2 (média 1,4).
   Fases 15–20: par 3–4 (média 3,33). O vale no par da c1-10 e c1-13 é esperado: guardião novo
   entra sozinho (tutorial), sem subir o par.
-- Elemento novo a cada 3 fases, sempre sozinho primeiro: Caramelo (01), Saci (04), turista e
-  rio (06), Curupira (07), Batatão (10), trator (12), Boitatá e trilha (13), combos (16–19), final (20).
+- Elemento novo a cada 3 fases, sempre sozinho primeiro: Caramelo (01), Iara emprestada com
+  rio e afogamento (03, a única exceção: combo logo cedo), Saci (04), turista e
+  rio sem Iara (06), Curupira (07), Batatão (10), trator (12), Boitatá e trilha (13), combos (16–19), final (20).
 - Dificuldade: 1–5 → 1–2; 6–14 → 2–3; 15–20 → 3–5; c1-20 = 5.
 - Tutoriais (sim): c1-01, 04, 07, 10, 13.
 - `tonto` em: 07, 08, 09, 16, 19 (5 fases; mínimo 4). Na c1-17 e na c1-20 ficou só o que o motor permite (ver ajustes).
 - `ricochet` que importa em: 10, 11, 12, 20 (4 fases; mínimo 3). Na c1-17 o ricochete aparece mas é decorativo, não conta.
 - Trilha em: 13, 14, 15, 16, 18, 19, 20 (7 fases; mínimo 3).
-- Rio (raro): só 06 e 18. `splash` só nessas duas.
+- Rio (raro): só 03, 06 e 18. `splash` nessas três; `drown` só na 03 (Iara emprestada).
+- `bump` exigido em 8 fases: 02, 06, 08, 09, 11, 15, 17, 20 (a c1-03 antiga também exigia; a nova não).
 - Invasores novos: lenhador (01), grileiro (02), turista (06), trator (12).
 - Par 4 (c1-19, c1-20) exige mão de 4 guardiões. Mãos escolhidas com no máximo 2 direcionais
   (19: Curupira + Caramelo; 20: Caramelo + Batatão, sem Curupira). As duas saíram com par 4 real,
@@ -86,11 +90,23 @@ pelas regras; (b) metas apertadas demais (soluções demais em mapa aberto); (c)
 
 ## Decisões de planejamento
 
-1. Fases 1–3 só com Caramelo (par 1): a variação vem do mapa (pedra, grileiro 2 de vida, fila).
-   Repetir o mesmo guardião na mão não existe nas regras, então par 2 só a partir do Saci.
-2. `bump` é exigido em 02 e 03 para ensinar "empurrão contra pedra"; o grileiro (2 de vida)
-   só cai com latido + Bateu.
-3. Rio só em 06 e 18, com o turista; sem Iara, o rio serve de fim de deslize (`splash`).
+1. Fases 1–2 só com o Caramelo (par 1): a c1-01 ensina a posicionar, girar e o latido em linha
+   (dica igual à da `p01` e guia da primeira partida, CARTOES §12); a c1-02 ensina o Bateu.
+   **A c1-03 já é um combo** (P67, pedido do Marco 2026-12-21): Caramelo + Iara, par 2, "Todo
+   mundo pra água!". Um latido derruba o lenhador e joga os 2 grileiros no rio; a Iara afoga os
+   dois. Motivo: o melhor momento do jogo (empurrar no rio e a Iara afogar) só aparecia na c2-02,
+   a 22ª fase. É a **única exceção** a "guardião novo entra sozinho primeiro": a Iara chega antes
+   do tutorial dela (c2-01), que continua igual. Repetir o mesmo guardião na mão não existe nas
+   regras; fora da c1-03, par 2 só a partir do Saci (c1-05).
+2. `bump` é exigido na c1-02 para ensinar "empurrão contra pedra": o grileiro (2 de vida) só cai
+   com latido + Bateu. A c1-02 **continua** sendo a fase que ensina o Bateu. A c1-03 antiga
+   ("Fila de lenhadores") também exigia `bump`; a nova não exige (os grileiros caem no rio, não
+   batem). Onde mais o `bump` é exigido fica na tabela (contagem a cargo do `level-designer`).
+3. **Rio na c1-03, na 06 e na 18.** Na c1-03 o rio é de afogar: a Iara está na mão, **emprestada
+   em Poder 1** (PROGRESSAO §5: toda fase é jogável com a mão inteira, desbloqueada ou não), e
+   afoga quem caiu (`splash` + `drown`). Na 06 e na 18, sem Iara, o rio é só fim de deslize
+   (`splash`), com o turista. **A regra do desbloqueio da Iara é a mesma** (PROGRESSAO §21.5: vencer `p10`,
+   vencer `c2-20` ou 10 fragmentos). **Muda só o momento:** na c1-03 a Iara é emprestada, como o Curupira nas fases dele, e vencer a fase com ela dá fragmentos a ela (PROGRESSAO §6, passo 4). Assim os 10 fragmentos chegam na c2-03, e não na c2-05. Aceito pelo Marco em 2026-12-21.
 4. Trator entra em 12 (3 de vida = 3 guardiões diferentes) e reaparece em 15, 19 e 20.
    Ele não é empurrado nem puxado (`firm`), então Caramelo só conta como golpe de latido.
 5. Boitatá causa 2 × P; na c1-15 o trator leva 2 (fogo) + 1 (Saci) e o Caramelo ocupa o 3º golpe
@@ -126,7 +142,7 @@ da mão), `tutorial`, `sol_nv1` ([min, max]), `margin_cap`, `difficulty`.
 [
 {"id":"c1-01","name":"Late, Caramelo!","hand":["caramelo"],"enemies":{"lenhador":2},"rock_density":[0,0],"trail":0,"river":0,"need_events":[],"par_target":1,"tutorial":true,"sol_nv1":[1,8],"margin_cap":25,"difficulty":1},
 {"id":"c1-02","name":"Pedra no caminho","hand":["caramelo"],"enemies":{"grileiro":1,"lenhador":1},"rock_density":[1,2],"trail":0,"river":0,"need_events":["bump"],"par_target":1,"tutorial":false,"sol_nv1":[1,3],"margin_cap":20,"difficulty":1},
-{"id":"c1-03","name":"Fila de lenhadores","hand":["caramelo"],"enemies":{"lenhador":3,"grileiro":1},"rock_density":[2,2],"trail":0,"river":0,"need_events":["bump"],"par_target":1,"tutorial":false,"sol_nv1":[1,3],"margin_cap":20,"difficulty":1},
+{"id":"c1-03","name":"Todo mundo pra água!","hand":["caramelo","iara"],"enemies":{"grileiro":2,"lenhador":1},"rock_density":[0,0],"trail":0,"river":2,"need_events":["splash","drown"],"par_target":2,"tutorial":false,"sol_nv1":[1,4],"margin_cap":20,"difficulty":1},
 {"id":"c1-04","name":"Saci no redemoinho","hand":["saci"],"enemies":{"lenhador":2},"rock_density":[0,1],"trail":0,"river":0,"need_events":[],"par_target":1,"tutorial":true,"sol_nv1":[1,8],"margin_cap":25,"difficulty":1},
 {"id":"c1-05","name":"Empurra e roda","hand":["caramelo","saci"],"enemies":{"grileiro":1,"lenhador":2},"rock_density":[1,2],"trail":0,"river":0,"need_events":["move_then_hit"],"par_target":2,"tutorial":false,"sol_nv1":[1,4],"margin_cap":20,"difficulty":2},
 {"id":"c1-06","name":"Selfie na beira","hand":["caramelo","saci"],"enemies":{"turista":1,"lenhador":1,"grileiro":1},"rock_density":[0,1],"trail":0,"river":1,"need_events":["splash"],"par_target":2,"tutorial":false,"sol_nv1":[1,4],"margin_cap":15,"difficulty":2},
