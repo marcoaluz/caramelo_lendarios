@@ -1034,6 +1034,69 @@ func test_balao_ao_posicionar_a_solucao_toque_a_toque_nao_cruza_na_matriz() -> v
 		_close(app)
 
 
+# ================================================================ pendências do revisor (a) e (b)
+
+func test_refresh_respeita_o_balao_compacto_e_nao_traz_a_legenda_de_volta() -> void:  # pendência (a)
+	for size in SIZES:
+		var app := _app(size, true)
+		var game := _open_campaign(app, "c1-05")
+		if not _need(game, BALLOON_API):
+			_close(app)
+			return
+		var tag := "c1-05 %dx%d" % [size.x, size.y]
+		game.select("caramelo")
+		for y in range(5, -1, -1):
+			for x in 6:
+				if not game.board.preview.is_empty():
+					break
+				var c := Vector2i(x, y)
+				if Rules.placement_error(game.level, game.board.placements, "caramelo", c, game.placement_index("caramelo")) == "":
+					game.tap_cell(c)
+					if game.board.preview.is_empty():
+						game.tap_cell(c)
+						game.select("caramelo")
+		ok(not game.board.preview.is_empty(), tag + ": há prévia")
+		_layout(app)
+		# força o modo compacto como o BalloonLayout faria: sem a linha da prévia
+		game.card_bubble_compact = true
+		game.preview_label.visible = false
+		game._refresh()
+		ok(not game.preview_label.visible, tag + ": _refresh não traz a legenda de volta no modo compacto")
+		_layout(app)
+		ok(not (game.card_bubble as Control).get_global_rect().intersects((game.msg_plate as Control).get_global_rect()), tag + ": balão não cobre a msg_plate")
+		# sem o modo compacto, a legenda volta a aparecer
+		game.card_bubble_compact = false
+		game._refresh()
+		ok(game.preview_label.visible, tag + ": fora do compacto a legenda aparece")
+		_close(app)
+
+
+func test_fantasma_do_objetivo_nasce_do_tamanho_do_balao_e_fora_das_casas() -> void:  # pendência (b)
+	for size in SIZES:
+		var app := _app(size, true)
+		var sim := _sim(app)
+		var i := _index_of(app, "c1-05")
+		if not app.profile.liberadas.has("c1-05"):
+			app.profile.liberadas.append("c1-05")
+		sim.start_level(i)
+		_layout(app)
+		var tag := "%dx%d" % [size.x, size.y]
+		ok(sim.goal_popup.visible, tag + ": o objetivo abriu sozinho")
+		var before := sim.get_children()
+		var popup_size: Vector2 = sim.goal_popup.size
+		var cells: Rect2 = sim.board_rect()
+		sim.close_goal()
+		var ghost: PanelContainer = null
+		for ch in sim.get_children():
+			if not before.has(ch) and ch is PanelContainer:
+				ghost = ch
+		ok(ghost != null, tag + ": o fechamento criou o fantasma")
+		if ghost != null:
+			eq(ghost.size, popup_size, tag + ": ghost.size == goal_popup.size (sem 684x1479)")
+			ok(not ghost.get_global_rect().intersects(cells), tag + ": o fantasma não cruza as casas no 1º quadro")
+		_close(app)
+
+
 # ================================================================ P68-06 balão e mensagem de girar juntos
 
 func _msg_whole(game: Control, tag: String) -> void:

@@ -905,7 +905,7 @@ func _refresh() -> void:
 	hand_power_label.text = _hand_power_text()
 	power_warn_label.text = POWER_WARN_TEXT if _power_warn() else ""
 	preview_label.text = PREVIEW_TEXT if board.previewing() and not board.preview.is_empty() else ""
-	preview_label.visible = preview_label.text != ""
+	preview_label.visible = preview_label.text != "" and not card_bubble_compact  # CARTOES 7.7: compacto sem a linha da prévia
 	board.queue_redraw()
 	_guide_sync()
 
