@@ -307,6 +307,7 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
   - R1 continua `[ ]` (parada do Marco).
   - **Aceitação do Marco (2026-12-21):** a Iara passa a ser desbloqueada na `c2-03` (não mais na `c2-05`) por causa da `c1-03` nova. Escolhas do guia da primeira partida: (a) a estrela do Treino não conta como "campanha"; (b) no Modo Teste o guia não liga.
   - **Pendência da economia (antes do P55):** o teste de metas do simulador (`bash tools/godot.sh stars`, Meta 3) falha em duas tabelas de custo, `10-25-50-100`, nos builds normal e lançamento. Meta 3 = "ninguém Ultimate antes do dia 90 e Caramelo Ultimate até o 365 (B)". Normal: Caramelo Ultimate no dia 19 (71 dias antes do dia 90), Saci 51, Iara 50, Cobra Grande 63, Lobisomem 71. Lançamento: Caramelo no dia 24 (66 dias antes), Saci 70, Iara 55, Cobra Grande 84. A tabela `10-30-80-200` passa nos dois builds (Caramelo Ultimate no dia 96, ninguém antes do 90). Anterior ao P67 (mesmo resultado com as fases originais), não corrigido agora. A decisão (mudar preços ou a meta) é do Marco.
+  - Ideia para depois da R1: arte dos invasores (ajuste de cor por shader primeiro, sem créditos), em `docs/IDEIAS.md`. Ficha dos chefes escrita, só papel: `docs/FICHA_CHEFES.md` (3 lutas, 14 perguntas abertas; OK-E6/OK-E7 não dados; P40 parado; revisor APROVADO após esta correção). Pontos para o P40: texto da regra futura 5.6 (`R_D` dentro de `S0` x alcance da Iara) e Ato 2 da Draga sem fase de exemplo.
 
 ## Notas e pendências
 
