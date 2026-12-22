@@ -1,5 +1,12 @@
 # Changelog
 
+## P68b — modo compacto do balão e teste do _shrink_ghost; APK da R1 regenerado (2026-12-22)
+- `_refresh` do balão respeita `card_bubble_compact` (commit 2294bda)
+- 2 testes novos do `_shrink_ghost`, nos dois tamanhos de tela
+- APK `export/caramelo_r1.apk` regenerado do commit 2294bda: 209.053.902 bytes, SHA-256 `bdcb942be4198830e4c4c7d29949415f83e25c498c49f05af93510d09bfdbe9f`; ainda não testado em celular
+- Decisão do Marco 2026-12-22: sem compressão de textura no APK da R1 (só instalação manual)
+- Gate: `GATE: OK` com 1321 testes, 0 falhas, 67 arquivos; playtest all (92 fases) 0 falhas; revisor APROVADO
+
 ## P69 — Build de teste para Android e preparação da R1 (2026-12-22)
 - Preset Android versionado (`export_presets.cfg`, sem segredos): arm64-v8a, pacote `com.caramelo.lendarios.teste`, `0.1.0-r1`, debug, sem permissão de internet, vibração ligada; tags `lancamento,teste_humano`
 - APK `export/caramelo_r1.apk` gerado (209.053.902 bytes, ~199 MiB, acima do teto de 150 MB da Play Store); ainda não testado em celular

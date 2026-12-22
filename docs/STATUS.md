@@ -266,23 +266,27 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
     - (9) Confirmada e corrigida: partículas em bolinha, por código.
     - (10) O "véu bege" na c1-03 ERA BUG real, não a prévia de alcance: `_shrink_ghost` (cópia do balão do objetivo) nascia com 684x1479 e cobria o tabuleiro por ~0,2 s. Corrigido copiando a largura dos Labels. A primeira conclusão ("não é bug"), feita com a c2-02, estava errada para a c1-03. A prévia de alcance também pinta casas em outras fases, mas é outra coisa. A estrela cinza é a estrela ainda no ar ou a vazia do recorde.
   - Pendências do revisor (não bloqueantes, a decidir/tratar depois):
-    - (a) `_refresh()` em `game_screen.gd:908` pode desfazer o modo compacto do balão (`preview_label.visible` sem olhar `card_bubble_compact`).
-    - (b) `_shrink_ghost` sem teste.
+    - (a) RESOLVIDA no P68b (commit 2294bda): `_refresh()` respeita `card_bubble_compact`.
+    - (b) RESOLVIDA no P68b (commit 2294bda): 2 testes novos do `_shrink_ghost`, nos dois tamanhos.
     - (c) Vão vazio de ~400 px em 1080x2400 entre a grade e a mensagem sem balão (grade no alto, decisão do designer). **O Marco deve olhar `reports/shots/fase_o/depois/1080` antes da R1.** Saída simples: ancorar o balão logo abaixo da grade em tela alta.
     - (d) Cópia do balão aparece encolhendo na captura "posicionado" (provável só o instante da captura).
     - (e) Settings só esconde, não força valores: aparelho com Debug/Modo Teste salvo continua assim. No roteiro do P69, mandar desinstalar antes de instalar.
     - (f) Posição do balão antes do layout (opcional).
     - (g) Mudança sem efeito em `ui_kit.gd` `stars_text` (opcional desfazer).
+    - (h) Opcional (observação do revisor no P68b): o teste (a) força o compacto à mão; falta caso com tela baixa que ligue o compacto sozinho.
+    - (i) Opcional (observação do revisor no P68b): a legenda que aparece só via `_refresh` com o balão aberto em modo normal não remede o balão.
+  - P68b (commit 2294bda, "modo compacto do balão no _refresh e teste do _shrink_ghost"): gate `GATE: OK`; 1321 ok, 0 falhas, 67 arquivos; playtest all (92 fases) 0 falhas; revisor APROVADO. Pendências (a) e (b) resolvidas; (c) a (g) seguem abertas, (c) espera o Marco.
   - Uso de modelos: designer-regras Opus alto; test-writer Sonnet médio e baixo; dev-gdscript Sonnet médio, três chamadas; qa-runner Haiku baixo, duas rodadas; revisor Opus médio; doc-keeper Haiku. Motivo: padrão.
 - [x] P69 — Build de teste para Android e preparação da R1 · depende: P68 — concluído 2026-12-22 (parcial: APK gerado; teste no celular pendente)
   - Gate: `GATE: OK`; 1319 ok, 0 falhas. Revisor: REPROVADO só por docs (Tabela C sem a coluna de `após vencer` e T1 com a métrica antiga); corrigido em `docs/TESTE_HUMANO.md`. Não houve mudança de código nem novo APK por causa disso.
   - Preset Android: `export_presets.cfg` versionado, sem segredos. arm64-v8a; pacote `com.caramelo.lendarios.teste`; versão `0.1.0-r1`; debug; VIBRATE sim; INTERNET não; tags `lancamento,teste_humano`.
   - Tag `lancamento` carrega só Treino, A Mata e O Rio (cap3 fora).
   - APK: `export/caramelo_r1.apk` (fora do git), 209.053.902 bytes (~199 MiB), acima do teto de 150 MB da Play Store. Gerado a partir do commit 2c861b4 + docs, em 2026-12-22.
-  - **NÃO testado em celular** (nenhum aparelho conectado).
+  - **APK novo (regenerado):** `export/caramelo_r1.apk` (fora do git), gerado do commit 2294bda em 2026-12-22, 209.053.902 bytes, SHA-256 `bdcb942be4198830e4c4c7d29949415f83e25c498c49f05af93510d09bfdbe9f`; log `reports/export_android_r1_rerun.log`.
+  - **NÃO testado em celular** (nenhum aparelho conectado; `adb devices` vazio).
   - **R1 liberada para o Marco:** APK gerado. A R1 continua `[ ]`; só o Marco marca.
   - Diagnóstico do tamanho: 281 texturas `.ctex` em Lossless (163 MiB, igual aos PNG de origem); `assets/ui/cartas` 97 MB (cerca de 15 `cenario.png` 1080x1879 de ~3,2 MB cada); backgrounds 22 MB; `libgodot_android.so` 76 MB.
-  - Propostas NÃO aplicadas (decisão do Marco):
+  - Decisão do Marco 2026-12-22: sem compressão; o APK da R1 fica do tamanho atual, só para instalação manual. Propostas abaixo mantidas como histórico (não aplicadas):
     - Lossy WebP ~0.8 em `cenario.png` e backgrounds: seguro, corta ~60 MB, fica abaixo de 150 MB; não economiza VRAM.
     - VRAM Compressed: economiza memória, com risco de bandas em gradientes (conferir capturas).
     - Excluir cap3 NÃO é seguro: as cartas de guardião do cap3 e a tela de Guardiões dependem dele.
@@ -296,6 +300,7 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
     6. `adb shell dumpsys gfxinfo com.caramelo.lendarios.teste` e `adb shell dumpsys meminfo`.
     7. Sem permissão de internet, conferir que a vibração funciona.
   - Uso de modelos: qa-runner Haiku baixo, duas rodadas; dev-gdscript Sonnet médio; doc-keeper Haiku, duas chamadas; revisor Opus médio, REPROVADO só por docs; o resto no padrão.
+  - Uso de modelos (pedido de 2026-12-22, P68b e APK): gerente Opus; dev-gdscript Sonnet médio; qa-runner Haiku baixo, duas rodadas; revisor Opus médio; doc-keeper Haiku baixo; todos padrão.
 - **Decisões do Marco 2026-12-21 (avaliação, 8 itens):**
   - Chefes guardião: (a) + (b) só no papel, depois do P69 (`docs/FICHA_CHEFES.md`; sem RULES, sem código, sem arte). (c) fica como está. **OK-E6 e OK-E7 NÃO foram dados**; P40 e P41 seguem paradas.
   - 1. Versão enxuta para a R1: autorizada (P68 e P69). 2. Balão e véu bege: autorizado (P68). 8. Português e feedback: autorizado (P68).

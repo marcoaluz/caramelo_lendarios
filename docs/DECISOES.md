@@ -191,6 +191,8 @@ O Marco autorizou trocar a `c1-03` ("Todo mundo pra água!", Caramelo + Iara emp
 - `data/hint_examples.json` regravado por `bash tools/godot.sh hints` (só a entrada da `c1-03`: agora 2 guardiões).
 **Por que só a `c1-03` mexe nos hashes**: os dois hashes leem apenas o resultado do solucionador e do `resolve` (id, par, contagem, exemplo, eventos); a dica da `c1-01` não entra na conta. Os 6 testes falhavam só nessa primeira asserção, e os três de cada tipo deram o mesmo valor novo. `test_trilha` e `test_dicas` continuam verdes sem mudança (a vitória de `c1-03` posiciona o exemplo inteiro, e a dica pré-calculada já bate).
 
+## 2026-12-22 — APK da R1 sem nenhuma compressão de textura (Lossless mantido); redução de tamanho só se for publicar na Play Store.
+
 ## 2026-12-22 — P67: Iara desbloqueia na c2-03; guia da primeira partida
 1. **Iara na c2-03, e não na c2-05.** A regra de desbloqueio (PROGRESSAO §21.5) não muda. Muda o momento: vencer a `c1-03` com a Iara emprestada dá fragmentos a ela (PROGRESSAO §6, passo 4), e os 10 chegam na `c2-03`. Aceito pelo Marco em 2026-12-21.
 2. **Guia da primeira partida (só `c1-01`):** a estrela do Treino não conta como campanha; no Modo Teste o guia não liga.
