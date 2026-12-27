@@ -204,6 +204,6 @@ O Marco autorizou trocar a `c1-03` ("Todo mundo pra água!", Caramelo + Iara emp
 2. Com mão de 2+, "Toque nele para girar" tirava o guardião do tabuleiro. O recém-posicionado agora gira (CARTOES §4.1). Depois de `Dica: tire o X do tabuleiro.`, o toque em X sempre devolve (antes girava se X fosse o selecionado).
 3. Ícone de guardião da faixa do objetivo: de aro creme/dourado (parecia moeda) para patinha verde.
 
-Tentado e revertido: descer faixa e grade em tela alta (diminui o `board` abaixo do P67 e reprova o P68-09; só com decisão do Marco).
+4. Tela alta: faixa e grade descem 25% da sobra de altura (80 px em 1080×2400; CARTOES §7.7.1). O P68-09 passa a descontar exatamente essa descida da altura do `board`; o tamanho das casas continua ≥ o do P67. Aprovado pelo Marco em 2026-12-27 ("pode descer o tabuleiro e ajustar o teste do P68").
 
-Não mexido, porque dependem de decisões anteriores do Marco: curva das fases (P35, espera a R1), chefes, Ajuda do Poder 2 (P43b), moeda e preços. Nenhuma regra de jogo, fase, golden ou teste existente mudou.
+Não mexido, porque dependem de decisões anteriores do Marco: curva das fases (P35, espera a R1), chefes, Ajuda do Poder 2 (P43b), moeda e preços. Nenhuma regra de jogo, fase ou golden mudou; o único teste existente alterado foi o P68-09 (item 4).

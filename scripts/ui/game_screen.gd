@@ -68,6 +68,7 @@ var _hand_drag := ""         # P23: guardião da mão sob o dedo (possível arra
 var _hand_drag_start := Vector2.ZERO
 var _fresh := ""             # CARTOES §4.1: recém-posicionado; o toque nele ainda gira
 var _hint_out := ""          # CARTOES §4.1: a Dica mandou tirar este; o toque nele devolve
+var tall_spacer: Control     # CARTOES §7.7.1: desce faixa e grade em tela alta
 var instant := false         # testes: resolve sem animação nenhuma (sem esperar timers)
 var skipping := false        # "Pular animação" apertado nesta resolução
 var speed := 1               # velocidade da resolução atual (1× ou 2×)
@@ -186,11 +187,17 @@ var guide_cells: Array:
 		return FirstGuide.cells(level, board.placements) if _guide_step() != "" else []
 
 
+const COL_GAP := 8
+const TALL_BASE_H := 1280.0  # CARTOES §7.7.1: altura lógica da tela base
+const TALL_RATIO := 0.25     # parte da sobra de altura que vai para cima da faixa
+
+
 func setup(main: Control) -> void:
 	app = main
-	var col := Kit.frame(self, 8, 0.5)
+	var col := Kit.frame(self, COL_GAP, 0.5)
 	_build_backdrop()
 	_build_top(col)
+	_build_tall_spacer(col)
 	_build_band(col)
 	board = BoardScript.new()
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -210,6 +217,28 @@ func setup(main: Control) -> void:
 	hand_bar.item_rect_changed.connect(_place_balloons)
 	msg_plate.item_rect_changed.connect(_place_balloons)
 	_build_guide()
+
+
+## CARTOES §7.7.1: espaço entre o cabeçalho e a faixa em tela mais alta que a base. Na base
+## fica escondido: controle invisível não ocupa lugar nem separação na coluna.
+func _build_tall_spacer(col: VBoxContainer) -> void:
+	tall_spacer = Control.new()
+	tall_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tall_spacer.visible = false
+	col.add_child(tall_spacer)
+	resized.connect(_fit_tall)
+
+
+## Só depende da altura da tela: balão, mensagem e linha de Poder não mexem a grade.
+func _fit_tall() -> void:
+	var h := tall_shift(size.y) - COL_GAP  # a separação da coluna faz parte da descida
+	tall_spacer.custom_minimum_size = Vector2(0, maxf(0.0, h))
+	tall_spacer.visible = h >= 0.0
+
+
+## Quanto a faixa e a grade descem, em px lógicos.
+static func tall_shift(screen_h: float) -> float:
+	return floorf(maxf(0.0, screen_h - TALL_BASE_H) * TALL_RATIO)
 
 
 ## Mensagem da jogada embaixo do tabuleiro (CARTOES §7.3: o cartão e a prévia vão ao balão).
@@ -612,6 +641,7 @@ func _show_level(lv: Dictionary) -> void:
 	_stop_steps()
 	hint_panel.close()
 	_cancel_hand_drag()
+	_fit_tall()  # o `resized` pode ter vindo antes do setup
 	board.art_enabled = app.settings.arte
 	board.set_level(level)
 	_show_backdrop()

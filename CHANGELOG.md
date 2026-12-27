@@ -1,5 +1,10 @@
 # Changelog
 
+## P70b — Tabuleiro mais baixo em tela alta (2026-12-27)
+- Em tela mais alta que 720x1280, a faixa do objetivo e a grade descem 25% da sobra de altura (80 px em 1080x2400); casas do mesmo tamanho, 720x1280 igual
+- P68-09 ajustado com aprovação do Marco: a altura do tabuleiro desconta exatamente essa descida, e o teste passa a conferir a posição da faixa
+- Validação: as 5 etapas do gate passaram (1328 testes, 0 falhas); playtest all (92 fases) em 720x1280 e caps. 1 a 3 (60 fases) em 1080x2400, 0 falhas; revisor APROVADO
+
 ## P70 — Toque para girar, Voltar do Android e ícone do objetivo (2026-12-27)
 - Voltar do Android não fecha mais o jogo no meio da fase (`quit_on_go_back=false`); volta uma tela por vez e, na tela inicial, sai
 - Com 2 ou mais guardiões na mão, "Toque nele para girar" agora gira o recém-posicionado (antes ele voltava para a mão)

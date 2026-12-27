@@ -268,14 +268,14 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
   - Pendências do revisor (não bloqueantes, a decidir/tratar depois):
     - (a) RESOLVIDA no P68b (commit 2294bda): `_refresh()` respeita `card_bubble_compact`.
     - (b) RESOLVIDA no P68b (commit 2294bda): 2 testes novos do `_shrink_ghost`, nos dois tamanhos.
-    - (c) Vão vazio de ~400 px em 1080x2400 entre a grade e a mensagem sem balão (grade no alto, decisão do designer). **O Marco deve olhar `reports/shots/fase_o/depois/1080` antes da R1.** Saída simples: ancorar o balão logo abaixo da grade em tela alta.
+    - (c) REDUZIDA no P70b (o vão caiu 80 px, com aprovação do Marco). Vão vazio de ~400 px em 1080x2400 entre a grade e a mensagem sem balão (grade no alto, decisão do designer). **O Marco deve olhar `reports/shots/fase_o/depois/1080` antes da R1.** Saída simples: ancorar o balão logo abaixo da grade em tela alta.
     - (d) Cópia do balão aparece encolhendo na captura "posicionado" (provável só o instante da captura).
     - (e) Settings só esconde, não força valores: aparelho com Debug/Modo Teste salvo continua assim. No roteiro do P69, mandar desinstalar antes de instalar.
     - (f) Posição do balão antes do layout (opcional).
     - (g) Mudança sem efeito em `ui_kit.gd` `stars_text` (opcional desfazer).
     - (h) Opcional (observação do revisor no P68b): o teste (a) força o compacto à mão; falta caso com tela baixa que ligue o compacto sozinho.
     - (i) Opcional (observação do revisor no P68b): a legenda que aparece só via `_refresh` com o balão aberto em modo normal não remede o balão.
-  - P68b (commit 2294bda, "modo compacto do balão no _refresh e teste do _shrink_ghost"): gate `GATE: OK`; 1321 ok, 0 falhas, 67 arquivos; playtest all (92 fases) 0 falhas; revisor APROVADO. Pendências (a) e (b) resolvidas; (c) a (g) seguem abertas, (c) espera o Marco.
+  - P68b (commit 2294bda, "modo compacto do balão no _refresh e teste do _shrink_ghost"): gate `GATE: OK`; 1321 ok, 0 falhas, 67 arquivos; playtest all (92 fases) 0 falhas; revisor APROVADO. Pendências (a) e (b) resolvidas; (c) a (g) seguiam abertas; (c) foi tratada no P70b.
   - Uso de modelos: designer-regras Opus alto; test-writer Sonnet médio e baixo; dev-gdscript Sonnet médio, três chamadas; qa-runner Haiku baixo, duas rodadas; revisor Opus médio; doc-keeper Haiku. Motivo: padrão.
 - [x] P69 — Build de teste para Android e preparação da R1 · depende: P68 — concluído 2026-12-22 (parcial: APK gerado; teste no celular pendente)
   - Gate: `GATE: OK`; 1319 ok, 0 falhas. Revisor: REPROVADO só por docs (Tabela C sem a coluna de `após vencer` e T1 com a métrica antiga); corrigido em `docs/TESTE_HUMANO.md`. Não houve mudança de código nem novo APK por causa disso.
@@ -306,7 +306,7 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
   - Gate: `GATE: OK`; 1328 ok, 0 falhas, 68 arquivos; playtest all (92 fases) 0 falhas. Revisor: 1ª volta REPROVADO (a Dica mandava tirar e o toque girava), corrigido; 2ª APROVADO.
   - **Antes da R1: regenerar o APK.** O atual tem o defeito do Voltar (fecha o jogo) e o do toque para girar.
   - Não testado em celular; o Voltar foi conferido só pela configuração e por testes.
-  - Pergunta para o Marco: em tela alta (1080x2400) sobra um vão grande abaixo da grade (P68, pendência (c)). Descer faixa e grade 80 px foi testado e funciona, mas exige mudar o critério de altura do P68-09.
+  - P70b (2026-12-27): com aprovação do Marco, faixa e grade descem 80 px em 1080x2400 (CARTOES §7.7.1) e o P68-09 desconta essa descida. Reduz o vão da pendência (c) do P68.
 - **Decisões do Marco 2026-12-21 (avaliação, 8 itens):**
   - Chefes guardião: (a) + (b) só no papel, depois do P69 (`docs/FICHA_CHEFES.md`; sem RULES, sem código, sem arte). (c) fica como está. **OK-E6 e OK-E7 NÃO foram dados**; P40 e P41 seguem paradas.
   - 1. Versão enxuta para a R1: autorizada (P68 e P69). 2. Balão e véu bege: autorizado (P68). 8. Português e feedback: autorizado (P68).

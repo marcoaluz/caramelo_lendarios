@@ -1022,7 +1022,7 @@ e põe no comentário, a regra é a tabela acima, não estes números): Progress
 escondido e Desafio, `lower_space` ≈ 120 e `upper_space` ≈ 155; cartão com prévia + 2 linhas
 ≈ 110 e objetivo da campanha (1 + 2 linhas) ≈ 114 → lower; objetivo do Desafio (2 + 2 linhas)
 ≈ 145 → upper. Com o `evo_row` visível ou no Modo Teste, `lower_space` ≈ 45 → upper. Em
-720×1600, `lower_space` ≈ 440 → sempre lower.
+720×1600, `lower_space` ≈ 360 (já com a descida da §7.7.1) → sempre lower.
 
 **Mensagem da jogada junto com o balão**: `msg_plate` nunca é coberta (a zona lower termina
 `GAP` acima dela; a upper fica acima da grade). Ao posicionar um direcional, o balão e
@@ -1036,6 +1036,14 @@ aberto, em nenhum dos três passos. `guide_layer` continua por cima de tudo e `I
 `c1-01` (mão de 1, Nível 1, `evo_row` escondido) os dois balões abrem na zona lower.
 
 **Encolher do `goal_popup`** (§7.2): igual, do lugar onde ele estiver até o centro da faixa.
+
+### 7.7.1 Faixa e grade mais baixas em tela alta (decisão do Marco, 2026-12-27)
+
+Em tela lógica mais alta que a base, a faixa do objetivo e a grade descem juntas
+`tall_shift = floor((altura − 1280) × 0,25)` px: **80** em 1080×2400 (720×1600 lógicos), **0** em
+720×1280; menos de 8 px (a separação da coluna), não desce. O espaço fica entre o cabeçalho e a
+faixa e sai só da altura do `board`; nos dois tamanhos testados as casas não diminuem. Depende só da altura da tela: balão, mensagem e linha de Poder não mexem a grade. A
+grade continua no alto do `board` (§7.4) e as zonas da §7.7 saem dos retângulos reais.
 
 ### 7.8 Textos do P68 (prévia e plurais)
 
@@ -1198,7 +1206,7 @@ Caramelo posicionado) → `Com evoluído: vale no máximo ★.` como antes. Infi
 Modo Teste: `evo_row` escondido e `power_row` visível. Desafio: os dois escondidos.
 
 **P68-09 · Tabuleiro não diminui**: em cada tela da P68-04, no Modo Teste e com Nível 2:
-`board.cell_size()` e `board.size.y` ≥ os do P67 na mesma tela; `board.size.y ≥ board.size.x`;
+`board.cell_size()` ≥ o do P67 e `board.size.y + tall_shift` (§7.7.1) ≥ o do P67 na mesma tela; `board.size.y ≥ board.size.x`;
 `board_rect().position.y == board.global_position.y + FRAME_PAD·cs` com arte (`+ 0` sem arte);
 centro x de `board_rect()` = centro x do `board` (±0,5). `board.size` igual antes e depois de
 abrir e fechar cada balão.
