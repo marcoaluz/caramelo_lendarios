@@ -419,7 +419,10 @@ func quit_game() -> void:
 func go_back() -> void:
 	match current:
 		"home":
-			home.energy_panel.close()
+			if home.energy_panel.visible:
+				home.energy_panel.close()
+			elif feature_check.call("android"):  # na tela inicial o Voltar do sistema sai
+				quit_game()
 		"guardians":
 			if not guardians_screen.handle_back():  # CARTOES 8.3: primeiro fecha a carta
 				open_home()

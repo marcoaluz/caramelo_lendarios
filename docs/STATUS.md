@@ -301,6 +301,12 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
     7. Sem permissão de internet, conferir que a vibração funciona.
   - Uso de modelos: qa-runner Haiku baixo, duas rodadas; dev-gdscript Sonnet médio; doc-keeper Haiku, duas chamadas; revisor Opus médio, REPROVADO só por docs; o resto no padrão.
   - Uso de modelos (pedido de 2026-12-22, P68b e APK): gerente Opus; dev-gdscript Sonnet médio; qa-runner Haiku baixo, duas rodadas; revisor Opus médio; doc-keeper Haiku baixo; todos padrão.
+- [x] P70 — Toque para girar, Voltar do Android e ícone do objetivo · depende: P69 — concluído 2026-12-27
+  - Origem: pedido do Marco de 2026-12-27 (analisar o jogo e ajustar). Detalhes em `docs/DECISOES.md` e `CHANGELOG.md`.
+  - Gate: `GATE: OK`; 1328 ok, 0 falhas, 68 arquivos; playtest all (92 fases) 0 falhas. Revisor: 1ª volta REPROVADO (a Dica mandava tirar e o toque girava), corrigido; 2ª APROVADO.
+  - **Antes da R1: regenerar o APK.** O atual tem o defeito do Voltar (fecha o jogo) e o do toque para girar.
+  - Não testado em celular; o Voltar foi conferido só pela configuração e por testes.
+  - Pergunta para o Marco: em tela alta (1080x2400) sobra um vão grande abaixo da grade (P68, pendência (c)). Descer faixa e grade 80 px foi testado e funciona, mas exige mudar o critério de altura do P68-09.
 - **Decisões do Marco 2026-12-21 (avaliação, 8 itens):**
   - Chefes guardião: (a) + (b) só no papel, depois do P69 (`docs/FICHA_CHEFES.md`; sem RULES, sem código, sem arte). (c) fica como está. **OK-E6 e OK-E7 NÃO foram dados**; P40 e P41 seguem paradas.
   - 1. Versão enxuta para a R1: autorizada (P68 e P69). 2. Balão e véu bege: autorizado (P68). 8. Português e feedback: autorizado (P68).

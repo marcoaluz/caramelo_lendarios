@@ -95,6 +95,19 @@ Nenhuma regra muda. Fica de fora do texto, de propósito:
 - `data/cartoes.json`: `{"format": 1, "cards": {"<id>": "<texto>", ...}}`, as 13 chaves acima.
   Arquivo ausente ou id sem cartão: a interface não mostra nada (sem erro na tela).
 
+### 4.1 Toque no recém-posicionado (revisão de 2026-12-27)
+
+Depois de posicionar, a mão já seleciona o próximo guardião, mas a mensagem continua
+`<Nome> posicionado. Toque nele para girar.`. Por isso, o direcional **recém-posicionado**
+(por toque ou arrasto) **gira** quando é tocado, mesmo com outro selecionado, quantas vezes for.
+Isso termina quando a pessoa escolhe qualquer ficha na mão (`select`), quando o guardião sai do
+tabuleiro, em `Limpar` ou ao abrir fase: daí em diante vale o toque de sempre (com outro
+selecionado, o tocado volta para a mão).
+
+**Dica que manda tirar** (`Dica: tire o X do tabuleiro.`): o toque em X devolve para a mão, mesmo
+sendo direcional, recém-posicionado ou o selecionado. Vale até alguém sair do tabuleiro, outro
+posicionamento, outra Dica, `Limpar` ou fase nova.
+
 ## 5. Clareza da derrota (P36)
 
 Só interface. **Nenhuma regra muda**: `Rules.resolve`, `scripts/rules*.gd`, goldens, hash de
@@ -594,7 +607,7 @@ Contratos para os testes (nomes fixos; código em inglês):
 | period | `text`: `Dia` ou `Noite` | texto 20 (estilo `caption`) |
 | record | `stars`: 0–3 | com arte: `Kit.stars_row(24, 2)` + `Kit.set_stars`; sem arte: `Kit.stars_text(stars)` |
 | goal | `text`: `3★:` | texto 20 |
-| guardians | `count`: par; `text`: `×<par>` | ícone 28 px desenhado por código (`Token.ring(..., false, Token.PARCHMENT)` + `Token.leaves`, o aro de guardião sem sigla) seguido do texto 20 |
+| guardians | `count`: par; `text`: `×<par>` | ícone 28 px desenhado por código (`Token.paw`, patinha em disco verde; revisão de 2026-12-27: o aro creme com dourado parecia moeda) seguido do texto 20 |
 | power | `text`: `Poder 1` | texto 20 |
 | tries | `text`: `1 tentativa` | texto 20 |
 | more | `text`: `?` | círculo 26 px por código (`Token.CREAM`, contorno `#3A2A20`) com `?` 20: diz "toque aqui" |
@@ -1096,6 +1109,9 @@ aberto, em nenhum dos três passos. `guide_layer` continua por cima de tudo e `I
   desligado; o teste só confirma; o Sandbox não muda de nome).
 - **Sair** (tela inicial, §9.2): `can_quit()` = `not (ios or web or android)`; escondido no
   Android (o Voltar do sistema já sai), visível no PC como hoje.
+- **Voltar do sistema** (revisão de 2026-12-27): `application/config/quit_on_go_back=false`; o
+  Voltar só faz `go_back()` (uma tela por vez). Na tela inicial: fecha o painel de energia; sem
+  painel, no Android, sai do jogo.
 
 ### 7.11 Tela de vitória: `Próxima fase` em linha própria (P68)
 

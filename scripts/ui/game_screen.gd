@@ -66,6 +66,8 @@ var aiming := ""             # ET esperando o 2º toque (a casa-alvo); "" = nenh
 var busy := false
 var _hand_drag := ""         # P23: guardião da mão sob o dedo (possível arrasto)
 var _hand_drag_start := Vector2.ZERO
+var _fresh := ""             # CARTOES §4.1: recém-posicionado; o toque nele ainda gira
+var _hint_out := ""          # CARTOES §4.1: a Dica mandou tirar este; o toque nele devolve
 var instant := false         # testes: resolve sem animação nenhuma (sem esperar timers)
 var skipping := false        # "Pular animação" apertado nesta resolução
 var speed := 1               # velocidade da resolução atual (1× ou 2×)
@@ -622,6 +624,8 @@ func _show_level(lv: Dictionary) -> void:
 	TextStyles.apply(title_label, "title")  # §15.3: a arte pode ter mudado
 	card_label.text = ""
 	guide_touched = false
+	_fresh = ""
+	_hint_out = ""
 	speed = app.settings.speed
 	_set_msg(enemy_summary(level["enemies"]))
 	_rebuild_hand()
@@ -965,9 +969,7 @@ func _ring_icon(side: float) -> Control:
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var center := Vector2(side, side) / 2.0 + Vector2(0, side * 0.08)
 	var r := side * 0.36
-	c.draw.connect(func():
-		Token.ring(c, center, r, false, Token.PARCHMENT)
-		Token.leaves(c, center, r))
+	c.draw.connect(func(): Token.paw(c, center, r))
 	return c
 
 
@@ -1285,6 +1287,7 @@ func select(gtype: String) -> void:
 	if _locked():
 		return
 	selected = gtype
+	_fresh = ""  # escolheu na mão: o toque no posicionado volta a devolver
 	guide_touched = true  # §12.3: só o botão da mão chama select
 	_show_card(gtype)
 	_set_aiming("")  # escolher outro guardião da mão cancela a escolha do alvo (o ET fica sem alvo)
@@ -1306,13 +1309,16 @@ func tap_cell(c: Vector2i) -> void:
 		if Rules.is_targeted(p["type"]):
 			_set_aiming(p["type"])  # toque no ET posicionado = escolher o alvo (de novo)
 			_set_msg(_placed_text(p))
-		elif _is_directional(p["type"]) and selected == p["type"]:
+		elif _turns_on_tap(str(p["type"])):
 			p["dir"] = (p["dir"] + 1) % 4
 			_set_msg(_gname(p["type"]) + " virou para " + DIR_NAMES[p["dir"]] + ".")
 			_clear_hint_if_followed(p)
 			_show_preview(p)
 		else:
 			board.placements.remove_at(here)
+			if _fresh == p["type"]:
+				_fresh = ""
+			_hint_out = ""
 			_set_msg("%s voltou para a mão." % _gname(p["type"]))
 			selected = p["type"]
 			_show_preview({})
@@ -1323,6 +1329,11 @@ func tap_cell(c: Vector2i) -> void:
 		_set_msg("Escolha um guardião embaixo.", true)
 		return
 	_place_selected(c)
+
+
+## CARTOES §4.1: o toque num posicionado gira (true) ou devolve para a mão (false).
+func _turns_on_tap(gid: String) -> bool:
+	return _is_directional(gid) and _hint_out != gid and (selected == gid or _fresh == gid)
 
 
 ## Posiciona o guardião selecionado em `c`; toque-toque e arrastar usam este mesmo caminho.
@@ -1340,6 +1351,8 @@ func _place_selected(c: Vector2i) -> void:
 		board.placements[existing] = p
 	else:
 		board.placements.append(p)
+	_fresh = selected
+	_hint_out = ""
 	_set_msg(_placed_text(p))
 	_clear_hint_if_followed(p)
 	_show_preview(p)
@@ -1365,6 +1378,7 @@ func _tap_target(c: Vector2i) -> void:
 	var p: Dictionary = board.placements[i]
 	if c == p["cell"]:
 		board.placements.remove_at(i)
+		_hint_out = ""
 		selected = p["type"]
 		_set_aiming("")
 		_set_msg("%s voltou para a mão." % _gname(p["type"]))
@@ -1434,6 +1448,8 @@ func drag_placed(from: Vector2i, to: Vector2i) -> void:
 		board.flash_error(to)
 		return
 	p["cell"] = to
+	_fresh = str(p["type"])
+	_hint_out = ""
 	if _is_directional(p["type"]):
 		p["dir"] = _best_dir(to, p["type"])
 	if p.has("target"):
@@ -1557,6 +1573,8 @@ func _on_clear() -> void:
 		return
 	_close_balloons()
 	guide_touched = false
+	_fresh = ""
+	_hint_out = ""
 	board.placements = []
 	board.preview = {}
 	board.hint = {}
@@ -1585,6 +1603,7 @@ func use_hint() -> void:
 		return
 	var target := _hint_target(example)
 	var blocker := _hint_blocker(example, target)
+	_hint_out = blocker
 	if blocker != "":  # não gasta dica: primeiro tire quem atrapalha a solução
 		var row: Dictionary = Guardians.GUARDIANS[blocker]
 		_set_msg("Dica: tire %s %s do tabuleiro." %[row["article"], row["name"]], true)

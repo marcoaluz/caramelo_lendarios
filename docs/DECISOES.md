@@ -197,3 +197,13 @@ O Marco autorizou trocar a `c1-03` ("Todo mundo pra água!", Caramelo + Iara emp
 1. **Iara na c2-03, e não na c2-05.** A regra de desbloqueio (PROGRESSAO §21.5) não muda. Muda o momento: vencer a `c1-03` com a Iara emprestada dá fragmentos a ela (PROGRESSAO §6, passo 4), e os 10 chegam na `c2-03`. Aceito pelo Marco em 2026-12-21.
 2. **Guia da primeira partida (só `c1-01`):** a estrela do Treino não conta como campanha; no Modo Teste o guia não liga.
 **Motivo:** P67 (Fase O, pedido do Marco de 2026-12-21).
+
+## 2026-12-27 — Ajustes de toque, Voltar e tela alta (pedido do Marco: "ajustar tudo")
+
+1. O Voltar do Android fechava o app em qualquer tela (`quit_on_go_back` no padrão `true`). Desligado; na tela inicial o Voltar sai (CARTOES §7.10).
+2. Com mão de 2+, "Toque nele para girar" tirava o guardião do tabuleiro. O recém-posicionado agora gira (CARTOES §4.1). Depois de `Dica: tire o X do tabuleiro.`, o toque em X sempre devolve (antes girava se X fosse o selecionado).
+3. Ícone de guardião da faixa do objetivo: de aro creme/dourado (parecia moeda) para patinha verde.
+
+Tentado e revertido: descer faixa e grade em tela alta (diminui o `board` abaixo do P67 e reprova o P68-09; só com decisão do Marco).
+
+Não mexido, porque dependem de decisões anteriores do Marco: curva das fases (P35, espera a R1), chefes, Ajuda do Poder 2 (P43b), moeda e preços. Nenhuma regra de jogo, fase, golden ou teste existente mudou.

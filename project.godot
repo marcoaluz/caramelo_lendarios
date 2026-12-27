@@ -16,6 +16,7 @@ config/version="0.1.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://assets/ui/icone_app_v3.png"
+config/quit_on_go_back=false
 
 [autoload]
 

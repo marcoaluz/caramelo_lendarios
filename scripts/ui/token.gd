@@ -79,6 +79,16 @@ static func ring(ci: CanvasItem, center: Vector2, r: float, enemy: bool, fill: C
 	ci.draw_arc(center, r * 0.66, PI * 1.08, PI * 1.62, 12, _a(Color(1, 1, 1, 0.35), alpha), r * 0.11, true)
 
 
+## CARTOES §7.1: marca genérica de guardião (patinha em disco verde), sem ouro para não
+## parecer moeda.
+static func paw(ci: CanvasItem, center: Vector2, r: float, alpha := 1.0) -> void:
+	ci.draw_circle(center, r * 1.14, _a(INK, alpha))
+	ci.draw_circle(center, r, _a(LEAF.darkened(0.3), alpha))
+	ci.draw_circle(center + Vector2(0, r * 0.3), r * 0.38, _a(PARCHMENT, alpha))
+	for toe: Vector2 in [Vector2(-0.56, -0.12), Vector2(-0.22, -0.52), Vector2(0.22, -0.52), Vector2(0.56, -0.12)]:
+		ci.draw_circle(center + toe * r, r * 0.19, _a(PARCHMENT, alpha))
+
+
 ## Duas folhas no alto do aro do guardião.
 static func leaves(ci: CanvasItem, center: Vector2, r: float, alpha := 1.0) -> void:
 	var top := center + Vector2(0, -r * 0.98)

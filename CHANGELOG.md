@@ -1,5 +1,14 @@
 # Changelog
 
+## P70 — Toque para girar, Voltar do Android e ícone do objetivo (2026-12-27)
+- Voltar do Android não fecha mais o jogo no meio da fase (`quit_on_go_back=false`); volta uma tela por vez e, na tela inicial, sai
+- Com 2 ou mais guardiões na mão, "Toque nele para girar" agora gira o recém-posicionado (antes ele voltava para a mão)
+- Depois de `Dica: tire o X do tabuleiro.`, tocar em X sempre tira
+- Ícone de guardião da faixa do objetivo: patinha verde no lugar do aro que parecia moeda
+- 7 testes novos (`tests/test_toque_e_voltar.gd`); regras, fases e goldens sem mudança
+- O APK `export/caramelo_r1.apk` é anterior a isto: regenerar antes da R1
+- Gate: `GATE: OK` com 1328 testes, 0 falhas; playtest all (92 fases) 0 falhas; revisor APROVADO na 2ª volta
+
 ## P68b — modo compacto do balão e teste do _shrink_ghost; APK da R1 regenerado (2026-12-22)
 - `_refresh` do balão respeita `card_bubble_compact` (commit 2294bda)
 - 2 testes novos do `_shrink_ghost`, nos dois tamanhos de tela
