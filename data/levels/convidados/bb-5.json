@@ -1,0 +1,26 @@
+{
+  "id": "bb-5",
+  "guest": "boi_bumba",
+  "chapter": 2,
+  "name": "Boi na avenida",
+  "hint": "Quatro no time e só duas diagonais livres. Veja quem precisa bater mais forte.",
+  "period": "dia",
+  "map": [
+    "......",
+    "...#..",
+    ".....~",
+    ".#~~~~",
+    ".....~",
+    "...#.."
+  ],
+  "enemies": [
+    {"type": "trator", "x": 3, "y": 3},
+    {"type": "turista", "x": 4, "y": 2},
+    {"type": "grileiro", "x": 5, "y": 1}
+  ],
+  "hand": ["boi_bumba","galafuz","saci","caramelo"],
+  "par": 4,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "Roda com time de quatro"}
+}

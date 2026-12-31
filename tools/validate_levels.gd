@@ -111,7 +111,7 @@ func _check(lv: Dictionary, write_meta: bool) -> bool:
 	var recommended := _recommended(lv, r1, r2)
 	var boost := _boost(lv, wins1, wins2)
 	_solved[lv["path"]] = {"r1": r1, "recommended": recommended, "boost": boost}
-	var tags: Array = _quality_tags(lv, r1, r2) + caramelo_tags(lv)
+	var tags: Array = _quality_tags(lv, r1, r2) + caramelo_tags(lv) + cuca_tags(lv)
 	var ex: Array = []
 	for p in r1["example"]:
 		var s: String = "%s(%d,%d)" % [p["type"], p["cell"].x, p["cell"].y]
@@ -132,7 +132,39 @@ func _check(lv: Dictionary, write_meta: bool) -> bool:
 ## Tags de RULES 10.1-10.4 seguidas das de 10.7 e 10.8 (caramelo_tags). Fase sem problema: [].
 ## Mesmo cálculo de _check (que reaproveita os solve dele em _quality_tags).
 static func level_tags(lv: Dictionary) -> Array:
-	return _quality_tags(lv, Rules.solve(lv, 1), Rules.solve(lv, 2)) + caramelo_tags(lv)
+	return _quality_tags(lv, Rules.solve(lv, 1), Rules.solve(lv, 2)) + caramelo_tags(lv) + cuca_tags(lv)
+
+
+## RULES 10.9 (toda fase com a Cuca na mão): ela é outra rota, nunca a única. Na ordem do item 6.
+static func cuca_tags(lv: Dictionary) -> Array:
+	var tags: Array = []
+	var hand: Array = lv["hand"]
+	if not hand.has("cuca"):
+		return tags
+	var par: int = lv["par"]
+	if hand.size() != par + 1:
+		tags.append("FOLGA (mão %d, par %d)" % [hand.size(), par])
+	if hand.back() != "cuca":
+		tags.append("CUCA FORA DO FIM")
+	if _lesson(lv) == "cuca":
+		tags.append("LESSON CUCA")
+	var others: Array = hand.filter(func(g): return g != "cuca")
+	var without := lv.duplicate(true)
+	without["hand"] = others
+	if int(Rules.solve(without, 1, par)["par"]) != par:
+		tags.append("SEM VITORIA SEM CUCA")
+	var routed := false
+	for skip in others.size():  # `par` guardiões com a Cuca = tirar um dos outros
+		if routed or others.size() != par:
+			break
+		var team := others.duplicate()
+		team.remove_at(skip)
+		var sub := lv.duplicate(true)
+		sub["hand"] = team + ["cuca"]
+		routed = int(Rules.solve(sub, 1, par)["par"]) == par
+	if not routed:
+		tags.append("CUCA SEM ROTA")
+	return tags
 
 
 ## RULES 10.1-10.4 a partir de solve(lv, 1) e solve(lv, 2) completos. Com o Caramelo a mais

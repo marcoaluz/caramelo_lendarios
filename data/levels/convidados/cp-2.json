@@ -1,0 +1,25 @@
+{
+  "id": "cp-2",
+  "guest": "caipora",
+  "chapter": 1,
+  "name": "O maior do bando",
+  "hint": "O Tratorzão tem 3 de vida. Com a folha da Caipora, dois golpes bastam.",
+  "period": "dia",
+  "map": [
+    "#.#..#",
+    "###...",
+    "###...",
+    "#...##",
+    "#.###.",
+    "#..#.#"
+  ],
+  "enemies": [
+    {"type": "trator", "x": 2, "y": 3},
+    {"type": "lenhador", "x": 3, "y": 3}
+  ],
+  "hand": ["caipora","saci","caramelo"],
+  "par": 3,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "Marca no alvo de maior vida"}
+}

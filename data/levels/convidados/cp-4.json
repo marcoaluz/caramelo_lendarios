@@ -1,0 +1,25 @@
+{
+  "id": "cp-4",
+  "guest": "caipora",
+  "chapter": 2,
+  "name": "Marcado para o rio",
+  "hint": "A folha vai junto com o invasor. Empurrado, ele continua marcado.",
+  "period": "dia",
+  "map": [
+    "##....",
+    "~~....",
+    "~#....",
+    "~..#.#",
+    ".##.#.",
+    ".#...."
+  ],
+  "enemies": [
+    {"type": "trator", "x": 0, "y": 3},
+    {"type": "grileiro", "x": 1, "y": 3}
+  ],
+  "hand": ["caipora","galafuz","caramelo"],
+  "par": 3,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "A marca acompanha o invasor"}
+}

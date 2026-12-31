@@ -1,0 +1,26 @@
+{
+  "id": "cc-3",
+  "guest": "cuca",
+  "chapter": 1,
+  "name": "Coro do brejo",
+  "hint": "Turista desliza, sapo não. Drone voa, sapo não. Qual dos dois vale o feitiço?",
+  "period": "dia",
+  "map": [
+    ".....#",
+    "....##",
+    "...##.",
+    ".##.#.",
+    "#.#...",
+    "...###"
+  ],
+  "enemies": [
+    {"type": "drone", "x": 0, "y": 5},
+    {"type": "turista", "x": 1, "y": 5},
+    {"type": "lenhador", "x": 5, "y": 2}
+  ],
+  "hand": ["caramelo","saci","batatao","cuca"],
+  "par": 3,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "Escolher quem vira sapo"}
+}

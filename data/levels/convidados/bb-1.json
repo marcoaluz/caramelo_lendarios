@@ -1,0 +1,24 @@
+{
+  "id": "bb-1",
+  "guest": "boi_bumba",
+  "chapter": 1,
+  "name": "Entra na roda",
+  "hint": "Quem fica na diagonal do Boi entra na roda: cada golpe dele tira 1 a mais.",
+  "period": "dia",
+  "map": [
+    "......",
+    "......",
+    ".#..#.",
+    ".#.#..",
+    "....#.",
+    "......"
+  ],
+  "enemies": [
+    {"type": "grileiro", "x": 3, "y": 5}
+  ],
+  "hand": ["boi_bumba","saci"],
+  "par": 2,
+  "margin_cap": 25,
+  "tutorial": true,
+  "meta": {"teaches": "Roda soma 1 ao golpe do par"}
+}

@@ -1,0 +1,25 @@
+{
+  "id": "cc-4",
+  "guest": "cuca",
+  "chapter": 2,
+  "name": "Trator no brejo",
+  "hint": "O Tratorzão não sai do lugar. O sapo sai.",
+  "period": "dia",
+  "map": [
+    "...#..",
+    "##....",
+    "###..~",
+    ".....~",
+    ".....~",
+    ".....~"
+  ],
+  "enemies": [
+    {"type": "trator", "x": 5, "y": 2},
+    {"type": "lenhador", "x": 2, "y": 1}
+  ],
+  "hand": ["caramelo","saci","galafuz","cuca"],
+  "par": 3,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "Tratorzão sapo é empurrado"}
+}

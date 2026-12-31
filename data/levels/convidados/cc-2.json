@@ -1,0 +1,25 @@
+{
+  "id": "cc-2",
+  "guest": "cuca",
+  "chapter": 2,
+  "name": "Sapo n'água",
+  "hint": "A Iara não alcança quem voa. Sapo no rio ela alcança.",
+  "period": "dia",
+  "map": [
+    "....#.",
+    "#.#..~",
+    "...#.~",
+    "....~~",
+    "....#.",
+    "......"
+  ],
+  "enemies": [
+    {"type": "drone", "x": 5, "y": 0},
+    {"type": "grileiro", "x": 5, "y": 3}
+  ],
+  "hand": ["saci","iara","cuca"],
+  "par": 2,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "Drone sapo no rio é afogado"}
+}

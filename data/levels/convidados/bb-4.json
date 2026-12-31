@@ -1,0 +1,26 @@
+{
+  "id": "bb-4",
+  "guest": "boi_bumba",
+  "chapter": 1,
+  "name": "Fogo na festa",
+  "hint": "Só Saci e Batatão acertam quem voa. Quem merece a roda?",
+  "period": "dia",
+  "map": [
+    "......",
+    ".#....",
+    ".#....",
+    "..##..",
+    ".##...",
+    ".#..##"
+  ],
+  "enemies": [
+    {"type": "drone", "x": 3, "y": 1},
+    {"type": "grileiro", "x": 0, "y": 2},
+    {"type": "lenhador", "x": 2, "y": 5}
+  ],
+  "hand": ["boi_bumba","batatao","saci"],
+  "par": 3,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "Escolher o par certo"}
+}

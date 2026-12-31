@@ -1,0 +1,25 @@
+{
+  "id": "bb-3",
+  "guest": "boi_bumba",
+  "chapter": 2,
+  "name": "Toada do rio",
+  "hint": "A Iara também dança: basta o Boi ficar na diagonal dela, em terra.",
+  "period": "dia",
+  "map": [
+    "...#..",
+    "~~~~~~",
+    ".#....",
+    ".###..",
+    "....#.",
+    ".#...#"
+  ],
+  "enemies": [
+    {"type": "garimpeiro", "x": 5, "y": 2},
+    {"type": "trator", "x": 4, "y": 2}
+  ],
+  "hand": ["boi_bumba","iara","caramelo"],
+  "par": 3,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "Par aquático na roda"}
+}
