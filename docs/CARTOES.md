@@ -6,13 +6,12 @@ cartão resume; nunca muda regra). Conferido contra a RULES em 2026-12-07.
 
 ## 1. Contrato
 
-- Um cartão por guardião de `scripts/data/guardians.gd` (13, inclusive o ET; 16 depois do
-  P64–P66, §2.1).
+- Um cartão por guardião de `scripts/data/guardians.gd` (16).
 - Começa por `<name> + ":"`, com o `name` exato de `guardians.gd` (ex.: `Mula sem Cabeça:`).
 - Até **70** caracteres contados por `String.length()` (acentos pré-compostos, NFC; `ª` conta 1).
 - Uma frase, termina em `.`, sem emoji. Texto de interface em português do Brasil.
 
-## 2. Os 13 cartões (ordem fixa de PROGRESSAO §5.4; o ET por último)
+## 2. Os 16 cartões (ordem de `Economy.ROSTER`)
 
 | id | Cartão | Caracteres |
 | --- | --- | --- |
@@ -28,37 +27,17 @@ cartão resume; nunca muda regra). Conferido contra a RULES em 2026-12-07.
 | `mula` | Mula sem Cabeça: investe em linha reta, fere e deixa fogo no chão. | 66 |
 | `lobisomem` | Lobisomem: ataca as 8 casas em volta; à noite, dano triplo. | 59 |
 | `mae_de_ouro` | Mãe-de-Ouro: até 2 casas em volta, acerta quem tem vida até o Poder. | 68 |
+| `cuca` | Cuca: transforma em sapo o invasor especial mais perto. | 55 |
 | `et_varginha` | ET de Varginha: pega o invasor mais perto e solta onde você marcar. | 67 |
+| `caipora` | Caipora: marca o invasor mais forte; cada golpe nele tira 1 a mais. | 67 |
+| `boi_bumba` | Boi-bumbá: na diagonal dele, cada golpe do guardião tira 1 a mais. | 66 |
 
-### 2.1 Cartões a entrar no P64–P66 (aprovados pelo Marco em 2026-12-18)
+### 2.1 Cuca, Caipora e Boi-bumbá
 
-Conferidos contra a RULES 1.13 (4.14–4.16). **Ficam aqui, fora da tabela da §2, até o
-guardião existir em `scripts/data/guardians.gd`**: o `test_clareza` lê como cartão toda linha
-que começa com pipe + espaço + crase e exige 13. O prompt que cria o guardião (P64 Cuca, P65
-Caipora, P66 Boi-bumbá) **move a linha** para a §2, com o id entre crases, copia o texto para
-`data/cartoes.json` e sobe o 13 do teste para 14, 15 e 16 (com registro em DECISOES). Nenhuma
-linha desta subseção começa com pipe + espaço + crase.
-
-| id | Cartão | Caracteres |
-| --- | --- | --- |
-| cuca | Cuca: transforma em sapo o invasor especial mais perto. | 55 |
-| caipora | Caipora: marca o invasor mais forte; cada golpe nele tira 1 a mais. | 67 |
-| boi_bumba | Boi-bumbá: o guardião colado na diagonal dele age por último. | 61 |
-
-Raridade e letra (raridade provisória, **adotada pelo Marco em 2026-12-18**, DECISOES; não muda
-regra nem texto do cartão): Cuca, Mítico, letra `CC`; Caipora, Épico, letra `CP`; Boi-bumbá, Épico,
-letra `BB`. As três letras são únicas entre guardiões e invasores.
-
-Se a **alternativa B** do Boi-bumbá for ativada (RULES 4.16.16, gatilho do P66), o cartão dele
-passa a ser `Boi-bumbá: na diagonal dele, cada golpe do guardião tira 1 a mais.` (66 caracteres)
-e a linha do Boi na §3 passa a ser: só guardião com ação; diagonal colada; +1 só em dano de
-guardião, nunca em Bateu/Tonto/Queimou; dois Bois não somam; com a Caipora soma +2 (selo `+1` no
-par, interface). Sem ativação, valem a tabela acima e a §3 como estão.
-
-Ordem na §2 depois de entrar: a Cuca logo depois da Mãe-de-Ouro (fim da ordem fixa da
-PROGRESSAO §5.4, onde ela entra); ET, Caipora e Boi-bumbá por último, nessa ordem (temporada,
-fora da ordem fixa). Nomes exatos para o `guardians.gd`: `Cuca` (artigo `a`), `Caipora` (`a`),
-`Boi-bumbá` (`o`).
+Entraram na tabela em 2026-12-31, com o jogo completo. Textos da Cuca e da Caipora aprovados pelo
+Marco em 2026-12-18; o do Boi-bumbá é o da alternativa B, que é a regra em vigor (RULES 4.16.16).
+Raridade e letra (adotadas pelo Marco em 2026-12-18): Cuca, Mítico, `CC`; Caipora, Épico, `CP`;
+Boi-bumbá, Épico, `BB`.
 
 ## 3. O que cada frase deixa de fora (a pré-visualização e a RULES cobrem)
 
@@ -78,6 +57,9 @@ Nenhuma regra muda. Fica de fora do texto, de propósito:
 | Mula sem Cabeça | rio não pega fogo; o fogo só fere quem **entra** (1, Queimou) (4.12) | — |
 | Lobisomem | drone não leva; "8 casas" é no meio do mapa (borda 5, canto 3) (4.10) | — |
 | Mãe-de-Ouro | escudo absorve 1; não olha escudo para decidir; drone não (4.11) | marcar na pré-visualização quem ela finaliza (interface, não regra) |
+| Cuca | alcance 1 a 3 casas; "especial" é todo invasor menos Lenhador e Grileiro; o sapo guarda vida e escudo (4.14) | — |
+| Caipora | alcance 1 a 3 casas; drone nunca; +1 só em dano de guardião, nunca em Bateu, Tonto ou Queimou (4.15) | — |
+| Boi-bumbá | só guardião com ação; +1 só em dano de guardião; dois Bois não somam; com a Caipora soma +2 (selo `+1` na interface, 4.16.16) | — |
 | ET de Varginha | até 3 casas; Tratorzão fica; Bateu/Tonto/Queimou na soltura (4.13) | — |
 | Cuca | "especial" = Tratorzão, Turista, Garimpeiro, Influencer ou drone; até 3 casas; empate por leitura; sapo = invasor comum (não firme, não voa, não desliza, não suja); Influencer sapo perde os escudos que deu; não fere (4.14) | prévia com o selo de sapo no alvo (interface, não regra) |
 | Caipora | "mais forte" = maior vida, até 3 casas, empate pela distância e depois leitura; só terrestre; "golpe" = dano de guardião (Bateu/Tonto/Queimou continuam 1); escudo absorve 1 do total (4.15) | prévia com a folha no marcado (interface, não regra) |
@@ -230,7 +212,7 @@ diagnóstico for igual; a ordem de leitura e o pisca-pisca no tabuleiro mostram 
 | gold | `A Mãe-de-Ouro achou ouro.` |
 | frog | `O <Invasor> virou sapo.` (P64, RULES 4.14) |
 | mark | `A Caipora marcou o <Invasor>.` · `id = -1`: `Caipora: ninguém marcado.` (P65, RULES 4.15) |
-| dance | `O Boi-bumbá chamou <n> pra dançar.` · n = 0: `Boi-bumbá: ninguém pra dançar.` (P66, RULES 4.16) |
+| dance | `O Boi-bumbá chamou <n> pra roda.` · n = 0: `Boi-bumbá: ninguém na roda.` (RULES 4.16.16) |
 | defeat | `<Invasor> foi derrotado!` |
 | outro | `?` |
 
@@ -261,9 +243,8 @@ diagnóstico for igual; a ordem de leitura e o pisca-pisca no tabuleiro mostram 
   sem `""` é: `curupira` (se posicionado) e depois os outros posicionados ordenados por
   `Rules.order_index`, um de cada.
 - **P65/P66** (RULES 4.15–4.16): `mark` faz a vez ser `"caipora"` e `dance` faz a vez ser
-  `"boi_bumba"`, como o `pegadas`; `frog` herda a vez (da Cuca). Com Boi-bumbá a sequência
-  segue a ordem real dos `act` (pares no fim) e o `<n>` de `Agora:` de um par é `Fim`
-  (`Agora: Fim · Caramelo`, 21 caracteres; o maior, `Agora: Fim · Mula sem Cabeça`, 28 ≤ 30).
+  `"boi_bumba"`, como o `pegadas`; `frog` herda a vez (da Cuca). Com Boi-bumbá a ordem
+  e o `<n>` de `Agora:` não mudam (RULES 4.16.16).
 - Durante a animação, a cada evento: `turn_gid = turns[i]`; a casa do guardião fica marcada
   (`board.active_cell`, como hoje, até a próxima vez); a ficha dele na mão aparece marcada
   (mesmo visual de selecionada; as outras não); `msg_label` =
@@ -1917,13 +1898,13 @@ aberta); `shop_btn` `Loja` (`icone_moeda`); `pass_btn` `Passe` (`ui_estrela_chei
 visíveis: (684 − 30) / 4 = 163 ≥ 72.
 
 - `shop_btn` e `pass_btn` existem sempre e têm `visible = HomeData.shop_enabled()`.
-- **Onde mora a opção**: configuração de projeto `caramelo/loja_ligada` (bool, **padrão `false`**;
+- **Onde mora a opção**: configuração de projeto `caramelo/loja_ligada` (bool, `true` desde 2026-12-31;
   ausente do `project.godot` = `false`), não um ajuste do jogador. `shop_enabled()`:
   `shop_override ≥ 0` → `shop_override == 1` (só testes e playtest mudam, e voltam para −1);
-  senão `ProjectSettings.get_setting(SHOP_SETTING, false)`. Nenhum outro arquivo lê a opção. A
-  Fase L liga (PROMPTS).
-- Ligada, antes da Fase L: tocar `Loja` ou `Passe` → `set_msg("Em breve.")`; fica na Início, nada
-  muda. Nenhum texto de preço, moeda real ou compra na Início.
+  senão `false` na versão de lançamento e `ProjectSettings.get_setting(SHOP_SETTING, false)` fora
+  dela. Nenhum outro arquivo lê a opção.
+- Ligada: `Loja` abre a loja, `Passe` abre o passe, e aparece a linha `Extras` com `Missões` (ou
+  `Missões (n)`) e `Convidados` abaixo do Modo Infinito (PROGRESSAO §24 a §27). Nenhum texto de preço, moeda real ou compra na Início.
 
 ### 9.11 Onde ficaram os botões da Início antiga
 
@@ -1954,7 +1935,7 @@ visíveis: (684 − 30) / 4 = 163 ≥ 72.
 | Miniatura | nome do guardião; `Emprestado` nunca aparece aqui (9.7) | já existe |
 | Rodapé | Configurações · Sobre o jogo · Sair | já existem |
 | Barra | Jogar · Guardiões · Loja · Passe | Loja e Passe novos |
-| Loja/Passe ligados | Em breve. | novo |
+| Extras (jogo completo) | Missões · Missões (n) · Convidados | novo (P72) |
 | Som (sem arte) | Som: ligado · Som: mudo | já existem |
 | Mensagens da Início | as de hoje (perfil, Infinito, energia, Desafio) | já existem |
 
@@ -2077,12 +2058,11 @@ visível, `news_label.text == "Oi"`; arquivo inválido → invisível. `data/nov
 existe e tem `format` 1.
 
 **P51-11 · Loja e Passe**
-`shop_override = -1` (sem a opção no projeto) e `= 0`: `shop_btn` e `pass_btn` existem com
+Versão de lançamento e `shop_override = 0`: `shop_btn` e `pass_btn` existem com
 `visible == false`; botões visíveis de `bottom_bar` == `["Jogar", "Guardiões"]`; nenhum nó
 visível da Início com `Loja`, `Passe`, `R$` ou `compra`. `shop_override = 1`, `open_home()`:
 `["Jogar", "Guardiões", "Loja", "Passe"]`, cada um ≥ 72×72 em 720×1280 e 720×1600; tocar
-`Loja` → `msg_label.text == "Em breve."`, `app.current == "home"`, `to_dict()` igual; idem
-`Passe`.
+`Loja` → `app.current == "shop"`; `Passe` → `"pass"`; Voltar → `"home"`; `to_dict()` igual.
 
 **P51-12 · Navegação de cada botão**
 Perfil novo, desktop (`feature_check` falso), arte ligada. Botões visíveis na ordem da árvore

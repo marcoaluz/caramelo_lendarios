@@ -192,7 +192,7 @@ func test_cartoes_do_json_sao_iguais_aos_do_documento() -> void:
 		if line.begins_with("| `"):
 			var cols: PackedStringArray = line.split("|")
 			doc[cols[1].strip_edges().replace("`", "")] = cols[2].strip_edges()
-	eq(doc.size(), 13, "CARTOES.md §2 tem 13 linhas")
+	eq(doc.size(), 16, "CARTOES.md §2 tem 16 linhas")
 	var cards := _cards()
 	for gid in doc:
 		eq(str(cards.get(gid, "")), str(doc[gid]), "cartão de %s igual ao CARTOES.md" % gid)

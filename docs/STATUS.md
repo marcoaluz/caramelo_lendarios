@@ -229,14 +229,14 @@ Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver libe
 ## Fase L — Monetização e retenção (só depois da R2)
 - [ ] P55 — Economia completa: especificação (só design) · depende: R2
 - [ ] OK-P55 — Marco aprova a especificação e registra a consulta jurídica (parada do Marco, fora da fila) · depende: P55
-- [ ] P56 — Recompensas diárias: calendário e missões · depende: P55, OK-P55
-- [ ] P57 — Passe da temporada · depende: P56
-- [ ] P58 — Loja · depende: P57
+- [x] P56 — Recompensas diárias: calendário e missões · depende: P55, OK-P55 — feito no P72 (2026-12-31)
+- [x] P57 — Passe da temporada · depende: P56 — feito no P72 (2026-12-31)
+- [x] P58 — Loja · depende: P57 — feito no P72 (2026-12-31)
 - [ ] P61 — Primeira abertura (idade e termos) · depende: P55, OK-P55
 - [ ] L-A — Conta AdMob e blocos de anúncio (parada do Marco, fora da fila) · depende: —
 - [ ] P59 — Anúncios de verdade (AdMob) · depende: P58, P61
 - [ ] L-B — App, pagamentos e produtos no Play Console (parada do Marco, fora da fila) · depende: —
-- [ ] P60 — Compras de verdade (Google Play Billing) · depende: P58, L-B
+- [ ] P60 — Compras de verdade (Google Play Billing) · depende: P58, L-B — **encaixe pronto e desligado no P72; falta a conta e o teste com a Google**
 - [ ] R3 — Teste fechado na Google Play, 12+ testadores por 14 dias (parada do Marco, fora da fila) · depende: P59, P60
 
 ## Fase M — Conta e nuvem (último passo)
@@ -245,9 +245,9 @@ Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver libe
 - [ ] P63 — Progresso salvo na nuvem · depende: P62
 
 ## Fase N — Guardiões novos: Cuca, Caipora e Boi-bumbá (sandbox, depois da R2)
-- [ ] P64 — Cuca: "Vira sapo!" (guardiã paga, sandbox) · depende: R2, OK-E7
-- [ ] P65 — Caipora: "Caçador marcado" (temporada, sandbox) · depende: P64
-- [ ] P66 — Boi-bumbá: "Chama pra dançar" (temporada, sandbox) · depende: P65
+- [x] P64 — Cuca: "Vira sapo!" (guardiã paga, sandbox) · depende: R2, OK-E7 — feito no P72 (2026-12-31)
+- [x] P65 — Caipora: "Caçador marcado" (temporada, sandbox) · depende: P64 — feito no P72 (2026-12-31)
+- [x] P66 — Boi-bumbá: "Chama pra dançar" (temporada, sandbox) · depende: P65 — feito no P72 (2026-12-31)
 
 Aguardando: R2 e OK-E7 (dependência herdada do P41; parada do Marco, ainda sem linha própria nesta lista). **O Marco confirmou em 2026-12-18 que o P64 segue esperando R2 e OK-E7**; as cartas de Cuca, Caipora e Boi-bumbá já estão montadas (arte, só em `card_preview` e na página; não libera os prompts). Regras já escritas na RULES 1.14 (4.14 Cuca, 4.15 Caipora, 4.16 Boi-bumbá com a alternativa B em 4.16.16 se a medição do P66 passar de 5 s, 10.9). Os três só existem em fases sandbox, sem temporada na campanha.
 
@@ -313,6 +313,13 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
   - **Falta antes de publicar:** jogar num celular real (`docs/BLOQUEIOS.md`) e os passos do Marco em `docs/loja/PUBLICAR.md` (chave, conta, declarações, teste fechado).
   - A R1 usa o APK deste prompt (`caramelo_teste.apk`), que substitui o `caramelo_r1.apk` e já traz o P70.
   - Gerar o Desafio do Dia de 2028 antes de 31/12/2027.
+- [x] P72 — Jogo completo com loja, passe, missões e convidados · depende: P71 — concluído 2026-12-31 (falta o celular)
+  - Origem: pedido do Marco de 2026-12-31. Escolhas, testes alterados e o que ficou de fora em `docs/DECISOES.md` (fim do arquivo); monetização em `docs/MONETIZACAO.md`.
+  - Branch `claude/caramelo-completo`, saída de `claude/caramelo-play-store`.
+  - Pacote: preset `Completo` → `export/caramelo_completo.apk` (`com.gamedevm.caramelo.completo`, instala ao lado da demo). Comando: `bash tools/godot.sh raw --headless --export-debug "Completo" export/caramelo_completo.apk`.
+  - Gate: @@GATE@@
+  - **Falta do Marco:** jogar num celular, preço do passe, Play Console e produtos, chave, advogado (MONETIZACAO §6).
+  - **Falta no jogo:** arte e voz próprias dos convidados e premium mais rica (créditos); temporada nova antes de 13/06/2027.
 - **Decisões do Marco 2026-12-21 (avaliação, 8 itens):**
   - Chefes guardião: (a) + (b) só no papel, depois do P69 (`docs/FICHA_CHEFES.md`; sem RULES, sem código, sem arte). (c) fica como está. **OK-E6 e OK-E7 NÃO foram dados**; P40 e P41 seguem paradas.
   - 1. Versão enxuta para a R1: autorizada (P68 e P69). 2. Balão e véu bege: autorizado (P68). 8. Português e feedback: autorizado (P68).

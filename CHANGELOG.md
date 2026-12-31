@@ -1,5 +1,18 @@
 # Changelog
 
+## P72 — Jogo completo (2026-12-31)
+**Novo (só no jogo completo; a demo continua grátis, sem loja e sem compra)**
+- 16 guardiões: entram Cuca, Caipora e Boi-bumbá; o ET ganha retrato, carta na Galeria e estrelas
+- Fases dos Convidados: 20 fases novas (ET, Caipora, Boi-bumbá e Cuca), todas com solução em Poder 1
+- Presente do dia, três missões por dia e Passe da temporada com 30 níveis, trilha grátis e premium, três temporadas até 13/06/2027
+- Loja com guardiões, dicas, pacotes e enfeites; lenço do Caramelo, moldura, festa da vitória e fundo da Início
+- Porta dos responsáveis antes de toda compra; **compra só de teste, avisada na tela, nada é cobrado**
+- Provedor da Google Play preparado e desligado; nunca testado com a Google
+- Preset de exportação `Completo`; os da demo deixam de levar os arquivos do jogo completo
+**Regras:** RULES 1.15 (Boi-bumbá pela "Roda do boi"); nenhuma fase antiga muda, goldens iguais
+**Perfil:** formato v6, lê os anteriores
+**Validação:** ver `docs/STATUS.md` (P72). **Nunca rodou num celular.**
+
 ## P71 — Versão da loja (2026-12-31)
 **Corrigido**
 - Progresso: a gravação não passa mais por cima do único arquivo bom; se ele estragar, o jogo recupera a última cópia (PROGRESSAO §9.4)

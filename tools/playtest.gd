@@ -4,7 +4,8 @@ extends SceneTree
 ## (<id>_1_posicionado.png, <id>_2_resolvendo.png, <id>_3_resultado.png).
 ## Uso: godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- <alvo> <pasta> [falha] [tamanho LxA]
 ## <alvo>: id (p05, c1-05), número na lista do jogo, "cap0" … "cap3", "all-chapters" (as 70
-##   fases do jogo, em ordem, liberando pela Progressão) ou "all" (as 70 + o sandbox).
+##   fases do jogo, em ordem, liberando pela Progressão), "convidados" (as 20 Fases dos Convidados)
+##   ou "all" (as 70, o sandbox e os convidados).
 ## "falha" posiciona errado de propósito para testar a tela de derrota.
 ## "sem_arte" (em qualquer posição) joga com o ajuste "Arte" desligado.
 ## "lancamento" (em qualquer posição) joga a versão de lançamento (PROGRESSAO §18): "all" vira
@@ -178,6 +179,8 @@ func _targets(alvo: String) -> Array:
 	var n_game: int = main.game_count
 	if alvo == "all":
 		return range(n_game if LevelLoader.is_launch() else main.levels.size())
+	if alvo == "convidados":
+		return range(main.guest_start, main.levels.size())
 	if alvo == "all-chapters":
 		return range(n_game)
 	if alvo.begins_with("cap") and alvo.substr(3).is_valid_int():
