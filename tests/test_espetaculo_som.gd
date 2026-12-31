@@ -186,10 +186,10 @@ func test_tabela_kind_para_som_cobre_os_kinds_que_fazem_barulho() -> void:
 			"'%s' cita id inexistente em assets/audio/sfx: '%s'" % [k, id])
 
 
-func test_tabela_de_act_cobre_os_13_guardioes() -> void:
+func test_tabela_de_act_cobre_os_16_guardioes() -> void:
 	var t := _map_const(EventFx, "SOUND_BY_ACT")
 	ok(not t.is_empty(), "EventFx.SOUND_BY_ACT existe")
-	eq(Guardians.GUARDIANS.size(), 13, "pré-condição: 13 guardiões")
+	eq(Guardians.GUARDIANS.size(), 16, "pré-condição: 16 guardiões")
 	for gid in Guardians.GUARDIANS:
 		ok(t.has(gid), "SOUND_BY_ACT tem '%s' (som ou \"\" explícito)" % gid)
 	# P38: a voz é o som do act; só o E.T. (sem voz) mantém "abducao" (DECISOES 2026-12-11).

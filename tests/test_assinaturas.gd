@@ -212,10 +212,10 @@ func test_tabela_de_assinaturas_cobre_os_12_guardioes_da_campanha() -> void:
 	esperado.sort()
 	var da_tabela: Array = []
 	for gid in Guardians.GUARDIANS:
-		if gid != "et_varginha":
+		if not Economy.GUEST_GUARDIANS.has(gid):
 			da_tabela.append(gid)
 	da_tabela.sort()
-	eq(esperado, da_tabela, "guardiões das mãos da campanha = guardians.gd sem o ET (temporada)")
+	eq(esperado, da_tabela, "guardiões das mãos da campanha = guardians.gd sem os convidados e a Cuca")
 	eq(esperado.size(), 12, "12 guardiões na campanha")
 	var s := _sig()
 	if s == null:
@@ -226,7 +226,8 @@ func test_tabela_de_assinaturas_cobre_os_12_guardioes_da_campanha() -> void:
 	var keys: Array = (sigs as Dictionary).keys()
 	keys.sort()
 	eq(keys, esperado, "SIGNATURES tem exatamente os 12 da campanha (a Cobra é `cobra`)")
-	ok(not (sigs as Dictionary).has("et_varginha"), "ET de Varginha fica de fora")
+	for gid in Economy.GUEST_GUARDIANS:
+		ok(not (sigs as Dictionary).has(gid), gid + " fica de fora (tabela GUESTS)")
 	ok(not (sigs as Dictionary).has("cobra_grande"), "id da Cobra é `cobra`")
 
 
@@ -554,7 +555,7 @@ func test_hash_do_determinismo_nao_mudou_no_p37() -> void:  # mesma conta da pas
 	hasher.start(HashingContext.HASH_SHA256)
 	var n := 0
 	for lv in LevelLoader.load_all():
-		if lv.has("error"):
+		if lv.has("error") or lv.has("guest"):  # as fases dos Convidados vieram depois deste golden
 			continue
 		n += 1
 		var sol: Dictionary = Rules.solve(lv, 1)

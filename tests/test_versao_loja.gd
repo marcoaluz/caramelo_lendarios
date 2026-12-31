@@ -25,6 +25,8 @@ func _app(tags: Array) -> Control:
 	app.legacy_path = "user://test_loja_sem_legado.cfg"
 	app.today_override = "2027-01-04"
 	app.feature_check = func(t: String) -> bool: return tags.has(t)
+	if tags.has("lancamento"):
+		LevelLoader.launch_override = 1  # no aparelho, a feature vale para o app e para as fases
 	(Engine.get_main_loop() as SceneTree).root.add_child(app)
 	app.game.instant = true
 	return app
@@ -32,6 +34,7 @@ func _app(tags: Array) -> Control:
 
 func _fechar(app: Control) -> void:
 	app.free()
+	LevelLoader.launch_override = -1
 	Kit.safe_insets = Vector4.ZERO
 	_limpar()
 

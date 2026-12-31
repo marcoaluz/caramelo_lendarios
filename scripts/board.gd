@@ -522,7 +522,12 @@ func _gui_input(event: InputEvent) -> void:
 ## P23: o que `p` faria sozinho (Rules.resolve numa cópia da fase, só com ele). Não mexe em
 ## `placements`. Cache por (tipo, casa, direção, alvo) + Poder; `preview_computes` conta os cálculos.
 func preview_alone(p: Dictionary, power: Variant) -> Dictionary:
+	# Caipora e Boi-bumbá mudam o golpe dos outros: a prévia conta com eles se já estão no tabuleiro
+	var helpers: Array = [] if Guardians.GUARDIANS[p["type"]]["passive"] else placements.filter(
+		func(q): return q["type"] in ["caipora", "boi_bumba"])
 	var key: Array = [p["type"], p["cell"], int(p.get("dir", 0)), p.get("target", null)]
+	for q in helpers:
+		key.append([q["type"], q["cell"]])
 	var ck := var_to_str([key, power])
 	if _preview_cache.has(ck):
 		var hit: Dictionary = _preview_cache[ck]
@@ -533,7 +538,7 @@ func preview_alone(p: Dictionary, power: Variant) -> Dictionary:
 	if Rules.is_targeted(solo["type"]) and not solo.has("target"):
 		res["cells"] = Rules.reach_cells(level, [solo], solo)  # ET sem alvo: só a zona
 	else:
-		var evs: Array = Rules.resolve(level.duplicate(true), [solo], power)["events"]
+		var evs: Array = Rules.resolve(level.duplicate(true), helpers + [solo], power)["events"]
 		res["events"] = evs
 		_fill_preview(res, evs)
 	_preview_cache[ck] = res

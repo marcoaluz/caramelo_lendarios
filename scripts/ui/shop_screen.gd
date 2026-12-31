@@ -58,7 +58,8 @@ func refresh() -> void:
 
 func show_tab(id: String) -> void:
 	tab = id
-	(tab_buttons[id] as Button).set_pressed_no_signal(true)
+	for key in tab_buttons:
+		(tab_buttons[key] as Button).set_pressed_no_signal(key == id)
 	_fill()
 
 

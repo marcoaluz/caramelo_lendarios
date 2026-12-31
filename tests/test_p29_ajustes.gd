@@ -50,7 +50,8 @@ const DAY := "2027-01-04"
 const UNFINISHED := "o teste não chegou ao fim (erro de execução)"
 
 const PORTRAITS := ["caramelo", "saci", "iara", "curupira", "batatao", "boitata", "boto",
-	"galafuz", "cobra", "mula", "lobisomem", "mae_de_ouro"]
+	"galafuz", "cobra", "mula", "lobisomem", "mae_de_ouro",
+	"cuca", "et_varginha", "caipora", "boi_bumba"]
 const ANIMATED := ["latido", "splash", "redemoinho"]
 
 
@@ -170,7 +171,7 @@ func _level_index(app: Control, id: String) -> int:
 
 # ------------------------------------------------------------------ 1. retratos
 
-func test_catalogo_tem_retratos_aprovados_de_todo_guardiao_menos_o_et() -> void:
+func test_catalogo_tem_retratos_aprovados_de_todo_guardiao() -> void:
 	_begin()
 	var section: Dictionary = _raw().get("retratos", {})
 	var ids: Array = section.keys()
@@ -183,7 +184,7 @@ func test_catalogo_tem_retratos_aprovados_de_todo_guardiao_menos_o_et() -> void:
 		for id in PORTRAITS:
 			eq(str(cat.call("portrait_path", id)), _portrait_file(id), id + ": retrato")
 			ok(ResourceLoader.exists(_portrait_file(id)), id + ": arquivo existe")
-		for id in ["et_varginha", "lenhador", "nada"]:
+		for id in ["lenhador", "nada"]:
 			eq(str(cat.call("portrait_path", id)), "", id + ": sem retrato")
 	var data := _raw().duplicate(true)
 	data["retratos"] = {"saci": {"arquivo": "res://assets/sprites/saci/nao_existe.png"}}
@@ -209,7 +210,7 @@ func test_tela_guardioes_mostra_os_retratos_aprovados() -> void:
 		ids.sort()
 		var wanted: Array = PORTRAITS.duplicate()
 		wanted.sort()
-		eq(ids, wanted, "uma miniatura para cada um; o ET não entra na grade")
+		eq(ids, wanted, "uma miniatura para cada um dos 16")
 		for id in PORTRAITS:
 			var tile: Node = scr.tiles.get(id)
 			var mini: Node = tile.get_node_or_null("Miniatura") if tile != null else null
@@ -226,8 +227,8 @@ func test_tela_guardioes_mostra_os_retratos_aprovados() -> void:
 func test_barra_da_mao_mostra_retrato_de_quem_tem() -> void:
 	_begin()
 	var app := _app()
-	app.settings.debug = true  # o ET só existe no sandbox
-	for gid in PORTRAITS + ["et_varginha"]:
+	app.settings.debug = true
+	for gid in PORTRAITS:
 		app.play_level(_level_with(app, gid))
 		ok(app.game.hand_buttons.has(gid), "abriu uma fase com " + gid)
 		for other in app.game.hand_buttons:
@@ -287,7 +288,7 @@ func test_desafio_e_infinito_usam_o_tabuleiro_pintado() -> void:
 func test_peca_com_arte_e_desenhada_e_sem_arte_vira_ficha() -> void:
 	_begin()
 	var app := _app()
-	app.settings.debug = true  # o ET só existe no sandbox
+	app.settings.debug = true
 	var board: Control = app.game.board
 	if not board.has_method("piece_look"):
 		ok(false, "board.gd sem piece_look()")
@@ -308,7 +309,7 @@ func test_peca_com_arte_e_desenhada_e_sem_arte_vira_ficha() -> void:
 func test_arte_desligada_mantem_o_desenho_provisorio() -> void:
 	_begin()
 	var app := _app(false)
-	app.settings.debug = true  # o ET só existe no sandbox
+	app.settings.debug = true
 	var board: Control = app.game.board
 	app.play_level(_level_with(app, "et_varginha"))
 	eq(board.uses_art(), false, "sem tabuleiro pintado")

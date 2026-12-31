@@ -771,8 +771,9 @@ func test_p51_10_novidades() -> void:
 
 func test_p51_11_loja_e_passe() -> void:
 	_begin()
-	for v in [-1, 0]:
+	for v in [-1, 0]:  # -1 = a demo (versão de lançamento), 0 = loja desligada à mão
 		_shop(v)
+		LevelLoader.launch_override = 1 if v == -1 else -1
 		var app := _app()
 		if not _api(app):
 			_close(app)
@@ -786,6 +787,7 @@ func test_p51_11_loja_e_passe() -> void:
 			for banned in ["Loja", "Passe", "R$", "compra"]:
 				ok(not str(txt).contains(banned), "shop_override=%d: texto '%s' contém '%s'" % [v, txt, banned])
 		_close(app)
+	LevelLoader.launch_override = -1
 	for size in [SCREEN, TALL]:
 		_shop(1)
 		var app := _app(true, size)
@@ -809,9 +811,10 @@ func test_p51_11_loja_e_passe() -> void:
 				var b := _btn(h.bottom_bar, txt)
 				if b != null:
 					b.pressed.emit()
-					eq(h.msg_label.text, "Em breve.", "%s: Em breve." % txt)
-					eq(app.current, "home", "%s: fica na Início" % txt)
-					eq(app.profile.to_dict(), antes, "%s: perfil igual" % txt)
+					eq(app.current, {"Loja": "shop", "Passe": "pass"}[txt], "%s: abre a tela" % txt)
+					app.go_back()
+					eq(app.current, "home", "%s: Voltar volta à Início" % txt)
+					eq(app.profile.to_dict(), antes, "%s: só olhar não muda o perfil" % txt)
 		_close(app)
 	_end()
 
@@ -903,7 +906,7 @@ func test_p51_12_navegacao_de_cada_botao() -> void:
 	if _api(app2):
 		var t: Array = _btn_texts(app2.home)
 		eq(t[t.size() - 1] if t.size() > 0 else "", "Som: ligado", "sem arte: o último é Som: ligado")
-		eq(t.size(), 13, "sem arte: 13 botões")
+		eq(t.size(), 17, "sem arte: 17 botões, com Missões, Convidados, Loja e Passe")
 	_close(app2)
 	_end()
 

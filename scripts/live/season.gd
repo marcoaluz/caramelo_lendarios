@@ -38,7 +38,9 @@ static func read(path: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not data is Dictionary or not (data as Dictionary).get("temporadas") is Array:
 		return out
-	out["temporadas"] = (data["temporadas"] as Array).filter(func(s): return s is Dictionary and error_of(s) == "")
+	var list: Array = data["temporadas"]
+	var usable := func(s): return s is Dictionary and error_of(s) == ""
+	out["temporadas"] = list.filter(usable)
 	out["xp_por_nivel"] = maxi(1, int(data.get("xp_por_nivel", DEFAULT_XP_PER_LEVEL)))
 	return out
 

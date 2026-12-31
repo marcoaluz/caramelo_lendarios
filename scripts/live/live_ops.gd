@@ -131,7 +131,8 @@ static func buy_cosmetic(p: Profile, id: String) -> String:
 	if p.live.owns(id):
 		return "Você já tem este enfeite."
 	if p.coins < price:
-		return "Faltam %d moedas." % (price - p.coins)
+		var lack := price - p.coins
+		return "Falta 1 moeda." if lack == 1 else "Faltam %d moedas." % lack
 	p.coins -= price
 	p.live.cosmetics.append(id)
 	return ""
@@ -157,6 +158,20 @@ static func owns_product(p: Profile, id: String) -> bool:
 		var gid := str((product["gives"] as Dictionary)["guardian"])
 		return p.guardians.has(gid) and bool(p.guardians[gid]["unlocked"])
 	return bool(product.get("once", false)) and p.live.products.has(id)
+
+
+## "" se dá para vender agora; senão o motivo. Vem antes do pagamento, para que nada pago se perca
+## no teto de dicas.
+static func purchase_error(p: Profile, id: String) -> String:
+	var product := Shop.product(id)
+	if product.is_empty():
+		return "Produto desconhecido."
+	if owns_product(p, id):
+		return "Você já tem este item."
+	var hints := int((product["gives"] as Dictionary).get("hints", 0))
+	if hints > 0 and p.hints + hints > Econ.HINTS_MAX:
+		return "Limite de %d dicas: use algumas antes de comprar." % Econ.HINTS_MAX
+	return ""
 
 
 ## Entrega um produto que a loja confirmou. "" se entregou; senão o motivo. Produto único nunca é

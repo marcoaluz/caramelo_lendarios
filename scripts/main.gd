@@ -146,11 +146,12 @@ func _load_levels() -> void:
 	ranges.append([game_count, levels.size()])
 	guest_start = levels.size()
 	if not LevelLoader.is_launch() and DirAccess.dir_exists_absolute(GUEST_DIR):
-		n = 0
+		var counts := {}  # cada convidado conta as próprias fases, de 1 a 5
 		for lv in LevelLoader.valid_only(LevelLoader.load_chapter(GUEST_DIR)):
-			n += 1
+			var guest := str(lv.get("guest", ""))
+			counts[guest] = int(counts.get(guest, 0)) + 1
 			lv["book"] = guest_book()
-			lv["number"] = n
+			lv["number"] = counts[guest]
 			levels.append(lv)
 	ranges.append([guest_start, levels.size()])
 
@@ -580,12 +581,13 @@ func open_guests() -> void:
 func buy_product(id: String, on_done: Callable) -> void:
 	prepare_provider()
 	var product := Shop.product(id)
+	var error := LiveOps.purchase_error(profile, id)
 	if testing():
 		on_done.call(false, "Modo Teste: nada é comprado.")
 	elif product.is_empty() or not purchase_provider.is_available():
 		on_done.call(false, "A loja não está disponível agora.")
-	elif LiveOps.owns_product(profile, id):
-		on_done.call(false, "Você já tem este item.")
+	elif error != "":
+		on_done.call(false, error)
 	else:
 		purchase_gate.open(product, Shop.price_text(id, purchase_provider.price_label(id)),
 			purchase_provider.is_test(), func(): purchase_provider.purchase(id, _on_product_paid.bind(id, on_done)))

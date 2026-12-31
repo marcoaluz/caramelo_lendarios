@@ -414,7 +414,7 @@ func _gravar(path: String, texto: String) -> void:
 # ---------------------------------------------------------------- perfil v4
 
 func test_perfil_novo_comeca_o_infinito_na_fase_1_no_formato_v4() -> void:
-	eq(load(ECON_PATH).get("FORMAT_VERSION"), 5, "FORMAT_VERSION = 5")
+	eq(load(ECON_PATH).get("FORMAT_VERSION"), 6, "FORMAT_VERSION = 6")
 	var p = perfil_v4()
 	if p == null:
 		return
@@ -439,7 +439,7 @@ func test_salvar_e_carregar_guarda_a_secao_infinito() -> void:
 	p.save_to(path)
 	var cf := ConfigFile.new()
 	eq(cf.load(path), OK, "ConfigFile lê")
-	eq(cf.get_value("perfil", "versao", -1), 5, "versao=5")
+	eq(cf.get_value("perfil", "versao", -1), 6, "versao=6")
 	eq(cf.get_value("infinito", "semente", -1), 1, "[infinito] semente")
 	eq(cf.get_value("infinito", "atual", -1), 13, "[infinito] atual")
 	eq(cf.get_value("infinito", "melhor", -1), 12, "[infinito] melhor")
@@ -749,7 +749,7 @@ func _jogada_perdedora(lv: Dictionary) -> Array:
 
 func test_botao_modo_infinito_fica_entre_desafio_e_guardioes() -> void:
 	var app := _app()
-	eq(_textos(app.home), ["", "Continuar", "Desafio do Dia", "Modo Infinito", "", "", "", "Configurações", "Sobre o jogo", "Sair", "Jogar", "Guardiões", ""], "botões da Início")
+	eq(_textos(app.home), ["", "Continuar", "Desafio do Dia", "Modo Infinito", "Missões (1)", "Convidados", "", "", "", "Configurações", "Sobre o jogo", "Sair", "Jogar", "Guardiões", "Loja", "Passe", ""], "botões da Início")
 	_close(app)
 
 
@@ -817,6 +817,7 @@ func test_vencer_paga_5_moedas_grava_a_proxima_e_nao_toca_na_campanha() -> void:
 	esperado["inf_stars"] = {"inf-0001": 3}
 	for t in tipos:
 		esperado["guardians"][t]["fragments"] += 1
+	esperado["live"] = app.profile.live.to_dict()  # missões e passe andam: test_ao_vivo.gd
 	eq(app.profile.to_dict(), esperado, "campanha intacta")
 	var cf := ConfigFile.new()
 	eq(cf.load(NAV_PROFILE), OK, "perfil salvo")

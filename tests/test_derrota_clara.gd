@@ -593,7 +593,7 @@ func test_hash_do_determinismo_nao_mudou() -> void:  # P36-15 (mesma conta da pa
 	hasher.start(HashingContext.HASH_SHA256)
 	var n := 0
 	for lv in LevelLoader.load_all():
-		if lv.has("error"):
+		if lv.has("error") or lv.has("guest"):  # as fases dos Convidados vieram depois deste golden
 			continue
 		n += 1
 		var sol: Dictionary = Rules.solve(lv, 1)

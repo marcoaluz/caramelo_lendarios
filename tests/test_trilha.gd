@@ -989,7 +989,7 @@ func test_p52_11_navegacao_e_textos() -> void:
 func test_p52_12_perfil_intacto() -> void:
 	_begin()
 	LevelLoader.launch_override = 0
-	eq(Econ.FORMAT_VERSION, 5, "FORMAT_VERSION igual")
+	eq(Econ.FORMAT_VERSION, 6, "FORMAT_VERSION igual")
 	var src := FileAccess.get_file_as_string(SCREEN_PATH)
 	ok(ResourceLoader.exists(SCREEN_PATH), "falta %s" % SCREEN_PATH)
 	for banned in ["record_result", "ensure_open", "open_chapters(", "spend_", ".save("]:

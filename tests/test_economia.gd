@@ -189,7 +189,7 @@ func test_desbloqueios_por_capitulo() -> void:
 	eq(E.unlocks_after(-1), [], "índice negativo")
 
 
-func test_caramelo_mais_desbloqueios_sao_os_12_guardioes() -> void:
+func test_caramelo_mais_desbloqueios_e_convidados_sao_os_16_guardioes() -> void:
 	var E = econ()
 	if E == null:
 		return
@@ -204,11 +204,11 @@ func test_caramelo_mais_desbloqueios_sao_os_12_guardioes() -> void:
 		todos.append_array(pagos)
 	else:
 		ok(false, "falta Economy.PAID_GUARDIANS")
+	todos.append_array(["et_varginha", "caipora", "boi_bumba"])  # convidados: fragmentos das fases deles ou passe (PROGRESSAO §27)
 	todos.sort()
 	var esperado: Array = Guardians.GUARDIANS.keys()
-	esperado.erase("et_varginha")  # guardião de temporada: fora dos desbloqueios (RULES 4.13.11)
 	esperado.sort()
-	eq(todos, esperado, "Caramelo + capítulos 1..3 + pagos = as 12 chaves de lançamento de GUARDIANS")
+	eq(todos, esperado, "Caramelo + capítulos 1..3 + pagos + convidados = as 16 chaves de GUARDIANS")
 
 
 func test_desbloqueios_devolve_copia() -> void:

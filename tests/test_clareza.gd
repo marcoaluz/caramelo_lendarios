@@ -171,13 +171,13 @@ func _spots(lv: Dictionary, types: Array) -> Array:
 
 # ---------------------------------------------------------------- cartões
 
-func test_cartoes_sao_13_curtos_e_comecam_pelo_nome() -> void:
+func test_cartoes_sao_16_curtos_e_comecam_pelo_nome() -> void:
 	var data := _json(CARDS)
 	if data.is_empty():
 		return
 	eq(int(data.get("format", 0)), 1, "format 1")
 	var cards: Dictionary = data.get("cards", {})
-	eq(cards.size(), 13, "13 cartões")
+	eq(cards.size(), 16, "16 cartões")
 	for gid in Guardians.GUARDIANS:
 		var t := str(cards.get(gid, ""))
 		var gname: String = Guardians.GUARDIANS[gid]["name"]
@@ -433,7 +433,7 @@ func _body_off() -> void:
 	eq(loader.call("game_chapters"), LevelLoader.GAME_CHAPTERS, "4 capítulos")
 	eq(LevelLoader.load_game().size(), 70, "70 fases")
 	if _has(econ, ["visible_guardians"]):
-		eq(Array(econ.call("visible_guardians")), Array(econ.get_script_constant_map()["GUARDIAN_ORDER"]), "12 guardiões")
+		eq(Array(econ.call("visible_guardians")), Array(econ.get_script_constant_map()["ROSTER"]), "16 guardiões")
 	if _has(inf, ["total"]):
 		eq(inf.call("total"), 300, "Infinito com 300")
 	var lv := LevelLoader.load_daily("2027-01-04")
@@ -458,7 +458,7 @@ func _body_content() -> void:
 	eq(Array(econ.get_script_constant_map().get("LAUNCH_HIDDEN", [])), HIDDEN, "LAUNCH_HIDDEN")
 	eq(Array(econ.call("visible_guardians")), NINE, "9 guardiões na ordem fixa")
 	var guardians := Economy.fresh_guardians()
-	eq(guardians.size(), 12, "o perfil continua guardando 12")
+	eq(guardians.size(), 16, "o perfil guarda os 16, mesmo os escondidos")
 	for gid in HIDDEN + ["saci"]:
 		guardians[gid]["fragments"] = 10
 	eq(Economy.apply_unlocks(guardians, -1), ["saci"], "fragmentos não desbloqueiam os escondidos")

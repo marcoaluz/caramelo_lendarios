@@ -22,7 +22,7 @@ static func text(reward: Dictionary) -> String:
 		parts.append(plural(hints, "dica", "dicas"))
 	var frags: Dictionary = reward.get("fragments", {})
 	for gid in frags:
-		parts.append("%s de %s" % [plural(int(frags[gid]), "fragmento", "fragmentos"), guardian_name(str(gid))])
+		parts.append("%s %s" % [plural(int(frags[gid]), "fragmento", "fragmentos"), of_guardian(str(gid))])
 	for id in reward.get("cosmetics", []):
 		parts.append(Cosmetics.name_of(str(id)))
 	if reward.has("guardian"):
@@ -32,6 +32,12 @@ static func text(reward: Dictionary) -> String:
 
 static func plural(n: int, one: String, many: String) -> String:
 	return "%d %s" % [n, one if n == 1 else many]
+
+
+## "do Saci", "da Iara".
+static func of_guardian(gid: String) -> String:
+	var row: Dictionary = Guardians.GUARDIANS.get(gid, {})
+	return "d%s %s" % [str(row.get("article", "e")), guardian_name(gid)]
 
 
 static func guardian_name(gid: String) -> String:

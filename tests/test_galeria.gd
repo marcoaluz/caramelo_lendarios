@@ -30,6 +30,7 @@ const GREY := Color(0.45, 0.45, 0.45)
 
 const ORDER12 := ["caramelo", "saci", "iara", "curupira", "batatao", "boitata", "cobra", "boto",
 	"galafuz", "mula", "lobisomem", "mae_de_ouro"]
+const ORDER16 := ORDER12 + ["cuca", "et_varginha", "caipora", "boi_bumba"]
 const HIDDEN := ["mula", "lobisomem", "mae_de_ouro"]
 const NINE := ["caramelo", "saci", "iara", "curupira", "batatao", "boitata", "cobra", "boto", "galafuz"]
 
@@ -127,6 +128,15 @@ func _close(app: Control) -> void:
 
 
 ## Roda `body` com o lançamento forçado (0 = fora, 1 = lançamento).
+## Responde à porta dos responsáveis (MONETIZACAO §5) e confirma.
+func _pass_gate(app: Control) -> void:
+	var gate: Control = app.purchase_gate
+	ok(gate.visible, "a porta dos responsáveis abriu")
+	for digit in str(gate.a * gate.b):
+		gate.press(digit)
+	gate.confirm()
+
+
 func _launch(value: int) -> void:
 	LevelLoader.launch_override = value
 
@@ -314,15 +324,14 @@ func test_p48_01_grade_na_ordem_fixa() -> void:
 			_end()
 			return
 		var tag := "%dx%d" % [size.x, size.y]
-		eq(s.grid_ids(), ORDER12, tag + ": grid_ids na ordem fixa")
+		eq(s.grid_ids(), ORDER16, tag + ": grid_ids na ordem fixa")
 		var children: Array = s.grid.get_children().filter(func(c): return not c.is_queued_for_deletion())
-		eq(children.size(), 12, tag + ": 12 filhos na grade")
-		for i in mini(children.size(), 12):
-			eq(children[i], s.tiles.get(ORDER12[i]), "%s: filho %d é a miniatura de %s" % [tag, i, ORDER12[i]])
+		eq(children.size(), 16, tag + ": 16 filhos na grade")
+		for i in mini(children.size(), 16):
+			eq(children[i], s.tiles.get(ORDER16[i]), "%s: filho %d é a miniatura de %s" % [tag, i, ORDER16[i]])
 		eq(s.grid.columns, 3, tag + ": 3 colunas")
-		eq(s.tiles.keys().size(), 12, tag + ": tiles só dos 12")
-		ok(not s.tiles.has("et_varginha"), tag + ": sem ET")
-		for gid in ORDER12:
+		eq(s.tiles.keys().size(), 16, tag + ": tiles só dos 16")
+		for gid in ORDER16:
 			var t: Control = s.tiles.get(gid)
 			if t == null:
 				ok(false, "%s: sem miniatura de %s" % [tag, gid])
@@ -478,6 +487,8 @@ func test_p48_05_pago_com_comprar() -> void:
 	if b != null:
 		eq(b.disabled, false, "Comprar ativo")
 		b.pressed.emit()
+		eq(spy.get("calls"), [], "antes da porta dos responsáveis, nada é pedido à loja")
+		_pass_gate(app)
 		eq(spy.get("calls"), ["curupira"], "espião chamado 1 vez")
 		eq(app.profile.guardians["curupira"]["unlocked"], true, "desbloqueado")
 		eq(app.profile.coins, 100, "moedas intactas")
@@ -970,7 +981,7 @@ func test_p48_14_tamanhos_nos_dois_formatos() -> void:
 		for part in [s.card_actions, s.card_msg]:
 			var r: Rect2 = (part as Control).get_global_rect()
 			ok(tela.encloses(r), "%s: %s dentro da tela (%s)" % [tag, (part as Control).name, str(r)])
-		for gid in ORDER12:
+		for gid in ORDER16:
 			s.open_card(gid)
 			_layout(app, 4)
 			var lines: int = s.card_text.get_line_count()
@@ -1065,6 +1076,8 @@ func test_p48_16_nada_muda_fora_da_interface() -> void:
 		func(s, gid): s.evolve(gid),
 		func(p, gid): p.evolve(gid))
 	_equal_to_direct("curupira", false, 1, 4,
-		func(s, gid): s.buy(gid),
+		func(s, gid):
+			s.buy(gid)
+			_pass_gate(s.get_parent()),
 		func(p, gid): p.buy_guardian(gid))
 	_end()

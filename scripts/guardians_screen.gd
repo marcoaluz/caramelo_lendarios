@@ -381,13 +381,13 @@ func buy(gid: String) -> void:
 	if view_only or not provider.is_available():
 		return
 	if buy_handler.is_valid():
-		buy_handler.call(gid, _on_bought)
+		buy_handler.call(gid, _on_bought.bind(gid))
 		return
 	provider.purchase(gid, _on_purchase.bind(gid))
 
 
-func _on_bought(done: bool, message: String) -> void:
-	_set_msg(message, not done)
+func _on_bought(done: bool, message: String, gid: String) -> void:
+	_set_msg(owned_text(gid) if done else message, not done)
 	if done:
 		refresh()
 
@@ -400,12 +400,17 @@ func _on_purchase(done: bool, gid: String) -> void:
 	if err != "":
 		_set_msg(err, true)
 		return
-	var data: Dictionary = Guardians.GUARDIANS[gid]
-	var article := str(data.get("article", "o"))
-	var owned := "sua" if article == "a" else "seu"
-	_set_msg("%s %s agora é %s! Já pode evoluir." % [article.to_upper(), data["name"], owned])
+	_set_msg(owned_text(gid))
 	save.call()
 	refresh()
+
+
+## PROGRESSAO §15.5.
+static func owned_text(gid: String) -> String:
+	var data: Dictionary = Guardians.GUARDIANS[gid]
+	var article := str(data.get("article", "o"))
+	return "%s %s agora é %s! Já pode evoluir." % [article.to_upper(), data["name"],
+		"sua" if article == "a" else "seu"]
 
 
 ## PROGRESSAO §6: evolui e mostra a mensagem; salva se deu certo.
