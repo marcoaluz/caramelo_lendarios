@@ -82,6 +82,7 @@ func _ready() -> void:
 	open_home()
 	if startup_msg != "":
 		home.set_msg(startup_msg)
+	purchase_provider.restore(_on_purchases_restored)
 	get_viewport().size_changed.connect(update_safe_area)
 	get_tree().create_timer(SAFE_RECHECK).timeout.connect(update_safe_area)
 
@@ -402,6 +403,18 @@ func open_guardians() -> void:
 		fake.debug = settings.debug and OS.is_debug_build()
 	guardians_screen.setup(profile, save, purchase_provider, testing())
 	_show("guardians")
+
+
+## PROGRESSAO §15.8: devolve ao perfil o que a loja diz que já foi comprado. Só acrescenta: uma
+## resposta vazia ou sem rede nunca tira um guardião do jogador.
+func _on_purchases_restored(ids: Array) -> void:
+	var changed := false
+	for gid in ids:
+		if Econ.is_paid(str(gid)) and profile.buy_guardian(str(gid)) == "":
+			changed = true
+	if changed:
+		save()
+		home.refresh()
 
 
 func open_settings() -> void:

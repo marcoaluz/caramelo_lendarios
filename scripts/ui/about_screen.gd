@@ -63,7 +63,7 @@ func _build_reader() -> void:
 	col.add_child(panel)
 	reader_text = RichTextLabel.new()
 	reader_text.bbcode_enabled = false
-	reader_text.threaded = false
+	reader_text.threaded = true  # as licenças são longas: sem travar a tela
 	reader_text.add_theme_font_size_override("normal_font_size", 24)
 	reader_text.add_theme_color_override("default_color", Color(0.23, 0.16, 0.10))
 	reader_text.size_flags_vertical = Control.SIZE_EXPAND_FILL

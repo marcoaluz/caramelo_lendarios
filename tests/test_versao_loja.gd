@@ -187,6 +187,53 @@ func test_mascaras_e_medidas_das_cartas_estao_em_dia() -> void:
 		ok(baked.get_data() == fresh.get_data(), "máscara de %s igual à calculada" % gid)
 
 
+# ------------------------------------------------------------------ compras (PROGRESSAO §15.8)
+
+class LojaFalsa extends PurchaseProvider:
+	var ids: Array = []
+
+	func is_available() -> bool:
+		return true
+
+	func restore(on_done: Callable) -> void:
+		on_done.call(ids)
+
+	func price_label(_gid: String) -> String:
+		return "US$ 0.99"
+
+	func is_test() -> bool:
+		return false
+
+
+func test_compra_ja_feita_volta_ao_reinstalar_e_nunca_e_tirada() -> void:
+	var app := _app([])
+	ok(not bool(app.profile.guardians["curupira"]["unlocked"]), "perfil novo: emprestado")
+	var loja := LojaFalsa.new()
+	app.purchase_provider = loja
+	app.open_guardians()
+	app.guardians_screen.open_card("curupira")
+	eq(app.guardians_screen._lent_text("curupira"), "Emprestado nas fases · US$ 0.99", "preço da loja, sem 'teste'")
+	app._on_purchases_restored(["curupira", "saci", "nao_existe"])
+	ok(bool(app.profile.guardians["curupira"]["unlocked"]), "Curupira devolvido")
+	ok(not bool(app.profile.guardians["saci"]["unlocked"]), "guardião que não se vende não é liberado")
+	eq(Profile.load_from(PROFILE, [], "")["profile"].guardians["curupira"]["unlocked"], true, "salvo")
+	app._on_purchases_restored([])
+	ok(bool(app.profile.guardians["curupira"]["unlocked"]), "resposta vazia não tira")
+	_fechar(app)
+
+
+func test_versao_da_loja_nao_vende_nada() -> void:
+	var app := _app(["lancamento", "android"])
+	ok(not app.purchase_provider.is_available() and not app.ad_provider.is_available(), "sem compra e sem anúncio")
+	ok(not app.home.shop_btn.visible and not app.home.pass_btn.visible, "sem os botões Loja e Passe")
+	app.open_guardians()
+	app.guardians_screen.open_card("curupira")
+	eq(app.guardians_screen._lent_text("curupira"), "Emprestado nas fases", "sem preço")
+	for b: Button in app.guardians_screen.card_actions.get_children():
+		ok(b.disabled, "nenhum botão de comprar")
+	_fechar(app)
+
+
 # ------------------------------------------------------------------ exportação
 
 func test_presets_de_teste_e_da_loja() -> void:

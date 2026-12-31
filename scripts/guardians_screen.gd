@@ -320,7 +320,9 @@ func _stats_text(gid: String) -> String:
 func _lent_text(gid: String) -> String:
 	if not provider.is_available():
 		return "Emprestado nas fases"
-	return "Emprestado nas fases · %s (compra de teste)" % Econ.PRICE_LABELS[gid]
+	var price := provider.price_label(gid)
+	return "Emprestado nas fases · %s%s" % [price if price != "" else Econ.PRICE_LABELS[gid],
+		" (compra de teste)" if provider.is_test() else ""]
 
 
 func _action(text: String, disabled: bool) -> Button:
