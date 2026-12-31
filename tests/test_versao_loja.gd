@@ -16,6 +16,8 @@ func _limpar() -> void:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
+const SCARVES := ["assets/sprites/caramelo/caramelo_acao_v3_lenco.png", "assets/sprites/caramelo/caramelo_assustado_v3_lenco.png", "assets/sprites/caramelo/caramelo_comemora_v3_lenco.png", "assets/sprites/caramelo/caramelo_idle_v3_lenco.png"]
+
 
 func _app(tags: Array) -> Control:
 	_limpar()
@@ -258,5 +260,14 @@ func test_presets_de_teste_e_da_loja() -> void:
 			for gid in Economy.GUARDIAN_ORDER:
 				if not Economy.LAUNCH_HIDDEN.has(gid):
 					ok(not item.contains("/%s/*" % gid), "%s não tira a arte de %s" % [p, gid])
+		for item in ["data/levels/convidados/*", "data/loja.json", "data/temporadas.json", "data/enfeites.json"] + SCARVES:
+			ok(str(cf.get_value(p, "exclude_filter")).split(",").has(item), "%s: a demo não leva %s" % [p, item])
+	eq(cf.get_value("preset.2", "name"), "Completo", "jogo completo")
+	eq(cf.get_value("preset.2", "custom_features"), "completo,compra_teste", "completo sem 'lancamento' e com compra de teste")
+	eq(cf.get_value("preset.2.options", "package/unique_name"), "com.gamedevm.caramelo.completo", "instala ao lado da demo")
+	for item in str(cf.get_value("preset.2", "exclude_filter")).split(","):
+		ok(not item.begins_with("data/l") or item.contains("_candidatas"), "o completo leva as fases e a loja: %s" % item)
+		for gid in Economy.ROSTER:
+			ok(not item.contains("/%s/*" % gid), "o completo não tira a arte de %s" % gid)
 	var txt := FileAccess.get_file_as_string("res://export_presets.cfg")
 	ok(not txt.contains("keystore/release_password=\"") or txt.contains("keystore/release_password=\"\""), "sem senha no arquivo")
