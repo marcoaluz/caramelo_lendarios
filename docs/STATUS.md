@@ -317,7 +317,7 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
   - Origem: pedido do Marco de 2026-12-31. Escolhas, testes alterados e o que ficou de fora em `docs/DECISOES.md` (fim do arquivo); monetização em `docs/MONETIZACAO.md`.
   - Branch `claude/caramelo-completo`, saída de `claude/caramelo-play-store`.
   - Pacote: preset `Completo` → `export/caramelo_completo.apk` (`com.gamedevm.caramelo.completo`, instala ao lado da demo). Comando: `bash tools/godot.sh raw --headless --export-debug "Completo" export/caramelo_completo.apk`.
-  - Gate: @@GATE@@
+  - Gate: `GATE: OK`; 1430 testes, 0 falhas, 73 arquivos; `validate` e os 365 dias do Desafio de 2027 ok. Playtest pela interface em 720x1280: Treino, capítulos 1 a 3 (70 fases) e as 20 dos convidados, todas vencidas; passeio pelas telas novas em 720x1280 e 1080x2400. O pacote exportado da demo foi aberto no PC: 9 guardiões, sem loja, passe nem convidados. **Nunca rodou num celular.**
   - **Falta do Marco:** jogar num celular, preço do passe, Play Console e produtos, chave, advogado (MONETIZACAO §6).
   - **Falta no jogo:** arte e voz próprias dos convidados e premium mais rica (créditos); temporada nova antes de 13/06/2027.
 - **Decisões do Marco 2026-12-21 (avaliação, 8 itens):**
