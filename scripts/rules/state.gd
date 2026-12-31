@@ -4,6 +4,7 @@ extends RefCounted
 
 const Grid = preload("res://scripts/rules/grid.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
+const Guardians = preload("res://scripts/data/guardians.gd")
 
 var level: Dictionary
 var placements: Array
@@ -17,6 +18,8 @@ var fogo := {}  # Vector2i -> true (Mula)
 var sujo := {}  # Vector2i -> true (rio sujo do Garimpeiro)
 var escudos := {}  # id do invasor -> int
 var shield_by := {}  # id do invasor com escudo -> id do Influencer que o deu
+var dance := {}  # Vector2i -> true: diagonais dos Bois-bumbás (RULES 4.16)
+var actor_bonus := 0  # +1 enquanto age um par do Boi (RULES 4.16.4); quem escreve é Rules._act_with
 var period := "dia"
 var events: Array = []
 var combo := 0
@@ -27,7 +30,7 @@ var record_events := true
 ## Campos que uma resolução escreve. reset() e copy_from() tratam cada um; tests/test_solver.gd
 ## falha se aparecer variável nova no script que não esteja aqui ou em FIXED_FIELDS.
 const MUTABLE_FIELDS := ["placements", "enemies", "occ", "pegadas", "fogo", "sujo", "escudos",
-	"shield_by", "period", "events", "combo"]
+	"shield_by", "dance", "actor_bonus", "period", "events", "combo"]
 ## Campos que não mudam durante uma resolução.
 const FIXED_FIELDS := ["level", "power", "record_events"]
 
@@ -66,6 +69,8 @@ func reset(p_placements: Array) -> void:
 	sujo.clear()
 	escudos.clear()
 	shield_by.clear()
+	dance.clear()
+	actor_bonus = 0
 	events = []
 	combo = 0
 
@@ -82,6 +87,8 @@ func copy_from(o: ResolveState) -> void:
 	sujo = o.sujo.duplicate()
 	escudos = o.escudos.duplicate()
 	shield_by = o.shield_by.duplicate()
+	dance = o.dance.duplicate()
+	actor_bonus = o.actor_bonus
 	period = o.period
 	events = o.events.duplicate(true)
 	combo = o.combo
@@ -103,6 +110,17 @@ func enemy_at(c: Vector2i) -> Dictionary:
 	return {}
 
 
+## Das casas `cells`, as que têm guardião com ação (nunca passivo). Só para o conteúdo de eventos
+## (a roda do Boi-bumbá, RULES 4.16): o resultado de uma ação nunca depende disto.
+func acting_cells(cells: Array) -> Array:
+	var out := []
+	for c in cells:
+		for p in placements:
+			if p["cell"] == c and not Guardians.GUARDIANS[p["type"]]["passive"]:
+				out.append(c)
+	return out
+
+
 ## Casa dentro do mapa, sem pedra, sem guardião e sem invasor vivo.
 func is_free(c: Vector2i) -> bool:
 	if not Grid.inside(c):
@@ -122,8 +140,14 @@ func emit(kind: String, data: Dictionary) -> void:
 	events.append(ev)
 
 
-## Aplica dano (RULES 3.3). `source` (id do guardião) só vai no evento `hit`.
+## Aplica dano (RULES 3.3). `source` (id do guardião) só vai no evento `hit`. Golpe de guardião
+## (`hit`, `drown`) soma +1 no marcado da Caipora (4.15.5) e +1 se quem age é par do Boi (4.16.4),
+## antes do escudo; dano de ambiente é sempre o pedido.
 func damage(e: Dictionary, dmg: int, kind: String, source: String = "") -> void:
+	if kind == "hit" or kind == "drown":
+		dmg += actor_bonus
+		if e.has("mark"):
+			dmg += 1
 	var shield: int = escudos.get(e["id"], 0)
 	if shield > 0:
 		escudos[e["id"]] = shield - 1
@@ -144,11 +168,11 @@ func damage(e: Dictionary, dmg: int, kind: String, source: String = "") -> void:
 		e["alive"] = false
 		if record_events:
 			emit("defeat", {"id": e["id"], "pos": e["pos"]})
-		_drop_shields(e)
+		drop_shields(e)
 
 
 ## Derrotado o Influencer `e`, somem os escudos que ele deu e ainda não foram gastos (RULES 5).
-func _drop_shields(e: Dictionary) -> void:
+func drop_shields(e: Dictionary) -> void:
 	if shield_by.is_empty():
 		return
 	for o in enemies:
@@ -161,7 +185,7 @@ func _drop_shields(e: Dictionary) -> void:
 
 ## Move um invasor 1 casa em `dir` (RULES 3.4); o Turista repete até parar.
 func move(e: Dictionary, dir: Vector2i, kind := "move") -> void:
-	var row: Dictionary = Enemies.ENEMIES[e["type"]]
+	var row: Dictionary = Enemies.row_of(e)
 	if row["immovable"]:
 		if record_events:
 			emit("firm", {"id": e["id"], "pos": e["pos"]})
@@ -177,7 +201,7 @@ func move(e: Dictionary, dir: Vector2i, kind := "move") -> void:
 ## vizinha), passos 2 a 6 e sem passo 7 (o Turista não desliza). Quem chama já tratou o
 ## firme (passo 1) e o que voa (4.13.4). Evento `drop` no lugar de `move`.
 func drop(e: Dictionary, dest: Vector2i) -> void:
-	_enter(e, Enemies.ENEMIES[e["type"]], dest, "drop")
+	_enter(e, Enemies.row_of(e), dest, "drop")
 
 
 ## Passos 2 a 6 de RULES 3.4 para entrar em `nxt`. true = entrou, está vivo e fora do rio

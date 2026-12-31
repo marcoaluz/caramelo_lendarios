@@ -1,5 +1,5 @@
 extends RefCounted
-## Tabela dos invasores (RULES 5). Só dados, nenhuma lógica.
+## Tabela dos invasores (RULES 5). Só dados; `row_of` escolhe a linha que vale (sapo ou tipo).
 ## Cores e letras dos ainda não implementados são provisórias.
 
 const ENEMIES := {
@@ -32,3 +32,14 @@ const ENEMIES := {
 		"letter": "IN", "color": Color(0.85, 0.30, 0.80), "enabled": true,
 	},
 }
+
+## RULES 4.14.4: invasor enfeitiçado pela Cuca. Mesma vida, casa e escudo; para todas as regras é um
+## terrestre comum (não é firme, não voa, não desliza e não suja rio).
+const FROG_ROW := {"slides": false, "immovable": false, "flying": false, "dirties_river": false}
+
+
+## Linha que vale AGORA para o invasor `e` ({"type", "frog"?, ...}): a do sapo ou a do tipo.
+static func row_of(e: Dictionary) -> Dictionary:
+	if e.has("frog"):
+		return FROG_ROW
+	return ENEMIES[e["type"]]

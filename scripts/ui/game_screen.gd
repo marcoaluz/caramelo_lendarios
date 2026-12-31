@@ -1578,6 +1578,8 @@ func _placed_text(p: Dictionary) -> String:
 		extra = " Sem trilha do lado: ele não vai agir."
 	if gid == "et_varginha":  # RULES 4.13.12
 		extra = " Toque numa casa para ele soltar."
+	if gid == "boi_bumba":  # RULES 4.16.16
+		extra = " Na diagonal dele, golpe +1."
 	if gid == "lobisomem" and level.get("period", "dia") == "noite":
 		extra = " De noite ele bate triplo!"  # RULES 4.10 item 12
 	return "%s %s.%s" % [gsel["name"], placed_word, extra]
@@ -1826,17 +1828,18 @@ func _animate(events: Array) -> void:
 	for i in events.size():
 		var ev: Dictionary = events[i]
 		var kind: String = ev["kind"]
-		if kind in ["act", "pegadas"]:
+		var opens_turn: bool = kind == "act" or EventFx.PASSIVE_TURN.has(kind)
+		if opens_turn:
 			await _signature_lock()
 		_set_turn(str(turns[i]))
-		if not skipping and kind != "act" and kind != "pegadas":
+		if not skipping and not opens_turn:
 			_event_trail(str(turns[i]), ev)
 		match kind:
 			"act":
 				_play_sounds(EventFx.sound_of(ev))
 				_play_voice(str(ev["guardian"]))
 				var next: Dictionary = events[i + 1] if i + 1 < events.size() else {}
-				await _on_act(ev, str(next.get("kind", "")) in ["charm", "abduct"], next)
+				await _on_act(ev, str(next.get("kind", "")) in EventFx.TARGET_EVENT.values(), next)
 			"hit", "drown", "bump", "tonto", "burn":
 				combo += 1
 				_play_sounds(EventFx.sound_of(ev))
@@ -1888,6 +1891,28 @@ func _animate(events: Array) -> void:
 				if not skipping:
 					board.art_pegadas(ev["cell"], ev["cells"])
 				_sig_end = _chain_t + Signatures.duration("curupira", 1)
+				await _pace(STEP)
+			"mark", "dance":  # Caipora e Boi-bumbá, passivos (RULES 4.15.13 e 4.16.16)
+				var gid := str(turns[i])
+				var row: Dictionary = Guardians.GUARDIANS[gid]
+				board.active_cell = ev["cell"]
+				var hit_cells: Array = board.apply_guest_event(ev)
+				var here := Vector2(ev["cell"])
+				if hit_cells.is_empty():
+					_floater(EventFx.NOBODY_TEXT[kind], here, kind, gid)
+				else:
+					if kind == "dance":
+						_floater(str(row["shout"]), here, kind, gid)
+					for c in hit_cells:
+						_floater(EventFx.text_for(ev), Vector2(c), kind, gid)
+				if not skipping:
+					board.art_passive(gid, ev["cell"], hit_cells)
+				_sig_end = _chain_t + Signatures.duration(gid, 1)
+				await _pace(STEP)
+			"frog":  # RULES 4.14.13: o selo de sapo fica até o fim da resolução
+				_play_sounds(EventFx.sound_of(ev))
+				board.apply_guest_event(ev)
+				_floater(EventFx.text_for(ev), _event_pos(ev), kind, str(turns[i]))
 				await _pace(STEP)
 			"abduct":  # RULES 4.13.12: raio sobre o abduzido (a peça só anda no `drop`)
 				_play_sounds(EventFx.sound_of(ev))
@@ -2004,7 +2029,7 @@ func _blink_survivors(result: Dictionary) -> void:
 	board.blink(ids)
 
 
-## `charmed`: veio `charm` (Boto) ou `abduct` (ET) logo depois do `act`. `next`: o evento
+## `charmed`: veio `charm` (Boto), `abduct` (ET) ou `frog` (Cuca) logo depois do `act`. `next`: o evento
 ## seguinte; o rastro do Boto e do Boitatá sai dele (ESTILO_ARTE 14.2).
 func _on_act(ev: Dictionary, charmed: bool, next: Dictionary = {}) -> void:
 	var gid: String = ev["guardian"]
@@ -2018,10 +2043,9 @@ func _on_act(ev: Dictionary, charmed: bool, next: Dictionary = {}) -> void:
 	if not skipping:
 		board.art_act(gid, ev["cell"], ev["cells"], next)
 		board.add_floater(shout, Vector2(ev["cell"]), _gcolor(gid).lightened(0.5), 34)
-		if gid == "boto" and not charmed:
-			board.add_floater("Ninguém perto!", Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of("charm")["color"], 26)  # RULES 4.7 item 8
-		if gid == "et_varginha" and not charmed:
-			board.add_floater("Ninguém perto!", Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of("abduct")["color"], 26)  # RULES 4.13.12
+		if EventFx.TARGET_EVENT.has(gid) and not charmed:  # RULES 4.7 item 8, 4.13.12 e 4.14.13
+			var wanted := str(EventFx.TARGET_EVENT[gid])
+			board.add_floater(EventFx.NOBODY_TEXT[wanted], Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of(wanted)["color"], 26)
 	board.queue_redraw()
 	_sig_end = _chain_t + Signatures.duration(gid, 1)
 	await _pace(Signatures.ACT_WAIT)
@@ -2484,6 +2508,12 @@ func _apply_step_event(ev: Dictionary) -> void:
 		"pegadas":
 			board.active_cell = ev["cell"]
 			board.beam_cells = []
+		"mark", "dance":
+			board.active_cell = ev["cell"]
+			board.beam_cells = []
+			board.apply_guest_event(ev)
+		"frog":
+			board.apply_guest_event(ev)
 		"hit", "drown", "bump", "tonto", "burn":
 			e["hp"] = ev["hp"]
 		"move", "pull", "drop":

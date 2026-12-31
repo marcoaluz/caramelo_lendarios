@@ -1008,7 +1008,11 @@ func test_max_dmg_e_teto_da_vida_perdida_numa_acao() -> void:
 		if Rules._phase0.has(gtype):
 			var fp: Callable = Rules._phase0[gtype]
 			fp.call(st, p)
-			# Contrato de phase0_<id> de passivo (Rules._search_inc (d)): não altera invasores.
+			# Contrato de phase0_<id> de passivo (Rules._search_inc (d)): não altera invasores. A Caipora
+			# só põe a marca (RULES 4.15.12): casa, vida e vivo seguem iguais.
+			if gtype == "caipora":
+				for e in st.enemies:
+					e.erase("mark")
 			eq(str(st.enemies), str(before), "phase0_%s alterou invasores, mapa %s" % [gtype, str(lv["map"])])
 			phase0_checked += 1
 		else:
