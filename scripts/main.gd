@@ -100,6 +100,8 @@ func _ready() -> void:
 	open_home()
 	if startup_msg != "":
 		home.set_msg(startup_msg)
+	_start_google_play()
+	purchase_provider.on_late = _on_late_purchase
 	purchase_provider.restore(_on_purchases_restored)
 	get_viewport().size_changed.connect(update_safe_area)
 	get_tree().create_timer(SAFE_RECHECK).timeout.connect(update_safe_area)
@@ -495,6 +497,40 @@ func _on_purchases_restored(ids: Array) -> void:
 	if changed:
 		save()
 		home.refresh()
+	for id in ids:
+		_confirm_paid(str(id))
+
+
+## MONETIZACAO §6: só avisa a loja depois que o item está no perfil salvo.
+func _confirm_paid(id: String) -> void:
+	if save_failed or profile.read_only:
+		return
+	if not Shop.is_once(id) or LiveOps.owns_product(profile, id):
+		purchase_provider.confirm(id)
+
+
+## Compra que a loja confirmou fora da hora (Pix que caiu depois, jogo fechado no meio).
+func _on_late_purchase(id: String) -> void:
+	if profile.read_only:
+		return
+	if LiveOps.deliver(profile, id) == "":
+		save()
+		home.refresh()
+		home.set_msg("Sua compra chegou: %s." % str(Shop.product(id)["name"]))
+	_confirm_paid(id)
+
+
+## MONETIZACAO §6: cobrança de verdade só com o plugin instalado e a feature `loja_google` no preset.
+func _start_google_play() -> void:
+	if not live_on() or not bool(feature_check.call("loja_google")) or not GooglePlayProvider.installed():
+		return
+	var client: Object = (load(GooglePlayProvider.CLIENT_PATH) as GDScript).new()
+	if client is Node:
+		add_child(client as Node)
+	var google := GooglePlayProvider.new()
+	purchase_provider = google
+	var ids := Shop.all_ids()
+	google.start(client, ids.filter(Shop.is_once), ids.filter(func(id): return not Shop.is_once(id)))
 
 
 # ------------------------------------------------------------------ loja, passe e missões
@@ -588,6 +624,8 @@ func buy_product(id: String, on_done: Callable) -> void:
 		on_done.call(false, "A loja não está disponível agora.")
 	elif error != "":
 		on_done.call(false, error)
+	elif profile.read_only and not purchase_provider.is_test():
+		on_done.call(false, "O perfil não está sendo salvo: a compra se perderia.")
 	else:
 		purchase_gate.open(product, Shop.price_text(id, purchase_provider.price_label(id)),
 			purchase_provider.is_test(), func(): purchase_provider.purchase(id, _on_product_paid.bind(id, on_done)))
@@ -595,11 +633,13 @@ func buy_product(id: String, on_done: Callable) -> void:
 
 func _on_product_paid(done: bool, id: String, on_done: Callable) -> void:
 	if not done:
-		on_done.call(false, "Compra não concluída: nada mudou.")
+		on_done.call(false, "Pagamento pendente: o item chega assim que ele cair." if purchase_provider.waiting
+			else "Compra não concluída: nada mudou.")
 		return
 	var error := LiveOps.deliver(profile, id)
 	if error == "":
 		save()
+	_confirm_paid(id)
 	on_done.call(error == "", error if error != "" else "Pronto! %s já é seu." % str(Shop.product(id)["name"]))
 
 
