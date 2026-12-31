@@ -27,6 +27,7 @@ const TOKEN_SIDE := 88.0
 const TOKEN_DX := 72.0
 const TOKEN_DY := -24.0
 const BAND_SHADE := 0.82
+const BAND_BLEND := 300.0  # px em que uma faixa de fundo se mistura com a de baixo
 const STONE_SIZE := Vector2(104.0, 91.0)      # no_pedra 768x672 reduzida
 const MOSS_SIZE := Vector2(104.0, 104.0)      # no_musgo 784x784 (miolo transparente: o número aparece)
 const PROVA_SIZE := Vector2(144.0, 132.0)     # no_prova 768x704
@@ -238,7 +239,11 @@ func _place() -> void:
 	for band: Dictionary in _bands:
 		var b: Control = band["node"]
 		b.position = Vector2(0.0, float(content_h - int(band["hi"])))
-		b.size = Vector2(w, float(int(band["hi"]) - int(band["lo"])))
+		var height := float(int(band["hi"]) - int(band["lo"]))
+		if b.material != null:  # desce sobre a faixa de baixo e some aos poucos: sem emenda
+			height += BAND_BLEND
+			(b.material as ShaderMaterial).set_shader_parameter("height", height)
+		b.size = Vector2(w, height)
 	for fog: Dictionary in _fogs:
 		var f: Control = fog["node"]
 		f.position = Vector2(0.0, float(content_h - int(fog["at"])) - 80.0)
@@ -287,6 +292,8 @@ func _build_backgrounds() -> void:
 		for k in range(1, 4):
 			var top := hi if k == 3 else lo + step * k
 			var piece := _band_piece(book, k)
+			if lo + step * (k - 1) > 0:
+				piece.material = _blend_material()
 			world.add_child(piece)
 			_bands.append({"node": piece, "lo": lo + step * (k - 1), "hi": top})
 			if k < 3:
@@ -322,6 +329,13 @@ func _band_piece(book: int, k: int) -> Control:
 	rect.modulate = Color(BAND_SHADE, BAND_SHADE, BAND_SHADE)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return rect
+
+
+static func _blend_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/band_blend.gdshader")
+	m.set_shader_parameter("blend", BAND_BLEND)
+	return m
 
 
 static func _fog_texture() -> GradientTexture2D:

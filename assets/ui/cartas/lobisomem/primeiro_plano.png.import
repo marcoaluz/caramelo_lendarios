@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bepqh2xnlg2a7"
-path="res://.godot/imported/primeiro_plano.png-7aee019b54c97314677e08dc2507d8ef.ctex"
+path.bptc="res://.godot/imported/primeiro_plano.png-7aee019b54c97314677e08dc2507d8ef.bptc.ctex"
+path.astc="res://.godot/imported/primeiro_plano.png-7aee019b54c97314677e08dc2507d8ef.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/ui/cartas/lobisomem/primeiro_plano.png"
-dest_files=["res://.godot/imported/primeiro_plano.png-7aee019b54c97314677e08dc2507d8ef.ctex"]
+dest_files=["res://.godot/imported/primeiro_plano.png-7aee019b54c97314677e08dc2507d8ef.bptc.ctex", "res://.godot/imported/primeiro_plano.png-7aee019b54c97314677e08dc2507d8ef.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

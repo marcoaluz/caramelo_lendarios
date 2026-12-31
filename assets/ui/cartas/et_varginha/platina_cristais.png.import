@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://g1asogmegfts"
-path="res://.godot/imported/platina_cristais.png-1b0e8edf9b39c98b5902b87330d80ac2.ctex"
+path.bptc="res://.godot/imported/platina_cristais.png-1b0e8edf9b39c98b5902b87330d80ac2.bptc.ctex"
+path.astc="res://.godot/imported/platina_cristais.png-1b0e8edf9b39c98b5902b87330d80ac2.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/ui/cartas/et_varginha/platina_cristais.png"
-dest_files=["res://.godot/imported/platina_cristais.png-1b0e8edf9b39c98b5902b87330d80ac2.ctex"]
+dest_files=["res://.godot/imported/platina_cristais.png-1b0e8edf9b39c98b5902b87330d80ac2.bptc.ctex", "res://.godot/imported/platina_cristais.png-1b0e8edf9b39c98b5902b87330d80ac2.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -287,7 +287,9 @@ func _build_sound() -> void:
 	sound_btn.offset_left = -Kit.MARGIN
 	sound_btn.offset_right = -Kit.MARGIN
 	sound_btn.offset_top = Kit.MARGIN
+	sound_btn.offset_bottom = Kit.MARGIN + 88
 	add_child(sound_btn)
+	Kit.keep_safe(sound_btn)
 	_mute_mark = TextureRect.new()
 	_mute_mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_mute_mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -403,7 +405,12 @@ func update_daily() -> void:
 func update_energy() -> void:
 	var profile: Profile = app.profile
 	var lock := Infinite.lock_message(profile, profile.inf_current, app.chapter_last_ids())
-	infinite_label.text = lock if lock != "" else EnergyPanel.energy_text(profile, app.now())
+	if lock != "":
+		infinite_label.text = lock
+	elif app.energy_on():
+		infinite_label.text = EnergyPanel.energy_text(profile, app.now())
+	else:  # PROGRESSAO §19.14: sem energia, a linha diz onde o jogador está
+		infinite_label.text = "Fase %d de %d" % [profile.inf_current, Infinite.total()]
 	if energy_panel.visible:
 		energy_panel.update_count()
 

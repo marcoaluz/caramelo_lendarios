@@ -22,6 +22,9 @@ const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const SANDBOX_DIR := "res://data/levels/sandbox"
 const SANDBOX_INFO := {"name": "Sandbox", "win": "Sandbox vencido!"}
 const INFINITE_UNAVAILABLE := "Modo Infinito indisponível. Atualize o jogo."
+const MSG_RECOVERED := "Recuperei seu progresso da última cópia boa."  # PROGRESSAO §9.4
+const MSG_SAVE_FAILED := "Não consegui salvar seu progresso. Libere espaço no celular."
+const SAFE_RECHECK := 1.0  # o Android só informa o recorte da câmera depois da primeira tela
 const TRANSITION_TIME := 0.2  # P54: fade entre telas (só visual; a troca é imediata)
 const FADE_COLOR := Color(0.0, 0.0, 0.0, 0.45)
 
@@ -43,11 +46,13 @@ var telemetry_path := ""    # P27: vazio = deriva de settings_path (testes ficam
 var telemetry: Telemetry    # P27: dados do teste, só no aparelho
 var feature_check: Callable = OS.has_feature
 var quit_handler: Callable = func(): get_tree().quit()
+var share_handler: Callable = Share.send  # DESAFIO §3.4: injetado nos testes
 var ad_provider: AdProvider = FakeAdProvider.new()  # PROGRESSAO §13.4: injetado, sem rede
 var purchase_provider: PurchaseProvider = FakePurchaseProvider.new()  # PROGRESSAO §15.5: idem
 
 var current := ""           # nome da tela visível
 var screens := {}           # nome -> Control
+var save_failed := false    # PROGRESSAO §9.4: a última gravação falhou (a Início avisa)
 var home: Control
 var trail: Control
 var trail_walk_from := ""   # PROGRESSAO §23.5: 1ª vitória da fase (só em memória); a trilha consome e zera
@@ -67,6 +72,7 @@ func _ready() -> void:
 	min_stars = LevelLoader.load_min_stars(LevelLoader.game_chapters())
 	settings = Settings.load_from(settings_path)
 	_setup_telemetry()
+	Kit.safe_insets = measure_safe_area()
 	_build_theme()
 	apply_audio()
 	var startup_msg := _load_profile()
@@ -74,15 +80,21 @@ func _ready() -> void:
 		save()
 	_build_screens()
 	open_home()
-	home.set_msg(startup_msg)
+	if startup_msg != "":
+		home.set_msg(startup_msg)
+	get_viewport().size_changed.connect(update_safe_area)
+	get_tree().create_timer(SAFE_RECHECK).timeout.connect(update_safe_area)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:  # botão Voltar do Android
 		go_back()
-	elif telemetry == null:
 		return
-	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+	if what == NOTIFICATION_APPLICATION_RESUMED and is_inside_tree():
+		update_safe_area()
+	if telemetry == null:
+		return
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		telemetry.pause()
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		telemetry.resume()
@@ -265,6 +277,8 @@ func advance_transition(dt: float) -> void:
 func open_home() -> void:
 	home.energy_panel.close()
 	home.refresh()
+	if save_failed:
+		home.set_msg(MSG_SAVE_FAILED)
 	var sfx: Node = get_node_or_null("/root/Sfx")
 	if sfx != null:
 		sfx.call("set_scene", "menu")  # P38
@@ -345,7 +359,7 @@ func open_infinite() -> void:
 	if lv.has("error"):
 		_infinite_unavailable(str(lv["error"]))
 		return
-	if not profile.spend_energy(now(), Energy.ENERGY_COST_INFINITE):
+	if energy_on() and not profile.spend_energy(now(), Energy.ENERGY_COST_INFINITE):
 		home.set_msg("")
 		home.update_energy()
 		home.energy_panel.open()
@@ -411,6 +425,44 @@ func dev_options_visible() -> bool:
 	return not (feature_check.call("teste_humano") or feature_check.call("lancamento"))
 
 
+## Telemetria local do teste com pessoas (P27): só no editor e na versão de teste humano. A versão
+## da loja não registra nada e não mostra o cartão.
+func telemetry_visible() -> bool:
+	return bool(feature_check.call("teste_humano")) or dev_options_visible()
+
+
+## PROGRESSAO §19.14: sem anúncio real, a energia só faria esperar; na versão de lançamento o
+## Modo Infinito é livre.
+func energy_on() -> bool:
+	return not feature_check.call("lancamento")
+
+
+## DESAFIO §3.4: manda `text` para a folha de compartilhar do sistema; false = não há uma.
+func share_text(text: String) -> bool:
+	return bool(share_handler.call(text))
+
+
+func can_share() -> bool:
+	return bool(feature_check.call("android"))
+
+
+## Recorte da câmera e da barra de gestos, só no celular (no PC a "área segura" é a do monitor).
+func measure_safe_area() -> Vector4:
+	if not (feature_check.call("android") or feature_check.call("ios")):
+		return Vector4.ZERO
+	return Kit.insets_from(Vector2(DisplayServer.window_get_size()),
+		Rect2(DisplayServer.get_display_safe_area()), get_viewport_rect().size)
+
+
+func update_safe_area() -> void:
+	if not is_inside_tree():
+		return
+	var insets := measure_safe_area()
+	if insets != Kit.safe_insets:
+		Kit.safe_insets = insets
+		Kit.apply_safe(self)
+
+
 func quit_game() -> void:
 	quit_handler.call()
 
@@ -426,7 +478,10 @@ func go_back() -> void:
 		"guardians":
 			if not guardians_screen.handle_back():  # CARTOES 8.3: primeiro fecha a carta
 				open_home()
-		"trail", "settings", "about":
+		"about":
+			if not about_screen.handle_back():  # primeiro fecha o texto aberto
+				open_home()
+		"trail", "settings":
 			open_home()
 		"levels":
 			open_trail()
@@ -455,12 +510,17 @@ func _load_profile() -> String:
 	var ids: Array = []
 	for i in game_count:
 		ids.append(levels[i]["id"])
+	Profile.finish_swap(profile_path)
 	var res: Dictionary = Profile.load_from(profile_path, ids, legacy_path)
 	profile = res["profile"]
 	var err: String = res["error"]
 	if err == Profile.ERR_LEGACY_UNREADABLE:
 		save()  # §9.3: o legado fica intacto e não é copiado; o perfil novo é salvo
 	elif not bool(res["ok"]) and not profile.read_only:
+		var good := Profile.recover_from(profile_path, ids)
+		if not good.is_empty():  # §9.4: o jogador volta para a última cópia boa
+			profile = good["profile"]
+			err = MSG_RECOVERED
 		# ilegível ou sem versão: guarda o arquivo ruim antes de salvar o novo; se a cópia
 		# falhar, não salva nada nesta sessão para não perder o arquivo ruim
 		if Profile.backup(profile_path) == OK:
@@ -476,7 +536,7 @@ func _load_profile() -> String:
 func save() -> void:
 	if profile.read_only:
 		return
-	profile.save_to(profile_path)
+	save_failed = profile.save_to(profile_path) != OK
 
 
 ## P24: copia volume e mudo dos ajustes para o autoload Sfx.
@@ -498,7 +558,7 @@ func _setup_telemetry() -> void:
 	if path == "":
 		path = Telemetry.DEFAULT_PATH if settings_path == Settings.DEFAULT_PATH else settings_path.get_basename() + "_telemetria.cfg"
 	telemetry = Telemetry.new()
-	telemetry.enabled = settings.telemetria
+	telemetry.enabled = settings.telemetria and telemetry_visible()
 	telemetry.setup(path, func() -> float: return Time.get_ticks_msec() / 1000.0,
 		func() -> String: return today())
 

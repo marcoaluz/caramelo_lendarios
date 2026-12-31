@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8ylpwpxt3pod"
-path="res://.godot/imported/caramelo_walk.png-35ed1730fd0a0656ad49fe36c3ae0383.ctex"
+path.bptc="res://.godot/imported/caramelo_walk.png-35ed1730fd0a0656ad49fe36c3ae0383.bptc.ctex"
+path.astc="res://.godot/imported/caramelo_walk.png-35ed1730fd0a0656ad49fe36c3ae0383.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/caramelo/caramelo_walk.png"
-dest_files=["res://.godot/imported/caramelo_walk.png-35ed1730fd0a0656ad49fe36c3ae0383.ctex"]
+dest_files=["res://.godot/imported/caramelo_walk.png-35ed1730fd0a0656ad49fe36c3ae0383.bptc.ctex", "res://.godot/imported/caramelo_walk.png-35ed1730fd0a0656ad49fe36c3ae0383.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

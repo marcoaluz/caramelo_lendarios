@@ -11,6 +11,9 @@ const InfiniteData = preload("res://scripts/infinite/infinite.gd")
 const DEFAULT_PATH := "user://perfil.cfg"
 const LEGACY_PATH := "user://progresso.cfg"
 const BACKUP_PATH := "user://perfil_antigo.cfg"
+## PROGRESSAO §9.4: `<arquivo>.tmp` recebe a gravação nova; `<arquivo>.bak` guarda a última boa.
+const TMP_SUFFIX := ".tmp"
+const GOOD_SUFFIX := ".bak"
 
 const ERR_UNREADABLE := "Perfil ilegível: começando um perfil novo."
 const ERR_NO_VERSION := "Perfil sem versão válida: começando um perfil novo."
@@ -279,7 +282,44 @@ func save_to(path: String) -> Error:
 	_write_hints(cf)
 	_write_infinite(cf)
 	_write_energy(cf)
-	return cf.save(path)
+	return _save_safely(cf, path)
+
+
+## PROGRESSAO §9.4: nunca escreve por cima do único arquivo bom. Grava ao lado, guarda o atual
+## como última cópia boa e só então troca (a troca é um rename: ou acontece inteira ou não acontece).
+static func _save_safely(cf: ConfigFile, path: String) -> Error:
+	var tmp := path + TMP_SUFFIX
+	var err := cf.save(tmp)
+	if err != OK or not _has_version(tmp):  # disco cheio ou gravação cortada: o atual fica intacto
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+		return err if err != OK else ERR_FILE_CANT_WRITE
+	if _has_version(path):  # um arquivo estragado nunca substitui a última cópia boa
+		backup(path, path + GOOD_SUFFIX)
+	return _swap(tmp, path)
+
+
+static func _swap(tmp: String, path: String) -> Error:
+	var from := ProjectSettings.globalize_path(tmp)
+	var to := ProjectSettings.globalize_path(path)
+	var err := DirAccess.rename_absolute(from, to)
+	if err != OK and FileAccess.file_exists(path):  # sistema que não troca por cima de arquivo existente
+		DirAccess.remove_absolute(to)
+		err = DirAccess.rename_absolute(from, to)
+	return err
+
+
+## PROGRESSAO §9.4: app fechado no meio da troca (sem o principal, com o `.tmp` completo): termina a troca.
+static func finish_swap(path: String) -> void:
+	if not FileAccess.file_exists(path) and _has_version(path + TMP_SUFFIX):
+		_swap(path + TMP_SUFFIX, path)
+
+
+static func _has_version(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var cf := ConfigFile.new()
+	return cf.load(path) == OK and cf.get_value("perfil", "versao", 0) is int \
+			and int(cf.get_value("perfil", "versao", 0)) >= 1
 
 
 func _write_daily(cf: ConfigFile) -> void:
@@ -355,6 +395,15 @@ static func load_from(path: String, level_ids: Array, legacy_path := LEGACY_PATH
 	else:
 		_read_energy(cf, p)
 	return _result(true, p, "", false)
+
+
+## PROGRESSAO §9.4: o perfil da última cópia boa de `path`, no formato de load_from; {} se não há.
+static func recover_from(path: String, level_ids: Array) -> Dictionary:
+	var good := path + GOOD_SUFFIX
+	if not _has_version(good):
+		return {}
+	var res := load_from(good, level_ids, "")
+	return res if bool(res["ok"]) else {}
 
 
 ## PROGRESSAO §9.3: a v1 não tem [desafio]; campos no padrão (o arquivo vira v2 no save_to).

@@ -9,7 +9,7 @@ const VOLUME_STEP := 10
 var speed: int = 1          # velocidade padrão da resolução (1× ou 2×)
 var show_reach: bool = true # pré-visualização de alcance no tabuleiro
 var debug: bool = false     # libera todas as fases e o sandbox
-var arrastar: bool = false  # P23: arrastar o guardião para posicionar (o toque-toque sempre vale)
+var arrastar: bool = true   # P23: arrastar o guardião para posicionar (o toque-toque sempre vale)
 var tremor: bool = true     # P23: tremor da tela nos acertos
 var volume: int = 80        # P24: 0..100 em passos de VOLUME_STEP
 var musica: int = 70        # P38: 0..100, música e ambiente (`volume` = Efeitos)
@@ -33,7 +33,7 @@ static func load_from(path: String) -> RefCounted:
 	var dbg: Variant = cf.get_value("ajustes", "debug", false)
 	if dbg is bool:
 		s.debug = dbg
-	var drag: Variant = cf.get_value("ajustes", "arrastar", false)
+	var drag: Variant = cf.get_value("ajustes", "arrastar", true)
 	if drag is bool:
 		s.arrastar = drag
 	var shk: Variant = cf.get_value("ajustes", "tremor", true)

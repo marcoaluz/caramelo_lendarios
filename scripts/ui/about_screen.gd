@@ -1,12 +1,19 @@
 extends Control
-## Tela "Sobre o jogo" (P29): nome, versão de project.godot e créditos provisórios.
+## Tela "Sobre o jogo" (P29): nome, versão de project.godot, créditos, privacidade e licenças.
 
 const Kit = preload("res://scripts/ui/ui_kit.gd")
 
-const CREDITS := "Arte gerada com Ludo.ai\nSons gerados com ElevenLabs\nFeito com Godot Engine"
+const Legal = preload("res://scripts/ui/legal_texts.gd")
+
+const CREDITS := "GameDev.M Game Development Studio\nArte feita com Ludo.ai\nSons feitos com ElevenLabs\nFeito com Godot Engine"
 
 var app: Control
 var version_label: Label
+var privacy_btn: Button
+var licenses_btn: Button
+var reader: Control          # texto longo por cima da tela; o Voltar fecha primeiro
+var reader_title: Label
+var reader_text: RichTextLabel
 
 
 func setup(main: Control) -> void:
@@ -32,9 +39,53 @@ func setup(main: Control) -> void:
 	version_label = Kit.label("", 26, "PanelText")
 	box.add_child(version_label)
 	box.add_child(Kit.label("Um puzzle tático com o folclore brasileiro.", 26, "PanelText"))
-	box.add_child(Kit.label("Créditos (provisórios)", 30, "PanelTitle"))
+	box.add_child(Kit.label("Créditos", 30, "PanelTitle"))
 	box.add_child(Kit.label(CREDITS, 26, "PanelText"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	privacy_btn = Kit.button("Privacidade", func(): open_text("Privacidade", Legal.PRIVACY), 24)
+	licenses_btn = Kit.button("Licenças", func(): open_text("Licenças", Legal.licenses()), 24)
+	for b: Button in [privacy_btn, licenses_btn]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(b)
+	box.add_child(row)
+	_build_reader()
+
+
+func _build_reader() -> void:
+	reader = Control.new()
+	reader.visible = false
+	add_child(reader)
+	var col := Kit.frame(reader, 14)
+	reader_title = Kit.header(col, "", app.go_back)
+	var panel := Kit.panel("CardPanel")
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(panel)
+	reader_text = RichTextLabel.new()
+	reader_text.bbcode_enabled = false
+	reader_text.threaded = false
+	reader_text.add_theme_font_size_override("normal_font_size", 24)
+	reader_text.add_theme_color_override("default_color", Color(0.23, 0.16, 0.10))
+	reader_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.add_child(reader_text)
+
+
+func open_text(title: String, text: String) -> void:
+	reader_title.text = title
+	reader_text.text = text
+	reader_text.scroll_to_line(0)
+	reader.visible = true
+
+
+## true = o Voltar só fechou o texto.
+func handle_back() -> bool:
+	if not reader.visible:
+		return false
+	reader.visible = false
+	reader_text.text = ""
+	return true
 
 
 func refresh() -> void:
+	reader.visible = false
 	version_label.text = "Versão %s" % str(ProjectSettings.get_setting("application/config/version", ""))

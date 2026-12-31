@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://x8nrl8bsve36"
-path="res://.godot/imported/redemoinho_base_v3_v1.png-3cad281655b3bd81c9806aced31ef63e.ctex"
+path.bptc="res://.godot/imported/redemoinho_base_v3_v1.png-3cad281655b3bd81c9806aced31ef63e.bptc.ctex"
+path.astc="res://.godot/imported/redemoinho_base_v3_v1.png-3cad281655b3bd81c9806aced31ef63e.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/fx/redemoinho/redemoinho_base_v3_v1.png"
-dest_files=["res://.godot/imported/redemoinho_base_v3_v1.png-3cad281655b3bd81c9806aced31ef63e.ctex"]
+dest_files=["res://.godot/imported/redemoinho_base_v3_v1.png-3cad281655b3bd81c9806aced31ef63e.bptc.ctex", "res://.godot/imported/redemoinho_base_v3_v1.png-3cad281655b3bd81c9806aced31ef63e.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

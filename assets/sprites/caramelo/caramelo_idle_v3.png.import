@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cyvjll34wd2c3"
-path="res://.godot/imported/caramelo_idle_v3.png-f749984712d66d45ce82cc60464e8aed.ctex"
+path.bptc="res://.godot/imported/caramelo_idle_v3.png-f749984712d66d45ce82cc60464e8aed.bptc.ctex"
+path.astc="res://.godot/imported/caramelo_idle_v3.png-f749984712d66d45ce82cc60464e8aed.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/caramelo/caramelo_idle_v3.png"
-dest_files=["res://.godot/imported/caramelo_idle_v3.png-f749984712d66d45ce82cc60464e8aed.ctex"]
+dest_files=["res://.godot/imported/caramelo_idle_v3.png-f749984712d66d45ce82cc60464e8aed.bptc.ctex", "res://.godot/imported/caramelo_idle_v3.png-f749984712d66d45ce82cc60464e8aed.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -503,6 +503,8 @@ func _build_overlay() -> void:
 	copy_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	copy_btn.theme_type_variation = Kit.PRIMARY
 	Kit.icon(copy_btn, "icone_compartilhar")
+	if app.can_share():
+		copy_btn.text = "Compartilhar"
 	var back := Kit.button("Voltar", func(): app.go_back(), 26)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Kit.icon(back, "icone_voltar")
@@ -1531,7 +1533,8 @@ func _input(event: InputEvent) -> void:
 		_hand_drag = ""
 		board.drag_ghost = ""
 		board.queue_redraw()
-		if (get_global_mouse_position() - _hand_drag_start).length() >= BoardScript.DRAG_MIN_PX:
+		var on_board: bool = board.get_global_rect().has_point(get_global_mouse_position())
+		if on_board and (get_global_mouse_position() - _hand_drag_start).length() >= BoardScript.DRAG_MIN_PX:
 			var c: Vector2i = board.cell_at(board.get_local_mouse_position())
 			drag_from_hand(gid, c if Rules.inside(c) else Vector2i(-9, -9))
 
@@ -2542,7 +2545,9 @@ func copy_daily() -> void:
 	var entry: Dictionary = app.profile.daily.get(daily_date, {})
 	if entry.is_empty():
 		return
-	DisplayServer.clipboard_set(str(entry["text"]))
+	DisplayServer.clipboard_set(str(entry["text"]))  # sempre: é a reserva se a folha não abrir
+	if app.can_share() and app.share_text(str(entry["text"])):
+		return
 	if not overlay_text.text.ends_with("Resultado copiado!"):
 		overlay_text.text += "\n\nResultado copiado!"
 

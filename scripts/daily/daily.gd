@@ -10,7 +10,7 @@ const Econ = preload("res://scripts/progress/economy.gd")
 const POWER := 1
 const COINS_PER_STAR := Econ.COINS_PER_STAR
 const DAILY_FRAGMENTS_PER_STAR := 1  # PROGRESSAO §22.5
-const SITE := "caramelo.app"
+const SITE := "gamedevm.com"
 
 # DESAFIO 3.1: um code point cada, sem U+FE0F e sem ZWJ.
 const GUARDIAN_EMOJI := {

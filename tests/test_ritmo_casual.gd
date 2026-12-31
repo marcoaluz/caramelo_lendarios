@@ -2,7 +2,7 @@ extends "res://tests/base_test.gd"
 ## P23 Ritmo casual: arrastar para posicionar, prévia do primeiro golpe e tremor por acerto.
 ## Interface esperada (o dev-gdscript segue estes nomes):
 ##   Settings (scripts/ui/settings.gd)
-##     var arrastar: bool = false   chave "arrastar" em [ajustes]; padrão desligado
+##     var arrastar: bool = true    chave "arrastar" em [ajustes]; padrão ligado (lançamento)
 ##     var tremor: bool = true      chave "tremor"   em [ajustes]; padrão ligado
 ##   GameScreen (scripts/ui/game_screen.gd)
 ##     drag_from_hand(gtype: String, to: Vector2i)  pressionar o guardião da mão e soltar em `to`
@@ -90,7 +90,8 @@ func _snap(game: Control) -> String:
 func test_arrastar_desligado_nao_posiciona() -> void:
 	var app := _app()
 	var game := _open(app)
-	eq(app.settings.arrastar, false, "padrão desligado")
+	eq(app.settings.arrastar, true, "padrão ligado")
+	app.settings.arrastar = false
 	game.drag_from_hand("caramelo", Vector2i(1, 2))
 	eq(game.board.placements.size(), 0, "arrastar desligado não posiciona")
 	_close(app)
@@ -406,6 +407,6 @@ func test_arquivo_antigo_sem_as_chaves_usa_os_padroes() -> void:
 	cf.save(TMP_CFG)
 	var t: RefCounted = SettingsRes.load_from(TMP_CFG)
 	eq(t.speed, 2, "chave antiga lida")
-	eq(t.get("arrastar"), false, "arrastar padrão desligado")
+	eq(t.get("arrastar"), true, "arrastar padrão ligado")
 	eq(t.get("tremor"), true, "tremor padrão ligado")
 	_clean()

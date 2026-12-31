@@ -617,10 +617,13 @@ func _settings_state(app: Control) -> Dictionary:
 	}
 
 
-func _expect_dev(state: Dictionary, shown: bool, tag: String) -> void:
+## `test_card`: o cartão "Dados do teste" não existe na versão da loja (só `lancamento`).
+func _expect_dev(state: Dictionary, shown: bool, tag: String, test_card := true) -> void:
 	for k in ["modo_cartao", "arte", "arte_nota", "debug_cartao"]:
 		eq(state[k], shown, "%s: %s %s" % [tag, k, "visível" if shown else "escondido"])
-	for k in ["dados_cartao", "exportar", "apagar", "alcance", "visual_cartao", "velocidade", "som", "ritmo"]:
+	for k in ["dados_cartao", "exportar", "apagar"]:
+		eq(state[k], test_card, "%s: %s %s" % [tag, k, "visível" if test_card else "escondido"])
+	for k in ["alcance", "visual_cartao", "velocidade", "som", "ritmo"]:
 		eq(state[k], true, "%s: %s continua visível" % [tag, k])
 
 
@@ -638,7 +641,7 @@ func test_configuracoes_escondem_modo_arte_e_debug_com_teste_humano() -> void:  
 
 func test_configuracoes_escondem_modo_arte_e_debug_com_lancamento() -> void:  # P68-11
 	var app := _app(SCREEN, true, {"feature_check": _tags(["lancamento"])})
-	_expect_dev(_settings_state(app), false, "lancamento")
+	_expect_dev(_settings_state(app), false, "lancamento", false)
 	var both := _app(SCREEN, true, {"feature_check": _tags(["teste_humano", "lancamento"])})
 	_expect_dev(_settings_state(both), false, "as duas tags")
 	_close(both)

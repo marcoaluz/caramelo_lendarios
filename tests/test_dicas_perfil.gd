@@ -410,6 +410,8 @@ func test_varredura_sem_rede_no_projeto() -> void:
 	for a in arquivos:
 		var txt := FileAccess.get_file_as_string(a)
 		for t in proibidos:
+			if t == "JavaClassWrapper" and a == "res://scripts/ui/share.gd":
+				continue  # DESAFIO §3.4: folha de compartilhar; conferida em test_versao_loja.gd
 			ok(not txt.contains(t), "%s usa %s" % [a, t])
 	var proj := FileAccess.get_file_as_string("res://project.godot")
 	ok(not proj.to_lower().contains("admob") and not proj.to_lower().contains("ads_singleton"), "project.godot sem SDK de anúncio")

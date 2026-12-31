@@ -582,7 +582,7 @@ func _body_daily() -> void:
 	ok(not lv.has("error"), "carrega: " + str(lv.get("error", "")))
 	ok(str(lv.get("path", "")).contains("/2027_lancamento.json#"), "lê o arquivo do lançamento: " + str(lv.get("path", "")))
 	var levels: Array = _json(DAILY_LAUNCH).get("levels", [])
-	eq(levels.size(), 90, "90 dias")
+	eq(levels.size(), 365, "2027 inteiro")
 	var bad: Array = []
 	for i in levels.size():
 		var d: Dictionary = levels[i]

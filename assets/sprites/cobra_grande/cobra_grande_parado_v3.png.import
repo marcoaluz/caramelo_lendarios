@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3gyhhapegpvf"
-path="res://.godot/imported/cobra_grande_parado_v3.png-5df0d1665333f8eedb2531604a52c092.ctex"
+path.bptc="res://.godot/imported/cobra_grande_parado_v3.png-5df0d1665333f8eedb2531604a52c092.bptc.ctex"
+path.astc="res://.godot/imported/cobra_grande_parado_v3.png-5df0d1665333f8eedb2531604a52c092.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/cobra_grande/cobra_grande_parado_v3.png"
-dest_files=["res://.godot/imported/cobra_grande_parado_v3.png-5df0d1665333f8eedb2531604a52c092.ctex"]
+dest_files=["res://.godot/imported/cobra_grande_parado_v3.png-5df0d1665333f8eedb2531604a52c092.bptc.ctex", "res://.godot/imported/cobra_grande_parado_v3.png-5df0d1665333f8eedb2531604a52c092.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
