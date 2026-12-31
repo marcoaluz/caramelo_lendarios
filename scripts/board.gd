@@ -92,6 +92,7 @@ var dancing := {}          # casas de quem está na roda do Boi-bumbá durante a
 var art: RefCounted = ArtCatalog.load_from()
 var art_enabled := true
 var painter := BoardArt.new()
+var frame_tint := Color.WHITE  # enfeite da moldura (MONETIZACAO §3)
 var _art_on := false
 
 var _font: Font
@@ -603,7 +604,7 @@ func _draw() -> void:
 				draw_rect(r, COL_FOGO * tint)
 			draw_rect(r, Color(0, 0, 0, 0.12), false, 1.0)
 	if _art_on:
-		painter.draw_border(self, Rect2(o, Vector2(cs, cs) * Rules.SIZE), cs * FRAME_WOOD, tint)
+		painter.draw_border(self, Rect2(o, Vector2(cs, cs) * Rules.SIZE), cs * FRAME_WOOD, tint * frame_tint)
 	# alcance dos guardiões posicionados
 	if previewing() or aiming != "":
 		for p in placements:

@@ -6,6 +6,8 @@ extends RefCounted
 const Token = preload("res://scripts/ui/token.gd")
 const Signatures = preload("res://scripts/ui/signatures.gd")
 
+const Cosmetics = preload("res://scripts/live/cosmetics.gd")
+
 const GROUND := 0.88       # linha dos pés dentro da casa
 const FPS_REDRAW := 8.0
 const HIT_TIME := 0.3
@@ -32,6 +34,8 @@ var catalog: RefCounted:
 	set(value):
 		catalog = value
 		_border_box = null
+var scarf := false          # enfeite do lenço em uso (só no Caramelo)
+var scarf_color := Color.WHITE
 var clock := 0.0
 var effects: Array = []  # {id, cell: Vector2, t, rot, scale, flip}; formas: {shape, cell, t, life, ...}
 var punches := {}        # chave do personagem -> {kind, t, dir: Vector2, sig}
@@ -332,6 +336,10 @@ func _draw_sprite(ci: CanvasItem, id: String, cs: float, color: Color, look: Dic
 			var shift := Vector2.from_angle(TAU * k / 8.0) * RIM_PX
 			ci.draw_texture_rect_region(tex, Rect2(rect.position + shift, rect.size), region, rim)
 	ci.draw_texture_rect_region(tex, rect, region, color)
+	if scarf and id == "caramelo":
+		var over := texture(Cosmetics.scarf_path(str(frame["texture"])))
+		if over != null:
+			ci.draw_texture_rect_region(over, rect, region, color * scarf_color)
 
 
 # ------------------------------------------------------------------ efeitos

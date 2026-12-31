@@ -15,11 +15,12 @@ const TOP_COUNT := 3
 static var shop_override := -1
 
 
-## CARTOES 9.10: Loja e Passe só aparecem com a opção do projeto ligada (padrão: desligada).
+## CARTOES 9.10: Loja, Passe, Missões e Convidados. Ligados no jogo completo (opção do projeto);
+## na versão de lançamento nunca aparecem, seja qual for a opção.
 static func shop_enabled() -> bool:
 	if shop_override >= 0:
 		return shop_override == 1
-	return bool(ProjectSettings.get_setting(SHOP_SETTING, false))
+	return not LevelLoader.is_launch() and bool(ProjectSettings.get_setting(SHOP_SETTING, false))
 
 
 # ------------------------------------------------------------------ cartas e fragmentos

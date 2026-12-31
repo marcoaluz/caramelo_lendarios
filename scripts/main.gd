@@ -1,5 +1,6 @@
 extends Control
 ## Raiz do jogo (P19): carrega fases, perfil e ajustes e troca de tela.
+## No jogo completo há ainda Loja, Passe, Missões e Convidados (escondidas no lançamento).
 ## Telas: Início → Trilha (capítulos 1 a 3, P52) → Jogo (com o painel de Resultado); Treino e
 ## Sandbox pela lista de fases; Guardiões; Configurações; Sobre o jogo.
 ## Desafio do Dia e Modo Infinito abrem o Jogo no modo deles. Nenhuma regra mora aqui.
@@ -18,8 +19,18 @@ const Kit = preload("res://scripts/ui/ui_kit.gd")
 const TrailState = preload("res://scripts/map/trail_state.gd")
 const Telemetry = preload("res://scripts/ui/telemetry.gd")
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
+const HomeData = preload("res://scripts/ui/home_data.gd")
+const Shop = preload("res://scripts/live/shop.gd")
+const Rewards = preload("res://scripts/live/rewards.gd")
+const ShopScreen = preload("res://scripts/ui/shop_screen.gd")
+const PassScreen = preload("res://scripts/ui/pass_screen.gd")
+const MissionsScreen = preload("res://scripts/ui/missions_screen.gd")
+const GuestsScreen = preload("res://scripts/ui/guests_screen.gd")
+const PurchaseGate = preload("res://scripts/ui/purchase_gate.gd")
 
 const SANDBOX_DIR := "res://data/levels/sandbox"
+const GUEST_DIR := "res://data/levels/convidados"
+const GUEST_INFO := {"name": "Convidados", "win": "Os convidados agradecem!"}
 const SANDBOX_INFO := {"name": "Sandbox", "win": "Sandbox vencido!"}
 const INFINITE_UNAVAILABLE := "Modo Infinito indisponível. Atualize o jogo."
 const MSG_RECOVERED := "Recuperei seu progresso da última cópia boa."  # PROGRESSAO §9.4
@@ -30,7 +41,8 @@ const FADE_COLOR := Color(0.0, 0.0, 0.0, 0.45)
 
 var levels: Array = []      # fases do jogo (cap0..cap3) e, no fim, o sandbox
 var game_count := 0         # fases do jogo em `levels`
-var ranges: Array = []      # [início, fim) de cada capítulo em `levels`; o último é o sandbox
+var ranges: Array = []      # [início, fim) de cada capítulo em `levels`; depois o sandbox e os convidados
+var guest_start := 0        # índice da primeira Fase dos Convidados (= levels.size() sem elas)
 var min_stars: Array = []   # PROGRESSAO §17: estrelas mínimas por capítulo (índice = book)
 ## Perfil (PROGRESSAO §9) e ajustes. O playtest e os testes trocam os caminhos antes de entrar na árvore.
 var profile: Profile
@@ -61,6 +73,12 @@ var game: Control
 var guardians_screen: Control
 var settings_screen: Control
 var about_screen: Control
+var shop_screen: Control
+var pass_screen: Control
+var missions_screen: Control
+var guests_screen: Control
+var purchase_gate: Control    # porta dos responsáveis, por cima de qualquer tela
+var live_given: Array = []    # recompensas entregues sozinhas na virada do dia (a Início avisa)
 ## P54: camada por cima de todas as telas que some em TRANSITION_TIME; nunca pega toque.
 var fade: ColorRect
 var transition_running := false
@@ -126,6 +144,24 @@ func _load_levels() -> void:
 		lv["number"] = n
 		levels.append(lv)
 	ranges.append([game_count, levels.size()])
+	guest_start = levels.size()
+	if not LevelLoader.is_launch() and DirAccess.dir_exists_absolute(GUEST_DIR):
+		n = 0
+		for lv in LevelLoader.valid_only(LevelLoader.load_chapter(GUEST_DIR)):
+			n += 1
+			lv["book"] = guest_book()
+			lv["number"] = n
+			levels.append(lv)
+	ranges.append([guest_start, levels.size()])
+
+
+## Índice, em `ranges`, das Fases dos Convidados (logo depois do sandbox).
+func guest_book() -> int:
+	return game_chapter_count() + 1
+
+
+func is_guest(i: int) -> bool:
+	return i >= guest_start and i < levels.size()
 
 
 func game_chapter_count() -> int:
@@ -134,14 +170,14 @@ func game_chapter_count() -> int:
 
 ## Capítulos visíveis: os do jogo e, no debug, o sandbox.
 func chapter_count() -> int:
-	return ranges.size() if settings.debug else game_chapter_count()
+	return game_chapter_count() + (1 if settings.debug else 0)
 
 
 func chapter_info(book: int) -> Dictionary:
 	if book < game_chapter_count():
 		var info: Dictionary = LevelLoader.game_chapters()[book]
 		return info
-	return SANDBOX_INFO
+	return GUEST_INFO if book == guest_book() else SANDBOX_INFO
 
 
 func chapter_range(book: int) -> Array:
@@ -187,7 +223,7 @@ func open_due_chapters() -> Array:
 
 
 func is_sandbox(i: int) -> bool:
-	return i >= game_count
+	return i >= game_count and i < guest_start
 
 
 ## Fase navegável: no Teste e no debug, todas; na Progressão, as liberadas.
@@ -196,7 +232,29 @@ func is_open(i: int) -> bool:
 		return false
 	if is_sandbox(i):
 		return settings.debug
+	if is_guest(i):
+		return testing() or settings.debug or _guest_open(i)
 	return testing() or settings.debug or profile.liberadas.has(levels[i]["id"])
+
+
+## PROGRESSAO §27: as fases de cada convidado abrem depois de A Mata, uma depois da outra.
+func _guest_open(i: int) -> bool:
+	if not guests_unlocked():
+		return false
+	var before := i - 1
+	if before < guest_start or guest_of(before) != guest_of(i):
+		return true
+	return int(profile.stars.get(levels[before]["id"], 0)) >= 1
+
+
+## Guardião de quem é a fase (o arquivo diz em `guest`).
+func guest_of(i: int) -> String:
+	return str(levels[i].get("guest", ""))
+
+
+func guests_unlocked() -> bool:
+	var last := str(chapter_last_ids()[1]) if game_chapter_count() > 1 else ""
+	return last != "" and int(profile.stars.get(last, 0)) >= 1
 
 
 # ------------------------------------------------------------------ navegação
@@ -208,8 +266,13 @@ func _build_screens() -> void:
 	settings_screen = SettingsScreen.new()
 	game = GameScreen.new()
 	about_screen = AboutScreen.new()
+	shop_screen = ShopScreen.new()
+	pass_screen = PassScreen.new()
+	missions_screen = MissionsScreen.new()
+	guests_screen = GuestsScreen.new()
 	for pair in [["home", home], ["trail", trail], ["levels", level_list],
-			["settings", settings_screen], ["game", game], ["about", about_screen]]:
+			["settings", settings_screen], ["game", game], ["about", about_screen],
+			["shop", shop_screen], ["pass", pass_screen], ["missions", missions_screen], ["guests", guests_screen]]:
 		var scr: Control = pair[1]
 		add_child(scr)
 		scr.setup(self)
@@ -222,6 +285,9 @@ func _build_screens() -> void:
 	guardians_screen.closed.connect(go_back)
 	add_child(guardians_screen)
 	screens["guardians"] = guardians_screen
+	purchase_gate = PurchaseGate.new()
+	add_child(purchase_gate)
+	purchase_gate.setup(self)
 	_build_fade()
 
 
@@ -277,7 +343,11 @@ func advance_transition(dt: float) -> void:
 
 func open_home() -> void:
 	home.energy_panel.close()
+	sync_live()
 	home.refresh()
+	var news := _live_message()
+	if news != "":
+		home.set_msg(news)
 	if save_failed:
 		home.set_msg(MSG_SAVE_FAILED)
 	var sfx: Node = get_node_or_null("/root/Sfx")
@@ -300,6 +370,9 @@ func open_trail(focus_id := "") -> void:
 
 ## Capítulos 1 a 3 abrem a trilha; o Treino (book 0) e o Sandbox, a lista de fases.
 func open_levels(book: int) -> void:
+	if book == guest_book():
+		open_guests()
+		return
 	if book < 0 or book >= chapter_count():
 		return
 	if book >= 1 and book < game_chapter_count():
@@ -398,9 +471,8 @@ func open_gallery(gid: String) -> void:
 
 
 func open_guardians() -> void:
-	var fake := purchase_provider as FakePurchaseProvider
-	if fake != null:  # PROGRESSAO §15.5: compra falsa só com Debug num build de debug
-		fake.debug = settings.debug and OS.is_debug_build()
+	prepare_provider()
+	guardians_screen.buy_handler = buy_product if live_on() else Callable()
 	guardians_screen.setup(profile, save, purchase_provider, testing())
 	_show("guardians")
 
@@ -409,12 +481,133 @@ func open_guardians() -> void:
 ## resposta vazia ou sem rede nunca tira um guardião do jogador.
 func _on_purchases_restored(ids: Array) -> void:
 	var changed := false
-	for gid in ids:
-		if Econ.is_paid(str(gid)) and profile.buy_guardian(str(gid)) == "":
+	restored_count = 0
+	for id in ids:
+		var done := false
+		if live_on():
+			done = Shop.is_once(str(id)) and LiveOps.deliver(profile, str(id)) == ""
+		else:  # sem loja (lançamento): só o guardião pago pode ser devolvido
+			done = Econ.is_paid(str(id)) and profile.buy_guardian(str(id)) == ""
+		if done:
+			restored_count += 1
 			changed = true
 	if changed:
 		save()
 		home.refresh()
+
+
+# ------------------------------------------------------------------ loja, passe e missões
+
+var restored_count := 0  # compras devolvidas na última restauração
+
+
+## MONETIZACAO §1: Loja, Passe, Missões e Convidados existem? Nunca na versão de lançamento.
+func live_on() -> bool:
+	return HomeData.shop_enabled()
+
+
+## PROGRESSAO §15.5: a compra de teste só funciona com Debug num build de debug ou na versão de
+## teste do jogo completo (feature `compra_teste`), que avisa em toda tela que nada é cobrado.
+func prepare_provider() -> void:
+	var fake := purchase_provider as FakePurchaseProvider
+	if fake != null:
+		fake.debug = bool(feature_check.call("compra_teste")) or (settings.debug and OS.is_debug_build())
+
+
+## Missões do dia, temporada em andamento e o que ficou pronto e não foi recebido.
+func sync_live() -> void:
+	if not live_on() or testing() or profile.read_only:
+		return
+	var before := str(profile.live.to_dict())
+	live_given.append_array(LiveOps.sync(profile, today(), open_modes()))
+	if str(profile.live.to_dict()) != before:
+		save()
+
+
+## Modos que já dá para jogar hoje (as missões só pedem o que está aberto).
+func open_modes() -> Array:
+	var out: Array = []
+	if not Daily.level_for(today()).has("error"):
+		out.append("desafio")
+	if Infinite.lock_message(profile, profile.inf_current, chapter_last_ids()) == "":
+		out.append("infinito")
+	return out
+
+
+## Uma fase terminou (formato em missions.gd): XP do passe e missões. Quem chama salva.
+func on_stage_result(result: Dictionary) -> void:
+	if not live_on() or testing():
+		return
+	live_given.append_array(LiveOps.sync(profile, today(), open_modes()))
+	LiveOps.on_result(profile, result)
+
+
+func _live_message() -> String:
+	if live_given.is_empty():
+		return ""
+	var parts: Array = live_given.slice(0, 3).map(func(r): return Rewards.text(r))
+	var more := live_given.size() - parts.size()
+	live_given = []
+	return "Guardamos para você: %s%s." % [", ".join(parts), " e mais %d" % more if more > 0 else ""]
+
+
+func open_shop() -> void:
+	prepare_provider()
+	shop_screen.refresh()
+	_show("shop")
+
+
+func open_pass() -> void:
+	sync_live()
+	prepare_provider()
+	pass_screen.refresh()
+	_show("pass")
+
+
+func open_missions() -> void:
+	sync_live()
+	missions_screen.refresh()
+	_show("missions")
+
+
+func open_guests() -> void:
+	guests_screen.refresh()
+	_show("guests")
+
+
+## Compra de um produto do catálogo: porta dos responsáveis, provedor, entrega e gravação.
+## `on_done(done: bool, message: String)`.
+func buy_product(id: String, on_done: Callable) -> void:
+	prepare_provider()
+	var product := Shop.product(id)
+	if testing():
+		on_done.call(false, "Modo Teste: nada é comprado.")
+	elif product.is_empty() or not purchase_provider.is_available():
+		on_done.call(false, "A loja não está disponível agora.")
+	elif LiveOps.owns_product(profile, id):
+		on_done.call(false, "Você já tem este item.")
+	else:
+		purchase_gate.open(product, Shop.price_text(id, purchase_provider.price_label(id)),
+			purchase_provider.is_test(), func(): purchase_provider.purchase(id, _on_product_paid.bind(id, on_done)))
+
+
+func _on_product_paid(done: bool, id: String, on_done: Callable) -> void:
+	if not done:
+		on_done.call(false, "Compra não concluída: nada mudou.")
+		return
+	var error := LiveOps.deliver(profile, id)
+	if error == "":
+		save()
+	on_done.call(error == "", error if error != "" else "Pronto! %s já é seu." % str(Shop.product(id)["name"]))
+
+
+## Botão "Restaurar compras". `on_done(message)`.
+func restore_purchases(on_done: Callable) -> void:
+	prepare_provider()
+	purchase_provider.restore(func(ids: Array):
+		_on_purchases_restored(ids)
+		on_done.call("Nenhuma compra nova para restaurar." if restored_count == 0
+			else "Compras restauradas: %d." % restored_count))
 
 
 func open_settings() -> void:
@@ -432,10 +625,10 @@ func can_quit() -> bool:
 	return not (feature_check.call("ios") or feature_check.call("web") or feature_check.call("android"))
 
 
-## P68 (CARTOES 7.10): Modo de jogo, Arte e Modo debug só no editor; somem nas
-## exportações de teste humano e de lançamento.
+## P68 (CARTOES 7.10): Modo de jogo, Arte e Modo debug no editor e na versão de teste do jogo
+## completo; somem nas exportações de teste humano, de lançamento e em qualquer uma `publicado`.
 func dev_options_visible() -> bool:
-	return not (feature_check.call("teste_humano") or feature_check.call("lancamento"))
+	return not (feature_check.call("teste_humano") or feature_check.call("lancamento") or feature_check.call("publicado"))
 
 
 ## Telemetria local do teste com pessoas (P27): só no editor e na versão de teste humano. A versão
@@ -445,9 +638,9 @@ func telemetry_visible() -> bool:
 
 
 ## PROGRESSAO §19.14: sem anúncio real, a energia só faria esperar; na versão de lançamento o
-## Modo Infinito é livre.
+## Modo Infinito é livre. O jogo completo de teste (feature `completo`) segue igual.
 func energy_on() -> bool:
-	return not feature_check.call("lancamento")
+	return not (feature_check.call("lancamento") or feature_check.call("completo"))
 
 
 ## DESAFIO §3.4: manda `text` para a folha de compartilhar do sistema; false = não há uma.
@@ -482,6 +675,9 @@ func quit_game() -> void:
 
 ## Volta uma tela (Voltar da tela, Esc ou botão Voltar do Android).
 func go_back() -> void:
+	if purchase_gate.visible:
+		purchase_gate.close()
+		return
 	match current:
 		"home":
 			if home.energy_panel.visible:
@@ -494,7 +690,7 @@ func go_back() -> void:
 		"about":
 			if not about_screen.handle_back():  # primeiro fecha o texto aberto
 				open_home()
-		"trail", "settings":
+		"trail", "settings", "shop", "pass", "missions", "guests":
 			open_home()
 		"levels":
 			open_trail()

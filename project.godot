@@ -28,7 +28,7 @@ Sfx="*res://scripts/ui/audio.gd"
 [caramelo]
 
 launch_chapters=false
-loja_ligada=false
+loja_ligada=true
 
 [display]
 

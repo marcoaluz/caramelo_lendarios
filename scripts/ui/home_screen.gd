@@ -9,10 +9,11 @@ const Daily = preload("res://scripts/daily/daily.gd")
 const EnergyPanel = preload("res://scripts/ui/energy_panel.gd")
 const HomeData = preload("res://scripts/ui/home_data.gd")
 const CardTile = preload("res://scripts/ui/card_tile.gd")
+const Cosmetics = preload("res://scripts/live/cosmetics.gd")
+const MissionsScreen = preload("res://scripts/ui/missions_screen.gd")
 
 const ENERGY_TICK := 30.0  # PROGRESSAO §19.7: a linha de energia se atualiza sozinha
 const MSG_ENERGY_GAINED := "Você ganhou 1 energia. Toque em Modo Infinito para jogar."
-const MSG_SOON := "Em breve."
 const REACT_FALLBACK := 0.6  # CARTOES 9.6: duração do pulinho sem a animação "comemora"
 const REACT_SCALE := 0.12
 const MINI_TILE := Vector2(140, 198)
@@ -60,8 +61,14 @@ var play_btn: Button
 var guardians_btn: Button
 var shop_btn: Button
 var pass_btn: Button
+var live_row: HBoxContainer   # Missões e Convidados (jogo completo)
+var missions_btn: Button
+var guests_btn: Button
 var sound_btn: Button
 var energy_panel: EnergyPanel
+var backdrop: TextureRect    # fundo da tela; o enfeite `fundo` troca a imagem
+var scarf_id := ""           # enfeite do lenço em uso
+var _scarf_view: TextureRect # folha do lenço por cima do Caramelo
 var _mute_mark: TextureRect
 var _caramelo_art := -1  # -1 = ainda não montado, 0 = formas, 1 = arte
 var _daily_date := ""
@@ -72,11 +79,13 @@ var _chips: Array = []  # [Label, ícone] de cada recurso, para a fonte seguir a
 func setup(main: Control) -> void:
 	app = main
 	var col := Kit.frame(self, 10, 0.12)
+	backdrop = get_child(1)  # a imagem de Kit.frame
 	_build_resources(col)
 	_build_mode(col)
 	_build_hero(col)
 	_spacer(col, "EspacoA")
 	_build_actions(col)
+	_build_live_row(col)
 	_build_message(col)
 	_build_cards(col)
 	_build_news(col)
@@ -176,6 +185,17 @@ func _build_actions(col: VBoxContainer) -> void:
 	infinite_label = parts[1]
 
 
+## Missões e Convidados: só no jogo completo, ao lado um do outro.
+func _build_live_row(col: VBoxContainer) -> void:
+	live_row = HBoxContainer.new()
+	live_row.name = "Extras"
+	live_row.add_theme_constant_override("separation", 10)
+	missions_btn = _footer_button(live_row, "Missões", app.open_missions, "icone_calendario")
+	guests_btn = _footer_button(live_row, "Convidados", app.open_guests, "icone_fragmento")
+	live_row.visible = false
+	col.add_child(live_row)
+
+
 ## Botão com título e, embaixo, uma linha de estado que não pega o toque (CARTOES 9.2).
 func _state_button(col: VBoxContainer, text: String, cb: Callable, font: int, height: int,
 		line_font: int, icon_id: String) -> Array:
@@ -258,8 +278,8 @@ func _build_bar(col: VBoxContainer) -> void:
 	bottom_bar.add_theme_constant_override("separation", 10)
 	play_btn = _bar_button("Jogar", app.open_chapters, "icone_velocidade")
 	guardians_btn = _bar_button("Guardiões", app.open_guardians, "icone_fragmento")
-	shop_btn = _bar_button("Loja", _soon, "icone_moeda")
-	pass_btn = _bar_button("Passe", _soon, "ui_estrela_cheia")
+	shop_btn = _bar_button("Loja", app.open_shop, "icone_moeda")
+	pass_btn = _bar_button("Passe", app.open_pass, "ui_estrela_cheia")
 	col.add_child(bottom_bar)
 
 
@@ -332,12 +352,27 @@ func refresh() -> void:
 	_refresh_news()
 	shop_btn.visible = HomeData.shop_enabled()
 	pass_btn.visible = shop_btn.visible
+	_refresh_live(art, profile)
 	var muted: bool = app.settings.mudo
 	sound_btn.text = "" if art else ("Som: mudo" if muted else "Som: ligado")
 	Kit.icon(sound_btn, "icone_som")
 	# Com arte, o mudo é um X sobre o alto-falante.
 	_mute_mark.texture = Kit.texture("icone_fechar") if muted else null
 	_mute_mark.visible = art and muted
+
+
+func _refresh_live(art: bool, profile: Profile) -> void:
+	var on := shop_btn.visible
+	live_row.visible = on
+	var waiting: int = MissionsScreen.waiting(profile, app.today()) if on else 0
+	missions_btn.text = "Missões (%d)" % waiting if waiting > 0 else "Missões"
+	missions_btn.theme_type_variation = Kit.PRIMARY if waiting > 0 else &""
+	var look := profile.live.using("fundo") if on else ""
+	var path := str(Cosmetics.item(look).get("image", ""))
+	backdrop.modulate = Cosmetics.color(look)
+	if art:
+		backdrop.texture = load(path) if path != "" and ResourceLoader.exists(path) else Kit.texture("fundo_menu")
+	scarf_id = profile.live.using("lenco") if on else ""
 
 
 func _refresh_resources(art: bool, profile: Profile) -> void:
@@ -453,10 +488,6 @@ func _on_energy_gained() -> void:
 	update_energy()
 
 
-func _soon() -> void:
-	set_msg(MSG_SOON)
-
-
 func _toggle_sound() -> void:
 	app.settings.mudo = not app.settings.mudo
 	app.apply_audio()
@@ -519,6 +550,7 @@ func _ensure_caramelo(art: bool) -> void:
 		c.queue_free()
 	caramelo_view = null
 	caramelo_plain = null
+	_scarf_view = null
 	if want == 1:
 		caramelo_view = TextureRect.new()
 		caramelo_view.name = "CarameloArte"
@@ -527,6 +559,13 @@ func _ensure_caramelo(art: bool) -> void:
 		caramelo_view.texture = AtlasTexture.new()
 		caramelo_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		caramelo_btn.add_child(caramelo_view)
+		_scarf_view = TextureRect.new()
+		_scarf_view.name = "Lenço"
+		_scarf_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_scarf_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_scarf_view.texture = AtlasTexture.new()
+		_scarf_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		caramelo_view.add_child(_scarf_view)
 	else:
 		caramelo_plain = CardTile.plain_portrait("caramelo", PLAIN_SIDE)
 		caramelo_plain.name = "CarameloForma"
@@ -571,3 +610,12 @@ func _draw_atlas(pose_on: bool) -> void:
 		atlas.atlas = load(path)
 	if atlas.region != region:
 		atlas.region = region
+	var over := Cosmetics.scarf_path(path) if scarf_id != "" else ""
+	_scarf_view.visible = over != ""
+	if over == "":
+		return
+	var sheet := _scarf_view.texture as AtlasTexture
+	if sheet.atlas == null or sheet.atlas.resource_path != over:
+		sheet.atlas = load(over)
+	sheet.region = region
+	_scarf_view.modulate = Cosmetics.color(scarf_id)

@@ -1,7 +1,7 @@
 class_name Profile
 extends RefCounted
 ## Perfil do jogador (docs/PROGRESSAO.md §5-9). Modelo + arquivo user://perfil.cfg
-## (ConfigFile, versão 5) + migração do progresso.cfg legado ("v0"). Sem Node e sem cena.
+## (ConfigFile, versão 6) + migração do progresso.cfg legado ("v0"). Sem Node e sem cena.
 
 const Econ = preload("res://scripts/progress/economy.gd")
 const GuardianData = preload("res://scripts/data/guardians.gd")
@@ -48,6 +48,8 @@ var energy: int = Energy.ENERGY_MAX
 var energy_anchor: int = 0
 var energy_ad_date: String = ""
 var energy_ad_count: int = 0
+# PROGRESSAO §9.2 (v6): loja, passe, missões, presente do dia e enfeites.
+var live := LiveState.new()
 var read_only: bool = false
 
 
@@ -71,7 +73,7 @@ func to_dict() -> Dictionary:
 		"inf_seed": inf_seed, "inf_current": inf_current, "inf_best": inf_best,
 		"inf_stars": inf_stars.duplicate(),
 		"energy": energy, "energy_anchor": energy_anchor, "energy_ad_date": energy_ad_date,
-		"energy_ad_count": energy_ad_count,
+		"energy_ad_count": energy_ad_count, "live": live.to_dict(),
 	}
 
 
@@ -272,7 +274,7 @@ func save_to(path: String) -> Error:
 	cf.set_value("fases", "liberadas", liberadas)
 	cf.set_value("fases", "estrelas", stars)
 	cf.set_value("fases", "ouro", gold)
-	for gid in Econ.GUARDIAN_ORDER:
+	for gid in Econ.ROSTER:
 		var gd: Dictionary = guardians.get(gid, Econ.fresh_guardians()[gid])
 		cf.set_value("guardioes", gid, {
 			"desbloqueado": bool(gd["unlocked"]), "nivel": int(gd["level"]),
@@ -282,6 +284,7 @@ func save_to(path: String) -> Error:
 	_write_hints(cf)
 	_write_infinite(cf)
 	_write_energy(cf)
+	live.write(cf)
 	return _save_safely(cf, path)
 
 
@@ -394,6 +397,8 @@ static func load_from(path: String, level_ids: Array, legacy_path := LEGACY_PATH
 		_migrate_v4_to_v5(p)
 	else:
 		_read_energy(cf, p)
+	if int(version) >= 6:  # v5 e anteriores não têm loja nem passe: começam vazios
+		p.live = LiveState.read(cf)
 	return _result(true, p, "", false)
 
 
@@ -532,7 +537,7 @@ static func _from_v1(cf: ConfigFile, first_id: String) -> Profile:
 	p.liberadas = _read_liberadas(cf.get_value("fases", "liberadas", []), first_id)
 	p.stars = _read_counts(cf.get_value("fases", "estrelas", {}), 3)
 	p.gold = _read_counts(cf.get_value("fases", "ouro", {}), -1)
-	for gid in Econ.GUARDIAN_ORDER:
+	for gid in Econ.ROSTER:
 		if not cf.has_section_key("guardioes", gid):
 			continue
 		var raw: Variant = cf.get_value("guardioes", gid)

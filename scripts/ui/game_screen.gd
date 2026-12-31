@@ -10,6 +10,8 @@ const DailyCalendar = preload("res://scripts/daily/calendar.gd")
 const Guardians = preload("res://scripts/data/guardians.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
 const Kit = preload("res://scripts/ui/ui_kit.gd")
+const Cosmetics = preload("res://scripts/live/cosmetics.gd")
+const WinStyles = preload("res://scripts/ui/win_styles.gd")
 const EventFx = preload("res://scripts/ui/event_fx.gd")
 const Actions = preload("res://scripts/rules/actions.gd")
 const HintExamples = preload("res://scripts/ui/hint_examples.gd")
@@ -68,6 +70,8 @@ var _hand_drag := ""         # P23: guardião da mão sob o dedo (possível arra
 var _hand_drag_start := Vector2.ZERO
 var _fresh := ""             # CARTOES §4.1: recém-posicionado; o toque nele ainda gira
 var _hint_out := ""          # CARTOES §4.1: a Dica mandou tirar este; o toque nele devolve
+var _hint_used := false  # houve dica nesta fase (missão "sem dica")
+var _win_look := ""      # enfeite da festa da vitória em uso
 var tall_spacer: Control     # CARTOES §7.7.1: desce faixa e grade em tela alta
 var instant := false         # testes: resolve sem animação nenhuma (sem esperar timers)
 var skipping := false        # "Pular animação" apertado nesta resolução
@@ -658,11 +662,24 @@ func _show_level(lv: Dictionary) -> void:
 	guide_touched = false
 	_fresh = ""
 	_hint_out = ""
+	_hint_used = false
+	_apply_looks()
 	speed = app.settings.speed
 	_set_msg(enemy_summary(level["enemies"]))
 	_rebuild_hand()
 	_apply_mode_ui()
 	_refresh()
+
+
+## Enfeites em uso (MONETIZACAO §3): só aparência. Sem loja, o padrão do jogo.
+func _apply_looks() -> void:
+	var live: LiveState = app.profile.live
+	var on: bool = app.live_on()
+	var look_scarf := live.using("lenco") if on else ""
+	board.painter.scarf = look_scarf != ""
+	board.painter.scarf_color = Cosmetics.color(look_scarf)
+	board.frame_tint = Cosmetics.color(live.using("moldura")) if on else Color.WHITE
+	_win_look = live.using("vitoria") if on else ""
 
 
 ## P38: música e ambiente do modo (campanha por capítulo; Desafio e Infinito provisórios).
@@ -1655,6 +1672,7 @@ func use_hint() -> void:
 			return
 		app.save()
 	board.hint = target.duplicate()
+	_hint_used = true
 	if fresh:
 		app.telemetry.on_hint()  # P27 T5: só a marca nova
 	selected = target["type"]
@@ -1753,6 +1771,8 @@ func resolve() -> void:
 func _records() -> bool:
 	if app.testing() or app.is_sandbox(level_index):
 		return false
+	if app.is_guest(level_index):  # PROGRESSAO §27: abertas pelas estrelas, não por `liberadas`
+		return app.is_open(level_index) and app.guests_unlocked()
 	return app.profile.liberadas.has(level["id"])
 
 
@@ -2225,7 +2245,7 @@ func _fill_result(result: Dictionary, s: int) -> void:
 	_set_overlay_daily(false)
 	var book := int(level["book"])
 	var in_trail: bool = book >= 1 and book < app.game_chapter_count()  # PROGRESSAO §23.1
-	_set_overlay_buttons("Tentar de novo", "Próxima fase", "Trilha" if in_trail else "Lista de fases")
+	_set_overlay_buttons("Tentar de novo", "Próxima fase", "Trilha" if in_trail else "Convidados" if app.is_guest(level_index) else "Lista de fases")
 	overlay.visible = true
 	var info: Dictionary = app.chapter_info(int(level["book"]))
 	if result["win"]:
@@ -2290,7 +2310,8 @@ func _alive_count(result: Dictionary) -> int:
 
 func _has_next() -> bool:
 	var n := level_index + 1
-	if n >= app.levels.size() or app.is_sandbox(n) != app.is_sandbox(level_index):
+	if n >= app.levels.size() or app.is_sandbox(n) != app.is_sandbox(level_index) \
+			or app.is_guest(n) != app.is_guest(level_index):
 		return false
 	return app.is_open(n)
 
@@ -2360,18 +2381,33 @@ func _record(result: Dictionary, s: int) -> Dictionary:
 	var next_id := ""
 	var chapter_done := -1
 	var n: int = app.game_count
-	var last_of_book: bool = level_index == n - 1 or int(app.levels[level_index + 1]["book"]) != int(level["book"])
-	if last_of_book:  # PROGRESSAO §17.3: o próximo capítulo abre por open_chapters
+	var last_of_book: bool = level_index >= n - 1 or int(app.levels[level_index + 1]["book"]) != int(level["book"])
+	if app.is_guest(level_index):  # não abre capítulo nem entra em `liberadas`
+		pass
+	elif last_of_book:  # PROGRESSAO §17.3: o próximo capítulo abre por open_chapters
 		chapter_done = int(level["book"])
 	else:
 		next_id = app.levels[level_index + 1]["id"]
 	var ret := prof.record_result(level_result, next_id, chapter_done)
 	# PROGRESSAO §23.5: só a 1ª vitória de uma fase de capítulo faz o token andar na trilha
-	if bool(result["win"]) and int(level_result["best_stars"]) == 0 and int(level["book"]) >= 1:
+	if bool(result["win"]) and int(level_result["best_stars"]) == 0 and int(level["book"]) >= 1 \
+			and not app.is_guest(level_index):
 		app.trail_walk_from = id
 	ret["opened"] = app.open_due_chapters()
+	_report_live("fase", result, s, int(level_result["best_stars"]) == 0)
 	app.save()
 	return ret
+
+
+## Passe e missões (main.on_stage_result): `first_win` = primeira vitória desta fase.
+func _report_live(kind: String, result: Dictionary, s: int, first_win: bool) -> void:
+	var events: Array = result["events"]
+	app.on_stage_result({
+		"kind": kind, "win": bool(result["win"]), "stars": s, "used": _placed_types(),
+		"defeated": events.filter(func(ev): return ev["kind"] == "defeat").size(),
+		"chains": EventFx.chain_indices(events).size(), "hint": _hint_used,
+		"first_win": first_win and bool(result["win"]),
+	})
 
 
 func _placed_types() -> Array:
@@ -2542,6 +2578,7 @@ func _resolve_daily() -> void:
 	_begin_anim()
 	var result: Dictionary = Daily.make_result(level, board.placements)
 	daily_attempt = Daily.record_attempt(app.profile, daily_date, result)
+	_report_live("desafio", result, int(result["stars"]), true)
 	app.save()
 	board.reset_enemies()
 	await _animate(result["events"])
@@ -2600,6 +2637,8 @@ func _resolve_infinite() -> void:
 	last_reward = {}
 	if result["win"]:
 		last_reward = Infinite.record_win(app.profile, int(level["n"]), s, _placed_types())
+	_report_live("infinito", result, s, bool(last_reward.get("first", false)))
+	if result["win"] or app.live_on():
 		app.save()
 	board.reset_enemies()
 	await _animate(result["events"])
@@ -2902,8 +2941,12 @@ func _spawn_win_particles() -> void:
 	ramp.set_color(0, Color.WHITE)
 	ramp.set_color(1, Color(1, 1, 1, 0))
 	p.color_ramp = ramp
+	if _win_look != "":
+		WinStyles.apply(p, str(Cosmetics.item(_win_look).get("style", "")), Cosmetics.color(_win_look), size.x)
 	result_fx.add_child(p)
 	p.position = overlay_stars.get_global_rect().get_center() - result_fx.get_global_rect().position
+	if p.direction == Vector2.DOWN:  # chuva: cai do alto da tela inteira
+		p.position = Vector2(size.x / 2.0, 0.0)
 	p.finished.connect(p.queue_free)  # liberada sozinha quando o estouro acaba
 	p.emitting = true
 	win_particles = p
