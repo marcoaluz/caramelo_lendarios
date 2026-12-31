@@ -37,6 +37,7 @@ const EVOLVED_TEXT := "Venceu com guardião evoluído. Desligue a evolução par
 const ET_WAIT_TEXT := "Toque numa casa para o ET soltar."
 const DIR_NAMES := ["cima", "a direita", "baixo", "a esquerda"]
 const PREVIEW_TEXT := "Prévia: só este guardião, sem os outros."
+const PREVIEW_HELPED := "Prévia: este guardião com quem ajuda ele."  # Caipora ou Boi-bumbá no tabuleiro
 const POWER_WARN_TEXT := "Com evoluído: vale no máximo ★."  # CARTOES §5.6
 ## ESTILO_ARTE §15.5: plaquinha do nome na ficha da mão (com arte).
 const PLATE_RECT := Rect2(6, 84, 128, 30)
@@ -957,7 +958,7 @@ func _refresh() -> void:
 	coins_label.text = str(app.profile.coins) if Kit.art_on() else "Moedas\n%d" % app.profile.coins
 	hand_power_label.text = _hand_power_text()
 	power_warn_label.text = POWER_WARN_TEXT if _power_warn() else ""
-	preview_label.text = PREVIEW_TEXT if board.previewing() and not board.preview.is_empty() else ""
+	preview_label.text = (PREVIEW_HELPED if board.preview_helped() else PREVIEW_TEXT) if board.previewing() and not board.preview.is_empty() else ""
 	preview_label.visible = preview_label.text != "" and not card_bubble_compact  # CARTOES 7.7: compacto sem a linha da prévia
 	board.queue_redraw()
 	_guide_sync()

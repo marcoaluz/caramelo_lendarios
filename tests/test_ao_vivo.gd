@@ -521,3 +521,23 @@ func test_textos_das_recompensas() -> void:
 	eq(Rewards.text({"fragments": {"iara": 1, "saci": 3}}), "1 fragmento da Iara + 3 fragmentos do Saci", "de quem")
 	eq(Rewards.text({"cosmetics": ["lenco_azul"]}), "Lenço azul", "nome do enfeite")
 	ok(Rewards.error_of({"vidas": 3}) != "" and Rewards.error_of({}) != "", "recompensa ruim é recusada")
+
+
+func test_previa_conta_com_o_boi_e_avisa() -> void:
+	var app := _app()
+	app.settings.debug = true
+	app.play_level(app.levels.find_custom(func(lv): return lv["id"] == "bb-1"))
+	var ex: Array = Rules.solve(app.game.level, 1)["example"]
+	var saci: Array = ex.filter(func(p): return p["type"] == "saci")
+	app.game.board.placements = ex.duplicate(true)
+	var with_boi: Dictionary = app.game.board.preview_alone(saci[0], 1)
+	app.game.board.placements = saci.duplicate(true)
+	var alone: Dictionary = app.game.board.preview_alone(saci[0], 1)
+	var dmg := func(r: Dictionary) -> int:
+		return r["events"].filter(func(ev): return ev["kind"] == "hit").map(func(ev): return int(ev["dmg"])).max()
+	eq([dmg.call(alone), dmg.call(with_boi)], [1, 2], "o +1 da roda aparece na prévia")
+	app.game.board.preview = with_boi
+	ok(app.game.board.preview_helped(), "legenda com ajuda")
+	app.game.board.preview = alone
+	ok(not app.game.board.preview_helped(), "legenda de sempre")
+	_close(app)

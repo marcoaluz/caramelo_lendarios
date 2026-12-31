@@ -519,12 +519,22 @@ func _gui_input(event: InputEvent) -> void:
 			queue_redraw()
 
 
+## Caipora e Boi-bumbá mudam o golpe dos outros: a prévia conta com eles se já estão no tabuleiro.
+func preview_helpers(gid: String) -> Array:
+	if Guardians.GUARDIANS[gid]["passive"]:
+		return []
+	return placements.filter(func(q): return q["type"] in ["caipora", "boi_bumba"])
+
+
+## A prévia na tela conta com a Caipora ou o Boi-bumbá? (a chave dela lista os ajudantes no fim)
+func preview_helped() -> bool:
+	return (preview.get("key", []) as Array).size() > 4
+
+
 ## P23: o que `p` faria sozinho (Rules.resolve numa cópia da fase, só com ele). Não mexe em
 ## `placements`. Cache por (tipo, casa, direção, alvo) + Poder; `preview_computes` conta os cálculos.
 func preview_alone(p: Dictionary, power: Variant) -> Dictionary:
-	# Caipora e Boi-bumbá mudam o golpe dos outros: a prévia conta com eles se já estão no tabuleiro
-	var helpers: Array = [] if Guardians.GUARDIANS[p["type"]]["passive"] else placements.filter(
-		func(q): return q["type"] in ["caipora", "boi_bumba"])
+	var helpers := preview_helpers(str(p["type"]))
 	var key: Array = [p["type"], p["cell"], int(p.get("dir", 0)), p.get("target", null)]
 	for q in helpers:
 		key.append([q["type"], q["cell"]])

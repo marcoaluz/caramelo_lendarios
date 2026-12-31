@@ -1031,6 +1031,7 @@ grade continua no alto do `board` (§7.4) e as zonas da §7.7 saem dos retângul
 | Onde | Texto exato | Caracteres |
 | --- | --- | --- |
 | Legenda da prévia (`PREVIEW_TEXT`, `preview_label`, 18) | `Prévia: só este guardião, sem os outros.` | 40 |
+| A mesma, com Caipora ou Boi-bumbá já no tabuleiro (`PREVIEW_HELPED`): a prévia conta com o +1 | `Prévia: este guardião com quem ajuda ele.` | 41 |
 | Combo, n = 0 | `Combo: nenhum golpe.` | 20 |
 | Combo, n = 1 | `Combo: 1 golpe.` | 15 |
 | Combo, n ≥ 2 | `Combo: <n> golpes.` | 17 (n = 2) |
