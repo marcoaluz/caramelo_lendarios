@@ -1,0 +1,26 @@
+{
+  "id": "cc-5",
+  "guest": "cuca",
+  "chapter": 2,
+  "name": "Caldeirão da Cuca",
+  "hint": "Influencer que vira sapo perde a graça, e os escudos dele também.",
+  "period": "dia",
+  "map": [
+    ".~...#",
+    ".~....",
+    ".~....",
+    ".~....",
+    "~~..##",
+    ".#...."
+  ],
+  "enemies": [
+    {"type": "influencer", "x": 4, "y": 1},
+    {"type": "grileiro", "x": 4, "y": 2},
+    {"type": "lenhador", "x": 0, "y": 2}
+  ],
+  "hand": ["caramelo","saci","iara","cuca"],
+  "par": 3,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "Sapo tira os escudos do Influencer"}
+}

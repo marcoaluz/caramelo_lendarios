@@ -4,7 +4,8 @@ extends SceneTree
 ## (<id>_1_posicionado.png, <id>_2_resolvendo.png, <id>_3_resultado.png).
 ## Uso: godot --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- <alvo> <pasta> [falha] [tamanho LxA]
 ## <alvo>: id (p05, c1-05), número na lista do jogo, "cap0" … "cap3", "all-chapters" (as 70
-##   fases do jogo, em ordem, liberando pela Progressão) ou "all" (as 70 + o sandbox).
+##   fases do jogo, em ordem, liberando pela Progressão), "convidados" (as 20 Fases dos Convidados)
+##   ou "all" (as 70, o sandbox e os convidados).
 ## "falha" posiciona errado de propósito para testar a tela de derrota.
 ## "sem_arte" (em qualquer posição) joga com o ajuste "Arte" desligado.
 ## "lancamento" (em qualquer posição) joga a versão de lançamento (PROGRESSAO §18): "all" vira
@@ -25,6 +26,8 @@ extends SceneTree
 ##   posicionado, resolvendo e resultado (c1-03_<tamanho>_1/2/3_*.png). Cada captura espera o pico do pulso.
 ##   Os dois tamanhos: rodar duas vezes, sem "tamanho" (720x1280) e com "tamanho 1080x2400".
 ##   Ex.: bash tools/godot.sh playtest guia reports/shots/guia ; ... guia reports/shots/guia tamanho 1080x2400
+## `completo <pasta> [tamanho LxA]`: Início do jogo completo, Missões, Convidados, Loja, Enfeites, porta dos
+##   responsáveis, Passe antes e depois da premium (compra de teste) e uma fase com enfeites em uso.
 ## Joga no modo Progressão com perfil e ajustes isolados (apagados no começo e no fim): nunca
 ## toca em user://perfil.cfg nem user://ajustes.cfg. Fase avulsa, capítulo avulso e o sandbox
 ## ligam o debug (libera as fases); all-chapters/cap0 jogam só o que a Progressão libera.
@@ -81,6 +84,13 @@ func _run() -> void:
 		DirAccess.make_dir_recursive_absolute(dir)
 		await _all_screens(dir, "%dx%d%s" % [px.x, px.y, "_sem_arte" if sem_arte else ""])
 		_finish(0)
+		return
+	if alvo == "completo":
+		var pasta_c: String = args[1] if args.size() > 1 else "user://"
+		DirAccess.make_dir_recursive_absolute(pasta_c)
+		var ok_c := await _full_shots(pasta_c, "%dx%d" % [px.x, px.y])
+		print("PLAYTEST COMPLETO: %s (%dx%d)" % ["OK" if ok_c else "FALHOU", px.x, px.y])
+		_finish(0 if ok_c else 1)
 		return
 	if alvo == "trilha":
 		var pasta_trilha: String = args[1] if args.size() > 1 else "user://"
@@ -169,6 +179,8 @@ func _targets(alvo: String) -> Array:
 	var n_game: int = main.game_count
 	if alvo == "all":
 		return range(n_game if LevelLoader.is_launch() else main.levels.size())
+	if alvo == "convidados":
+		return range(main.guest_start, main.levels.size())
 	if alvo == "all-chapters":
 		return range(n_game)
 	if alvo.begins_with("cap") and alvo.substr(3).is_valid_int():
@@ -812,6 +824,71 @@ func _card_shot(out: String) -> void:
 	print("Cartão: ", game.card_label.text)
 	main.go_back()
 	main.settings.debug = debug
+
+
+## Jogo completo: passa por todas as telas novas com a compra de teste ligada.
+func _full_shots(out: String, tag: String) -> bool:
+	var real: Callable = main.feature_check
+	main.feature_check = func(f: String): return f == "compra_teste" or bool(real.call(f))
+	main.today_override = "2026-12-30"
+	var p: Profile = main.profile
+	for i in main.game_count:
+		if int(main.levels[i]["book"]) <= 1:
+			p.stars[main.levels[i]["id"]] = 3
+			p.ensure_open([main.levels[i]["id"]])
+	p.coins = 640
+	main.open_home()
+	p.live.season_xp = 1240
+	await _snap(out, tag, "01_inicio")
+	main.open_missions()
+	main.missions_screen.claim_gift()
+	await _snap(out, tag, "02_missoes")
+	main.open_guests()
+	await _snap(out, tag, "03_convidados")
+	main.open_shop()
+	await _snap(out, tag, "04_loja")
+	main.shop_screen.buttons["pacote_inicial"].pressed.emit()
+	await _snap(out, tag, "05_porta_dos_responsaveis")
+	_pass_gate()
+	var ok: bool = p.live.owns("lenco_festa")
+	await _snap(out, tag, "06_loja_comprado")
+	main.shop_screen.show_tab("enfeites")
+	main.shop_screen.buttons["moldura:moldura_festa"].pressed.emit()
+	main.shop_screen.buttons["lenco:lenco_azul"].pressed.emit()
+	main.shop_screen.buttons["vitoria:vitoria_confete"].pressed.emit()
+	await _snap(out, tag, "07_enfeites")
+	main.open_pass()
+	await _snap(out, tag, "08_passe")
+	main.pass_screen.buy_premium()
+	_pass_gate()
+	main.pass_screen.claim_all()
+	ok = ok and p.live.has_premium() and (p.live.claimed["premium"] as Array).size() == 12
+	await _snap(out, tag, "09_passe_premium")
+	main.open_guardians()
+	await _snap(out, tag, "10_guardioes")
+	main.guardians_screen.open_card("cuca")
+	await _snap(out, tag, "11_carta_cuca")
+	main.guardians_screen.open_card("boi_bumba")
+	await _snap(out, tag, "12_carta_boi")
+	main.guardians_screen.close_card()
+	main.open_home()
+	await _snap(out, tag, "13_inicio_enfeitado")
+	main.settings.debug = true
+	ok = await _play(_index_of("bb-2"), out, "_enfeites_" + tag) and ok
+	return ok
+
+
+## Responde certo à porta dos responsáveis, como um adulto faria.
+func _pass_gate() -> void:
+	var gate: Control = main.purchase_gate
+	for d in str(gate.a * gate.b):
+		gate.press(d)
+	gate.confirm()
+
+
+func _snap(out: String, tag: String, name: String) -> void:
+	await _frames(8)
+	await _shot("%s/%s_%s.png" % [out, name, tag])
 
 
 func _clean() -> void:

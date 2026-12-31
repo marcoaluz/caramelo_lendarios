@@ -8,6 +8,7 @@ const CardGuardians = preload("res://scripts/ui/guardian_card_guardians.gd")
 const Rules = preload("res://scripts/rules.gd")
 
 const PATH := "res://data/cartas.json"
+const RECTS_PATH := "res://data/cartas_medidas.json"  # tools/bake_cards.gd
 const LAYERS := [
 	"cenario", "pose_carta", "pose_ultimate", "primeiro_plano", "moldura", "ornamento_epico",
 	"prata_motivo", "ouro_flora", "platina_cristais",
@@ -48,6 +49,20 @@ static func entry_of(gid: String) -> Dictionary:
 				_entries[id] = row.get("layers", {})
 	var entry: Dictionary = _entries.get(gid, {})
 	return entry.duplicate()
+
+
+## "caminho:alfa" -> Rect2 da parte visível de cada pose; {} sem o arquivo.
+static func baked_rects() -> Dictionary:
+	var out := {}
+	if not FileAccess.file_exists(RECTS_PATH):
+		return out
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(RECTS_PATH))
+	if parsed is Dictionary:
+		var rects: Dictionary = (parsed as Dictionary).get("rects", {})
+		for key in rects:
+			var r: Array = rects[key]
+			out[key] = Rect2(r[0], r[1], r[2], r[3])
+	return out
 
 
 static func sprite_base(gid: String) -> String:

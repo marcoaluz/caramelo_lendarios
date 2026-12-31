@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c22pokveke622"
-path="res://.godot/imported/prata_motivo.png-224d0d31c793373123e7f2267f08deea.ctex"
+path.bptc="res://.godot/imported/prata_motivo.png-224d0d31c793373123e7f2267f08deea.bptc.ctex"
+path.astc="res://.godot/imported/prata_motivo.png-224d0d31c793373123e7f2267f08deea.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/ui/cartas/curupira/prata_motivo.png"
-dest_files=["res://.godot/imported/prata_motivo.png-224d0d31c793373123e7f2267f08deea.ctex"]
+dest_files=["res://.godot/imported/prata_motivo.png-224d0d31c793373123e7f2267f08deea.bptc.ctex", "res://.godot/imported/prata_motivo.png-224d0d31c793373123e7f2267f08deea.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

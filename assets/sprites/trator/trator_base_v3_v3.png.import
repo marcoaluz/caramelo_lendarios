@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dv66ixvg7wemx"
-path="res://.godot/imported/trator_base_v3_v3.png-60980bef668b4b497b22ba6b3689846f.ctex"
+path.bptc="res://.godot/imported/trator_base_v3_v3.png-60980bef668b4b497b22ba6b3689846f.bptc.ctex"
+path.astc="res://.godot/imported/trator_base_v3_v3.png-60980bef668b4b497b22ba6b3689846f.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/trator/trator_base_v3_v3.png"
-dest_files=["res://.godot/imported/trator_base_v3_v3.png-60980bef668b4b497b22ba6b3689846f.ctex"]
+dest_files=["res://.godot/imported/trator_base_v3_v3.png-60980bef668b4b497b22ba6b3689846f.bptc.ctex", "res://.godot/imported/trator_base_v3_v3.png-60980bef668b4b497b22ba6b3689846f.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

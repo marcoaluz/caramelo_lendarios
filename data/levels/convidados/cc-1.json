@@ -1,0 +1,25 @@
+{
+  "id": "cc-1",
+  "guest": "cuca",
+  "chapter": 1,
+  "name": "Primeiro feitiço",
+  "hint": "A Cuca transforma em sapo o invasor especial mais perto. Drone que vira sapo cai no chão.",
+  "period": "dia",
+  "map": [
+    "..#...",
+    "..#...",
+    "..#.##",
+    "......",
+    "...#.#",
+    "......"
+  ],
+  "enemies": [
+    {"type": "drone", "x": 4, "y": 0},
+    {"type": "lenhador", "x": 5, "y": 0}
+  ],
+  "hand": ["caramelo","saci","cuca"],
+  "par": 2,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "Sapo é invasor comum; drone sapo vira terrestre"}
+}

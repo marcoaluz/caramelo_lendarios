@@ -124,6 +124,20 @@ static func relative_order(hand: Array, gtype: String) -> String:
 	return str(rank)
 
 
+## RULES 4.16.10: índices dos posicionamentos na roda do Boi-bumbá (a interface usa a mesma conta).
+static func dancers(placements: Array) -> Array:
+	var wheel := {}
+	for p in placements:
+		if p["type"] == "boi_bumba":
+			for c in Actions.diagonals(p["cell"]):
+				wheel[c] = true
+	var out := []
+	for i in placements.size():
+		if wheel.has(placements[i]["cell"]) and not Guardians.GUARDIANS[placements[i]["type"]]["passive"]:
+			out.append(i)
+	return out
+
+
 static func enemy_start_cells(level: Dictionary) -> Dictionary:
 	var cells := {}
 	for e in level["enemies"]:
@@ -264,6 +278,7 @@ static func _reach_of(level: Dictionary, occ, p: Dictionary) -> Array:
 ## Resto de _act_one, com `cells` = _reach_of(st.level, st.occ, p) já calculado.
 static func _act_with(st: State, p: Dictionary, cells: Array) -> void:
 	var gid: String = p["type"]
+	st.actor_bonus = 1 if not st.dance.is_empty() and st.dance.has(p["cell"]) else 0  # RULES 4.16.4
 	if st.record_events:
 		st.emit("act", {"guardian": gid, "cell": p["cell"], "cells": cells})
 	var act: Callable = _act[gid]
@@ -278,7 +293,8 @@ static func _all_down(st: State) -> bool:
 	return true
 
 
-## Fase 0 na ordem da RULES 3.1: invasores (rio sujo, escudos), depois passivos (pegadas).
+## Fase 0 na ordem da RULES 3.1: invasores (rio sujo, escudos), depois passivos, na ordem da
+## tabela de guardiões (pegadas, marca, dança).
 const PHASE0_ENEMY_ORDER := ["garimpeiro", "influencer"]
 
 
@@ -507,7 +523,9 @@ static func _new_ctx(level: Dictionary, power, limit: int, mode: int) -> SolveCt
 			for cell in cells:
 				td[cell] = _reach_of(level, {}, {"type": gtype, "cell": cell, "dir": 0})
 			ctx.tdirs[gtype] = td
-		if ctx.incremental and _act_class.has(gtype):  # otimização 10 (m): classe de cada folha
+		# otimização 10 (m): classe de cada folha. Com o Boi na mão o golpe depende também da casa
+		# (par ou não, RULES 4.16.4): sem classe.
+		if ctx.incremental and _act_class.has(gtype) and not hand.has("boi_bumba"):
 			var kf: Callable = _act_class[gtype]
 			var kc := {}
 			for cell in cells:
@@ -560,12 +578,22 @@ static func _fill_caps(ctx: SolveCtx, gtype: String) -> void:
 	var lcaps := {}
 	var mts := {}
 	var pw := ctx.base0.power_of(gtype)
+	# RULES 4.14.12, 4.15.12 e 4.16.16.7: com a Cuca na mão vale o pior caso entre o tipo e o terrestre
+	# comum (sapo); com a Caipora e com o Boi, cada golpe pode valer +1. Cada guardião fere um mesmo
+	# invasor no máximo uma vez por ação, então o teto sobe só isso. Teto maior que o real nunca erra.
+	var hand: Array = ctx.st.level["hand"]
+	var extra := int(hand.has("caipora")) + int(hand.has("boi_bumba"))
 	for e in ctx.enemies0:
 		var et: String = e["type"]
 		var c := -1
 		if _max_dmg.has(gtype):
 			var fn: Callable = _max_dmg[gtype]
 			c = fn.call(pw, et)
+			if hand.has("cuca"):
+				var frog: int = fn.call(pw, "lenhador")
+				c = -1 if c < 0 or frog < 0 else maxi(c, frog)
+			if c > 0:
+				c += extra
 		caps[et] = c
 		lcaps[et] = 0 if _never_clears.has(gtype) else c
 		var m := -1
@@ -714,23 +742,26 @@ static func _search_subset(ctx: SolveCtx, subset: Array) -> void:
 ## 2. os guardiões com fase 0 (passivos: phase0_<id>) não agem na fase de ações (_acts) e
 ##    formam um PREFIXO do subconjunto (vêm antes de todo guardião que age; o Curupira tem
 ##    ordem 0, a menor);
-## 3. são todos do MESMO tipo: _run_phase0 percorre os tipos na ordem de _phase0 e, dentro
-##    do tipo, os posicionamentos na ordem; com um tipo só isso é a ordem do subconjunto.
+## 3. os tipos deles aparecem no subconjunto na ordem de _phase0: _run_phase0 percorre os tipos
+##    nessa ordem e, dentro do tipo, os posicionamentos na ordem. O subconjunto está ordenado por
+##    `order`, e os passivos têm ordens na sequência das etapas (guardians.gd), então vale sempre.
 ## Com isso _run = phase0 de cada passivo (na ordem) e depois _act_one de cada um que age
 ## (na ordem), que é o que _search_inc faz um guardião por vez (prova (a) de _search_inc).
 static func _inc_ok(ctx: SolveCtx, subset: Array) -> bool:
 	if ctx.phase0_leaf:
 		return false
-	var passive_type := ""
+	var stages: Array = _phase0.keys()
+	var stage := -1
 	var seen_actor := false
 	for g in subset:
 		var gid: String = g
 		if _phase0.has(gid):
 			if seen_actor or _acts.has(gid):
 				return false
-			if passive_type != "" and passive_type != gid:
+			var k := stages.find(gid)
+			if k < stage:
 				return false
-			passive_type = gid
+			stage = k
 		else:
 			seen_actor = true
 	return true
@@ -1203,7 +1234,8 @@ static func _search_leaf(ctx: SolveCtx, subset: Array, idx: int, base: ResolveSt
 	var l_touch: Callable = _touch[gtype] if _touch.has(gtype) else Callable()  # (j)
 	var klass: Dictionary = ctx.klass.get(gtype, {})  # (m): casa -> [classe por direção]
 	var memo := {}  # (m): classe -> [casa, casas perguntadas pela ação, venceu], de folhas com b = base
-	var t_only: bool = _targets_only.has(gtype)  # (o)
+	# (o); com o Boi na mão o golpe depende também da casa (RULES 4.16.4)
+	var t_only: bool = _targets_only.has(gtype) and not ctx.cells.has("boi_bumba")
 	var base_won := -1  # (o): -1 = ainda não resolvida; 0/1 = vitória das folhas com b = base
 	# (1) folhas cujo alcance sem ocupação cobre os vivos de `base` (com never_clears e alguém
 	# vivo em `base` (k), ou alguém vivo com mais vida que o teto do último (l), nenhuma de casa

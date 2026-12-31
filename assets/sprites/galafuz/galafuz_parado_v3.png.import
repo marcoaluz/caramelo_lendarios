@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c75koa3e2fktv"
-path="res://.godot/imported/galafuz_parado_v3.png-fc3592a68a5d6db9722ab9e76a008afe.ctex"
+path.bptc="res://.godot/imported/galafuz_parado_v3.png-fc3592a68a5d6db9722ab9e76a008afe.bptc.ctex"
+path.astc="res://.godot/imported/galafuz_parado_v3.png-fc3592a68a5d6db9722ab9e76a008afe.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/galafuz/galafuz_parado_v3.png"
-dest_files=["res://.godot/imported/galafuz_parado_v3.png-fc3592a68a5d6db9722ab9e76a008afe.ctex"]
+dest_files=["res://.godot/imported/galafuz_parado_v3.png-fc3592a68a5d6db9722ab9e76a008afe.bptc.ctex", "res://.godot/imported/galafuz_parado_v3.png-fc3592a68a5d6db9722ab9e76a008afe.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

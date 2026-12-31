@@ -537,9 +537,12 @@ func _build_pose(clip: Node2D, style: Dictionary) -> void:
 	_register("Personagem", pose, key)
 
 
-## Retângulo dos pixels com alfa acima de min_alpha (0 = qualquer pixel visível).
+## Retângulo dos pixels com alfa acima de min_alpha (0 = qualquer pixel visível). Vem pronto de
+## data/cartas_medidas.json (tools/bake_cards.gd); medir no aparelho travava a tela.
 func _used_rect(texture: Texture2D, min_alpha: int) -> Rect2:
 	var key := "%s:%d" % [texture.resource_path, min_alpha]
+	if _used_cache.is_empty():
+		_used_cache = Data.baked_rects()
 	if _used_cache.has(key):
 		return _used_cache[key]
 	var image := texture.get_image()
@@ -547,6 +550,11 @@ func _used_rect(texture: Texture2D, min_alpha: int) -> Rect2:
 		return Rect2(Vector2.ZERO, texture.get_size())
 	if image.is_compressed():
 		image.decompress()
+	_used_cache[key] = compute_used_rect(image, min_alpha)
+	return _used_cache[key]
+
+
+static func compute_used_rect(image: Image, min_alpha: int) -> Rect2:
 	if min_alpha > 0:
 		image.convert(Image.FORMAT_RGBA8)
 		var bytes := image.get_data()
@@ -555,8 +563,7 @@ func _used_rect(texture: Texture2D, min_alpha: int) -> Rect2:
 				bytes[i] = 0
 		image = Image.create_from_data(
 				image.get_width(), image.get_height(), image.has_mipmaps(), Image.FORMAT_RGBA8, bytes)
-	_used_cache[key] = Rect2(image.get_used_rect())
-	return _used_cache[key]
+	return Rect2(image.get_used_rect())
 
 
 func _build_foreground(clip: Node2D, style: Dictionary) -> void:
@@ -765,8 +772,12 @@ func _spark_texture() -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 
-## Máscara do arco: flood fill no alfa da moldura, alargada 3 px para entrar sob a madeira.
-func _window_mask() -> ImageTexture:
+## Máscara do arco. A pronta fica ao lado da moldura (`<moldura>_janela.png`, tools/bake_cards.gd);
+## sem ela (moldura em código ou arte nova), é calculada na hora.
+func _window_mask() -> Texture2D:
+	var baked := mask_path(str(_paths["moldura"]))
+	if baked != "" and ResourceLoader.exists(baked):
+		return load(baked)
 	var frame := _frame_texture()
 	var key := "%s:%s" % [_paths["moldura"], _guardian["window"]]
 	if _mask_cache.has(key):
@@ -774,6 +785,16 @@ func _window_mask() -> ImageTexture:
 	var source := frame.get_image()
 	if source.is_compressed():
 		source.decompress()
+	_mask_cache[key] = ImageTexture.create_from_image(compute_mask(source))
+	return _mask_cache[key]
+
+
+static func mask_path(frame_path: String) -> String:
+	return "" if frame_path == "" else frame_path.get_basename() + "_janela.png"
+
+
+## Flood fill no alfa da moldura, alargado 3 px para entrar sob a madeira.
+static func compute_mask(source: Image) -> Image:
 	var w := source.get_width()
 	var h := source.get_height()
 	var inside := PackedByteArray()
@@ -795,5 +816,4 @@ func _window_mask() -> ImageTexture:
 		for x in w:
 			if inside[y * w + x] == 1:
 				mask.fill_rect(Rect2i(x - 3, y - 3, 7, 7), Color.WHITE)
-	_mask_cache[key] = ImageTexture.create_from_image(mask)
-	return _mask_cache[key]
+	return mask

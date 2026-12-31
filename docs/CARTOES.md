@@ -6,13 +6,12 @@ cartão resume; nunca muda regra). Conferido contra a RULES em 2026-12-07.
 
 ## 1. Contrato
 
-- Um cartão por guardião de `scripts/data/guardians.gd` (13, inclusive o ET; 16 depois do
-  P64–P66, §2.1).
+- Um cartão por guardião de `scripts/data/guardians.gd` (16).
 - Começa por `<name> + ":"`, com o `name` exato de `guardians.gd` (ex.: `Mula sem Cabeça:`).
 - Até **70** caracteres contados por `String.length()` (acentos pré-compostos, NFC; `ª` conta 1).
 - Uma frase, termina em `.`, sem emoji. Texto de interface em português do Brasil.
 
-## 2. Os 13 cartões (ordem fixa de PROGRESSAO §5.4; o ET por último)
+## 2. Os 16 cartões (ordem de `Economy.ROSTER`)
 
 | id | Cartão | Caracteres |
 | --- | --- | --- |
@@ -28,37 +27,17 @@ cartão resume; nunca muda regra). Conferido contra a RULES em 2026-12-07.
 | `mula` | Mula sem Cabeça: investe em linha reta, fere e deixa fogo no chão. | 66 |
 | `lobisomem` | Lobisomem: ataca as 8 casas em volta; à noite, dano triplo. | 59 |
 | `mae_de_ouro` | Mãe-de-Ouro: até 2 casas em volta, acerta quem tem vida até o Poder. | 68 |
+| `cuca` | Cuca: transforma em sapo o invasor especial mais perto. | 55 |
 | `et_varginha` | ET de Varginha: pega o invasor mais perto e solta onde você marcar. | 67 |
+| `caipora` | Caipora: marca o invasor mais forte; cada golpe nele tira 1 a mais. | 67 |
+| `boi_bumba` | Boi-bumbá: na diagonal dele, cada golpe do guardião tira 1 a mais. | 66 |
 
-### 2.1 Cartões a entrar no P64–P66 (aprovados pelo Marco em 2026-12-18)
+### 2.1 Cuca, Caipora e Boi-bumbá
 
-Conferidos contra a RULES 1.13 (4.14–4.16). **Ficam aqui, fora da tabela da §2, até o
-guardião existir em `scripts/data/guardians.gd`**: o `test_clareza` lê como cartão toda linha
-que começa com pipe + espaço + crase e exige 13. O prompt que cria o guardião (P64 Cuca, P65
-Caipora, P66 Boi-bumbá) **move a linha** para a §2, com o id entre crases, copia o texto para
-`data/cartoes.json` e sobe o 13 do teste para 14, 15 e 16 (com registro em DECISOES). Nenhuma
-linha desta subseção começa com pipe + espaço + crase.
-
-| id | Cartão | Caracteres |
-| --- | --- | --- |
-| cuca | Cuca: transforma em sapo o invasor especial mais perto. | 55 |
-| caipora | Caipora: marca o invasor mais forte; cada golpe nele tira 1 a mais. | 67 |
-| boi_bumba | Boi-bumbá: o guardião colado na diagonal dele age por último. | 61 |
-
-Raridade e letra (raridade provisória, **adotada pelo Marco em 2026-12-18**, DECISOES; não muda
-regra nem texto do cartão): Cuca, Mítico, letra `CC`; Caipora, Épico, letra `CP`; Boi-bumbá, Épico,
-letra `BB`. As três letras são únicas entre guardiões e invasores.
-
-Se a **alternativa B** do Boi-bumbá for ativada (RULES 4.16.16, gatilho do P66), o cartão dele
-passa a ser `Boi-bumbá: na diagonal dele, cada golpe do guardião tira 1 a mais.` (66 caracteres)
-e a linha do Boi na §3 passa a ser: só guardião com ação; diagonal colada; +1 só em dano de
-guardião, nunca em Bateu/Tonto/Queimou; dois Bois não somam; com a Caipora soma +2 (selo `+1` no
-par, interface). Sem ativação, valem a tabela acima e a §3 como estão.
-
-Ordem na §2 depois de entrar: a Cuca logo depois da Mãe-de-Ouro (fim da ordem fixa da
-PROGRESSAO §5.4, onde ela entra); ET, Caipora e Boi-bumbá por último, nessa ordem (temporada,
-fora da ordem fixa). Nomes exatos para o `guardians.gd`: `Cuca` (artigo `a`), `Caipora` (`a`),
-`Boi-bumbá` (`o`).
+Entraram na tabela em 2026-12-31, com o jogo completo. Textos da Cuca e da Caipora aprovados pelo
+Marco em 2026-12-18; o do Boi-bumbá é o da alternativa B, que é a regra em vigor (RULES 4.16.16).
+Raridade e letra (adotadas pelo Marco em 2026-12-18): Cuca, Mítico, `CC`; Caipora, Épico, `CP`;
+Boi-bumbá, Épico, `BB`.
 
 ## 3. O que cada frase deixa de fora (a pré-visualização e a RULES cobrem)
 
@@ -78,6 +57,9 @@ Nenhuma regra muda. Fica de fora do texto, de propósito:
 | Mula sem Cabeça | rio não pega fogo; o fogo só fere quem **entra** (1, Queimou) (4.12) | — |
 | Lobisomem | drone não leva; "8 casas" é no meio do mapa (borda 5, canto 3) (4.10) | — |
 | Mãe-de-Ouro | escudo absorve 1; não olha escudo para decidir; drone não (4.11) | marcar na pré-visualização quem ela finaliza (interface, não regra) |
+| Cuca | alcance 1 a 3 casas; "especial" é todo invasor menos Lenhador e Grileiro; o sapo guarda vida e escudo (4.14) | — |
+| Caipora | alcance 1 a 3 casas; drone nunca; +1 só em dano de guardião, nunca em Bateu, Tonto ou Queimou (4.15) | — |
+| Boi-bumbá | só guardião com ação; +1 só em dano de guardião; dois Bois não somam; com a Caipora soma +2 (selo `+1` na interface, 4.16.16) | — |
 | ET de Varginha | até 3 casas; Tratorzão fica; Bateu/Tonto/Queimou na soltura (4.13) | — |
 | Cuca | "especial" = Tratorzão, Turista, Garimpeiro, Influencer ou drone; até 3 casas; empate por leitura; sapo = invasor comum (não firme, não voa, não desliza, não suja); Influencer sapo perde os escudos que deu; não fere (4.14) | prévia com o selo de sapo no alvo (interface, não regra) |
 | Caipora | "mais forte" = maior vida, até 3 casas, empate pela distância e depois leitura; só terrestre; "golpe" = dano de guardião (Bateu/Tonto/Queimou continuam 1); escudo absorve 1 do total (4.15) | prévia com a folha no marcado (interface, não regra) |
@@ -94,6 +76,19 @@ Nenhuma regra muda. Fica de fora do texto, de propósito:
   quando ele muda continuam como aqui.
 - `data/cartoes.json`: `{"format": 1, "cards": {"<id>": "<texto>", ...}}`, as 13 chaves acima.
   Arquivo ausente ou id sem cartão: a interface não mostra nada (sem erro na tela).
+
+### 4.1 Toque no recém-posicionado (revisão de 2026-12-27)
+
+Depois de posicionar, a mão já seleciona o próximo guardião, mas a mensagem continua
+`<Nome> posicionado. Toque nele para girar.`. Por isso, o direcional **recém-posicionado**
+(por toque ou arrasto) **gira** quando é tocado, mesmo com outro selecionado, quantas vezes for.
+Isso termina quando a pessoa escolhe qualquer ficha na mão (`select`), quando o guardião sai do
+tabuleiro, em `Limpar` ou ao abrir fase: daí em diante vale o toque de sempre (com outro
+selecionado, o tocado volta para a mão).
+
+**Dica que manda tirar** (`Dica: tire o X do tabuleiro.`): o toque em X devolve para a mão, mesmo
+sendo direcional, recém-posicionado ou o selecionado. Vale até alguém sair do tabuleiro, outro
+posicionamento, outra Dica, `Limpar` ou fase nova.
 
 ## 5. Clareza da derrota (P36)
 
@@ -217,7 +212,7 @@ diagnóstico for igual; a ordem de leitura e o pisca-pisca no tabuleiro mostram 
 | gold | `A Mãe-de-Ouro achou ouro.` |
 | frog | `O <Invasor> virou sapo.` (P64, RULES 4.14) |
 | mark | `A Caipora marcou o <Invasor>.` · `id = -1`: `Caipora: ninguém marcado.` (P65, RULES 4.15) |
-| dance | `O Boi-bumbá chamou <n> pra dançar.` · n = 0: `Boi-bumbá: ninguém pra dançar.` (P66, RULES 4.16) |
+| dance | `O Boi-bumbá chamou <n> pra roda.` · n = 0: `Boi-bumbá: ninguém na roda.` (RULES 4.16.16) |
 | defeat | `<Invasor> foi derrotado!` |
 | outro | `?` |
 
@@ -248,9 +243,8 @@ diagnóstico for igual; a ordem de leitura e o pisca-pisca no tabuleiro mostram 
   sem `""` é: `curupira` (se posicionado) e depois os outros posicionados ordenados por
   `Rules.order_index`, um de cada.
 - **P65/P66** (RULES 4.15–4.16): `mark` faz a vez ser `"caipora"` e `dance` faz a vez ser
-  `"boi_bumba"`, como o `pegadas`; `frog` herda a vez (da Cuca). Com Boi-bumbá a sequência
-  segue a ordem real dos `act` (pares no fim) e o `<n>` de `Agora:` de um par é `Fim`
-  (`Agora: Fim · Caramelo`, 21 caracteres; o maior, `Agora: Fim · Mula sem Cabeça`, 28 ≤ 30).
+  `"boi_bumba"`, como o `pegadas`; `frog` herda a vez (da Cuca). Com Boi-bumbá a ordem
+  e o `<n>` de `Agora:` não mudam (RULES 4.16.16).
 - Durante a animação, a cada evento: `turn_gid = turns[i]`; a casa do guardião fica marcada
   (`board.active_cell`, como hoje, até a próxima vez); a ficha dele na mão aparece marcada
   (mesmo visual de selecionada; as outras não); `msg_label` =
@@ -594,7 +588,7 @@ Contratos para os testes (nomes fixos; código em inglês):
 | period | `text`: `Dia` ou `Noite` | texto 20 (estilo `caption`) |
 | record | `stars`: 0–3 | com arte: `Kit.stars_row(24, 2)` + `Kit.set_stars`; sem arte: `Kit.stars_text(stars)` |
 | goal | `text`: `3★:` | texto 20 |
-| guardians | `count`: par; `text`: `×<par>` | ícone 28 px desenhado por código (`Token.ring(..., false, Token.PARCHMENT)` + `Token.leaves`, o aro de guardião sem sigla) seguido do texto 20 |
+| guardians | `count`: par; `text`: `×<par>` | ícone 28 px desenhado por código (`Token.paw`, patinha em disco verde; revisão de 2026-12-27: o aro creme com dourado parecia moeda) seguido do texto 20 |
 | power | `text`: `Poder 1` | texto 20 |
 | tries | `text`: `1 tentativa` | texto 20 |
 | more | `text`: `?` | círculo 26 px por código (`Token.CREAM`, contorno `#3A2A20`) com `?` 20: diz "toque aqui" |
@@ -1009,7 +1003,7 @@ e põe no comentário, a regra é a tabela acima, não estes números): Progress
 escondido e Desafio, `lower_space` ≈ 120 e `upper_space` ≈ 155; cartão com prévia + 2 linhas
 ≈ 110 e objetivo da campanha (1 + 2 linhas) ≈ 114 → lower; objetivo do Desafio (2 + 2 linhas)
 ≈ 145 → upper. Com o `evo_row` visível ou no Modo Teste, `lower_space` ≈ 45 → upper. Em
-720×1600, `lower_space` ≈ 440 → sempre lower.
+720×1600, `lower_space` ≈ 360 (já com a descida da §7.7.1) → sempre lower.
 
 **Mensagem da jogada junto com o balão**: `msg_plate` nunca é coberta (a zona lower termina
 `GAP` acima dela; a upper fica acima da grade). Ao posicionar um direcional, o balão e
@@ -1024,11 +1018,20 @@ aberto, em nenhum dos três passos. `guide_layer` continua por cima de tudo e `I
 
 **Encolher do `goal_popup`** (§7.2): igual, do lugar onde ele estiver até o centro da faixa.
 
+### 7.7.1 Faixa e grade mais baixas em tela alta (decisão do Marco, 2026-12-27)
+
+Em tela lógica mais alta que a base, a faixa do objetivo e a grade descem juntas
+`tall_shift = floor((altura − 1280) × 0,25)` px: **80** em 1080×2400 (720×1600 lógicos), **0** em
+720×1280; menos de 8 px (a separação da coluna), não desce. O espaço fica entre o cabeçalho e a
+faixa e sai só da altura do `board`; nos dois tamanhos testados as casas não diminuem. Depende só da altura da tela: balão, mensagem e linha de Poder não mexem a grade. A
+grade continua no alto do `board` (§7.4) e as zonas da §7.7 saem dos retângulos reais.
+
 ### 7.8 Textos do P68 (prévia e plurais)
 
 | Onde | Texto exato | Caracteres |
 | --- | --- | --- |
 | Legenda da prévia (`PREVIEW_TEXT`, `preview_label`, 18) | `Prévia: só este guardião, sem os outros.` | 40 |
+| A mesma, com Caipora ou Boi-bumbá já no tabuleiro (`PREVIEW_HELPED`): a prévia conta com o +1 | `Prévia: este guardião com quem ajuda ele.` | 41 |
 | Combo, n = 0 | `Combo: nenhum golpe.` | 20 |
 | Combo, n = 1 | `Combo: 1 golpe.` | 15 |
 | Combo, n ≥ 2 | `Combo: <n> golpes.` | 17 (n = 2) |
@@ -1090,12 +1093,17 @@ aberto, em nenhum dos três passos. `guide_layer` continua por cima de tudo e `I
   Conferido em `setup` e em `refresh()`.
 - Continuam visíveis em todo build: `Velocidade padrão da resolução`, `Visual` (alcance), `Som`,
   `Ritmo` e **`Dados do teste`** (registrar, exportar, apagar), inclusive com `teste_humano`.
+  **P71:** na versão da loja (`lancamento` sem `teste_humano`) o cartão `Dados do teste` também some
+  (`telemetry_visible()`) e nada é registrado.
 - **Não força valor**: com as opções escondidas valem os valores salvos. Aparelho novo = os
   padrões de hoje (`Progressão`, `Arte: ligada`, `Debug: desligado`), então a placa
   `Modo: Progressão · debug` e o capítulo `Sandbox` não aparecem (já é assim com o Debug
   desligado; o teste só confirma; o Sandbox não muda de nome).
 - **Sair** (tela inicial, §9.2): `can_quit()` = `not (ios or web or android)`; escondido no
   Android (o Voltar do sistema já sai), visível no PC como hoje.
+- **Voltar do sistema** (revisão de 2026-12-27): `application/config/quit_on_go_back=false`; o
+  Voltar só faz `go_back()` (uma tela por vez). Na tela inicial: fecha o painel de energia; sem
+  painel, no Android, sai do jogo.
 
 ### 7.11 Tela de vitória: `Próxima fase` em linha própria (P68)
 
@@ -1182,7 +1190,7 @@ Caramelo posicionado) → `Com evoluído: vale no máximo ★.` como antes. Infi
 Modo Teste: `evo_row` escondido e `power_row` visível. Desafio: os dois escondidos.
 
 **P68-09 · Tabuleiro não diminui**: em cada tela da P68-04, no Modo Teste e com Nível 2:
-`board.cell_size()` e `board.size.y` ≥ os do P67 na mesma tela; `board.size.y ≥ board.size.x`;
+`board.cell_size()` ≥ o do P67 e `board.size.y + tall_shift` (§7.7.1) ≥ o do P67 na mesma tela; `board.size.y ≥ board.size.x`;
 `board_rect().position.y == board.global_position.y + FRAME_PAD·cs` com arte (`+ 0` sem arte);
 centro x de `board_rect()` = centro x do `board` (±0,5). `board.size` igual antes e depois de
 abrir e fechar cada balão.
@@ -1891,13 +1899,13 @@ aberta); `shop_btn` `Loja` (`icone_moeda`); `pass_btn` `Passe` (`ui_estrela_chei
 visíveis: (684 − 30) / 4 = 163 ≥ 72.
 
 - `shop_btn` e `pass_btn` existem sempre e têm `visible = HomeData.shop_enabled()`.
-- **Onde mora a opção**: configuração de projeto `caramelo/loja_ligada` (bool, **padrão `false`**;
+- **Onde mora a opção**: configuração de projeto `caramelo/loja_ligada` (bool, `true` desde 2026-12-31;
   ausente do `project.godot` = `false`), não um ajuste do jogador. `shop_enabled()`:
   `shop_override ≥ 0` → `shop_override == 1` (só testes e playtest mudam, e voltam para −1);
-  senão `ProjectSettings.get_setting(SHOP_SETTING, false)`. Nenhum outro arquivo lê a opção. A
-  Fase L liga (PROMPTS).
-- Ligada, antes da Fase L: tocar `Loja` ou `Passe` → `set_msg("Em breve.")`; fica na Início, nada
-  muda. Nenhum texto de preço, moeda real ou compra na Início.
+  senão `false` na versão de lançamento e `ProjectSettings.get_setting(SHOP_SETTING, false)` fora
+  dela. Nenhum outro arquivo lê a opção.
+- Ligada: `Loja` abre a loja, `Passe` abre o passe, e aparece a linha `Extras` com `Missões` (ou
+  `Missões (n)`) e `Convidados` abaixo do Modo Infinito (PROGRESSAO §24 a §27). Nenhum texto de preço, moeda real ou compra na Início.
 
 ### 9.11 Onde ficaram os botões da Início antiga
 
@@ -1928,7 +1936,7 @@ visíveis: (684 − 30) / 4 = 163 ≥ 72.
 | Miniatura | nome do guardião; `Emprestado` nunca aparece aqui (9.7) | já existe |
 | Rodapé | Configurações · Sobre o jogo · Sair | já existem |
 | Barra | Jogar · Guardiões · Loja · Passe | Loja e Passe novos |
-| Loja/Passe ligados | Em breve. | novo |
+| Extras (jogo completo) | Missões · Missões (n) · Convidados | novo (P72) |
 | Som (sem arte) | Som: ligado · Som: mudo | já existem |
 | Mensagens da Início | as de hoje (perfil, Infinito, energia, Desafio) | já existem |
 
@@ -2051,12 +2059,11 @@ visível, `news_label.text == "Oi"`; arquivo inválido → invisível. `data/nov
 existe e tem `format` 1.
 
 **P51-11 · Loja e Passe**
-`shop_override = -1` (sem a opção no projeto) e `= 0`: `shop_btn` e `pass_btn` existem com
+Versão de lançamento e `shop_override = 0`: `shop_btn` e `pass_btn` existem com
 `visible == false`; botões visíveis de `bottom_bar` == `["Jogar", "Guardiões"]`; nenhum nó
 visível da Início com `Loja`, `Passe`, `R$` ou `compra`. `shop_override = 1`, `open_home()`:
 `["Jogar", "Guardiões", "Loja", "Passe"]`, cada um ≥ 72×72 em 720×1280 e 720×1600; tocar
-`Loja` → `msg_label.text == "Em breve."`, `app.current == "home"`, `to_dict()` igual; idem
-`Passe`.
+`Loja` → `app.current == "shop"`; `Passe` → `"pass"`; Voltar → `"home"`; `to_dict()` igual.
 
 **P51-12 · Navegação de cada botão**
 Perfil novo, desktop (`feature_check` falso), arte ligada. Botões visíveis na ordem da árvore
@@ -2421,3 +2428,20 @@ preenchido) → `guide_rects() == []`; posicionar na casa da Dica → `"board"` 
 **G-12 · Nada no perfil**: `to_dict()` depois de abrir a `c1-01`, tocar a ficha e sair é igual ao
 de antes; depois de vencer, difere só pelo que `record_result` já grava hoje (estrelas, moedas,
 fragmentos, `liberadas`). Nenhuma chave nova no arquivo salvo.
+
+## 13. Celular de verdade (P71)
+
+- **Área segura:** `main.measure_safe_area()` lê `DisplayServer.get_display_safe_area()` e guarda em
+  `Kit.safe_insets` (unidades da interface); cada tela afasta o conteúdo do recorte da câmera e da barra
+  de gestos (`Kit.safe_margin`, `Kit.keep_safe`). O fundo continua até a borda. Sem recorte nada muda:
+  720x1280 e 1080x2400 ficam iguais ao P70b.
+- **Arrastar** começa ligado (toque-toque continua valendo). Soltar fora do tabuleiro devolve à mão.
+- **Trilha:** os fundos vizinhos se misturam em 300 px (`shaders/band_blend.gdshader`) no lugar da
+  emenda reta com névoa.
+- **Carta:** máscara da janela e medidas vêm prontas (`tools/bake_cards.gd`, `data/cartas_medidas.json`,
+  `moldura_janela.png`). Trocou uma moldura: rodar `bash tools/godot.sh cartas`; `--check` acusa carta velha.
+- **Sobre o jogo:** créditos finais, `Privacidade` e `Licenças` com leitor próprio; o Voltar fecha o leitor
+  antes da tela. O texto de privacidade é `scripts/ui/legal_texts.gd` e a página pública
+  `docs/loja/politica_privacidade.html` precisa dizer o mesmo (testado).
+- **Texto flutuante:** `Trilha em chamas!` sai uma vez por evento, no meio do trecho.
+- Testes: `tests/test_versao_loja.gd`.

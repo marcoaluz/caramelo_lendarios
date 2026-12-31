@@ -1,5 +1,47 @@
 # Changelog
 
+## P72 — Jogo completo (2026-12-31)
+**Novo (só no jogo completo; a demo continua grátis, sem loja e sem compra)**
+- 16 guardiões: entram Cuca, Caipora e Boi-bumbá; o ET ganha retrato, carta na Galeria e estrelas
+- Fases dos Convidados: 20 fases novas (ET, Caipora, Boi-bumbá e Cuca), todas com solução em Poder 1
+- Presente do dia, três missões por dia e Passe da temporada com 30 níveis, trilha grátis e premium, três temporadas até 13/06/2027
+- Loja com guardiões, dicas, pacotes e enfeites; lenço do Caramelo, moldura, festa da vitória e fundo da Início
+- Porta dos responsáveis antes de toda compra; **compra só de teste, avisada na tela, nada é cobrado**
+- Provedor da Google Play preparado e desligado; nunca testado com a Google
+- Preset de exportação `Completo`; os da demo deixam de levar os arquivos do jogo completo
+**Regras:** RULES 1.15 (Boi-bumbá pela "Roda do boi"); nenhuma fase antiga muda, goldens iguais
+**Perfil:** formato v6, lê os anteriores
+**Validação:** ver `docs/STATUS.md` (P72). **Nunca rodou num celular.**
+
+## P71 — Versão da loja (2026-12-31)
+**Corrigido**
+- Progresso: a gravação não passa mais por cima do único arquivo bom; se ele estragar, o jogo recupera a última cópia (PROGRESSAO §9.4)
+- Memória de imagem com tudo carregado: 383 → 148 MB; Início abre mais rápido e a Galeria caiu de 1532 para 48 ms no PC
+- Topo da tela não fica mais atrás da câmera do celular
+- Emendas retas entre os fundos da trilha; textos `Trilha em chamas!` um por cima do outro
+- Desafio do Dia ia parar em 31/03/2027; agora vai até 31/12/2027
+- Marcas de teste (dados do teste, energia sem anúncio, "compra de teste") fora da versão da loja
+**Novo**
+- Botão `Compartilhar` no Desafio do Dia (Android); Privacidade e Licenças em Sobre o jogo; arrastar ligado de fábrica
+- Pacote da Play Store: preset `Play Store`, `tools/aab.sh`, ícones, tela de abertura, textos, imagens e passo a passo em `docs/loja/`
+- Ganchos para a compra real (restaurar, preço da loja); nenhuma cobrança nesta versão
+- 21 testes novos (`test_perfil_seguro.gd`, `test_versao_loja.gd`); regras, fases e goldens sem mudança
+**Validação:** `GATE: OK`, 1349 testes, 0 falhas. Pacote exportado aberto e jogado no PC. **Nunca rodou num celular.**
+
+## P70b — Tabuleiro mais baixo em tela alta (2026-12-27)
+- Em tela mais alta que 720x1280, a faixa do objetivo e a grade descem 25% da sobra de altura (80 px em 1080x2400); casas do mesmo tamanho, 720x1280 igual
+- P68-09 ajustado com aprovação do Marco: a altura do tabuleiro desconta exatamente essa descida, e o teste passa a conferir a posição da faixa
+- Validação: as 5 etapas do gate passaram (1328 testes, 0 falhas); playtest all (92 fases) em 720x1280 e caps. 1 a 3 (60 fases) em 1080x2400, 0 falhas; revisor APROVADO
+
+## P70 — Toque para girar, Voltar do Android e ícone do objetivo (2026-12-27)
+- Voltar do Android não fecha mais o jogo no meio da fase (`quit_on_go_back=false`); volta uma tela por vez e, na tela inicial, sai
+- Com 2 ou mais guardiões na mão, "Toque nele para girar" agora gira o recém-posicionado (antes ele voltava para a mão)
+- Depois de `Dica: tire o X do tabuleiro.`, tocar em X sempre tira
+- Ícone de guardião da faixa do objetivo: patinha verde no lugar do aro que parecia moeda
+- 7 testes novos (`tests/test_toque_e_voltar.gd`); regras, fases e goldens sem mudança
+- O APK `export/caramelo_r1.apk` é anterior a isto: regenerar antes da R1
+- Gate: `GATE: OK` com 1328 testes, 0 falhas; playtest all (92 fases) 0 falhas; revisor APROVADO na 2ª volta
+
 ## P68b — modo compacto do balão e teste do _shrink_ghost; APK da R1 regenerado (2026-12-22)
 - `_refresh` do balão respeita `card_bubble_compact` (commit 2294bda)
 - 2 testes novos do `_shrink_ghost`, nos dois tamanhos de tela

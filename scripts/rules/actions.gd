@@ -3,7 +3,8 @@ extends RefCounted
 ## o despacho por tabela fica em scripts/rules.gd. Puro e determinístico.
 ## Passivos usam phase0_<id>(st, p); invasores com passivo, phase0_enemy_<id>(st, e).
 ## phase0_<id> de guardião passivo não altera invasores (casa, vida, vivo), com qualquer ocupação:
-## só marca o mapa (pegadas). O solucionador depende disso (Rules, otimização 4 depois de um
+## só marca o mapa (pegadas), o invasor (marca da Caipora: `e["mark"]`) ou as casas da roda do Boi
+## (`st.dance`). O solucionador depende disso (Rules, otimização 4 depois de um
 ## passivo, _search_inc (d)); tests/test_solver.gd confere.
 ## idle_<id>(level, enemy_cells, p) é opcional e só serve à poda do solucionador.
 ## Ocupação: `occ` (em reach_<id> e st.occ) pode ser Dictionary ou ResolveState.OccView;
@@ -52,6 +53,7 @@ extends RefCounted
 
 const Grid = preload("res://scripts/rules/grid.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
+const Guardians = preload("res://scripts/data/guardians.gd")
 
 
 # ---------------------------------------------------------------- auxiliares
@@ -77,7 +79,7 @@ static func _land_enemies_in(st: ResolveState, cells: Array) -> Array:
 	var out := []
 	for c in cells:
 		var e: Dictionary = at.get(c, {})
-		if not e.is_empty() and not Enemies.ENEMIES[e["type"]]["flying"]:
+		if not e.is_empty() and not Enemies.row_of(e)["flying"]:
 			out.append(e)
 	return out
 
@@ -105,7 +107,7 @@ static func act_caramelo(st: ResolveState, p: Dictionary, cells: Array) -> void:
 		if not e.is_empty():
 			targets.append(e)
 	for e in targets:
-		if Enemies.ENEMIES[e["type"]]["flying"]:  # RULES 5.3: o latido passa pelo drone
+		if Enemies.row_of(e)["flying"]:  # RULES 5.3: o latido passa pelo drone
 			continue
 		st.damage(e, pw, "hit", "caramelo")
 		if e["alive"]:
@@ -168,7 +170,7 @@ static func act_mula(st: ResolveState, _p: Dictionary, cells: Array) -> void:
 	var pw := st.power_of("mula")
 	for c in cells:
 		var e := st.enemy_at(c)
-		if not e.is_empty() and not Enemies.ENEMIES[e["type"]]["flying"]:
+		if not e.is_empty() and not Enemies.row_of(e)["flying"]:
 			st.damage(e, pw, "hit", "mula")
 	var burnt := []
 	for c in cells:
@@ -399,7 +401,7 @@ static func touch_cobra(st: ResolveState, p: Dictionary) -> Array:
 	for e in st.enemies:
 		if not e["alive"]:
 			continue
-		var row: Dictionary = Enemies.ENEMIES[e["type"]]
+		var row: Dictionary = Enemies.row_of(e)
 		if row["flying"]:
 			continue
 		var pos: Vector2i = e["pos"]
@@ -454,7 +456,7 @@ static func _boto_target(st: ResolveState, cell: Vector2i) -> Dictionary:
 	var best := {}
 	var best_d := 4
 	for e in st.enemies:
-		if not e["alive"] or Enemies.ENEMIES[e["type"]]["flying"]:
+		if not e["alive"] or Enemies.row_of(e)["flying"]:
 			continue
 		var pos: Vector2i = e["pos"]
 		var d: int = abs(pos.x - cell.x) + abs(pos.y - cell.y)
@@ -489,7 +491,7 @@ static func act_boto(st: ResolveState, p: Dictionary, _cells: Array) -> void:
 	var pw := st.power_of("boto")
 	for c in free:
 		var e := st.enemy_at(c)
-		if not e.is_empty() and not Enemies.ENEMIES[e["type"]]["flying"]:
+		if not e.is_empty() and not Enemies.row_of(e)["flying"]:
 			st.damage(e, pw, "hit", "boto")
 
 
@@ -576,7 +578,7 @@ static func et_pick(st: ResolveState, p: Dictionary) -> Dictionary:
 static func et_target_class(st: ResolveState, e: Dictionary, to: Vector2i, guards: Dictionary) -> String:
 	if e.is_empty():
 		return "P"
-	var row: Dictionary = Enemies.ENEMIES[e["type"]]
+	var row: Dictionary = Enemies.row_of(e)
 	if row["immovable"] or to == e["pos"]:
 		return "P"
 	var busy: bool = guards.has(to) or not st.enemy_at(to).is_empty()
@@ -594,7 +596,7 @@ static func act_et_varginha(st: ResolveState, p: Dictionary, _cells: Array) -> v
 	var to: Vector2i = p["target"]
 	var from: Vector2i = e["pos"]
 	st.emit("abduct", {"id": e["id"], "pos": from, "cell": p["cell"], "to": to})
-	var row: Dictionary = Enemies.ENEMIES[e["type"]]
+	var row: Dictionary = Enemies.row_of(e)
 	if row["immovable"]:  # 4.13.4.1
 		st.emit("firm", {"id": e["id"], "pos": from})
 		return
@@ -658,7 +660,7 @@ static func act_boitata(st: ResolveState, _p: Dictionary, cells: Array) -> void:
 	var pw := st.power_of("boitata")
 	for c in cells:
 		var e := st.enemy_at(c)
-		if e.is_empty() or Enemies.ENEMIES[e["type"]]["flying"]:
+		if e.is_empty() or Enemies.row_of(e)["flying"]:
 			continue
 		st.damage(e, 2 * pw, "hit", "boitata")
 
@@ -720,7 +722,7 @@ static func garimpeiro_cells(level: Dictionary, start: Vector2i) -> Array:
 static func s0(level: Dictionary) -> Dictionary:
 	var out := {}
 	for e in level["enemies"]:
-		if Enemies.ENEMIES[e["type"]]["dirties_river"]:
+		if Enemies.row_of(e)["dirties_river"]:
 			for c in garimpeiro_cells(level, Vector2i(e["x"], e["y"])):
 				out[c] = true
 	return out
@@ -781,7 +783,7 @@ static func act_iara(st: ResolveState, p: Dictionary, _cells: Array) -> void:
 	var pw := st.power_of("iara")
 	var cell: Vector2i = p["cell"]
 	for e in st.enemies:
-		if not e["alive"] or Enemies.ENEMIES[e["type"]]["flying"]:
+		if not e["alive"] or Enemies.row_of(e)["flying"]:
 			continue
 		var pos: Vector2i = e["pos"]
 		if Grid.tile(st.level, pos) == Grid.RIO and not st.sujo.has(pos):
@@ -817,7 +819,7 @@ static func act_lobisomem(st: ResolveState, _p: Dictionary, cells: Array) -> voi
 	var dmg := st.power_of("lobisomem") * (3 if st.period == "noite" else 1)
 	for c in cells:
 		var e := st.enemy_at(c)
-		if not e.is_empty() and not Enemies.ENEMIES[e["type"]]["flying"]:
+		if not e.is_empty() and not Enemies.row_of(e)["flying"]:
 			st.damage(e, dmg, "hit", "lobisomem")
 
 
@@ -881,7 +883,7 @@ static func _mae_de_ouro_targets(st: ResolveState, cells: Array, pw: int) -> Arr
 ## por _mae_de_ouro_targets (ação) e touch_mae_de_ouro (solucionador).
 static func _mae_eligible(e: Dictionary, pw: int) -> bool:
 	var hp: int = e["hp"]
-	return e["alive"] and hp <= pw and not Enemies.ENEMIES[e["type"]]["flying"]
+	return e["alive"] and hp <= pw and not Enemies.row_of(e)["flying"]
 
 
 ## Cada elegível leva P (escudo pela regra geral); cada derrota dela gera `gold` depois do
@@ -958,7 +960,7 @@ static func reach_galafuz(level: Dictionary, _occ, p: Dictionary) -> Array:
 static func act_galafuz(st: ResolveState, p: Dictionary, _cells: Array) -> void:
 	var pw := st.power_of("galafuz")
 	for e in st.enemies:
-		if not e["alive"] or Enemies.ENEMIES[e["type"]]["flying"]:
+		if not e["alive"] or Enemies.row_of(e)["flying"]:
 			continue
 		var pos: Vector2i = e["pos"]
 		if pos != p["cell"] and Grid.tile(st.level, pos) == Grid.RIO:
@@ -969,3 +971,134 @@ static func act_galafuz(st: ResolveState, p: Dictionary, _cells: Array) -> void:
 ## invasores, ninguém se move, e cada terrestre em rio leva no máximo um damage(P).
 static func max_dmg_galafuz(power: int, etype: String) -> int:
 	return 0 if Enemies.ENEMIES[etype]["flying"] else power
+
+
+# ---------------------------------------------------------------- Cuca (RULES 4.14)
+
+const ZONE_RADIUS := 3  # Cuca e Caipora: Manhattan 1 a 3
+## Invasores com regra especial: só eles viram sapo (4.14.2).
+const FROG_TYPES := ["trator", "turista", "garimpeiro", "influencer", "drone"]
+
+
+static func _manhattan(a: Vector2i, b: Vector2i) -> int:
+	return absi(a.x - b.x) + absi(a.y - b.y)
+
+
+## `a` vem antes de `b` em ordem de leitura.
+static func _reads_before(a: Vector2i, b: Vector2i) -> bool:
+	return a.y < b.y or (a.y == b.y and a.x < b.x)
+
+
+## Zona da Cuca: só mapa e casa (4.14.11).
+static func reach_cuca(level: Dictionary, _occ, p: Dictionary) -> Array:
+	return _manhattan_zone(level, p["cell"], ZONE_RADIUS)
+
+
+## Alvo (4.14.2): o especial vivo que ainda não é sapo, mais perto (≤ 3; empate: leitura), ou {}.
+static func cuca_pick(st: ResolveState, cell: Vector2i) -> Dictionary:
+	var best := {}
+	var best_d := ZONE_RADIUS + 1
+	for e in st.enemies:
+		if not e["alive"] or e.has("frog") or not e["type"] in FROG_TYPES:
+			continue
+		var d := _manhattan(e["pos"], cell)
+		if d < best_d or (d == best_d and not best.is_empty() and _reads_before(e["pos"], best["pos"])):
+			best = e
+			best_d = d
+	return best
+
+
+## Vira sapo (4.14.4 e 4.14.5): sem dano e sem mover ninguém.
+static func act_cuca(st: ResolveState, p: Dictionary, _cells: Array) -> void:
+	var e := cuca_pick(st, p["cell"])
+	if e.is_empty():
+		return
+	e["frog"] = true
+	st.emit("frog", {"id": e["id"], "pos": e["pos"], "cell": p["cell"]})
+	if e["type"] == "influencer":
+		st.drop_shields(e)
+
+
+## Contrato touch_<id>: a casa do alvo (mesma escolha de act_cuca), ou nada.
+static func touch_cuca(st: ResolveState, p: Dictionary) -> Array:
+	var e := cuca_pick(st, p["cell"])
+	return [] if e.is_empty() else [e["pos"]]
+
+
+## Contrato max_dmg_<id>: o feitiço nunca fere. Quem vira sapo muda o teto dos OUTROS guardiões:
+## quem cuida disso é Rules._fill_caps (pior caso entre o tipo e o terrestre comum).
+static func max_dmg_cuca(_power: int, _etype: String) -> int:
+	return 0
+
+
+## Contrato never_clears_<id>: sem dano e sem mover, quem estava vivo continua vivo.
+static func never_clears_cuca() -> bool:
+	return true
+
+
+# ---------------------------------------------------------------- Caipora (RULES 4.15)
+
+static func reach_caipora(level: Dictionary, _occ, p: Dictionary) -> Array:
+	return _manhattan_zone(level, p["cell"], ZONE_RADIUS)
+
+
+## Marcado (4.15.3): terrestre vivo sem marca, na zona, de maior vida; empate: distância, leitura.
+static func caipora_pick(st: ResolveState, cell: Vector2i) -> Dictionary:
+	var best := {}
+	var best_d := 0
+	for e in st.enemies:
+		if not e["alive"] or e.has("mark") or Enemies.row_of(e)["flying"]:
+			continue
+		var d := _manhattan(e["pos"], cell)
+		if d > ZONE_RADIUS:
+			continue
+		if best.is_empty() or e["hp"] > best["hp"] or (e["hp"] == best["hp"] and (d < best_d
+				or (d == best_d and _reads_before(e["pos"], best["pos"])))):
+			best = e
+			best_d = d
+	return best
+
+
+## Só escreve a marca (casa, vida e escudo não mudam); não pergunta `occ`.
+static func phase0_caipora(st: ResolveState, p: Dictionary) -> void:
+	var e := caipora_pick(st, p["cell"])
+	if e.is_empty():
+		st.emit("mark", {"id": -1, "pos": p["cell"], "cell": p["cell"]})
+		return
+	e["mark"] = true
+	st.emit("mark", {"id": e["id"], "pos": e["pos"], "cell": p["cell"]})
+
+
+static func max_dmg_caipora(_power: int, _etype: String) -> int:
+	return 0
+
+
+# ---------------------------------------------------------------- Boi-bumbá (RULES 4.16)
+
+static func diagonals(cell: Vector2i) -> Array:
+	var out := []
+	for d in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
+		var c: Vector2i = cell + d
+		if Grid.inside(c):
+			out.append(c)
+	return out
+
+
+## As diagonais onde pode haver guardião (nem Pedra nem Trilha), em ordem de leitura (4.16.11).
+static func reach_boi_bumba(level: Dictionary, _occ, p: Dictionary) -> Array:
+	return diagonals(p["cell"]).filter(func(c: Vector2i) -> bool:
+		return not Grid.tile(level, c) in [Grid.PEDRA, Grid.TRILHA])
+
+
+## Abre a roda: quem agir de uma dessas casas bate 1 a mais (4.16.4; Rules._act_with). Não altera
+## invasor e não pergunta `occ`; os pares só entram no evento.
+static func phase0_boi_bumba(st: ResolveState, p: Dictionary) -> void:
+	var diag := diagonals(p["cell"])
+	for c in diag:
+		st.dance[c] = true
+	if st.record_events:
+		st.emit("dance", {"cell": p["cell"], "cells": st.acting_cells(diag)})
+
+
+static func max_dmg_boi_bumba(_power: int, _etype: String) -> int:
+	return 0

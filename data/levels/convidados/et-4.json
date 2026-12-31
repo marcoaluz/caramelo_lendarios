@@ -1,0 +1,26 @@
+{
+  "id": "et-4",
+  "guest": "et_varginha",
+  "chapter": 2,
+  "name": "Luz sobre o rio",
+  "hint": "O Galafuz acerta quem está em qualquer rio. Falta alguém lá dentro.",
+  "period": "dia",
+  "map": [
+    "#.#.#.",
+    "###.#.",
+    "..~~~.",
+    "......",
+    "#...#.",
+    ".#...."
+  ],
+  "enemies": [
+    {"type": "grileiro", "x": 2, "y": 2},
+    {"type": "lenhador", "x": 3, "y": 0},
+    {"type": "lenhador", "x": 4, "y": 2}
+  ],
+  "hand": ["et_varginha","saci","galafuz"],
+  "par": 3,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "ET abastece o rio do Galafuz"}
+}

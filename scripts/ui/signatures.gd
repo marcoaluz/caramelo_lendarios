@@ -127,6 +127,39 @@ const SIGNATURES := {
 	},
 }
 
+## Convidados (loja e temporada), fora da campanha: mesmo formato, em tabela à parte porque a de
+## cima é fechada em 14.2. O ET flutua, a Cuca bate o cajado, a Caipora aponta, o Boi roda.
+const GUESTS := {
+	"et_varginha": {
+		"time": 0.55, "trans": SINE, "ease": IN_OUT,
+		"body": {"keys": [[0.0, {}], [0.18, {"u": 0.14, "sx": 0.94, "sy": 1.08, "m": BLUE_PULSE}],
+			[0.40, {"u": 0.10}], [0.55, {}]]},
+		"trail": {"shape": "glow", "color": Color("#A6F23A"), "on": "abduct", "peek": true,
+			"cells": "pos", "start": 0.05, "stagger": 0.0, "life": 0.4},
+	},
+	"cuca": {
+		"time": 0.55, "trans": QUAD, "ease": OUT,
+		"body": {"keys": [[0.0, {}], [0.14, {"u": 0.08, "r": -8.0}], [0.24, {"r": 6.0, "sx": 1.06, "sy": 0.94}],
+			[0.50, {"trans": BACK}]]},
+		"trail": {"shape": "fx", "fx": "redemoinho", "on": "frog", "peek": true, "cells": "pos",
+			"start": 0.15, "stagger": 0.0, "life": 0.35, "scale": 0.9},
+	},
+	"caipora": {
+		"time": 0.45, "trans": QUAD, "ease": OUT,
+		"body": {"keys": [[0.0, {}], [0.10, {"f": -0.05, "u": 0.03}], [0.22, {"f": 0.12, "sx": 1.05, "sy": 0.96}],
+			[0.40, {"trans": BACK}]]},
+		"trail": {"shape": "spark", "color": Color("#FFD05A"), "on": "mark", "cells": "event",
+			"start": 0.05, "stagger": 0.0, "life": 0.3, "count": 6, "radius": 0.42},
+	},
+	"boi_bumba": {
+		"time": 0.60, "trans": SINE, "ease": IN_OUT,
+		"body": {"keys": [[0.0, {}], [0.12, {"u": 0.08, "r": -9.0}], [0.24, {"r": 0.0}], [0.36, {"u": 0.08, "r": 9.0}],
+			[0.55, {}]]},
+		"trail": {"shape": "spark", "color": Color("#F26BB8"), "on": "dance", "cells": "event",
+			"start": 0.05, "stagger": 0.08, "life": 0.35, "count": 8, "radius": 0.45},
+	},
+}
+
 ## kind -> {"time": float (1x), ...}. `keys` = corpo do invasor (mesmo formato do guardião);
 ## `fx` = forma desenhada em `effects` (anel do escudo, fumaça). 14.3.
 const REACTIONS := {
@@ -150,9 +183,13 @@ const REACTIONS := {
 }
 
 
+## Assinatura do guardião, da campanha ou convidado; {} se não tiver.
+static func sig_of(gid: String) -> Dictionary:
+	return SIGNATURES.get(gid, GUESTS.get(gid, {}))
+
+
 static func duration(gid: String, speed: int) -> float:
-	var row: Dictionary = SIGNATURES.get(gid, {})
-	return float(row.get("time", 0.0)) / maxf(1.0, float(speed))
+	return float(sig_of(gid).get("time", 0.0)) / maxf(1.0, float(speed))
 
 
 static func reaction_duration(kind: String, speed: int) -> float:
@@ -177,8 +214,7 @@ static func reaction_body(kind: String) -> Dictionary:
 
 
 static func trail(gid: String) -> Dictionary:
-	var row: Dictionary = SIGNATURES.get(gid, {})
-	return row.get("trail", {})
+	return sig_of(gid).get("trail", {})
 
 
 ## Atraso de cada casa de um rastro escalonado (14.1: cabe no tempo total).
@@ -187,7 +223,7 @@ static func stagger_for(gid: String, n: int) -> float:
 	var st := float(tr.get("stagger", 0.0))
 	if n <= 1 or st <= 0.0:
 		return st
-	var room := float(SIGNATURES[gid]["time"]) - float(tr.get("start", 0.0)) - float(tr.get("life", 0.0))
+	var room := float(sig_of(gid)["time"]) - float(tr.get("start", 0.0)) - float(tr.get("life", 0.0))
 	return clampf(room / float(n), 0.0, st)
 
 

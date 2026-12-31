@@ -25,7 +25,10 @@ problema visto em **2 ou mais pessoas é real**; em 1, é hipótese.
 Uma vez por rodada:
 1. Mesmo build para as 4 pessoas; anotar o commit e a data. Celular Android (preferido) ou PC em
    janela 720x1280.
-   - **Build da R1 = o do P69** (fase O): a `c1-03` é nova ("Todo mundo pra água!"), não a antiga
+   - **Desde 2026-12-31 o build da R1 é o `caramelo_teste.apk` do P71** (pacote
+     `com.gamedevm.caramelo.teste`), que traz tudo do P69 e do P70. Desinstale também o app antigo
+     (`com.caramelo.lendarios.teste`).
+   - **Build original da R1 = o do P69** (fase O): a `c1-03` é nova ("Todo mundo pra água!"), não a antiga
      "Fila de lenhadores".
    - **Aparelho limpo:** antes de instalar o build da R1, desinstale o app, para não herdar `Debug`
      nem `Modo Teste` salvos.

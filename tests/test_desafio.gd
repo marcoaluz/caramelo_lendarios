@@ -18,7 +18,7 @@ const G := [
 	"🟩🟩⬛🟩🟩🟩",
 	"🟩🟩🟩🟩🟩🟩",
 ]
-const RODAPE_X2 := "Combo x2 · jogue em caramelo.app"
+const RODAPE_X2 := "Combo x2 · jogue em gamedevm.com"
 
 
 ## Script do desafio, ou null (e um erro registrado) se ainda não existe.
@@ -204,8 +204,8 @@ func test_dia_ainda_nao_gerado() -> void:
 	var D = daily()
 	if D == null:
 		return
-	var a: Dictionary = D.level_for("2027-04-01")
-	eq(a.get("error"), "Ainda não há desafio para 01/04/2027. Atualize o jogo.", "depois do último dia gerado")
+	var a: Dictionary = D.level_for("2028-01-02")
+	eq(a.get("error"), "Ainda não há desafio para 02/01/2028. Atualize o jogo.", "depois do último dia gerado")
 	ok(str(a.get("detail", "")) != "", "detail com o erro do carregador")
 	var b: Dictionary = D.level_for("2028-01-01")
 	eq(b.get("error"), "Ainda não há desafio para 01/01/2028. Atualize o jogo.", "ano sem arquivo")
@@ -302,7 +302,7 @@ func test_texto_de_derrota_marca_invasor_vivo() -> void:
 	eq(res.get("alive"), [Vector2i(2, 0)], "turista vivo no rio")
 	var linhas := ["Caramelo #4  ☆☆☆  1 guardião", "🐺", "🟩🟦🟥⬛🟩🟩"]
 	linhas.append_array(G.slice(1))
-	linhas.append("Combo x1 · jogue em caramelo.app")
+	linhas.append("Combo x1 · jogue em gamedevm.com")
 	eq(D.share_text(res, DATA_REF), "\n".join(linhas), "texto exato (singular, invasor vence o rio)")
 
 
@@ -332,7 +332,7 @@ func test_grade_sintetica_prioridade_e_ordem_de_acao() -> void:
 	eq(linhas[2], "🟦🟥⬛🟩🟥🟩", "y0: rio, vivo, pedra, mata, vivo na trilha, trilha")
 	for y in range(1, 6):
 		eq(linhas[2 + y], "🟩🟩🟩🟩🟩🟩", "y%d: guardiões não aparecem" % y)
-	eq(linhas[8], "Combo x0 · jogue em caramelo.app", "rodapé")
+	eq(linhas[8], "Combo x0 · jogue em gamedevm.com", "rodapé")
 
 
 func test_share_text_data_invalida_devolve_vazio() -> void:
@@ -571,4 +571,4 @@ func test_constantes_do_desafio() -> void:
 	if D == null:
 		return
 	eq(D.COINS_PER_STAR, Econ.COINS_PER_STAR, "moedas por estrela")
-	eq(D.SITE, "caramelo.app", "site")
+	eq(D.SITE, "gamedevm.com", "site")

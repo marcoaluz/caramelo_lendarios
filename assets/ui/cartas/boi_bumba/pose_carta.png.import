@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://wb7m6mqkksae"
-path="res://.godot/imported/pose_carta.png-89d3ad51f6e666032f1beadd3fab4694.ctex"
+path.bptc="res://.godot/imported/pose_carta.png-89d3ad51f6e666032f1beadd3fab4694.bptc.ctex"
+path.astc="res://.godot/imported/pose_carta.png-89d3ad51f6e666032f1beadd3fab4694.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/ui/cartas/boi_bumba/pose_carta.png"
-dest_files=["res://.godot/imported/pose_carta.png-89d3ad51f6e666032f1beadd3fab4694.ctex"]
+dest_files=["res://.godot/imported/pose_carta.png-89d3ad51f6e666032f1beadd3fab4694.bptc.ctex", "res://.godot/imported/pose_carta.png-89d3ad51f6e666032f1beadd3fab4694.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -1,0 +1,26 @@
+{
+  "id": "cp-3",
+  "guest": "caipora",
+  "chapter": 2,
+  "name": "Rastro molhado",
+  "hint": "Entre dois de mesma vida, ela marca o mais perto. Escolha a casa dela com calma.",
+  "period": "dia",
+  "map": [
+    "#.##..",
+    "......",
+    "...#..",
+    "......",
+    "....~~",
+    "..~~~~"
+  ],
+  "enemies": [
+    {"type": "garimpeiro", "x": 3, "y": 4},
+    {"type": "turista", "x": 0, "y": 5},
+    {"type": "lenhador", "x": 4, "y": 3}
+  ],
+  "hand": ["caipora","iara","saci"],
+  "par": 3,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "Desempate da marca pela distância"}
+}

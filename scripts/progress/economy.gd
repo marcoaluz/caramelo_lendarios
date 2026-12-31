@@ -16,7 +16,7 @@ const GUARDIAN_STARS_MAX := 5
 const STAR_COSTS := [10, 30, 80, 200]
 const TIER_IDS := ["bronze", "prata", "ouro", "platina", "ultimate"]
 const TIER_NAMES := ["Bronze", "Prata", "Ouro", "Platina", "Ultimate"]
-const FORMAT_VERSION := 5  # v2 [desafio] (P18), v3 [dicas] (P25), v4 [infinito] (P26), v5 P42 (§9.2, §19.10)
+const FORMAT_VERSION := 6  # v2 [desafio] (P18), v3 [dicas] (P25), v4 [infinito] (P26), v5 P42 (§9.2, §19.10), v6 loja e passe (§9.2)
 # PROGRESSAO §13: dicas
 const HINTS_START := 3
 const HINTS_MAX := 99
@@ -31,12 +31,23 @@ const GUARDIAN_ORDER := [
 	"cobra", "boto", "galafuz", "mula", "lobisomem", "mae_de_ouro",
 ]
 
+## Convidados (RULES 4.13 a 4.16): fora dos capítulos e do lançamento, com fases próprias. A Cuca é
+## paga; os de temporada vêm no passe ou com 10 fragmentos das Fases dos Convidados.
+const GUEST_GUARDIANS := ["cuca", "et_varginha", "caipora", "boi_bumba"]
+
+## Todos os que o perfil guarda e o jogo completo mostra: a campanha e depois os convidados.
+const ROSTER := [
+	"caramelo", "saci", "iara", "curupira", "batatao", "boitata",
+	"cobra", "boto", "galafuz", "mula", "lobisomem", "mae_de_ouro",
+	"cuca", "et_varginha", "caipora", "boi_bumba",
+]
+
 ## PROGRESSAO §18.2: não existem na versão de lançamento.
 const LAUNCH_HIDDEN := ["mula", "lobisomem", "mae_de_ouro"]
 
 ## PROGRESSAO §15.1: só ficam do jogador por compra. Preço só de exibição, nunca cobrado.
-const PAID_GUARDIANS := ["curupira"]
-const PRICE_LABELS := {"curupira": "R$ 4,90"}
+const PAID_GUARDIANS := ["curupira", "cuca"]
+const PRICE_LABELS := {"curupira": "R$ 4,90", "cuca": "R$ 14,90"}
 
 ## PROGRESSAO §5.2: índice em LevelLoader.GAME_CHAPTERS -> desbloqueios.
 const CHAPTER_UNLOCKS := [
@@ -53,7 +64,7 @@ const TAG_POWER_ABOVE := "PODER ACIMA DE QUEM NAO GASTA (recomendado %d, sem gas
 ## Guardiões deste build, na ordem fixa (PROGRESSAO §18.2).
 static func visible_guardians() -> Array:
 	if not LevelLoader.is_launch():
-		return GUARDIAN_ORDER
+		return ROSTER
 	return GUARDIAN_ORDER.filter(func(gid): return not LAUNCH_HIDDEN.has(gid))
 
 
@@ -227,7 +238,7 @@ static func gold_count(events: Array) -> int:
 ## Guardiões no estado inicial: só o Caramelo desbloqueado, Nv1, 0 fragmentos, 1 estrela.
 static func fresh_guardians() -> Dictionary:
 	var out := {}
-	for gid in GUARDIAN_ORDER:
+	for gid in ROSTER:
 		out[gid] = {"unlocked": gid == "caramelo", "level": 1, "fragments": 0, "stars": 1}
 	return out
 

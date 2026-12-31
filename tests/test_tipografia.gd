@@ -72,7 +72,7 @@ const FLOATER_HEX := {
 	"curupira": "#DE8B6A", "mula": "#EE9C6A", "caramelo": "#E6B47A", "cobra": "#6AB493",
 	"et_varginha": "#DE7795", "boto": "#FFDAEB", "saci": "#E67777", "batatao": "#FFA46A",
 	"boitata": "#FFC56A", "galafuz": "#A4DEF7", "iara": "#72D6D6", "lobisomem": "#A493B4",
-	"mae_de_ouro": "#F7DE7A",
+	"mae_de_ouro": "#F7DE7A", "cuca": "#948BD5", "caipora": "#A4CE72", "boi_bumba": "#EB83C1",
 }
 const ACCENTS := ["Mãe-de-Ouro", "Batatão", "Caçador", "Iara: Lá-lá-lá!", "áàâãéêíóôõúç"]
 const SYMBOLS := ["★", "☆", "✓", "↶"]
@@ -727,7 +727,7 @@ func test_flutuante_usa_a_cor_do_guardiao_da_vez() -> void:
 	var lighten: Variant = _const(EventFx, "FLOATER_LIGHTEN", "event_fx.gd")
 	if lighten != null:
 		_near(float(lighten), 0.35, "FLOATER_LIGHTEN")
-	eq(FLOATER_HEX.size(), Guardians.GUARDIANS.size(), "tabela 15.4 cobre os 13 guardiões")
+	eq(FLOATER_HEX.size(), Guardians.GUARDIANS.size(), "tabela 15.4 cobre os 16 guardiões")
 	for gid in Guardians.GUARDIANS:
 		var base: Color = Guardians.GUARDIANS[gid]["color"]
 		for kind in ["hit", "drown", "bump", "tonto", "burn", "move", "defeat"]:
@@ -1083,7 +1083,7 @@ func test_hash_do_determinismo_nao_mudou_no_p50() -> void:  # mesma conta da pas
 	hasher.start(HashingContext.HASH_SHA256)
 	var n := 0
 	for lv in LevelLoader.load_all():
-		if lv.has("error"):
+		if lv.has("error") or lv.has("guest"):  # as fases dos Convidados vieram depois deste golden
 			continue
 		n += 1
 		var sol: Dictionary = Rules.solve(lv, 1)

@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ct6v3jtjswijt"
-path="res://.godot/imported/ornamento_epico.png-d1769d6093266c6c6085571f38087342.ctex"
+path.bptc="res://.godot/imported/ornamento_epico.png-d1769d6093266c6c6085571f38087342.bptc.ctex"
+path.astc="res://.godot/imported/ornamento_epico.png-d1769d6093266c6c6085571f38087342.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/ui/cartas/lobisomem/ornamento_epico.png"
-dest_files=["res://.godot/imported/ornamento_epico.png-d1769d6093266c6c6085571f38087342.ctex"]
+dest_files=["res://.godot/imported/ornamento_epico.png-d1769d6093266c6c6085571f38087342.bptc.ctex", "res://.godot/imported/ornamento_epico.png-d1769d6093266c6c6085571f38087342.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

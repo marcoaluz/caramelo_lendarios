@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mkmap0qdebfk"
-path="res://.godot/imported/garimpeiro_base_v3.png-bc1f83ca345f9d40c3b37a2246b0c473.ctex"
+path.bptc="res://.godot/imported/garimpeiro_base_v3.png-bc1f83ca345f9d40c3b37a2246b0c473.bptc.ctex"
+path.astc="res://.godot/imported/garimpeiro_base_v3.png-bc1f83ca345f9d40c3b37a2246b0c473.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/garimpeiro/garimpeiro_base_v3.png"
-dest_files=["res://.godot/imported/garimpeiro_base_v3.png-bc1f83ca345f9d40c3b37a2246b0c473.ctex"]
+dest_files=["res://.godot/imported/garimpeiro_base_v3.png-bc1f83ca345f9d40c3b37a2246b0c473.bptc.ctex", "res://.godot/imported/garimpeiro_base_v3.png-bc1f83ca345f9d40c3b37a2246b0c473.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

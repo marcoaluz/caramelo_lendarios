@@ -10,6 +10,8 @@ const DailyCalendar = preload("res://scripts/daily/calendar.gd")
 const Guardians = preload("res://scripts/data/guardians.gd")
 const Enemies = preload("res://scripts/data/enemies.gd")
 const Kit = preload("res://scripts/ui/ui_kit.gd")
+const Cosmetics = preload("res://scripts/live/cosmetics.gd")
+const WinStyles = preload("res://scripts/ui/win_styles.gd")
 const EventFx = preload("res://scripts/ui/event_fx.gd")
 const Actions = preload("res://scripts/rules/actions.gd")
 const HintExamples = preload("res://scripts/ui/hint_examples.gd")
@@ -35,6 +37,7 @@ const EVOLVED_TEXT := "Venceu com guardião evoluído. Desligue a evolução par
 const ET_WAIT_TEXT := "Toque numa casa para o ET soltar."
 const DIR_NAMES := ["cima", "a direita", "baixo", "a esquerda"]
 const PREVIEW_TEXT := "Prévia: só este guardião, sem os outros."
+const PREVIEW_HELPED := "Prévia: este guardião com quem ajuda ele."  # Caipora ou Boi-bumbá no tabuleiro
 const POWER_WARN_TEXT := "Com evoluído: vale no máximo ★."  # CARTOES §5.6
 ## ESTILO_ARTE §15.5: plaquinha do nome na ficha da mão (com arte).
 const PLATE_RECT := Rect2(6, 84, 128, 30)
@@ -66,6 +69,11 @@ var aiming := ""             # ET esperando o 2º toque (a casa-alvo); "" = nenh
 var busy := false
 var _hand_drag := ""         # P23: guardião da mão sob o dedo (possível arrasto)
 var _hand_drag_start := Vector2.ZERO
+var _fresh := ""             # CARTOES §4.1: recém-posicionado; o toque nele ainda gira
+var _hint_out := ""          # CARTOES §4.1: a Dica mandou tirar este; o toque nele devolve
+var _hint_used := false  # houve dica nesta fase (missão "sem dica")
+var _win_look := ""      # enfeite da festa da vitória em uso
+var tall_spacer: Control     # CARTOES §7.7.1: desce faixa e grade em tela alta
 var instant := false         # testes: resolve sem animação nenhuma (sem esperar timers)
 var skipping := false        # "Pular animação" apertado nesta resolução
 var speed := 1               # velocidade da resolução atual (1× ou 2×)
@@ -184,11 +192,17 @@ var guide_cells: Array:
 		return FirstGuide.cells(level, board.placements) if _guide_step() != "" else []
 
 
+const COL_GAP := 8
+const TALL_BASE_H := 1280.0  # CARTOES §7.7.1: altura lógica da tela base
+const TALL_RATIO := 0.25     # parte da sobra de altura que vai para cima da faixa
+
+
 func setup(main: Control) -> void:
 	app = main
-	var col := Kit.frame(self, 8, 0.5)
+	var col := Kit.frame(self, COL_GAP, 0.5)
 	_build_backdrop()
 	_build_top(col)
+	_build_tall_spacer(col)
 	_build_band(col)
 	board = BoardScript.new()
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -208,6 +222,28 @@ func setup(main: Control) -> void:
 	hand_bar.item_rect_changed.connect(_place_balloons)
 	msg_plate.item_rect_changed.connect(_place_balloons)
 	_build_guide()
+
+
+## CARTOES §7.7.1: espaço entre o cabeçalho e a faixa em tela mais alta que a base. Na base
+## fica escondido: controle invisível não ocupa lugar nem separação na coluna.
+func _build_tall_spacer(col: VBoxContainer) -> void:
+	tall_spacer = Control.new()
+	tall_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tall_spacer.visible = false
+	col.add_child(tall_spacer)
+	resized.connect(_fit_tall)
+
+
+## Só depende da altura da tela: balão, mensagem e linha de Poder não mexem a grade.
+func _fit_tall() -> void:
+	var h := tall_shift(size.y) - COL_GAP  # a separação da coluna faz parte da descida
+	tall_spacer.custom_minimum_size = Vector2(0, maxf(0.0, h))
+	tall_spacer.visible = h >= 0.0
+
+
+## Quanto a faixa e a grade descem, em px lógicos.
+static func tall_shift(screen_h: float) -> float:
+	return floorf(maxf(0.0, screen_h - TALL_BASE_H) * TALL_RATIO)
 
 
 ## Mensagem da jogada embaixo do tabuleiro (CARTOES §7.3: o cartão e a prévia vão ao balão).
@@ -472,6 +508,8 @@ func _build_overlay() -> void:
 	copy_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	copy_btn.theme_type_variation = Kit.PRIMARY
 	Kit.icon(copy_btn, "icone_compartilhar")
+	if app.can_share():
+		copy_btn.text = "Compartilhar"
 	var back := Kit.button("Voltar", func(): app.go_back(), 26)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Kit.icon(back, "icone_voltar")
@@ -610,6 +648,7 @@ func _show_level(lv: Dictionary) -> void:
 	_stop_steps()
 	hint_panel.close()
 	_cancel_hand_drag()
+	_fit_tall()  # o `resized` pode ter vindo antes do setup
 	board.art_enabled = app.settings.arte
 	board.set_level(level)
 	_show_backdrop()
@@ -622,11 +661,26 @@ func _show_level(lv: Dictionary) -> void:
 	TextStyles.apply(title_label, "title")  # §15.3: a arte pode ter mudado
 	card_label.text = ""
 	guide_touched = false
+	_fresh = ""
+	_hint_out = ""
+	_hint_used = false
+	_apply_looks()
 	speed = app.settings.speed
 	_set_msg(enemy_summary(level["enemies"]))
 	_rebuild_hand()
 	_apply_mode_ui()
 	_refresh()
+
+
+## Enfeites em uso (MONETIZACAO §3): só aparência. Sem loja, o padrão do jogo.
+func _apply_looks() -> void:
+	var live: LiveState = app.profile.live
+	var on: bool = app.live_on()
+	var look_scarf := live.using("lenco") if on else ""
+	board.painter.scarf = look_scarf != ""
+	board.painter.scarf_color = Cosmetics.color(look_scarf)
+	board.frame_tint = Cosmetics.color(live.using("moldura")) if on else Color.WHITE
+	_win_look = live.using("vitoria") if on else ""
 
 
 ## P38: música e ambiente do modo (campanha por capítulo; Desafio e Infinito provisórios).
@@ -904,7 +958,7 @@ func _refresh() -> void:
 	coins_label.text = str(app.profile.coins) if Kit.art_on() else "Moedas\n%d" % app.profile.coins
 	hand_power_label.text = _hand_power_text()
 	power_warn_label.text = POWER_WARN_TEXT if _power_warn() else ""
-	preview_label.text = PREVIEW_TEXT if board.previewing() and not board.preview.is_empty() else ""
+	preview_label.text = (PREVIEW_HELPED if board.preview_helped() else PREVIEW_TEXT) if board.previewing() and not board.preview.is_empty() else ""
 	preview_label.visible = preview_label.text != "" and not card_bubble_compact  # CARTOES 7.7: compacto sem a linha da prévia
 	board.queue_redraw()
 	_guide_sync()
@@ -965,9 +1019,7 @@ func _ring_icon(side: float) -> Control:
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var center := Vector2(side, side) / 2.0 + Vector2(0, side * 0.08)
 	var r := side * 0.36
-	c.draw.connect(func():
-		Token.ring(c, center, r, false, Token.PARCHMENT)
-		Token.leaves(c, center, r))
+	c.draw.connect(func(): Token.paw(c, center, r))
 	return c
 
 
@@ -1285,6 +1337,7 @@ func select(gtype: String) -> void:
 	if _locked():
 		return
 	selected = gtype
+	_fresh = ""  # escolheu na mão: o toque no posicionado volta a devolver
 	guide_touched = true  # §12.3: só o botão da mão chama select
 	_show_card(gtype)
 	_set_aiming("")  # escolher outro guardião da mão cancela a escolha do alvo (o ET fica sem alvo)
@@ -1306,13 +1359,16 @@ func tap_cell(c: Vector2i) -> void:
 		if Rules.is_targeted(p["type"]):
 			_set_aiming(p["type"])  # toque no ET posicionado = escolher o alvo (de novo)
 			_set_msg(_placed_text(p))
-		elif _is_directional(p["type"]) and selected == p["type"]:
+		elif _turns_on_tap(str(p["type"])):
 			p["dir"] = (p["dir"] + 1) % 4
 			_set_msg(_gname(p["type"]) + " virou para " + DIR_NAMES[p["dir"]] + ".")
 			_clear_hint_if_followed(p)
 			_show_preview(p)
 		else:
 			board.placements.remove_at(here)
+			if _fresh == p["type"]:
+				_fresh = ""
+			_hint_out = ""
 			_set_msg("%s voltou para a mão." % _gname(p["type"]))
 			selected = p["type"]
 			_show_preview({})
@@ -1323,6 +1379,11 @@ func tap_cell(c: Vector2i) -> void:
 		_set_msg("Escolha um guardião embaixo.", true)
 		return
 	_place_selected(c)
+
+
+## CARTOES §4.1: o toque num posicionado gira (true) ou devolve para a mão (false).
+func _turns_on_tap(gid: String) -> bool:
+	return _is_directional(gid) and _hint_out != gid and (selected == gid or _fresh == gid)
 
 
 ## Posiciona o guardião selecionado em `c`; toque-toque e arrastar usam este mesmo caminho.
@@ -1340,6 +1401,8 @@ func _place_selected(c: Vector2i) -> void:
 		board.placements[existing] = p
 	else:
 		board.placements.append(p)
+	_fresh = selected
+	_hint_out = ""
 	_set_msg(_placed_text(p))
 	_clear_hint_if_followed(p)
 	_show_preview(p)
@@ -1365,6 +1428,7 @@ func _tap_target(c: Vector2i) -> void:
 	var p: Dictionary = board.placements[i]
 	if c == p["cell"]:
 		board.placements.remove_at(i)
+		_hint_out = ""
 		selected = p["type"]
 		_set_aiming("")
 		_set_msg("%s voltou para a mão." % _gname(p["type"]))
@@ -1434,6 +1498,8 @@ func drag_placed(from: Vector2i, to: Vector2i) -> void:
 		board.flash_error(to)
 		return
 	p["cell"] = to
+	_fresh = str(p["type"])
+	_hint_out = ""
 	if _is_directional(p["type"]):
 		p["dir"] = _best_dir(to, p["type"])
 	if p.has("target"):
@@ -1485,7 +1551,8 @@ func _input(event: InputEvent) -> void:
 		_hand_drag = ""
 		board.drag_ghost = ""
 		board.queue_redraw()
-		if (get_global_mouse_position() - _hand_drag_start).length() >= BoardScript.DRAG_MIN_PX:
+		var on_board: bool = board.get_global_rect().has_point(get_global_mouse_position())
+		if on_board and (get_global_mouse_position() - _hand_drag_start).length() >= BoardScript.DRAG_MIN_PX:
 			var c: Vector2i = board.cell_at(board.get_local_mouse_position())
 			drag_from_hand(gid, c if Rules.inside(c) else Vector2i(-9, -9))
 
@@ -1529,6 +1596,8 @@ func _placed_text(p: Dictionary) -> String:
 		extra = " Sem trilha do lado: ele não vai agir."
 	if gid == "et_varginha":  # RULES 4.13.12
 		extra = " Toque numa casa para ele soltar."
+	if gid == "boi_bumba":  # RULES 4.16.16
+		extra = " Na diagonal dele, golpe +1."
 	if gid == "lobisomem" and level.get("period", "dia") == "noite":
 		extra = " De noite ele bate triplo!"  # RULES 4.10 item 12
 	return "%s %s.%s" % [gsel["name"], placed_word, extra]
@@ -1557,6 +1626,8 @@ func _on_clear() -> void:
 		return
 	_close_balloons()
 	guide_touched = false
+	_fresh = ""
+	_hint_out = ""
 	board.placements = []
 	board.preview = {}
 	board.hint = {}
@@ -1585,6 +1656,7 @@ func use_hint() -> void:
 		return
 	var target := _hint_target(example)
 	var blocker := _hint_blocker(example, target)
+	_hint_out = blocker
 	if blocker != "":  # não gasta dica: primeiro tire quem atrapalha a solução
 		var row: Dictionary = Guardians.GUARDIANS[blocker]
 		_set_msg("Dica: tire %s %s do tabuleiro." %[row["article"], row["name"]], true)
@@ -1601,6 +1673,7 @@ func use_hint() -> void:
 			return
 		app.save()
 	board.hint = target.duplicate()
+	_hint_used = true
 	if fresh:
 		app.telemetry.on_hint()  # P27 T5: só a marca nova
 	selected = target["type"]
@@ -1699,6 +1772,8 @@ func resolve() -> void:
 func _records() -> bool:
 	if app.testing() or app.is_sandbox(level_index):
 		return false
+	if app.is_guest(level_index):  # PROGRESSAO §27: abertas pelas estrelas, não por `liberadas`
+		return app.is_open(level_index) and app.guests_unlocked()
 	return app.profile.liberadas.has(level["id"])
 
 
@@ -1774,17 +1849,18 @@ func _animate(events: Array) -> void:
 	for i in events.size():
 		var ev: Dictionary = events[i]
 		var kind: String = ev["kind"]
-		if kind in ["act", "pegadas"]:
+		var opens_turn: bool = kind == "act" or EventFx.PASSIVE_TURN.has(kind)
+		if opens_turn:
 			await _signature_lock()
 		_set_turn(str(turns[i]))
-		if not skipping and kind != "act" and kind != "pegadas":
+		if not skipping and not opens_turn:
 			_event_trail(str(turns[i]), ev)
 		match kind:
 			"act":
 				_play_sounds(EventFx.sound_of(ev))
 				_play_voice(str(ev["guardian"]))
 				var next: Dictionary = events[i + 1] if i + 1 < events.size() else {}
-				await _on_act(ev, str(next.get("kind", "")) in ["charm", "abduct"], next)
+				await _on_act(ev, str(next.get("kind", "")) in EventFx.TARGET_EVENT.values(), next)
 			"hit", "drown", "bump", "tonto", "burn":
 				combo += 1
 				_play_sounds(EventFx.sound_of(ev))
@@ -1821,7 +1897,12 @@ func _animate(events: Array) -> void:
 						board.dirty_cells[c] = true
 					elif kind == "fire_trail":  # RULES 4.12 item 13: fogo até o fim da resolução
 						board.fire_cells[c] = true
-					_floater(EventFx.text_for(ev), Vector2(c), kind, str(turns[i]), int(ev.get("dmg", 0)))
+					# "Trilha em chamas!" é mais largo que a casa: um só, no meio do trecho, sem se sobrepor
+					if kind != "blaze":
+						_floater(EventFx.text_for(ev), Vector2(c), kind, str(turns[i]), int(ev.get("dmg", 0)))
+				if kind == "blaze" and not (ev["cells"] as Array).is_empty():
+					var mid := Vector2(ev["cells"][ev["cells"].size() / 2])
+					_floater(EventFx.text_for(ev), mid, kind, str(turns[i]), int(ev.get("dmg", 0)))
 				await _pace(STEP * (0.6 if kind == "dirty" else 1.0))
 			"pegadas":
 				_play_voice("curupira")
@@ -1831,6 +1912,28 @@ func _animate(events: Array) -> void:
 				if not skipping:
 					board.art_pegadas(ev["cell"], ev["cells"])
 				_sig_end = _chain_t + Signatures.duration("curupira", 1)
+				await _pace(STEP)
+			"mark", "dance":  # Caipora e Boi-bumbá, passivos (RULES 4.15.13 e 4.16.16)
+				var gid := str(turns[i])
+				var row: Dictionary = Guardians.GUARDIANS[gid]
+				board.active_cell = ev["cell"]
+				var hit_cells: Array = board.apply_guest_event(ev)
+				var here := Vector2(ev["cell"])
+				if hit_cells.is_empty():
+					_floater(EventFx.NOBODY_TEXT[kind], here, kind, gid)
+				else:
+					if kind == "dance":
+						_floater(str(row["shout"]), here, kind, gid)
+					for c in hit_cells:
+						_floater(EventFx.text_for(ev), Vector2(c), kind, gid)
+				if not skipping:
+					board.art_passive(gid, ev["cell"], hit_cells)
+				_sig_end = _chain_t + Signatures.duration(gid, 1)
+				await _pace(STEP)
+			"frog":  # RULES 4.14.13: o selo de sapo fica até o fim da resolução
+				_play_sounds(EventFx.sound_of(ev))
+				board.apply_guest_event(ev)
+				_floater(EventFx.text_for(ev), _event_pos(ev), kind, str(turns[i]))
 				await _pace(STEP)
 			"abduct":  # RULES 4.13.12: raio sobre o abduzido (a peça só anda no `drop`)
 				_play_sounds(EventFx.sound_of(ev))
@@ -1947,7 +2050,7 @@ func _blink_survivors(result: Dictionary) -> void:
 	board.blink(ids)
 
 
-## `charmed`: veio `charm` (Boto) ou `abduct` (ET) logo depois do `act`. `next`: o evento
+## `charmed`: veio `charm` (Boto), `abduct` (ET) ou `frog` (Cuca) logo depois do `act`. `next`: o evento
 ## seguinte; o rastro do Boto e do Boitatá sai dele (ESTILO_ARTE 14.2).
 func _on_act(ev: Dictionary, charmed: bool, next: Dictionary = {}) -> void:
 	var gid: String = ev["guardian"]
@@ -1961,10 +2064,9 @@ func _on_act(ev: Dictionary, charmed: bool, next: Dictionary = {}) -> void:
 	if not skipping:
 		board.art_act(gid, ev["cell"], ev["cells"], next)
 		board.add_floater(shout, Vector2(ev["cell"]), _gcolor(gid).lightened(0.5), 34)
-		if gid == "boto" and not charmed:
-			board.add_floater("Ninguém perto!", Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of("charm")["color"], 26)  # RULES 4.7 item 8
-		if gid == "et_varginha" and not charmed:
-			board.add_floater("Ninguém perto!", Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of("abduct")["color"], 26)  # RULES 4.13.12
+		if EventFx.TARGET_EVENT.has(gid) and not charmed:  # RULES 4.7 item 8, 4.13.12 e 4.14.13
+			var wanted := str(EventFx.TARGET_EVENT[gid])
+			board.add_floater(EventFx.NOBODY_TEXT[wanted], Vector2(ev["cell"]) + Vector2(0, 0.4), EventFx.of(wanted)["color"], 26)
 	board.queue_redraw()
 	_sig_end = _chain_t + Signatures.duration(gid, 1)
 	await _pace(Signatures.ACT_WAIT)
@@ -2144,7 +2246,7 @@ func _fill_result(result: Dictionary, s: int) -> void:
 	_set_overlay_daily(false)
 	var book := int(level["book"])
 	var in_trail: bool = book >= 1 and book < app.game_chapter_count()  # PROGRESSAO §23.1
-	_set_overlay_buttons("Tentar de novo", "Próxima fase", "Trilha" if in_trail else "Lista de fases")
+	_set_overlay_buttons("Tentar de novo", "Próxima fase", "Trilha" if in_trail else "Convidados" if app.is_guest(level_index) else "Lista de fases")
 	overlay.visible = true
 	var info: Dictionary = app.chapter_info(int(level["book"]))
 	if result["win"]:
@@ -2209,7 +2311,8 @@ func _alive_count(result: Dictionary) -> int:
 
 func _has_next() -> bool:
 	var n := level_index + 1
-	if n >= app.levels.size() or app.is_sandbox(n) != app.is_sandbox(level_index):
+	if n >= app.levels.size() or app.is_sandbox(n) != app.is_sandbox(level_index) \
+			or app.is_guest(n) != app.is_guest(level_index):
 		return false
 	return app.is_open(n)
 
@@ -2279,18 +2382,33 @@ func _record(result: Dictionary, s: int) -> Dictionary:
 	var next_id := ""
 	var chapter_done := -1
 	var n: int = app.game_count
-	var last_of_book: bool = level_index == n - 1 or int(app.levels[level_index + 1]["book"]) != int(level["book"])
-	if last_of_book:  # PROGRESSAO §17.3: o próximo capítulo abre por open_chapters
+	var last_of_book: bool = level_index >= n - 1 or int(app.levels[level_index + 1]["book"]) != int(level["book"])
+	if app.is_guest(level_index):  # não abre capítulo nem entra em `liberadas`
+		pass
+	elif last_of_book:  # PROGRESSAO §17.3: o próximo capítulo abre por open_chapters
 		chapter_done = int(level["book"])
 	else:
 		next_id = app.levels[level_index + 1]["id"]
 	var ret := prof.record_result(level_result, next_id, chapter_done)
 	# PROGRESSAO §23.5: só a 1ª vitória de uma fase de capítulo faz o token andar na trilha
-	if bool(result["win"]) and int(level_result["best_stars"]) == 0 and int(level["book"]) >= 1:
+	if bool(result["win"]) and int(level_result["best_stars"]) == 0 and int(level["book"]) >= 1 \
+			and not app.is_guest(level_index):
 		app.trail_walk_from = id
 	ret["opened"] = app.open_due_chapters()
+	_report_live("fase", result, s, int(level_result["best_stars"]) == 0)
 	app.save()
 	return ret
+
+
+## Passe e missões (main.on_stage_result): `first_win` = primeira vitória desta fase.
+func _report_live(kind: String, result: Dictionary, s: int, first_win: bool) -> void:
+	var events: Array = result["events"]
+	app.on_stage_result({
+		"kind": kind, "win": bool(result["win"]), "stars": s, "used": _placed_types(),
+		"defeated": events.filter(func(ev): return ev["kind"] == "defeat").size(),
+		"chains": EventFx.chain_indices(events).size(), "hint": _hint_used,
+		"first_win": first_win and bool(result["win"]),
+	})
 
 
 func _placed_types() -> Array:
@@ -2427,6 +2545,12 @@ func _apply_step_event(ev: Dictionary) -> void:
 		"pegadas":
 			board.active_cell = ev["cell"]
 			board.beam_cells = []
+		"mark", "dance":
+			board.active_cell = ev["cell"]
+			board.beam_cells = []
+			board.apply_guest_event(ev)
+		"frog":
+			board.apply_guest_event(ev)
 		"hit", "drown", "bump", "tonto", "burn":
 			e["hp"] = ev["hp"]
 		"move", "pull", "drop":
@@ -2455,6 +2579,7 @@ func _resolve_daily() -> void:
 	_begin_anim()
 	var result: Dictionary = Daily.make_result(level, board.placements)
 	daily_attempt = Daily.record_attempt(app.profile, daily_date, result)
+	_report_live("desafio", result, int(result["stars"]), true)
 	app.save()
 	board.reset_enemies()
 	await _animate(result["events"])
@@ -2493,7 +2618,9 @@ func copy_daily() -> void:
 	var entry: Dictionary = app.profile.daily.get(daily_date, {})
 	if entry.is_empty():
 		return
-	DisplayServer.clipboard_set(str(entry["text"]))
+	DisplayServer.clipboard_set(str(entry["text"]))  # sempre: é a reserva se a folha não abrir
+	if app.can_share() and app.share_text(str(entry["text"])):
+		return
 	if not overlay_text.text.ends_with("Resultado copiado!"):
 		overlay_text.text += "\n\nResultado copiado!"
 
@@ -2511,6 +2638,8 @@ func _resolve_infinite() -> void:
 	last_reward = {}
 	if result["win"]:
 		last_reward = Infinite.record_win(app.profile, int(level["n"]), s, _placed_types())
+	_report_live("infinito", result, s, bool(last_reward.get("first", false)))
+	if result["win"] or app.live_on():
 		app.save()
 	board.reset_enemies()
 	await _animate(result["events"])
@@ -2813,8 +2942,12 @@ func _spawn_win_particles() -> void:
 	ramp.set_color(0, Color.WHITE)
 	ramp.set_color(1, Color(1, 1, 1, 0))
 	p.color_ramp = ramp
+	if _win_look != "":
+		WinStyles.apply(p, str(Cosmetics.item(_win_look).get("style", "")), Cosmetics.color(_win_look), size.x)
 	result_fx.add_child(p)
 	p.position = overlay_stars.get_global_rect().get_center() - result_fx.get_global_rect().position
+	if p.direction == Vector2.DOWN:  # chuva: cai do alto da tela inteira
+		p.position = Vector2(size.x / 2.0, 0.0)
 	p.finished.connect(p.queue_free)  # liberada sozinha quando o estouro acaba
 	p.emitting = true
 	win_particles = p

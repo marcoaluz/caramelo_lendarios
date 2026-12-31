@@ -69,16 +69,17 @@ func _ids_do_jogo() -> Array:
 
 # ---------------------------------------------------------------- constantes
 
-func test_curupira_e_o_unico_guardiao_pago_e_tem_preco_de_exibicao() -> void:
+func test_curupira_e_cuca_sao_os_guardioes_pagos_e_tem_preco_de_exibicao() -> void:
 	var E = load(ECON_PATH)
-	eq(E.get("PAID_GUARDIANS"), ["curupira"], "PAID_GUARDIANS (a Cuca não entra ainda)")
-	eq(E.get("PRICE_LABELS"), {"curupira": "R$ 4,90"}, "preço só de exibição")
+	eq(E.get("PAID_GUARDIANS"), ["curupira", "cuca"], "PAID_GUARDIANS")
+	eq(E.get("PRICE_LABELS"), {"curupira": "R$ 4,90", "cuca": "R$ 14,90"}, "preço só de exibição")
 	if not E.has_method("is_paid"):
 		ok(false, "falta Economy.is_paid")
 		return
 	eq(E.call("is_paid", "curupira"), true, "Curupira é pago")
 	eq(E.call("is_paid", "saci"), false, "Saci não é pago")
-	eq(E.call("is_paid", "cuca"), false, "Cuca ainda não existe no jogo")
+	eq(E.call("is_paid", "cuca"), true, "Cuca é paga")
+	eq(E.call("is_paid", "et_varginha"), false, "convidado não é pago")
 
 
 # ---------------------------------------------------------------- desbloqueio
@@ -129,7 +130,7 @@ func test_comprar_guardiao_que_nao_e_pago_e_recusado() -> void:
 func test_comprar_id_desconhecido_e_recusado() -> void:
 	var p = novo()
 	var antes: Dictionary = p.to_dict()
-	eq(comprar(p, "cuca"), MSG_NOT_FOR_SALE, "Cuca não existe no jogo")
+	eq(comprar(p, "caipora"), MSG_NOT_FOR_SALE, "convidado não se vende")
 	eq(comprar(p, "chupacabra"), MSG_NOT_FOR_SALE, "id desconhecido")
 	eq(p.to_dict(), antes, "perfil intacto")
 
@@ -224,7 +225,7 @@ func test_perfil_v3_com_curupira_dono_continua_dono() -> void:
 	p.save_to(path)
 	var cf := ConfigFile.new()
 	eq(cf.load(path), OK, "ConfigFile lê")
-	eq(cf.get_value("perfil", "versao", -1), 5, "versao=5 (P42)")
+	eq(cf.get_value("perfil", "versao", -1), 6, "versao=6 (P42)")
 	var res: Dictionary = load(PROFILE_PATH).load_from(path, ["p01"])
 	eq(res.get("ok"), true, "carregou")
 	eq(res.get("error"), "", "sem aviso")
@@ -293,6 +294,15 @@ func _app(debug: bool) -> Control:
 	app.game.instant = true
 	app.settings.debug = debug
 	return app
+
+
+## Responde à porta dos responsáveis (MONETIZACAO §5) e confirma.
+func _pass_gate(app: Control) -> void:
+	var gate: Control = app.purchase_gate
+	ok(gate.visible, "a porta dos responsáveis abriu")
+	for digit in str(gate.a * gate.b):
+		gate.press(digit)
+	gate.confirm()
 
 
 func _close(app: Control) -> void:
@@ -467,6 +477,8 @@ func test_tela_guardioes_comprar_deixa_o_curupira_seu_e_salva() -> void:
 		_close(app)
 		return
 	b.pressed.emit()
+	eq(app.profile.guardians["curupira"]["unlocked"], false, "a porta dos responsáveis vem antes")
+	_pass_gate(app)
 	eq(app.profile.guardians["curupira"]["unlocked"], true, "comprado")
 	eq(app.profile.coins, 100, "nenhuma moeda gasta")
 	eq(app.guardians_screen.msg_label.text, MSG_BOUGHT, "mensagem")
@@ -480,7 +492,7 @@ func test_tela_guardioes_comprar_deixa_o_curupira_seu_e_salva() -> void:
 	eq(cf.load(NAV_PROFILE), OK, "perfil salvo")
 	var gd: Dictionary = cf.get_value("guardioes", "curupira", {})
 	eq(gd.get("desbloqueado"), true, "gravado como desbloqueado")
-	eq(cf.get_value("perfil", "versao", -1), 5, "versao=5")
+	eq(cf.get_value("perfil", "versao", -1), 6, "versao=6")
 	_close(app)
 
 
@@ -498,6 +510,7 @@ func test_tela_guardioes_compra_nao_concluida_nao_muda_nada() -> void:
 		_close(app)
 		return
 	b.pressed.emit()
+	_pass_gate(app)
 	eq(spy.get("calls"), ["curupira"], "chamou o provedor uma vez")
 	eq(app.guardians_screen.msg_label.text, MSG_NOT_DONE, "mensagem")
 	eq(app.profile.to_dict(), antes, "perfil intacto")
@@ -516,6 +529,7 @@ func test_tela_guardioes_perfil_somente_leitura_compra_so_em_memoria() -> void:
 		_close(app)
 		return
 	b.pressed.emit()
+	_pass_gate(app)
 	eq(app.profile.guardians["curupira"]["unlocked"], true, "vale em memória")
 	ok(not FileAccess.file_exists(NAV_PROFILE), "nada gravado")
 	_close(app)

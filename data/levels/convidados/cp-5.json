@@ -1,0 +1,26 @@
+{
+  "id": "cp-5",
+  "guest": "caipora",
+  "chapter": 2,
+  "name": "Caçada na mata",
+  "hint": "Três invasores e uma folha só. Veja quem aguenta mais de um golpe.",
+  "period": "dia",
+  "map": [
+    "..####",
+    ".~~~~~",
+    "...#..",
+    "...#..",
+    "...#..",
+    "#...#."
+  ],
+  "enemies": [
+    {"type": "trator", "x": 3, "y": 1},
+    {"type": "grileiro", "x": 5, "y": 5},
+    {"type": "lenhador", "x": 0, "y": 2}
+  ],
+  "hand": ["caipora","cobra","saci","caramelo"],
+  "par": 4,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "Marca com time de quatro"}
+}

@@ -161,8 +161,8 @@ func test_tabela_de_voz_cobre_os_12_guardioes_da_campanha_so_com_ids_aprovados()
 	var man := _manifesto_audio()
 	var arquivos: Array = []
 	for gid in Guardians.GUARDIANS:
-		if gid == "et_varginha":
-			ok(str(t.get(gid, "")) == "", "et_varginha (fora da campanha) sem voz")
+		if Economy.GUEST_GUARDIANS.has(gid):
+			ok(str(t.get(gid, "")) == "", gid + " (fora da campanha) sem voz")
 			continue
 		ok(t.has(gid), "voz para '%s'" % gid)
 		var arq := str(t.get(gid, ""))

@@ -209,11 +209,13 @@ func test_id_desconhecido_e_escondido_no_lancamento_nao_sobem() -> void:
 	var p = novo()
 	estado(p, "mula", true, 1, 999)
 	var antes: Dictionary = p.to_dict()
-	eq(subir(p, "cuca"), MSG_UNKNOWN, "id que não existe")
-	eq(subir(p, "et_varginha"), MSG_UNKNOWN, "o ET não tem estrela")
+	eq(subir(p, "chupacabra"), MSG_UNKNOWN, "id que não existe")
+	eq(subir(p, "cuca"), "A Cuca está emprestada: só sobe de estrela quando for sua.", "Cuca é paga: emprestada")
+	eq(subir(p, "et_varginha"), "O ET de Varginha ainda está bloqueado.", "convidado bloqueado")
 	var velho: int = LevelLoader.launch_override
 	LevelLoader.launch_override = 1
-	eq(subir(p, "mula"), MSG_UNKNOWN, "escondido no lançamento")
+	for gid in ["mula", "cuca", "et_varginha", "caipora", "boi_bumba"]:
+		eq(subir(p, gid), MSG_UNKNOWN, gid + " escondido no lançamento")
 	LevelLoader.launch_override = velho
 	eq(p.to_dict(), antes, "nada mudou")
 
@@ -303,7 +305,7 @@ func test_infinito_desbloqueia_o_gratuito_e_o_pago_so_acumula() -> void:
 # ---------------------------------------------------------------- perfil
 
 func test_perfil_antigo_carrega_sem_migracao_e_pode_gastar_os_fragmentos() -> void:
-	eq(econ().get("FORMAT_VERSION"), 5, "sem formato novo")
+	eq(econ().get("FORMAT_VERSION"), 6, "a estrela não pediu formato novo (v6 veio com a loja e o passe)")
 	var path := ARQ % "antigo"
 	apagar(path)
 	var p = novo()

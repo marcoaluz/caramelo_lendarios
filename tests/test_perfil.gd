@@ -55,7 +55,7 @@ func test_perfil_novo_so_caramelo_desbloqueado() -> void:
 	eq(p.gold, {}, "sem ouro")
 	eq(p.read_only, false, "gravável")
 	var gs: Dictionary = p.guardians
-	eq(gs.size(), 12, "os 12 guardiões")
+	eq(gs.size(), 16, "os 16 guardiões")
 	for gid in gs:
 		var gd: Dictionary = gs[gid]
 		eq(gd.get("unlocked"), gid == "caramelo", "desbloqueio inicial de " + gid)
@@ -206,7 +206,7 @@ func test_arquivo_salvo_tem_versao_3() -> void:
 	p.save_to(path)
 	var cf := ConfigFile.new()
 	eq(cf.load(path), OK, "ConfigFile lê o arquivo")
-	eq(cf.get_value("perfil", "versao", -1), 5, "versao=5 (P42: MUDANÇA DE REGRA, DECISOES)")
+	eq(cf.get_value("perfil", "versao", -1), 6, "versao=6 (P42: MUDANÇA DE REGRA, DECISOES)")
 	eq(cf.get_value("guardioes", "caramelo", {}).get("desbloqueado"), true, "Caramelo gravado em [guardioes]")
 	apagar(path)
 
@@ -217,16 +217,16 @@ func test_versao_mais_nova_fica_somente_leitura() -> void:
 	var P = prof()
 	if P == null:
 		return
-	var path := ARQ % "v6"
+	var path := ARQ % "v7"
 	apagar(path)
 	var cf := ConfigFile.new()
-	cf.set_value("perfil", "versao", 6)
+	cf.set_value("perfil", "versao", 7)
 	cf.set_value("perfil", "moedas", 999)
 	cf.save(path)
 	var antes := FileAccess.get_file_as_string(path)
 	var res: Dictionary = P.load_from(path, IDS)
 	eq(res.get("ok"), false, "falhou")
-	eq(res.get("error"), "Perfil de versão mais nova (v6); atualize o jogo. Nada será salvo nesta sessão.", "mensagem exata")
+	eq(res.get("error"), "Perfil de versão mais nova (v7); atualize o jogo. Nada será salvo nesta sessão.", "mensagem exata")
 	var q = res.get("profile")
 	ok(q != null, "perfil não nulo")
 	if q != null:
@@ -361,7 +361,7 @@ func test_carregar_v1_completa_guardiao_ausente_e_descarta_desconhecido() -> voi
 		ok(false, "perfil nulo")
 		apagar(path)
 		return
-	eq(q.guardians.size(), 12, "os 12, sem o desconhecido")
+	eq(q.guardians.size(), 16, "os 16, sem o desconhecido")
 	ok(not q.guardians.has("chupacabra"), "id desconhecido descartado")
 	eq(q.guardians["caramelo"]["level"], 5, "Caramelo lido")
 	eq(q.guardians["iara"], {"unlocked": false, "level": 1, "fragments": 0, "stars": 1}, "ausente = padrão")

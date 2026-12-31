@@ -6,12 +6,16 @@ extends RefCounted
 const Token = preload("res://scripts/ui/token.gd")
 const Signatures = preload("res://scripts/ui/signatures.gd")
 
+const Cosmetics = preload("res://scripts/live/cosmetics.gd")
+
 const GROUND := 0.88       # linha dos pés dentro da casa
 const FPS_REDRAW := 8.0
 const HIT_TIME := 0.3
 const ACT_TIME := 0.35
 const CHEER_TIME := 1.0  # ESTILO_ARTE 14.6 item 2 (era 1,6)
 const EFFECT_TIME := 0.45
+const BREATH := 0.022        # quanto a imagem parada sobe e desce (sem folha de quadros)
+const BREATH_SPEED := 2.4
 const RIM_PX := 2.5
 const FADE_FROM := 0.65  # fração da animação em que o efeito começa a sumir
 ## Acima de 1 de propósito: clareia o próprio traço escuro e vira um halo creme.
@@ -30,6 +34,8 @@ var catalog: RefCounted:
 	set(value):
 		catalog = value
 		_border_box = null
+var scarf := false          # enfeite do lenço em uso (só no Caramelo)
+var scarf_color := Color.WHITE
 var clock := 0.0
 var effects: Array = []  # {id, cell: Vector2, t, rot, scale, flip}; formas: {shape, cell, t, life, ...}
 var punches := {}        # chave do personagem -> {kind, t, dir: Vector2, sig}
@@ -121,7 +127,8 @@ func punch(key: String, kind: String, dir := Vector2.ZERO, sig := "") -> void:
 func punch_time(p: Dictionary) -> float:
 	var sig: String = p.get("sig", "")
 	if p["kind"] == "act":
-		return float(Signatures.SIGNATURES[sig]["time"]) if Signatures.SIGNATURES.has(sig) else ACT_TIME
+		var own := Signatures.sig_of(sig)
+		return ACT_TIME if own.is_empty() else float(own["time"])
 	var row: Dictionary = Signatures.REACTIONS.get(sig, {})
 	return float(row.get("time", HIT_TIME))
 
@@ -137,9 +144,9 @@ func punch_pose(p: Dictionary) -> Dictionary:
 	var front := Vector2.RIGHT  # invasor olha para a esquerda: +x é para trás (14.3)
 	var spin := 1.0
 	if p["kind"] == "act":
-		if not Signatures.SIGNATURES.has(sig):
+		var row := Signatures.sig_of(sig)
+		if row.is_empty():
 			return _generic_act(t, dir)
-		var row: Dictionary = Signatures.SIGNATURES[sig]
 		var body: Dictionary = row["body"]
 		keys = body["keys"]
 		trans = int(row["trans"])
@@ -159,7 +166,7 @@ func punch_pose(p: Dictionary) -> Dictionary:
 		"mod": po["m"], "a": float(po["a"])}
 
 
-## Golpe genérico de antes do P37 (guardião sem assinatura: o ET, de temporada).
+## Golpe genérico de antes do P37 (guardião sem assinatura).
 func _generic_act(t: float, dir: Vector2) -> Dictionary:
 	var wave: float = sin(PI * t / ACT_TIME)
 	return {"off": dir * 0.14 * wave + Vector2(0, -0.1 * wave), "rot": 0.0,
@@ -289,6 +296,10 @@ func draw_actor(ci: CanvasItem, id: String, feet: Vector2, cs: float, look: Dict
 		stretch = pz["scale"]
 		spin = pz["rot"]
 		color = Color(mod.r, mod.g, mod.b, color.a * float(pz["a"]))
+	elif catalog.has_art(id) and catalog.is_still(id):  # imagem parada respira por código
+		var breath := sin(clock * BREATH_SPEED + float(look.get("phase", 0.0)) * 3.0)
+		stretch = Vector2(1.0 - BREATH * 0.5 * breath, 1.0 + BREATH * breath)
+	color *= look.get("tint", Color.WHITE)
 	if cheer_t >= 0.0 and bool(look.get("cheer", false)):
 		var hop := absf(sin(cheer_t * 8.0 + float(look.get("phase", 0.0))))
 		offset.y -= cs * 0.2 * hop
@@ -325,6 +336,10 @@ func _draw_sprite(ci: CanvasItem, id: String, cs: float, color: Color, look: Dic
 			var shift := Vector2.from_angle(TAU * k / 8.0) * RIM_PX
 			ci.draw_texture_rect_region(tex, Rect2(rect.position + shift, rect.size), region, rim)
 	ci.draw_texture_rect_region(tex, rect, region, color)
+	if scarf and id == "caramelo":
+		var over := texture(Cosmetics.scarf_path(str(frame["texture"])))
+		if over != null:
+			ci.draw_texture_rect_region(over, rect, region, color * scarf_color)
 
 
 # ------------------------------------------------------------------ efeitos

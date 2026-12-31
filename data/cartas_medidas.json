@@ -1,0 +1,197 @@
+{
+	"format": 1,
+	"rects": {
+		"res://assets/ui/cartas/batatao/pose_carta.png:40": [
+			32,
+			50,
+			429,
+			364
+		],
+		"res://assets/ui/cartas/batatao/pose_ultimate.png:40": [
+			27,
+			23,
+			437,
+			405
+		],
+		"res://assets/ui/cartas/boi_bumba/pose_carta.png:40": [
+			289,
+			255,
+			579,
+			507
+		],
+		"res://assets/ui/cartas/boi_bumba/pose_ultimate.png:40": [
+			336,
+			268,
+			669,
+			537
+		],
+		"res://assets/ui/cartas/boitata/pose_carta.png:40": [
+			28,
+			34,
+			465,
+			438
+		],
+		"res://assets/ui/cartas/boitata/pose_ultimate.png:40": [
+			29,
+			23,
+			410,
+			405
+		],
+		"res://assets/ui/cartas/boto/pose_carta.png:40": [
+			134,
+			128,
+			486,
+			509
+		],
+		"res://assets/ui/cartas/boto/pose_ultimate.png:40": [
+			124,
+			108,
+			485,
+			534
+		],
+		"res://assets/ui/cartas/caipora/pose_carta.png:40": [
+			216,
+			249,
+			429,
+			498
+		],
+		"res://assets/ui/cartas/caipora/pose_ultimate.png:40": [
+			276,
+			311,
+			545,
+			622
+		],
+		"res://assets/ui/cartas/caramelo/pose_carta.png:0": [
+			77,
+			33,
+			356,
+			380
+		],
+		"res://assets/ui/cartas/caramelo/pose_ultimate.png:0": [
+			83,
+			17,
+			383,
+			413
+		],
+		"res://assets/ui/cartas/cobra/pose_carta.png:40": [
+			120,
+			237,
+			540,
+			340
+		],
+		"res://assets/ui/cartas/cobra/pose_ultimate.png:40": [
+			114,
+			178,
+			558,
+			459
+		],
+		"res://assets/ui/cartas/cuca/pose_carta.png:40": [
+			311,
+			289,
+			622,
+			578
+		],
+		"res://assets/ui/cartas/cuca/pose_ultimate.png:40": [
+			368,
+			304,
+			737,
+			599
+		],
+		"res://assets/ui/cartas/curupira/pose_carta.png:40": [
+			204,
+			79,
+			235,
+			474
+		],
+		"res://assets/ui/cartas/curupira/pose_ultimate.png:40": [
+			189,
+			94,
+			273,
+			456
+		],
+		"res://assets/ui/cartas/et_varginha/pose_carta.png:40": [
+			159,
+			325,
+			317,
+			647
+		],
+		"res://assets/ui/cartas/et_varginha/pose_ultimate.png:40": [
+			363,
+			502,
+			726,
+			1005
+		],
+		"res://assets/ui/cartas/galafuz/pose_carta.png:40": [
+			165,
+			117,
+			263,
+			383
+		],
+		"res://assets/ui/cartas/galafuz/pose_ultimate.png:40": [
+			186,
+			123,
+			239,
+			374
+		],
+		"res://assets/ui/cartas/iara/pose_carta.png:40": [
+			90,
+			51,
+			351,
+			447
+		],
+		"res://assets/ui/cartas/iara/pose_ultimate.png:40": [
+			64,
+			49,
+			402,
+			449
+		],
+		"res://assets/ui/cartas/lobisomem/pose_carta.png:40": [
+			177,
+			326,
+			351,
+			651
+		],
+		"res://assets/ui/cartas/lobisomem/pose_ultimate.png:40": [
+			294,
+			303,
+			588,
+			603
+		],
+		"res://assets/ui/cartas/mae_de_ouro/pose_carta.png:40": [
+			192,
+			89,
+			282,
+			452
+		],
+		"res://assets/ui/cartas/mae_de_ouro/pose_ultimate.png:40": [
+			210,
+			103,
+			283,
+			437
+		],
+		"res://assets/ui/cartas/mula/pose_carta.png:40": [
+			188,
+			138,
+			387,
+			425
+		],
+		"res://assets/ui/cartas/mula/pose_ultimate.png:40": [
+			161,
+			135,
+			473,
+			441
+		],
+		"res://assets/ui/cartas/saci/pose_carta.png:40": [
+			62,
+			77,
+			379,
+			609
+		],
+		"res://assets/ui/cartas/saci/pose_ultimate.png:40": [
+			0,
+			0,
+			512,
+			686
+		]
+	}
+}

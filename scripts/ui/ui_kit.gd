@@ -8,6 +8,8 @@ const ArtCatalog = preload("res://scripts/ui/art_catalog.gd")
 const BG := Color(0.105, 0.149, 0.098)
 const TOUCH := 72    # alvo de toque mínimo (px lógicos)
 const MARGIN := 18   # margem lateral igual em todas as telas
+const SAFE_GAP := 6    # folga entre o recorte da câmera e a interface
+const SAFE_MAX := 0.08
 const SIDE := 164    # largura das duas pontas do cabeçalho
 
 ## Variações de tema (ui_theme.gd) usadas pelas telas.
@@ -29,6 +31,10 @@ const PIECES := {
 	"barra_mao": {"id": "ui_barra_mao", "region": Rect2(37, 38, 725, 244), "slice": [116, 80, 116, 84]},
 	"slot": {"id": "ui_slot_guardiao", "region": Rect2(10, 9, 172, 174), "slice": [50, 50, 50, 50]},
 }
+
+## Margens do recorte da câmera e da barra de gestos (esq, cima, dir, baixo), em px lógicos.
+## main.gd mede; as telas montadas com `frame` e os nós de `keep_safe` se ajustam em `apply_safe`.
+static var safe_insets := Vector4.ZERO
 
 static var _on := false
 static var _catalog: RefCounted
@@ -110,11 +116,7 @@ static func shrink(sb: StyleBoxTexture, factor: float, gray := false) -> StyleBo
 
 
 static func _grayscale(img: Image) -> void:
-	for y in img.get_height():
-		for x in img.get_width():
-			var p := img.get_pixel(x, y)
-			var v := p.r * 0.3 + p.g * 0.59 + p.b * 0.11
-			img.set_pixel(x, y, Color(v, v, v, p.a))
+	img.adjust_bcs(1.0, 1.0, 0.0)  # nativo: pixel a pixel em GDScript pesava na abertura
 
 
 # ------------------------------------------------------------------ nós com arte
@@ -224,13 +226,51 @@ static func frame(screen: Control, separation := 14, dim := 0.64) -> VBoxContain
 	screen.add_child(shade)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, MARGIN)
+	margin.set_meta("safe_frame", true)
+	apply_safe(margin)
 	screen.add_child(margin)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", separation)
 	margin.add_child(col)
 	return col
+
+
+## Margem de cada lado: a normal ou a do recorte com uma folga, a que for maior.
+static func safe_margin(side: int) -> int:
+	var inset := safe_insets[side]
+	return MARGIN if inset <= 0.0 else maxi(MARGIN, ceili(inset) + SAFE_GAP)
+
+
+## Nó preso ao topo fora de `frame` (botão de som): desce junto com o recorte.
+static func keep_safe(node: Control) -> void:
+	node.set_meta("safe_top", node.offset_top)
+	apply_safe(node)
+
+
+static func apply_safe(root: Node) -> void:
+	if root.has_meta("safe_frame"):
+		var names := ["margin_left", "margin_top", "margin_right", "margin_bottom"]
+		for side in 4:
+			(root as Control).add_theme_constant_override(names[side], safe_margin(side))
+	if root.has_meta("safe_top"):
+		var node := root as Control
+		var height := node.offset_bottom - node.offset_top
+		node.offset_top = float(root.get_meta("safe_top")) + safe_margin(1) - MARGIN
+		node.offset_bottom = node.offset_top + height
+	for c in root.get_children():
+		apply_safe(c)
+
+
+## Recorte em px lógicos a partir do que o sistema informa em px da tela. Valores absurdos (o
+## Android pode responder antes de a janela existir) são cortados em SAFE_MAX da altura/largura.
+static func insets_from(window: Vector2, safe: Rect2, logical: Vector2) -> Vector4:
+	if window.x <= 0.0 or window.y <= 0.0 or not safe.has_area():
+		return Vector4.ZERO
+	var k := logical / window
+	var top := logical * SAFE_MAX
+	return Vector4(
+		clampf(safe.position.x * k.x, 0.0, top.x), clampf(safe.position.y * k.y, 0.0, top.y),
+		clampf((window.x - safe.end.x) * k.x, 0.0, top.x), clampf((window.y - safe.end.y) * k.y, 0.0, top.y))
 
 
 ## Cabeçalho: [Voltar] título centralizado [ponta do mesmo tamanho]. Devolve o título.

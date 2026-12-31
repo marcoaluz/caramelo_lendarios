@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://85o4xr74r6sq"
-path="res://.godot/imported/grileiro_base_v3_v2.png-9b4115f58317674afd50a4d71166d009.ctex"
+path.bptc="res://.godot/imported/grileiro_base_v3_v2.png-9b4115f58317674afd50a4d71166d009.bptc.ctex"
+path.astc="res://.godot/imported/grileiro_base_v3_v2.png-9b4115f58317674afd50a4d71166d009.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/grileiro/grileiro_base_v3_v2.png"
-dest_files=["res://.godot/imported/grileiro_base_v3_v2.png-9b4115f58317674afd50a4d71166d009.ctex"]
+dest_files=["res://.godot/imported/grileiro_base_v3_v2.png-9b4115f58317674afd50a4d71166d009.bptc.ctex", "res://.godot/imported/grileiro_base_v3_v2.png-9b4115f58317674afd50a4d71166d009.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

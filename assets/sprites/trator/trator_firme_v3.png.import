@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bou2tv2a677p4"
-path="res://.godot/imported/trator_firme_v3.png-7c18f8dcb909e287dc584396a0e40f5a.ctex"
+path.bptc="res://.godot/imported/trator_firme_v3.png-7c18f8dcb909e287dc584396a0e40f5a.bptc.ctex"
+path.astc="res://.godot/imported/trator_firme_v3.png-7c18f8dcb909e287dc584396a0e40f5a.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/trator/trator_firme_v3.png"
-dest_files=["res://.godot/imported/trator_firme_v3.png-7c18f8dcb909e287dc584396a0e40f5a.ctex"]
+dest_files=["res://.godot/imported/trator_firme_v3.png-7c18f8dcb909e287dc584396a0e40f5a.bptc.ctex", "res://.godot/imported/trator_firme_v3.png-7c18f8dcb909e287dc584396a0e40f5a.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

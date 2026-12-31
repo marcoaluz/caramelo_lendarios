@@ -66,8 +66,8 @@ const PACK_IDS := [
 ]
 ## P51 (CARTOES 9.14, P51-12): perfil novo, desktop, loja desligada. O Caramelo, as 3 cartas e o
 ## som não têm texto; o último é o som (texto só sem arte).
-const HOME_TEXTS := ["", "Continuar", "Desafio do Dia", "Modo Infinito", "", "", "", "Configurações",
-	"Sobre o jogo", "Sair", "Jogar", "Guardiões", ""]
+const HOME_TEXTS := ["", "Continuar", "Desafio do Dia", "Modo Infinito", "Missões (1)", "Convidados", "", "", "",
+	"Configurações", "Sobre o jogo", "Sair", "Jogar", "Guardiões", "Loja", "Passe", ""]
 
 
 # ------------------------------------------------------------------ apoio

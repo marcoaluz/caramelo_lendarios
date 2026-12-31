@@ -115,11 +115,10 @@ const ANIMATED := {
 const STILLS := {
 	"mula": "mula", "lobisomem": "lobisomem", "mae_de_ouro": "mae_de_ouro",
 	"influencer": "influencer", "et_varginha": "et_varginha",
+	"cuca": "cuca", "caipora": "caipora", "boi_bumba": "boi_bumba",
 }
 ## Só no catálogo, para pré-visualização (tools/preview_elenco.gd): ainda não são peças do jogo.
 const PREVIEW_ONLY := {
-	"cuca": "cuca/cuca_base_v3", "caipora": "caipora/caipora_base_v3",
-	"boi_bumba": "boi_bumba/boi_bumba_base_v3",
 	"negrinho_pastoreio": "negrinho_pastoreio/negrinho_pastoreio_montado_base_v3",
 }
 const MARKS := {

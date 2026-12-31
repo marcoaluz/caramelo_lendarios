@@ -264,9 +264,12 @@ legacy_path := "user://progresso.cfg") -> Dictionary`, `power_dict(hand)`, `evol
 `record_result(...)`, `spend_hint()`, `buy_hint()`, `reward_ad(date_str)` (§13). (Nomes `save_to`/
 `load_from` e não `save`/`load` para não sombrear o `load()` global do GDScript.)
 
-### 9.2 Arquivo `user://perfil.cfg` (ConfigFile), versão 4
+### 9.2 Arquivo `user://perfil.cfg` (ConfigFile), versão 6
 
-`save_to` grava sempre `versao=4`. A v3 era igual, sem a seção `[infinito]`; a v2, também sem
+`save_to` grava sempre `versao=6` (2026-12-31). A v6 acrescenta os convidados e a Cuca em
+`[guardioes]` (`Economy.ROSTER`, 16) e as seções `[loja]`, `[presente]`, `[missoes]` e `[passe]`
+(fim do bloco). Arquivo v5 ou mais antigo carrega com elas vazias, sem perder nada; valor ruim é
+descartado (`LiveState.read`). A v5 trouxe a energia (§19). O bloco começa como na v4: A v3 era igual, sem a seção `[infinito]`; a v2, também sem
 a seção `[dicas]`; a v1, também sem a seção `[desafio]`.
 
 ```ini
@@ -304,6 +307,27 @@ semente=1
 atual=13
 melhor=12
 estrelas={"inf-0001": 3, "inf-0002": 2}
+
+[loja]
+compras=["passe_s1", "apoiador"]
+enfeites=["lenco_azul"]
+em_uso={"lenco": "lenco_azul"}
+
+[presente]
+ultimo="2027-01-05"
+recebidos=3
+
+[missoes]
+data="2027-01-05"
+ids=["vencer", "sem_dica", "com_saci"]
+feito={"vencer": 2}
+recebidas=[]
+
+[passe]
+temporada="s1"
+xp=140
+gratis=[1]
+premium=[]
 ```
 
 Ao carregar `[infinito]` (só na v4; seção ausente → os 4 padrões), nesta ordem:
@@ -388,6 +412,18 @@ Na tabela abaixo, "`progresso.cfg`" quer dizer "o arquivo em `legacy_path`".
   completa: v0 → v1 → v2 → v3 → v4. O arquivo só vira v4 no próximo `save_to`.
 - Versão futura: cada mudança de formato soma 1 em `FORMAT_VERSION` e ganha uma função
   `_migrate_vN_to_vN+1`, aplicadas em cadeia.
+
+### 9.4 Gravar sem perder o progresso (P71)
+
+- `save_to(path)` grava em `path + ".tmp"`, confere se o arquivo lê de volta com `versao` e só então
+  troca pelo definitivo; o anterior bom fica em `path + ".bak"`. Em nenhum momento falta um arquivo
+  inteiro no disco. Falhou no meio: o definitivo antigo continua valendo.
+- Ao abrir: `.tmp` completo sem definitivo termina a troca (`finish_swap`). `perfil.cfg` ilegível ou sem
+  versão válida: recupera o `.bak` (`recover_from`) e avisa `Recuperei seu progresso da última cópia boa.`
+  no lugar das mensagens de perfil ilegível da §9.3; sem `.bak` bom, vale a §9.3.
+- `read_only` (versão mais nova) continua sem tocar em nada.
+- Gravação que falha aparece no Início (`Não consegui salvar seu progresso. Libere espaço no celular.`) até uma gravação dar certo.
+- Testes: `tests/test_perfil_seguro.gd`.
 
 ## 10. Jogador sem gastar (simulação para o validador)
 
@@ -703,7 +739,7 @@ a RULES.
 
 ### 15.1 Quais guardiões
 
-- Hoje: `Economy.PAID_GUARDIANS = ["curupira"]`; `Economy.is_paid(gid) -> bool`
+- `Economy.PAID_GUARDIANS = ["curupira", "cuca"]` (a Cuca entrou em 2026-12-31, §15.10); `Economy.is_paid(gid) -> bool`
   (`gid in PAID_GUARDIANS`).
 - O Curupira continua na ordem fixa (§5.4), no mesmo lugar, e no perfil como os outros.
 - **Cuca** (aprovada pelo Marco em 2026-12-18: RULES 4.14 "Vira sapo!"; entra no **P64**, junto
@@ -773,6 +809,13 @@ Mesmo padrão do `AdProvider` (§13.4):
 - Preço de exibição: `Economy.PRICE_LABELS[gid]` (texto; MD4: Curupira **`R$ 4,90`**, confirmado
   pelo Marco em 2026-12-18 e igual ao código; Cuca `R$ 14,90`, §15.1).
   Nunca é cobrado nem enviado a lugar nenhum.
+
+**P71, preparação para a compra real** (a base continua sem fazer nada):
+- `restore(on_done: Callable)`: devolve por `on_done(Array)` os ids já comprados. `main` chama ao abrir e
+  marca cada um como `unlocked`. É o que devolve o Curupira a quem reinstala.
+- `price_label(gid) -> String`: preço que a loja informa; base = `Economy.PRICE_LABELS[gid]`.
+- `is_test() -> bool` (base `true`): só com `true` a linha mostra `(compra de teste)`.
+- Falta só o provedor da Google Play (plugin de cobrança e produto cadastrado na Play Console).
 
 ### 15.6 Tela "Guardiões"
 
@@ -852,6 +895,19 @@ da miniatura (CARTOES §8.2) continua `Emprestado` (texto fixo do P48).
   e conferir `test_tela_inicial` (as 3 cartas nunca mostram pago emprestado), `test_estrelas`,
   `test_p29_ajustes` (retrato de cada gid da grade: a Cuca sem arte), `test_carta_animada`
   (`ART`), `test_perfil`/`test_salvar_carregar` (`[guardioes] cuca`) e `tools/simulate_stars.gd`.
+
+### 15.10 Como ficou (2026-12-31, jogo completo)
+
+Vale por cima do §15.1 e do §15.9 onde diferem:
+
+- `GUARDIAN_ORDER` continua com os **12** da campanha. A ordem de tela e de perfil é
+  `Economy.ROSTER` = os 12 + `cuca, et_varginha, caipora, boi_bumba` (`GUEST_GUARDIANS`).
+- Os quatro têm fases próprias (§27) em vez de sandbox, então rendem fragmentos, aparecem na tela
+  Guardiões e, donos, evoluem. ET, Caipora e Boi-bumbá ficam do jogador por fragmentos ou pelo
+  passe; a Cuca, só por compra. Continuam fora de campanha, Treino, Infinito e Desafio.
+- A compra passa pela porta dos responsáveis (MONETIZACAO §5); com a loja desligada vale o caminho
+  antigo do §15.5.
+- Na versão de lançamento nenhum dos quatro existe.
 
 ## 16. Modo Infinito na interface (P26)
 
@@ -1270,6 +1326,13 @@ Notação: `(energia, âncora, now) → (energia, âncora)`; `R = 1800`.
     chama `spend_energy`, `reward_energy_ad` ou escreve `energy`.
 19. **Lançamento**: com `launch_chapters` ligado e sem provedor de anúncio, o painel mostra só a
     contagem, a linha da campanha e `Voltar`.
+
+### 19.14 Energia desligada na versão da loja (P71)
+
+`main.energy_on()` = `not feature_check.call("lancamento")`. Sem anúncio real, a energia só faria a
+pessoa esperar, sem nada em troca. Desligada: entrar no Infinito não gasta, o painel não abre, e a
+linha do botão mostra `Fase N de 200`. O perfil guarda a energia como antes. O caso 19 da §19.13 vale
+de novo quando a energia voltar.
 
 ## 20. Nível do herói, ★ da carta e habilidade — regra em vigor a partir do P43b (texto do P43, 2026-12-18), com a §22 por cima
 
@@ -2739,3 +2802,46 @@ nenhuma textura da árvore da trilha (`TextureRect`, `Line2D`, `AtlasTexture.atl
 `mata_manha_v3.png` (`f2` com `flip_h`), as do Rio `rio_tarde_v3.png`, O Interior nenhuma; token
 com `caramelo_idle_v3.png`. Arte desligada: nenhuma textura de `res://assets/` na trilha; o
 token é o círculo com `C`; `current_btn.text == "Fase atual"` quando visível.
+
+## 24. Presente do dia (jogo completo, 2026-12-31)
+
+`scripts/live/daily_gift.gd`. Roda de 7: 10 moedas, 15 moedas, 1 dica, 20 moedas, 2 fragmentos do
+Caramelo, 25 moedas, 30 moedas + 1 dica. Um por data. Pular dias **não zera**: continua de onde
+parou. Data igual ou menor que a última paga não paga (relógio voltado). Botão na tela Missões; a
+Início mostra `Missões (n)` com o que espera.
+
+## 25. Missões do dia (jogo completo, 2026-12-31)
+
+`scripts/live/missions.gd`. Três por data, da lista fechada `LIST`, escolhidas por conta da data
+(iguais em todo aparelho com os mesmos modos abertos). Cada uma: 10 moedas e 20 XP do passe.
+`desafio` só entra com o Desafio do Dia existindo; `infinito`, com o Modo Infinito aberto. O
+progresso conta em toda fase jogada, inclusive repetida, e para na meta. Na virada do dia, missão
+pronta e não recebida é entregue sozinha.
+
+## 26. Passe da temporada (jogo completo, 2026-12-31)
+
+`scripts/live/season.gd` e `data/temporadas.json`.
+
+- 30 níveis de 100 XP. Fase nova vencida 20 XP (campanha e convidados; repetir não rende), Desafio
+  do Dia vencido 30, missão 20. Quem faz só as três missões e o Desafio chega ao 30 em 34 dias; a
+  temporada tem 56.
+- Trilha **grátis**: 475 moedas, 7 dicas, 5 fragmentos, 2 enfeites e, no nível 30, o convidado da
+  temporada. Trilha **premium** (paga): só dicas e enfeites (MONETIZACAO §1). Comprar no meio vale
+  para os níveis já passados.
+- Uma temporada nova entrega o que faltava receber e zera o XP. Relógio voltado não reabre a
+  antiga. A última do arquivo fica aberta até existir outra.
+- Calendário: `s1` Noite em Varginha (28/12/2026 a 21/02/2027, ET), `s2` Roda do Boi (até
+  18/04/2027, Boi-bumbá), `s3` Trilha da Caipora (até 13/06/2027, Caipora). **Temporada nova precisa
+  entrar no arquivo antes de 13/06/2027.**
+
+## 27. Fases dos Convidados (jogo completo, 2026-12-31)
+
+20 fases em `data/levels/convidados/`: `et-1..5`, `cp-1..5` (Caipora), `bb-1..5` (Boi-bumbá) e
+`cc-1..5` (Cuca), feitas por `tools/generate_guests.gd` e conferidas por `validate`; as da Cuca
+passam na RULES 10.9.
+
+- Abrem depois de vencer a última fase de A Mata; dentro de cada convidado, uma depois da outra.
+- O convidado joga **emprestado**, em Poder 1. Cada vitória rende como fase de capítulo (§4). Com 10
+  fragmentos, ET, Caipora e Boi-bumbá ficam do jogador (§5.3); a Cuca, só por compra.
+- Não entram em `liberadas`, não abrem capítulo, não contam no token da trilha nem na simulação do
+  jogador sem gastar.

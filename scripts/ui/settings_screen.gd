@@ -21,6 +21,7 @@ var art_btn: Button
 var mode_card: Control   # P68: cartões de desenvolvimento (main.dev_options_visible)
 var art_note: Label
 var debug_card: Control
+var telemetry_card: Control  # só com main.telemetry_visible()
 var telemetry_btn: Button
 var export_btn: Button
 var erase_btn: Button
@@ -153,6 +154,7 @@ func _toggle(text: String, group: ButtonGroup, cb: Callable) -> Button:
 ## P27 (TESTE_HUMANO T1/T2): registrar, exportar e apagar os dados do teste (só no aparelho).
 func _build_telemetry_card(list: VBoxContainer) -> void:
 	var box := _card(list, "Dados do teste")
+	telemetry_card = box.get_parent()
 	telemetry_btn = _switch(box, _on_telemetry)
 	export_btn = _switch(box, export_telemetry)
 	export_btn.text = "Exportar dados do teste"
@@ -186,6 +188,7 @@ func refresh() -> void:
 	art_btn.visible = dev
 	art_note.visible = dev
 	debug_card.visible = dev
+	telemetry_card.visible = app.telemetry_visible()
 	for mid in mode_buttons:
 		var mb: Button = mode_buttons[mid]
 		mb.set_pressed_no_signal(mid == app.profile.mode)

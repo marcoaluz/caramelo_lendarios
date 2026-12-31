@@ -41,6 +41,7 @@ const DIRTY_TINT := Color(1.3, 1.05, 0.75)   # lama mais quente: não se confund
 const TRAIL_TINT := Color(0.88, 0.76, 0.60)  # terra batida: não parece casa realçada
 
 
+const FROG_TINT := Color(0.62, 1.05, 0.55)  # invasor virado sapo pela Cuca (RULES 4.14.13)
 const CHAIN_TEXT := "Cadeia!"
 const BLINK_TIME := 0.8
 const BLINK_PERIOD := 0.2
@@ -83,11 +84,15 @@ var _press_cell := Vector2i(-1, -1)
 var _press_pos := Vector2.ZERO
 var _boto_key := ""        # cache do alvo provável do Boto (recalcula quando a mão muda)
 var _boto_targets: Array = []
+var _guest_key := "-"      # cache dos alvos da Cuca e da Caipora (recalcula quando a mão muda)
+var _guest_targets := {"frog": [], "mark": []}
+var dancing := {}          # casas de quem está na roda do Boi-bumbá durante a resolução
 
 ## P-ARTE: catálogo e ajuste "Arte". A fase usa arte se o cenário dela tiver (decidido em set_level).
 var art: RefCounted = ArtCatalog.load_from()
 var art_enabled := true
 var painter := BoardArt.new()
+var frame_tint := Color.WHITE  # enfeite da moldura (MONETIZACAO §3)
 var _art_on := false
 
 var _font: Font
@@ -109,6 +114,7 @@ func set_level(lv: Dictionary) -> void:
 	_press_cell = Vector2i(-1, -1)
 	_boto_key = ""
 	_boto_targets = []
+	_guest_key = "-"
 	_art_on = uses_art()
 	painter.catalog = art
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if _art_on else CanvasItem.TEXTURE_FILTER_PARENT_NODE
@@ -119,6 +125,7 @@ func reset_enemies() -> void:
 	enemies = []
 	dirty_cells = {}
 	fire_cells = {}
+	dancing = {}
 	for c in Actions.s0(level):  # pré-visualização: S0 já aparece suja (RULES 5.1 item 7)
 		dirty_cells[c] = true
 	for e in Rules.new_enemies(level):
@@ -275,10 +282,29 @@ func art_trail(gid: String, cell: Vector2i, ev: Dictionary) -> void:
 
 ## Curupira (passivo, sem `act`): a assinatura toca no `pegadas` (RULES 4.3).
 func art_pegadas(cell: Vector2i, cells: Array) -> void:
+	art_passive("curupira", cell, cells)
+
+
+## Assinatura de um passivo no evento de fase 0 dele (`pegadas`, `mark`, `dance`).
+func art_passive(gid: String, cell: Vector2i, cells: Array) -> void:
 	if not _art_on:
 		return
-	painter.punch(BoardArt.guardian_key(cell), "act", _facing(cell), "curupira")
-	_trail("curupira", cell, cells)
+	painter.punch(BoardArt.guardian_key(cell), "act", _facing(cell), gid)
+	_trail(gid, cell, cells)
+
+
+## `frog`, `mark` e `dance` no estado desenhado: selo no invasor ou roda aberta. Devolve as
+## casas de quem foi atingido ([] = ninguém). Usado pela animação e pelo passo a passo.
+func apply_guest_event(ev: Dictionary) -> Array:
+	if ev["kind"] == "dance":
+		for c in ev["cells"]:
+			dancing[c] = true
+		return ev["cells"]
+	var e := enemy(int(ev["id"]))
+	if e.is_empty():
+		return []
+	e[str(ev["kind"])] = true
+	return [Vector2i(ev["pos"])]
 
 
 func _facing(cell: Vector2i) -> Vector2:
@@ -493,10 +519,25 @@ func _gui_input(event: InputEvent) -> void:
 			queue_redraw()
 
 
+## Caipora e Boi-bumbá mudam o golpe dos outros: a prévia conta com eles se já estão no tabuleiro.
+func preview_helpers(gid: String) -> Array:
+	if Guardians.GUARDIANS[gid]["passive"]:
+		return []
+	return placements.filter(func(q): return q["type"] in ["caipora", "boi_bumba"])
+
+
+## A prévia na tela conta com a Caipora ou o Boi-bumbá? (a chave dela lista os ajudantes no fim)
+func preview_helped() -> bool:
+	return (preview.get("key", []) as Array).size() > 4
+
+
 ## P23: o que `p` faria sozinho (Rules.resolve numa cópia da fase, só com ele). Não mexe em
 ## `placements`. Cache por (tipo, casa, direção, alvo) + Poder; `preview_computes` conta os cálculos.
 func preview_alone(p: Dictionary, power: Variant) -> Dictionary:
+	var helpers := preview_helpers(str(p["type"]))
 	var key: Array = [p["type"], p["cell"], int(p.get("dir", 0)), p.get("target", null)]
+	for q in helpers:
+		key.append([q["type"], q["cell"]])
 	var ck := var_to_str([key, power])
 	if _preview_cache.has(ck):
 		var hit: Dictionary = _preview_cache[ck]
@@ -507,7 +548,7 @@ func preview_alone(p: Dictionary, power: Variant) -> Dictionary:
 	if Rules.is_targeted(solo["type"]) and not solo.has("target"):
 		res["cells"] = Rules.reach_cells(level, [solo], solo)  # ET sem alvo: só a zona
 	else:
-		var evs: Array = Rules.resolve(level.duplicate(true), [solo], power)["events"]
+		var evs: Array = Rules.resolve(level.duplicate(true), helpers + [solo], power)["events"]
 		res["events"] = evs
 		_fill_preview(res, evs)
 	_preview_cache[ck] = res
@@ -578,7 +619,7 @@ func _draw() -> void:
 				draw_rect(r, COL_FOGO * tint)
 			draw_rect(r, Color(0, 0, 0, 0.12), false, 1.0)
 	if _art_on:
-		painter.draw_border(self, Rect2(o, Vector2(cs, cs) * Rules.SIZE), cs * FRAME_WOOD, tint)
+		painter.draw_border(self, Rect2(o, Vector2(cs, cs) * Rules.SIZE), cs * FRAME_WOOD, tint * frame_tint)
 	# alcance dos guardiões posicionados
 	if previewing() or aiming != "":
 		for p in placements:
@@ -640,6 +681,7 @@ func _draw() -> void:
 			_draw_enemy(e, o, cs)
 	if previewing():
 		_draw_boto_targets(o, cs)
+	_draw_guest_marks(o, cs)
 	if not resolved:
 		_draw_et_targets(o, cs)
 	if previewing() and not preview.is_empty():
@@ -825,6 +867,85 @@ func _draw_boto_targets(o: Vector2, cs: float) -> void:
 		draw_arc(center, cs * 0.46, 0, TAU, 32, col, 5.0)
 		draw_string_outline(_font, center + Vector2(-cs * 0.5, cs * 0.47), "alvo", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.2), 4, Color(0, 0, 0, 0.8))
 		draw_string(_font, center + Vector2(-cs * 0.5, cs * 0.47), "alvo", HORIZONTAL_ALIGNMENT_CENTER, cs, int(cs * 0.2), col)
+
+
+## Quem a Cuca enfeitiça e quem a Caipora marca, resolvendo só com elas (RULES 4.14.13 e
+## 4.15.13): {"frog": [casas], "mark": [casas]}. Cacheado pelas casas delas.
+func guest_targets() -> Dictionary:
+	var guests: Array = placements.filter(func(p): return p["type"] in ["cuca", "caipora"])
+	var key := ""
+	for p in guests:
+		key += str([p["type"], p["cell"]])
+	if key != _guest_key:
+		_guest_key = key
+		_guest_targets = {"frog": [], "mark": []}
+		if not guests.is_empty():
+			for ev in Rules.resolve(level, guests, 1)["events"]:
+				var kind := str(ev["kind"])
+				if _guest_targets.has(kind) and int(ev["id"]) >= 0:
+					(_guest_targets[kind] as Array).append(ev["pos"])
+	return _guest_targets
+
+
+## Casas dos guardiões na roda do Boi-bumbá: antes de resolver, quem já está na diagonal dele.
+func dancing_cells() -> Array:
+	if resolving:
+		return dancing.keys()
+	if not previewing():
+		return []
+	return Rules.dancers(placements).map(func(i): return placements[i]["cell"])
+
+
+## Selos dos convidados: sapo e folha no invasor, "+1" em quem está na roda.
+func _draw_guest_marks(o: Vector2, cs: float) -> void:
+	if previewing():
+		var t := guest_targets()
+		for c in t["frog"]:
+			_draw_frog_seal(o + (Vector2(c) + Vector2(0.84, 0.18)) * cs, cs, 1.0)
+		for c in t["mark"]:
+			_draw_leaf_seal(o + (Vector2(c) + Vector2(0.16, 0.18)) * cs, cs, 1.0)
+	else:
+		for e in enemies:
+			if e["alpha"] <= 0.01 or not e["alive"]:
+				continue
+			if e.has("frog"):
+				_draw_frog_seal(o + (e["vis"] + Vector2(0.84, 0.18)) * cs, cs, e["alpha"])
+			if e.has("mark"):
+				_draw_leaf_seal(o + (e["vis"] + Vector2(0.16, 0.18)) * cs, cs, e["alpha"])
+	for c in dancing_cells():
+		var at := o + (Vector2(c) + Vector2(0.84, 0.18)) * cs
+		draw_circle(at, cs * 0.16, TEXT_OUTLINE)
+		draw_circle(at, cs * 0.135, Guardians.GUARDIANS["boi_bumba"]["color"])
+		draw_string(_font, at + Vector2(-cs * 0.15, cs * 0.07), "+1", HORIZONTAL_ALIGNMENT_CENTER, cs * 0.3, int(cs * 0.19), Color.WHITE)
+
+
+## Cara de sapo: disco escuro, cabeça verde, dois olhos e a boca.
+func _draw_frog_seal(at: Vector2, cs: float, a: float) -> void:
+	var u := cs * 0.16
+	var green := Color(0.42, 0.78, 0.25, a)
+	draw_circle(at, u * 1.12, Color(TEXT_OUTLINE, a))
+	draw_circle(at + Vector2(0, u * 0.15), u * 0.8, green)
+	for s in [-1.0, 1.0]:
+		var eye := at + Vector2(s * u * 0.48, -u * 0.5)
+		draw_circle(eye, u * 0.38, green)
+		draw_circle(eye, u * 0.25, Color(1, 1, 1, a))
+		draw_circle(eye, u * 0.12, Color(0.08, 0.08, 0.05, a))
+	draw_arc(at + Vector2(0, u * 0.05), u * 0.5, PI * 0.15, PI * 0.85, 12, Color(0.12, 0.28, 0.08, a), maxf(2.0, u * 0.14), true)
+
+
+## Folha dourada da Caipora.
+func _draw_leaf_seal(at: Vector2, cs: float, a: float) -> void:
+	var u := cs * 0.16
+	draw_circle(at, u * 1.12, Color(TEXT_OUTLINE, a))
+	var pts := PackedVector2Array()
+	for k in 9:  # um lado da folha
+		var x := k / 8.0
+		pts.append(at + Vector2(lerpf(-0.75, 0.75, x), -0.45 * sin(PI * x)).rotated(-PI / 4.0) * u)
+	for k in range(7, 0, -1):  # e o outro, de volta
+		var x := k / 8.0
+		pts.append(at + Vector2(lerpf(-0.75, 0.75, x), 0.45 * sin(PI * x)).rotated(-PI / 4.0) * u)
+	draw_colored_polygon(pts, Color(1.0, 0.80, 0.22, a))
+	draw_line(pts[0], pts[8], Color(0.55, 0.34, 0.05, a), maxf(1.5, u * 0.12), true)
 
 
 ## Alvo do ET (RULES 4.13.12): círculo pontilhado verde na casa-alvo, com uma linha tracejada
@@ -1048,7 +1169,8 @@ func _draw_art_actors(o: Vector2, cs: float) -> void:
 			continue
 		actors.append({"id": e["type"], "cell": e["vis"], "look": {
 			"flip": ArtCatalog.flip_h(true, 0), "key": BoardArt.enemy_key(e["id"]),
-			"alpha": e["alpha"], "rot": e.get("rot", 0.0), "phase": e["id"] * 0.4}})
+			"alpha": e["alpha"], "rot": e.get("rot", 0.0), "phase": e["id"] * 0.4,
+			"tint": FROG_TINT if e.has("frog") else Color.WHITE}})
 	actors.sort_custom(func(a, b): return [a["cell"].y, a["cell"].x] < [b["cell"].y, b["cell"].x])
 	for a in actors:
 		if a["look"].get("rot", 0.0) == 0.0 and art.has_art(a["id"]):  # voando ou ficha: sem sombra

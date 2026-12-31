@@ -1,0 +1,25 @@
+{
+  "id": "bb-2",
+  "guest": "boi_bumba",
+  "chapter": 1,
+  "name": "Dança a três",
+  "hint": "O Boi pode ter dois pares ao mesmo tempo, um em cada diagonal.",
+  "period": "dia",
+  "map": [
+    "......",
+    "##....",
+    ".#...#",
+    ".#..##",
+    "...###",
+    ".....#"
+  ],
+  "enemies": [
+    {"type": "trator", "x": 4, "y": 2},
+    {"type": "lenhador", "x": 3, "y": 1}
+  ],
+  "hand": ["boi_bumba","saci","caramelo"],
+  "par": 3,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "Dois pares na roda"}
+}

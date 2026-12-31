@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3ehi44gva2xx"
-path="res://.godot/imported/cuca_base_v3.png-205a2187250d99c8fdd58de3626ff64d.ctex"
+path.bptc="res://.godot/imported/cuca_base_v3.png-205a2187250d99c8fdd58de3626ff64d.bptc.ctex"
+path.astc="res://.godot/imported/cuca_base_v3.png-205a2187250d99c8fdd58de3626ff64d.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/cuca/cuca_base_v3.png"
-dest_files=["res://.godot/imported/cuca_base_v3.png-205a2187250d99c8fdd58de3626ff64d.ctex"]
+dest_files=["res://.godot/imported/cuca_base_v3.png-205a2187250d99c8fdd58de3626ff64d.bptc.ctex", "res://.godot/imported/cuca_base_v3.png-205a2187250d99c8fdd58de3626ff64d.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

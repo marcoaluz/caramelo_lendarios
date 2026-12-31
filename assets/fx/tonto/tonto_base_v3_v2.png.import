@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cd48giioya7t2"
-path="res://.godot/imported/tonto_base_v3_v2.png-6d20e2baafeb74f8b94be26b0d9d71ba.ctex"
+path.bptc="res://.godot/imported/tonto_base_v3_v2.png-6d20e2baafeb74f8b94be26b0d9d71ba.bptc.ctex"
+path.astc="res://.godot/imported/tonto_base_v3_v2.png-6d20e2baafeb74f8b94be26b0d9d71ba.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/fx/tonto/tonto_base_v3_v2.png"
-dest_files=["res://.godot/imported/tonto_base_v3_v2.png-6d20e2baafeb74f8b94be26b0d9d71ba.ctex"]
+dest_files=["res://.godot/imported/tonto_base_v3_v2.png-6d20e2baafeb74f8b94be26b0d9d71ba.bptc.ctex", "res://.godot/imported/tonto_base_v3_v2.png-6d20e2baafeb74f8b94be26b0d9d71ba.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

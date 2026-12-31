@@ -11,11 +11,15 @@ config_version=5
 [application]
 
 config/name="Caramelo e os Lendários"
-config/description="Protótipo v0.1: puzzle tático com o Caramelo, o Saci e a Iara."
-config/version="0.1.0"
+config/description="Puzzle tático com o vira-lata caramelo e as lendas do folclore brasileiro."
+config/version="1.0.0"
 run/main_scene="res://scenes/main.tscn"
-config/features=PackedStringArray("4.7", "Mobile")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/ui/icone_app_v3.png"
+config/quit_on_go_back=false
+run/max_fps=60
+boot_splash/bg_color=Color(0.105, 0.149, 0.098, 1)
+boot_splash/image="res://assets/ui/abertura.png"
 
 [autoload]
 
@@ -24,7 +28,7 @@ Sfx="*res://scripts/ui/audio.gd"
 [caramelo]
 
 launch_chapters=false
-loja_ligada=false
+loja_ligada=true
 
 [display]
 
@@ -42,6 +46,7 @@ sensors/enable_accelerometer=true
 
 [rendering]
 
-renderer/rendering_method="mobile"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.105, 0.149, 0.098, 1)

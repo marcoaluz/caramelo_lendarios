@@ -1,7 +1,7 @@
 # Caramelo e os Lendários — instruções para o Claude Code
 
 Puzzle tático por turnos para celular, em **Godot 4.7 + GDScript**. Fase atual:
-**mecânica e validação funcional**. Arte e som estão LIBERADOS (Marco, 2026-12-06; pela skill /gerar-arte e pela ElevenLabs). Monetização só como ponto de entrada sem rede (AdProvider falso, P25; compra falsa de guardião pago, `FakePurchaseProvider`, PROGRESSAO §15, Marco 2026-12-07); loja, anúncios reais e compras com dinheiro continuam FORA do escopo até ordem contrária.
+**demo grátis pronta e jogo completo com loja e passe em modo de teste** (P72, 2026-12-31). Arte e som estão LIBERADOS (Marco, 2026-12-06; pela skill /gerar-arte e pela ElevenLabs). A feature `lancamento` (demo) não tem loja, passe, missões, convidados nem compra: não deixe nada disso vazar para ela. No completo a compra é de teste (`docs/MONETIZACAO.md`). Continuam FORA do escopo até ordem do Marco: cobrança real ligada, anúncios reais, sorteio pago (proibido) e servidor.
 
 ## GodotPrompter
 Antes de implementar qualquer sistema do Godot, consulte a skill `godot-prompter:*` correspondente (agente sem a ferramenta Skill: leia o `SKILL.md` dela, com o caminho passado pelo orquestrador).
@@ -9,6 +9,7 @@ Antes de implementar qualquer sistema do Godot, consulte a skill `godot-prompter
 ## Onde está cada coisa
 - `docs/RULES.md` — especificação das regras (fonte única da verdade)
 - `docs/PROMPTS.md` — fila de prompts de desenvolvimento · `docs/STATUS.md` — andamento
+- `docs/MONETIZACAO.md` — loja, passe, preços e como ligar a cobrança (`scripts/live/`, `scripts/purchases/`)
 - `docs/DECISOES.md` — decisões de design · `docs/BLOQUEIOS.md` — o que travou e por quê
 - `scripts/rules.gd` — regras puras + solucionador · `scripts/level_loader.gd` + `data/levels/` — fases (JSON)
 - `scripts/main.gd`, `scripts/board.gd` — interface · `tests/` — testes · `tools/` — ferramentas
@@ -19,6 +20,8 @@ bash tools/check_all.sh            # gate completo: precisa terminar em "GATE: O
 bash tools/godot.sh test [filtro]  # testes
 bash tools/godot.sh validate       # solucionador em todas as fases
 bash tools/godot.sh playtest all reports/shots   # joga tudo pela interface
+bash tools/godot.sh cartas         # refaz as medidas das cartas (depois de trocar moldura)
+BUNDLETOOL=... bash tools/aab.sh   # pacote da Play Store, sem assinatura (docs/loja/PUBLICAR.md)
 ```
 O executável vem da variável `GODOT` (no Windows, a versão *console* do Godot 4.7).
 

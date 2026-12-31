@@ -11,6 +11,7 @@ const UiDriver = preload("res://tools/ui_driver.gd")
 const Kit = preload("res://scripts/ui/ui_kit.gd")
 const Econ = preload("res://scripts/progress/economy.gd")
 const HintExamples = preload("res://scripts/ui/hint_examples.gd")
+const HomeData = preload("res://scripts/ui/home_data.gd")
 
 const PROFILE := "user://teste_treino_perfil.cfg"
 const SETTINGS := "user://teste_treino_ajustes.cfg"
@@ -298,7 +299,9 @@ func test_perfil_antigo_com_o_prototipo_vencido_fica_identico() -> void:
 	# comentário que um novo save apagaria
 	_write(PROFILE, FileAccess.get_file_as_string(PROFILE) + "\n; marca-do-teste\n")
 	var expected: Dictionary = p.to_dict()
+	HomeData.shop_override = 0  # missões e temporada novas gravam o perfil: test_ao_vivo.gd
 	var app := _app(false)
+	HomeData.shop_override = -1
 	eq(app.profile.to_dict(), expected, "perfil idêntico ao gravado")
 	ok(FileAccess.get_file_as_string(PROFILE).contains("marca-do-teste"), "nada salvo de novo")
 	_close(app)
@@ -318,7 +321,9 @@ func test_perfil_antigo_no_meio_do_prototipo_ganha_so_c1_01() -> void:
 	p.save_to(PROFILE)
 	var expected: Dictionary = p.to_dict()
 	expected["liberadas"] = ["p01", "p02", "p03", "p04", "p05", "c1-01"]
+	HomeData.shop_override = 0
 	var app := _app(false)
+	HomeData.shop_override = -1
 	eq(app.profile.to_dict(), expected, "só liberadas muda, com c1-01 no fim")
 	eq(_saved().to_dict(), expected, "gravado")
 	eq(app.home.msg_label.text, "", "sem mensagem")
@@ -400,9 +405,11 @@ func test_tabela_de_desbloqueio_inteira() -> void:
 				all.append(gid)
 	all.append_array(Econ.PAID_GUARDIANS)
 	all.sort()
-	var expected: Array = Econ.GUARDIAN_ORDER.duplicate()
+	var expected: Array = Econ.GUARDIAN_ORDER.duplicate() + ["cuca"]
 	expected.sort()
-	eq(all, expected, "o caminho principal + pagos = os 12")
+	eq(all, expected, "o caminho principal + pagos = os 12 e a Cuca")
+	for gid in ["et_varginha", "caipora", "boi_bumba"]:
+		ok(not all.has(gid), gid + " vem das fases dos Convidados, não da campanha")
 
 
 # ------------------------------------------------------------------ caso 8

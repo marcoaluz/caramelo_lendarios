@@ -27,6 +27,8 @@ var profile: Profile
 var save: Callable
 var view_only := false  # PROGRESSAO §12: no modo Teste a tela é só de consulta
 var provider: PurchaseProvider  # PROGRESSAO §15.5: recebido a cada abertura
+## Com a loja ligada, main.buy_product(id, on_done): porta dos responsáveis e entrega pelo catálogo.
+var buy_handler := Callable()
 
 var coins_label: Label
 var test_label: Label
@@ -277,8 +279,9 @@ func _fill_card() -> void:
 	_stats_label.text = _stats_text(gid)
 	var stars := int(gd["stars"])
 	_tier_label.text = "%d★ %s" % [stars, Econ.tier_name(stars)]
-	_lent_label.text = _lent_text(gid) if lent else ""
-	_lent_label.visible = lent
+	var how := _how_to_get(gid) if not unlocked and not lent else ""
+	_lent_label.text = _lent_text(gid) if lent else how
+	_lent_label.visible = lent or how != ""
 	_fill_actions(gid, unlocked, lent)
 	if big_card != null:
 		if not ceremony_running:  # na cerimônia a carta só troca na virada (8.4)
@@ -320,7 +323,16 @@ func _stats_text(gid: String) -> String:
 func _lent_text(gid: String) -> String:
 	if not provider.is_available():
 		return "Emprestado nas fases"
-	return "Emprestado nas fases · %s (compra de teste)" % Econ.PRICE_LABELS[gid]
+	var price := provider.price_label(gid)
+	return "Emprestado nas fases · %s%s" % [price if price != "" else Econ.PRICE_LABELS[gid],
+		" (compra de teste)" if provider.is_test() else ""]
+
+
+## Convidado de temporada bloqueado: diz onde ele se consegue (PROGRESSAO §27).
+func _how_to_get(gid: String) -> String:
+	if not Econ.GUEST_GUARDIANS.has(gid):
+		return ""
+	return "Convidado de temporada: vem no passe ou com %d fragmentos das fases dele." % Econ.FRAGMENTS_TO_UNLOCK
 
 
 func _action(text: String, disabled: bool) -> Button:
@@ -368,7 +380,16 @@ func _buy_button(gid: String) -> Button:
 func buy(gid: String) -> void:
 	if view_only or not provider.is_available():
 		return
+	if buy_handler.is_valid():
+		buy_handler.call(gid, _on_bought.bind(gid))
+		return
 	provider.purchase(gid, _on_purchase.bind(gid))
+
+
+func _on_bought(done: bool, message: String, gid: String) -> void:
+	_set_msg(owned_text(gid) if done else message, not done)
+	if done:
+		refresh()
 
 
 func _on_purchase(done: bool, gid: String) -> void:
@@ -379,12 +400,17 @@ func _on_purchase(done: bool, gid: String) -> void:
 	if err != "":
 		_set_msg(err, true)
 		return
-	var data: Dictionary = Guardians.GUARDIANS[gid]
-	var article := str(data.get("article", "o"))
-	var owned := "sua" if article == "a" else "seu"
-	_set_msg("%s %s agora é %s! Já pode evoluir." % [article.to_upper(), data["name"], owned])
+	_set_msg(owned_text(gid))
 	save.call()
 	refresh()
+
+
+## PROGRESSAO §15.5.
+static func owned_text(gid: String) -> String:
+	var data: Dictionary = Guardians.GUARDIANS[gid]
+	var article := str(data.get("article", "o"))
+	return "%s %s agora é %s! Já pode evoluir." % [article.to_upper(), data["name"],
+		"sua" if article == "a" else "seu"]
 
 
 ## PROGRESSAO §6: evolui e mostra a mensagem; salva se deu certo.

@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://drpc34aa6o08m"
-path="res://.godot/imported/mata_manha_v3.png-1abf0c54fc4c32393577cba583a6259a.ctex"
+path.bptc="res://.godot/imported/mata_manha_v3.png-1abf0c54fc4c32393577cba583a6259a.bptc.ctex"
+path.astc="res://.godot/imported/mata_manha_v3.png-1abf0c54fc4c32393577cba583a6259a.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/backgrounds/mata/mata_manha_v3.png"
-dest_files=["res://.godot/imported/mata_manha_v3.png-1abf0c54fc4c32393577cba583a6259a.ctex"]
+dest_files=["res://.godot/imported/mata_manha_v3.png-1abf0c54fc4c32393577cba583a6259a.bptc.ctex", "res://.godot/imported/mata_manha_v3.png-1abf0c54fc4c32393577cba583a6259a.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

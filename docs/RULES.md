@@ -4,10 +4,11 @@ Fonte única da verdade das regras. Código (`scripts/rules*.gd`) e testes (`tes
 seguem este arquivo. Quem muda regra muda **primeiro aqui**, depois os testes,
 depois o código. Só o agente `designer-regras` edita este arquivo.
 
-Versão: 1.14.1 (2026-12-18, cores de jogo aprovadas pelo Marco em 4.14.13, 4.15.13 e 4.16.13, contorno `#3A2A20`; nenhuma resolução muda) · 1.14 (2026-12-18, Marco confirmou as raridades provisórias e as letras `CC`/`CP`/`BB`; alternativa B do Boi-bumbá em 4.16.16, ativada só se a medição do P66 passar de 5 s; 3.3 só no texto da origem do Poder, P43, sem mudar a resolução) · 1.13 (2026-12-18, aprovação do Marco da PROPOSTA_HABILIDADES §6: Cuca 4.14 na ordem 1 com renumeração da ordem global, Caipora 4.15 e Boi-bumbá 4.16 como passivos de fase 0, etapas novas na 3.1, pares do Boi no fim da 3.2, eventos `frog`/`mark`/`dance`, 5.3.5 e regra de qualidade 10.9; cor do ET corrigida em 4.13.12; a implementar no P64–P66, só sandbox) · 1.12 (P33: Caramelo na campanha — 2.4, 2.8, 7.5–7.6, campos `tutorial` e `lesson` na seção 9, 10.2–10.4 precisadas, 10.7 e 10.8; P22: ET de Varginha, 1º guardião de temporada, ordem 4 com renumeração da ordem global, campo `target`, soltura e eventos `abduct`/`drop`; P17: Poder por guardião vindo do perfil, estrelas só dos posicionados, `meta.recommended_power` redefinido, regra de qualidade 10.6; meta-jogo em `docs/PROGRESSAO.md`; P15: Mãe-de-Ouro e evento `gold` detalhados; P14: Mula sem Cabeça e fogo detalhados, Influencer precisado; P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3) + 1 de
-temporada (ET de Varginha, 4.13), 7 invasores, 4 terrenos. Especificados para o P64–P66, só
-em fases sandbox: Cuca (paga, 4.14), Caipora (temporada, 4.15) e Boi-bumbá (temporada, 4.16).
-Fora do escopo v1: arte, loja, chefes (ver P21), os outros guardiões de temporada
+Versão: 1.15 (2026-12-31, pedido do Marco de fazer o jogo completo: Cuca, Caipora e Boi-bumbá entram no jogo; o Boi-bumbá vale pela alternativa B "Roda do boi", 4.16.16, com a ordem global sempre fixa; 3.1, 3.2, 3.3 e 8 ajustadas; 10.9 conferida pelo validador; nenhuma resolução antiga muda) · 1.14.1 (2026-12-18, cores de jogo aprovadas pelo Marco em 4.14.13, 4.15.13 e 4.16.13, contorno `#3A2A20`; nenhuma resolução muda) · 1.14 (2026-12-18, Marco confirmou as raridades provisórias e as letras `CC`/`CP`/`BB`; alternativa B do Boi-bumbá em 4.16.16, ativada só se a medição do P66 passar de 5 s; 3.3 só no texto da origem do Poder, P43, sem mudar a resolução) · 1.13 (2026-12-18, aprovação do Marco da PROPOSTA_HABILIDADES §6: Cuca 4.14 na ordem 1 com renumeração da ordem global, Caipora 4.15 e Boi-bumbá 4.16 como passivos de fase 0, etapas novas na 3.1, pares do Boi no fim da 3.2, eventos `frog`/`mark`/`dance`, 5.3.5 e regra de qualidade 10.9; cor do ET corrigida em 4.13.12; a implementar no P64–P66, só sandbox) · 1.12 (P33: Caramelo na campanha — 2.4, 2.8, 7.5–7.6, campos `tutorial` e `lesson` na seção 9, 10.2–10.4 precisadas, 10.7 e 10.8; P22: ET de Varginha, 1º guardião de temporada, ordem 4 com renumeração da ordem global, campo `target`, soltura e eventos `abduct`/`drop`; P17: Poder por guardião vindo do perfil, estrelas só dos posicionados, `meta.recommended_power` redefinido, regra de qualidade 10.6; meta-jogo em `docs/PROGRESSAO.md`; P15: Mãe-de-Ouro e evento `gold` detalhados; P14: Mula sem Cabeça e fogo detalhados, Influencer precisado; P13: Lobisomem e Período detalhados; P11: Cobra Grande detalhada; P10: Boto e Caçador de Drone detalhados; P09: Galafuz, Garimpeiro e rio sujo detalhados, Iara precisada; P07: Batatão detalhado; P06: Curupira detalhado; P05: Trilha e Boitatá) · escopo: 12 guardiões de lançamento (capítulos 1–3) + 1 de
+temporada (ET de Varginha, 4.13), 7 invasores, 4 terrenos. No jogo completo, nas Fases
+dos Convidados (PROGRESSAO §27): Cuca (paga, 4.14), Caipora (temporada, 4.15) e Boi-bumbá
+(temporada, 4.16).
+Fora do escopo v1: chefes (ver P21), os outros guardiões de temporada
 (Loira, Homem do Saco, Chupa-cabra).
 
 ---
@@ -96,8 +97,7 @@ A resolução é **determinística**: mesma fase + mesmo posicionamento + mesmo 
    `dance` por Boi, na ordem dos posicionamentos.
    A etapa vale por **tipo**, não por invasor: um Influencer com `id` menor que um
    Garimpeiro ainda dá escudo depois de todos os `dirty`.
-2. **Ações**, uma vez por guardião posicionado, na ordem global abaixo; os **pares do
-   Boi-bumbá** (4.16) saem da vez deles e agem depois do último da ordem global.
+2. **Ações**, uma vez por guardião posicionado, na ordem global abaixo, que nunca muda.
 3. **Fim**: vence se nenhum invasor estiver vivo.
 
 ### 3.2 Ordem global de ação
@@ -120,7 +120,6 @@ A resolução é **determinística**: mesma fase + mesmo posicionamento + mesmo 
 | 11 | Iara | aquática | 2 | Raro |
 | 12 | Lobisomem | terrestre | 3 | Épico |
 | 13 | Mãe-de-Ouro | terrestre | 3 | Lendário |
-| Fim | pares do Boi-bumbá (4.16), entre si nesta mesma ordem | — | — | — |
 
 Cap. `T` = temporada (fora dos capítulos); `Pg` = paga, fora dos capítulos (PROGRESSAO §15).
 Raridade de Cuca (Mítico), Caipora (Épico) e Boi-bumbá (Épico): provisória, **adotada pelo
@@ -136,14 +135,14 @@ a ordem dessas etapas não sai do campo `order`: ele só precisa ser único, men
 diferente de −1 (valor que `Rules.order_index` devolve para id desconhecido).
 
 A interface mostra a **posição relativa** entre os guardiões da fase (1, 2, 3…),
-não o número global. Passivos mostram "P". Guardião que dança (par do Boi, 4.16) mostra
-"Fim".
+não o número global. Passivos mostram "P".
 
 ### 3.3 Dano
 
 - **Dano de guardião** = multiplicador × Poder do guardião (Poder 1–3; Nv1 = solução pura).
   No invasor **marcado** pela Caipora (4.15) todo dano de guardião vale **+1** (antes do
-  escudo); dano de ambiente não muda.
+  escudo); o de um guardião **na roda** do Boi-bumbá (par, 4.16.16) também vale **+1**. Os dois
+  somam. Dano de ambiente não muda.
 - **Poder**: número único (vale para todos) ou Dictionary por id de guardião
   (`{"caramelo": 2}`; id ausente = 1). Cada guardião usa só o seu Poder: o Poder de um nunca
   muda o dano de outro. De onde vem (`docs/PROGRESSAO.md` §8), **a partir do P43b** (M1; texto
@@ -897,7 +896,7 @@ sapo é um invasor comum"**.
     `Ninguém pra enfeitiçar!` na casa dela. O sapo fica com o selo até o fim da resolução ou
     até ser derrotado. Passo a passo (CARTOES §5.3): `O <Invasor> virou sapo.`
 14. **Meta-jogo** (PROGRESSAO §15): paga, emprestada em Poder 1 a quem não comprou; só nas
-    fases sandbox `data/levels/sandbox/cuca_*.json`; nunca na campanha, no Treino, no Infinito,
+    fases `data/levels/convidados/cc-*.json` (PROGRESSAO §27); nunca na campanha, no Treino, no Infinito,
     no Desafio do Dia nem no banco. Toda fase com ela na mão passa na regra 10.9.
 15. **Casos de exemplo** (mínimo para o `test-writer`; os 12 primeiros são os da PROPOSTA_CUCA
     §7, com a ordem renumerada). Mapa e peças lado a lado; terreno `.` Mata, `~` Rio, `#` Pedra;
@@ -1016,7 +1015,8 @@ a mais"**.
     `hit`/`drown` mostram o `dmg` do evento. Passo a passo: `A Caipora marcou o <Invasor>.`
     (`id = -1`: `Caipora: ninguém marcado.`).
 14. **Meta-jogo**: temporada, fora de `GUARDIAN_ORDER` e dos desbloqueios (como o ET, 4.13.11);
-    sempre emprestada (Poder 1) na Progressão; só nas fases `data/levels/sandbox/caipora_*.json`.
+    sempre emprestada (Poder 1) na Progressão; só nas fases `data/levels/convidados/cp-*.json`
+    (PROGRESSAO §27).
 15. **Casos de exemplo** (notação de 4.14.15):
     1. **Básico.** `c` (0,2) dir 1 · `T` (3,2) · `p` (3,3) (T a 1) · `s` (1,4) (diagonal
        (2,3),(3,2)). Fase 0: `mark T`. `hit T 2` (1 + 1, vida 1) → `firm` → Saci: `hit T 2` →
@@ -1049,7 +1049,11 @@ a mais"**.
     11. **Duas Caiporas.** `p` (0,0) e depois `p` (2,1) · `T` (1,1) · `R` (1,2). `mark T` (cell
         (0,0)) → `mark R` (cell (2,1); T já marcado).
 
-### 4.16 Boi-bumbá — chama pra dançar (passivo, fase 0)
+### 4.16 Boi-bumbá — Roda do boi (passivo, fase 0)
+**Em vigor desde 2026-12-31: a alternativa B, item 16** ("quem fica colado na diagonal do Boi
+bate 1 a mais"). Ela substitui os itens 4, 9, 12, 13 e 15 e o resumo abaixo, que ficam só como
+registro da primeira ideia (agir por último). Motivo em DECISOES 2026-12-31.
+
 Guardião de **temporada** (fora dos capítulos), raridade **Épico** (provisória, adotada pelo
 Marco em 2026-12-18), letra `BB`, id `boi_bumba`, artigo `o`. **Fallback**: se a medição do P66
 passar de 5 s, vale a **alternativa B** (item 16) no que ela substitui. Terrestre (só fica em Mata, seção 2), **não direcional**, **passivo**:
@@ -1109,7 +1113,7 @@ Resumo para o jogador: **"quem fica colado na diagonal do Boi age por último"**
     `O Boi-bumbá chamou <n> pra dançar.` (n = 0: `Boi-bumbá: ninguém pra dançar.`).
 14. **Meta-jogo**: temporada, fora de `GUARDIAN_ORDER` e dos desbloqueios (como o ET, 4.13.11);
     sempre emprestado (Poder 1) na Progressão; só nas fases
-    `data/levels/sandbox/boi_bumba_*.json`.
+    `data/levels/convidados/bb-*.json` (PROGRESSAO §27).
 15. **Casos de exemplo** (notação de 4.14.15):
     1. **Básico: o Caramelo age depois do Saci.** `s` (0,0) (diagonal (1,1),(2,2)) · `R` (2,2)
        · `b` (3,4) · `c` (2,5) dir 0. Fase 0: `dance` `cells: [(2,5)]`. Saci: `hit R 1` (vida 1).
@@ -1145,10 +1149,8 @@ Resumo para o jogador: **"quem fica colado na diagonal do Boi age por último"**
         caramelo` → `hit T 1` → `bump T 1` (igual a sem o Boi: os dois pares mantêm a ordem
         global). (b) `b` (3,5): `dance` `cells: [(2,4)]` → `act caramelo` → `hit T 1` → `firm` →
         `act cuca` → `frog T` (tarde demais). Derrota com T em 2.
-16. **Alternativa B — "Roda do boi"** (DECISOES 2026-12-18, fallback escolhido pelo designer por
-    delegação do Marco). **Só vale se for ativada** pelo gatilho do P66 (`docs/PROMPTS.md`): pior
-    `solve` com Boi + 3 guardiões acima de 5 s. Até lá, valem os itens 1–15 e este item não vale.
-    Ativada, **substitui** os itens 4, 9, 12, 13 e 15 e o resumo do topo; continuam os itens 1–3
+16. **Alternativa B — "Roda do boi": é a regra em vigor** (DECISOES 2026-12-31; escrita como
+    fallback em 2026-12-18). **Substitui** os itens 4, 9, 12, 13 e 15 e o resumo do topo; continuam os itens 1–3
     (diagonais, pares, quando), 5 (vários Bois = união), 6, 7 (`dance`), 8, 10 (`Rules.dancers`),
     11 e 14. Resumo para o jogador: **"quem fica colado na diagonal do Boi bate 1 a mais"**.
     1. **Ordem**: nada muda. Todo guardião age na vez da 3.2; não existe a linha `Fim`; o D10
@@ -1189,7 +1191,7 @@ Resumo para o jogador: **"quem fica colado na diagonal do Boi age por último"**
        ser dele (como o `pegadas`); `hit`/`drown` mostram o `dmg` do evento. Passo a passo:
        `O Boi-bumbá chamou <n> pra roda.` (n = 0: `Boi-bumbá: ninguém na roda.`). Cartão (66):
        `Boi-bumbá: na diagonal dele, cada golpe do guardião tira 1 a mais.`
-    9. **O que muda fora da 4.16 quando ativada** (o designer aplica no P66, tarefa 2): 3.1 item 2
+    9. **O que mudou fora da 4.16** (aplicado em 2026-12-31): 3.1 item 2
        (sem pares no fim); 3.2 (some a linha `Fim` e o parágrafo do `Fim`); 3.3 (o +1 do par ao
        lado do +1 da Caipora); 8 (sai "os `act` dos pares saem depois"; `hit`/`drown` com o +1 do
        par); CARTOES §2.1 (cartão acima), §3 (linha do Boi) e §5.3 (`dance`); DECISOES (a exceção
@@ -1392,7 +1394,7 @@ Toda ação vira eventos numa lista ordenada. Campos comuns: `kind`, `id` (invas
 Todo guardião posicionado (não passivo) emite `act` ao agir, mesmo sem efeito
 (`cells` pode ser `[]`). Os passivos não emitem `act`: o Curupira emite `pegadas`, a Caipora
 `mark` e o Boi-bumbá `dance`, todos na fase 0 (nessa ordem de etapas, 3.1), antes de
-qualquer `act`. Com Boi-bumbá, os `act` dos pares saem depois de todos os outros (4.16).
+qualquer `act`. Os `act` saem sempre na ordem global (3.2).
 Cuca, Caipora e Boi-bumbá nunca emitem `hit`. Ordem dos eventos da Cuca: `act` → `frog` →
 `shield_lost` (só Influencer, 4.14.5); sem alvo, só o `act`. `hit.source` = id do guardião (ex.: `"boitata"`, `"batatao"`,
 `"galafuz"`, `"iara"`, `"boto"`, `"cobra"`, `"lobisomem"`, `"mula"`, `"mae_de_ouro"`; o golpe do encantado sai com
@@ -1413,7 +1415,7 @@ Sem abduzido ou sem alvo válido: só o `act`.
 | `dirty` | rio ficou sujo (fase 0: um por Garimpeiro com casa nova; ou Garimpeiro entrou em rio limpo, antes do `splash`) | `id`, `pos` (casa do Garimpeiro: na fase 0, a de início; ao entrar no rio, o destino = `cells[0]`; 5.1), `cells` (só casas novas, ordem de leitura) |
 | `shield` | invasor ganhou escudo (fase 0, 5.2) | — (`id`/`pos` = quem ganhou) |
 | `act` | guardião vai agir | `guardian`, `cell`, `cells` (área afetada) |
-| `hit` | dano direto (no marcado pela Caipora, `dmg` já com o +1, 4.15) | `dmg`, `hp`, `source` |
+| `hit` | dano direto (`dmg` já com o +1 da Caipora, 4.15, e o do Boi-bumbá, 4.16.16) | `dmg`, `hp`, `source` |
 | `drown` | Iara afogou (idem) | `dmg`, `hp` |
 | `bump` | Bateu (1) | `dmg`, `hp` |
 | `tonto` | pegada (1) | `dmg`, `hp` |
@@ -1514,7 +1516,7 @@ Símbolos do mapa: `. ~ # =`. Invasores podem começar em Mata, Rio ou Trilha; n
    `par = -1`; senão `ANCORA SOBRA (<lesson>)`. Obrigatória com o Caramelo a mais (10.7.3),
    tutorial ou não. Com mão = `par` é sempre verdadeira (toda solução usa a mão inteira).
 9. **Cuca, outra rota** (v1.13; PROPOSTA_HABILIDADES §1.4). Vale para **toda** fase com `cuca`
-   em `hand` (hoje só sandbox; o validador confere também lá). A Cuca é **outra forma** de
+   em `hand` (hoje as Fases da Cuca; quem confere é `cuca_tags`, em `tools/validate_levels.gd`). A Cuca é **outra forma** de
    vencer, nunca a única: quem não a tem vence igual, com as mesmas 3★.
    1. Existe solução em Poder 1 de tamanho `par` **sem** a Cuca. Conferência: `Rules.solve`
       numa cópia da fase com a mão sem `cuca` e `max_size = par` dá `par` igual ao da fase;

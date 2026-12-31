@@ -617,10 +617,13 @@ func _settings_state(app: Control) -> Dictionary:
 	}
 
 
-func _expect_dev(state: Dictionary, shown: bool, tag: String) -> void:
+## `test_card`: o cartão "Dados do teste" não existe na versão da loja (só `lancamento`).
+func _expect_dev(state: Dictionary, shown: bool, tag: String, test_card := true) -> void:
 	for k in ["modo_cartao", "arte", "arte_nota", "debug_cartao"]:
 		eq(state[k], shown, "%s: %s %s" % [tag, k, "visível" if shown else "escondido"])
-	for k in ["dados_cartao", "exportar", "apagar", "alcance", "visual_cartao", "velocidade", "som", "ritmo"]:
+	for k in ["dados_cartao", "exportar", "apagar"]:
+		eq(state[k], test_card, "%s: %s %s" % [tag, k, "visível" if test_card else "escondido"])
+	for k in ["alcance", "visual_cartao", "velocidade", "som", "ritmo"]:
 		eq(state[k], true, "%s: %s continua visível" % [tag, k])
 
 
@@ -638,7 +641,7 @@ func test_configuracoes_escondem_modo_arte_e_debug_com_teste_humano() -> void:  
 
 func test_configuracoes_escondem_modo_arte_e_debug_com_lancamento() -> void:  # P68-11
 	var app := _app(SCREEN, true, {"feature_check": _tags(["lancamento"])})
-	_expect_dev(_settings_state(app), false, "lancamento")
+	_expect_dev(_settings_state(app), false, "lancamento", false)
 	var both := _app(SCREEN, true, {"feature_check": _tags(["teste_humano", "lancamento"])})
 	_expect_dev(_settings_state(both), false, "as duas tags")
 	_close(both)
@@ -935,25 +938,32 @@ func test_msg_plate_leva_o_msg_label_e_fica_na_coluna() -> void:  # §7.3/§7.7
 	_close(app)
 
 
+## CARTOES §7.7.1 (decisão do Marco, 2026-12-27): em 1080x2400 a faixa e a grade descem 80 px, que
+## saem só da altura do board; em 720x1280, nada muda. As casas nunca diminuem.
+const TALL_DOWN := {SCREEN: 0.0, TALL: 80.0}
+
+
 func test_tabuleiro_nao_diminui_em_relacao_ao_p67() -> void:  # P68-09
 	for size in SIZES:
 		var table: Dictionary = P67_720 if size == SCREEN else P67_TALL
+		var down: float = TALL_DOWN[size]
 		var app := _app(size, true)
 		for key in MATRIX:
 			var game := _open_screen(app, key)
 			var tag := "%s %dx%d" % [key, size.x, size.y]
 			var base: Array = table[key]
 			ok(game.board.cell_size() >= base[0], "%s: cell_size %.0f ≥ P67 %.0f" % [tag, game.board.cell_size(), base[0]])
-			ok(game.board.size.y >= base[1] - 0.5, "%s: board.size.y %.0f ≥ P67 %.0f" % [tag, game.board.size.y, base[1]])
+			ok(game.board.size.y + down >= base[1] - 0.5, "%s: board.size.y %.0f + %.0f ≥ P67 %.0f" % [tag, game.board.size.y, down, base[1]])
+			_near(game.band.global_position.y - game.back_btn.get_parent().get_global_rect().end.y, 8.0 + down, tag + ": a faixa desce só o combinado")
 		# Modo Teste e Nível 2 (evo_row visível): iguais ou maiores que no P67 (109 / 721 e 109 / 1041)
 		app.set_mode(Econ.MODE_TEST)
 		var gt := _open_campaign(app, "c1-05")
 		var h67: float = 721.0 if size == SCREEN else 1041.0
-		ok(gt.board.cell_size() >= 109.0 and gt.board.size.y >= h67 - 0.5, "Modo Teste %dx%d: não diminui" % [size.x, size.y])
+		ok(gt.board.cell_size() >= 109.0 and gt.board.size.y + down >= h67 - 0.5, "Modo Teste %dx%d: não diminui" % [size.x, size.y])
 		app.set_mode(Econ.MODE_PROGRESSION)
 		_evolve(app, "caramelo", 2)
 		var gn := _open_campaign(app, "c1-05")
-		ok(gn.board.cell_size() >= 109.0 and gn.board.size.y >= h67 - 0.5, "Nível 2 %dx%d: não diminui" % [size.x, size.y])
+		ok(gn.board.cell_size() >= 109.0 and gn.board.size.y + down >= h67 - 0.5, "Nível 2 %dx%d: não diminui" % [size.x, size.y])
 		_close(app)
 	var app2 := _app(SCREEN, false)
 	var g2 := _open_campaign(app2, "c1-05")

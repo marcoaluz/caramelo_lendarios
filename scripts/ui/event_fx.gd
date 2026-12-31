@@ -29,7 +29,20 @@ const FX := {
 	"defeat": {"text": "Derrotado!", "color": Color(0.80, 0.80, 0.80), "size": 24},
 	"abduct": {"text": "Abduzido!", "color": Color(0.65, 0.95, 0.20), "size": 28},  # RULES 4.13.12
 	"drop": {"text": "Soltou!", "color": Color(0.40, 0.85, 0.55), "size": 28},
+	"frog": {"text": "Virou sapo!", "color": Color(0.55, 0.85, 0.35), "size": 28},   # RULES 4.14.13
+	"mark": {"text": "Marcado!", "color": Color(1.0, 0.84, 0.30), "size": 28},       # RULES 4.15.13
+	"dance": {"text": "Na roda!", "color": Color(1.0, 0.62, 0.85), "size": 28},      # RULES 4.16.16
 }
+
+## Evento de um guardião que não fere ninguém nesta vez: o flutuante diz isso.
+const NOBODY_TEXT := {
+	"charm": "Ninguém perto!", "abduct": "Ninguém perto!", "frog": "Ninguém pra enfeitiçar!",
+	"mark": "Ninguém pra marcar!", "dance": "Ninguém pra dançar!",
+}
+## Guardião cujo `act` promete um evento de alvo logo depois; sem ele, sai o NOBODY_TEXT.
+const TARGET_EVENT := {"boto": "charm", "et_varginha": "abduct", "cuca": "frog"}
+## Fase 0 dos passivos: o evento abre a vez do guardião, como o `act` dos outros.
+const PASSIVE_TURN := {"pegadas": "curupira", "mark": "caipora", "dance": "boi_bumba"}
 
 # P23: intensidade do tremor da tela por kind (0..1); kind fora da tabela não treme.
 const SHAKE_BY_KIND := {"hit": 0.4, "tonto": 0.5, "burn": 0.5, "defeat": 0.6, "drown": 0.7, "bump": 1.0}
@@ -39,7 +52,7 @@ const SOUND_BY_KIND := {
 	"hit": "impacto", "bump": "impacto", "tonto": "impacto",
 	"burn": "fogo", "fire_trail": "fogo", "blaze": "fogo",
 	"splash": "splash", "drown": "splash", "pull": "splash",
-	"abduct": "abducao", "defeat": "derrota_invasor",
+	"abduct": "abducao", "defeat": "derrota_invasor", "frog": "redemoinho",
 }
 
 # P24/P38: som do `act` por guardião. P38: a voz (assets/audio/voz) é o som próprio do `act`; só o
@@ -51,6 +64,7 @@ const SOUND_BY_ACT := {
 	"cobra": "", "boto": "", "batatao": "", "boitata": "",
 	"mula": "", "et_varginha": "abducao",
 	"curupira": "", "lobisomem": "", "mae_de_ouro": "",
+	"cuca": "", "caipora": "", "boi_bumba": "",  # sem voz gravada: o som é o do efeito
 }
 
 const COMBO_KINDS := ["hit", "drown", "bump", "tonto", "burn"]
@@ -99,8 +113,8 @@ static func voices_for(events: Array) -> Array:
 	var out: Array = []
 	for ev: Dictionary in events:
 		var kind := str(ev["kind"])
-		if kind == "act" or kind == "pegadas":  # pegadas = voz do Curupira
-			var gid := "curupira" if kind == "pegadas" else str(ev.get("guardian", ""))
+		if kind == "act" or PASSIVE_TURN.has(kind):  # pegadas = voz do Curupira
+			var gid := str(PASSIVE_TURN.get(kind, ev.get("guardian", "")))
 			var f := str(SfxTable.VOICE_BY_GUARDIAN.get(gid, ""))
 			if f != "":
 				out.append(f)
@@ -135,14 +149,14 @@ static func chain_indices(events: Array) -> Array:
 	return out
 
 
-## CARTOES §5.4: gid "da vez" em cada índice de `events` ("" antes do primeiro pegadas/act).
+## CARTOES §5.4: gid "da vez" em cada índice de `events` ("" antes do primeiro act ou passivo).
 static func turns(events: Array) -> Array:
 	var out: Array = []
 	var gid := ""
 	for ev: Dictionary in events:
 		var kind := str(ev["kind"])
-		if kind == "pegadas":
-			gid = "curupira"
+		if PASSIVE_TURN.has(kind):
+			gid = str(PASSIVE_TURN[kind])
 		elif kind == "act":
 			gid = str(ev["guardian"])
 		out.append(gid)

@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmk1g6iic0syb"
-path="res://.godot/imported/moldura.png-0e2d771802861320237ae34dcc408cea.ctex"
+path.bptc="res://.godot/imported/moldura.png-0e2d771802861320237ae34dcc408cea.bptc.ctex"
+path.astc="res://.godot/imported/moldura.png-0e2d771802861320237ae34dcc408cea.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/ui/cartas/boi_bumba/moldura.png"
-dest_files=["res://.godot/imported/moldura.png-0e2d771802861320237ae34dcc408cea.ctex"]
+dest_files=["res://.godot/imported/moldura.png-0e2d771802861320237ae34dcc408cea.bptc.ctex", "res://.godot/imported/moldura.png-0e2d771802861320237ae34dcc408cea.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

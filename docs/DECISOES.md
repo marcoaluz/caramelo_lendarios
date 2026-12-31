@@ -4,6 +4,7 @@ Registro de decisões que mudam ou detalham o GDD. Uma linha por decisão, mais 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-31 | **P72: jogo completo no mesmo código da demo, a pedido do Marco** ("já faz o jogo completo", "atualiza no git", "veja o que fica melhor e não precisa me perguntar"). Detalhes na seção "2026-12-31 — P72" no fim do arquivo. | O pedido passa por cima das travas de fila (P55, OK-E7, R2) de P56 a P58, P60 (só o encaixe) e P64 a P66. |
 | 2026-12-22 | **P68: tela de jogo sem atrapalhar — CARTOES §7 revista (só interface; RULES, goldens, hash e fases iguais aos do P67).** (1) **Balões fora do tabuleiro**: `goal_popup` e `card_bubble` abrem na faixa entre as casas e a placa da mensagem, na largura toda, encostados embaixo; os lados antigos (abaixo/acima da casa, acima da mão, objetivo logo abaixo da faixa) saem. Ordem quando falta altura: inteiro embaixo → inteiro acima da grade (cobre só o topo e a faixa, o toque passa) → sem a linha redundante embaixo → sem ela acima. Nunca diminui `board`, `cell_size` nem fonte; nunca cobre casa, mão, `msg_plate` ou ações (`BalloonLayout.place`, §7.7). (2) **Grade no alto do `board`**: a sobra vertical vai para baixo da grade; é por aí que o espaço do `evo_row` escondido chega ao balão. Em telas altas sobra um vão entre o tabuleiro e a mensagem quando não há balão. (3) **"Tabuleiro" = as 36 casas** (`board_rect()`); a moldura pode ficar sob o balão. (4) **Textos**: prévia `Prévia: só este guardião, sem os outros.` (sem encurtar); `Combo: nenhum golpe.` / `Combo: 1 golpe.` / `Combo: N golpes.`; `Nenhum invasor de pé.` / `Sobrou 1 invasor de pé.` / `Sobraram N invasores de pé.` por uma função (`count_text`). Com 0 golpes a linha continua (`nenhum golpe`), para o painel não mudar de forma. (5) **`evo_row`** só com algum guardião da mão em Nível > 1 (pedido do Marco, mesmo que o Poder só suba no Nv10); com Nível > 1, tudo como no P67. (6) **Opções de desenvolvimento** (`Modo de jogo`, `Arte`, `Modo debug`) somem com `teste_humano` ou `lancamento` por `dev_options_visible()`; **não forçam valor**: o build de teste parte de aparelho limpo, com os padrões Progressão, Arte ligada, Debug desligado. `Dados do teste` fica. (7) `Sair` some no Android. (8) Vitória: `Próxima fase` em linha própria (fonte 34, altura 100); os outros mantêm a fonte 26. **Testes afetados** (reescritos pelo test-writer, sem apagar caso nem afrouxar): P53-04/P53-05 de `test_tabuleiro_limpo` (lados do balão e texto da prévia), `test_infinito` linha 893 (linha de sobreviventes), os que leem `Combo: N golpes.` com N = 1 ou 0 e os que esperam `evo_row` visível com todos em Nível 1 (`test_derrota_clara`, `test_infinito`); `test_tabuleiro_limpo::test_toque_atravessa_o_balao_do_objetivo_e_posiciona` (antes exigia o balão cobrindo uma casa; agora exige que nenhuma das 36 casas fique sob o balão e que o clique posicione e feche o balão, legítima porque contradizia a regra nova) e `test_tabuleiro_limpo::test_balao_do_objetivo_abre_sozinho_fecha_no_toque_e_reabre` (P53-03, a conferência do topo do balão deixa de ser "topo = fundo da faixa + 6") | Pedido do Marco (P68, tarefas 1–3 e 5–8) com as orientações do orquestrador; a ordem de reserva acima da grade é a mais simples que respeita "nunca cobrir o tabuleiro, nunca diminuir tabuleiro ou texto" em 720×1280 com o `evo_row` visível, onde não há altura embaixo |
 | 2026-12-21 | **Cartas V1 aprovada pelo Marco (só arte e interface; nenhuma regra muda).** (1) **Ultimate na mesma altura de corpo da carta comum.** Cuca e Boi-bumbá ganham as chaves `pose_box_ultimate` e `pose_margin_ultimate` (corta pontas da cauda, da cabaça e do anel de fitas); arte nova com anel mais justo fica como possível melhoria futura, sem decisão. (2) **Ajustes de pose na Ultimate** de Saci, Batatão, Mula e Lobisomem, também com chaves `_ultimate`. (3) **Caipora** ajustada só na carta comum, sem chaves `_ultimate`. (4) **Nomes exibidos** Cuca, Boi-bumbá e Caipora, sem mudar os ids. Comparação em `reports/shots/cartas_tamanho/comparacao.png` (arquivo local, fora do git). Commit "Cartas V1" | Aprovação do Marco da V1 das cartas, conferida na comparação de tamanho; ajustes de arte e interface, sem regra nova |
 | 2026-12-21 | **Decisões do Marco sobre M1, chefes, Arena e sequência (registro, sem implementação).** (1) **M1 continua valendo**: a decisão de 2026-12-09 segue; o "D1" de PROGRESSAO §22.12 (manter o Nível com moedas) **não será adotado**. Nada foi implementado: P43 aguarda revisor e P43b não foi iniciado. (2) **Chefes: recomendações aceitas**, mantendo para depois do piloto e da R2 os itens indicados assim nos documentos (PROPOSTA_CHEFES_E_MODO §C6, §D4 e a lista de perguntas da linha 395, que marca "depois da R2"/"só depois"). (3) **Duelo de Causos e Arena**: avaliar a junção por um **protótipo manual com cartas** (ESTUDO_EVOLUCAO §4.10 e §10, perguntas 3 e 4). **A implementação da Arena NÃO está aprovada.** O Puzzle continua prioridade. (4) **Sequência de referência: R1 → P35 → R2** (ESTUDO §9, item 1). Depois da R2, **OK-E6** (aprovar chefes, libera o P40) e **OK-E7** (ordem de expansão, libera P41 e P64–P66) são **paradas separadas**, cada uma dada pelo Marco. **Este registro NÃO concede o OK-E6 nem o OK-E7.** Nenhuma implementação nova está autorizada por este registro; nenhum `[ ]` foi marcado no STATUS | Respostas do Marco ao estudo de evolução e à proposta de chefes; mantém a ordem do Puzzle e as paradas de aprovação já previstas em PROMPTS (OK-E6, OK-E7, R2). Decisões de direção do Marco; nada de código ou regra novo nesta data |
@@ -197,3 +198,79 @@ O Marco autorizou trocar a `c1-03` ("Todo mundo pra água!", Caramelo + Iara emp
 1. **Iara na c2-03, e não na c2-05.** A regra de desbloqueio (PROGRESSAO §21.5) não muda. Muda o momento: vencer a `c1-03` com a Iara emprestada dá fragmentos a ela (PROGRESSAO §6, passo 4), e os 10 chegam na `c2-03`. Aceito pelo Marco em 2026-12-21.
 2. **Guia da primeira partida (só `c1-01`):** a estrela do Treino não conta como campanha; no Modo Teste o guia não liga.
 **Motivo:** P67 (Fase O, pedido do Marco de 2026-12-21).
+
+## 2026-12-27 — Ajustes de toque, Voltar e tela alta (pedido do Marco: "ajustar tudo")
+
+1. O Voltar do Android fechava o app em qualquer tela (`quit_on_go_back` no padrão `true`). Desligado; na tela inicial o Voltar sai (CARTOES §7.10).
+2. Com mão de 2+, "Toque nele para girar" tirava o guardião do tabuleiro. O recém-posicionado agora gira (CARTOES §4.1). Depois de `Dica: tire o X do tabuleiro.`, o toque em X sempre devolve (antes girava se X fosse o selecionado).
+3. Ícone de guardião da faixa do objetivo: de aro creme/dourado (parecia moeda) para patinha verde.
+
+4. Tela alta: faixa e grade descem 25% da sobra de altura (80 px em 1080×2400; CARTOES §7.7.1). O P68-09 passa a descontar exatamente essa descida da altura do `board`; o tamanho das casas continua ≥ o do P67. Aprovado pelo Marco em 2026-12-27 ("pode descer o tabuleiro e ajustar o teste do P68").
+
+Não mexido, porque dependem de decisões anteriores do Marco: curva das fases (P35, espera a R1), chefes, Ajuda do Poder 2 (P43b), moeda e preços. Nenhuma regra de jogo, fase ou golden mudou; o único teste existente alterado foi o P68-09 (item 4).
+
+## 2026-12-31 — P71: versão da loja (escolhas delegadas pelo Marco)
+
+O Marco pediu a revisão completa e as correções para lançar o quanto antes, e deixou as escolhas por conta de quem faz ("veja o que fica melhor e faz mais sentido e não precisa me perguntar"). Tudo abaixo volta atrás com pouca mudança, menos o identificador depois de publicado.
+
+1. **Primeira versão grátis, sem loja, passe, anúncio, energia nem sorteio.** Nada disso está pronto para cobrar: não há provedor real, os planos se contradizem e cobrar de um público com crianças pede orientação jurídica antes (ECA Digital). O Curupira segue emprestado. Ordem sugerida depois: Curupira avulso (R$ 4,90, preço já confirmado), depois o Passe. **O preço do Passe segue em aberto** (R$ 39,90 por 8 semanas ou R$ 9,90 por 30 dias; a recomendação é R$ 9,90) e nenhum preço novo foi fixado aqui.
+2. **Identificador** `com.gamedevm.caramelo` na loja e `com.gamedevm.caramelo.teste` no teste. O domínio é do Marco. Não muda mais depois do primeiro envio.
+3. **Compressão de textura ligada** (ASTC no celular), revendo a decisão de 2026-12-22, que valia "só se for publicar na Play Store". Memória de imagem no PC: 383 → 148 MB com tudo carregado.
+4. **Renderizador** `gl_compatibility` também no celular, que é o que os testes e as capturas usam, e teto de 60 quadros por segundo.
+5. **Arrastar ligado de fábrica**, **energia desligada na loja** (PROGRESSAO §19.14) e **`Dados do teste` escondido na loja** (CARTOES §7.10).
+6. **Rodapé do compartilhamento** `gamedevm.com` no lugar de `caramelo.app`, que não é do Marco.
+7. **Desafio do Dia até 31/12/2027**, com os 90 primeiros dias iguais.
+
+**Testes existentes alterados, só por causa dessas especificações** (nenhum apagado; goldens, fases e `scripts/rules*.gd` intocados): `test_desafio` (rodapé e primeiro dia sem fase), `test_clareza` (365 dias), `test_dicas_perfil` (a varredura de rede aceita `JavaClassWrapper` só em `share.gd`), `test_p68_tela_limpa` (`Dados do teste` some só com `lancamento` sem `teste_humano`) e `test_ritmo_casual` (padrão do arrastar).
+
+## 2026-12-31 — P72: jogo completo (loja, passe, missões e convidados)
+
+Pedido do Marco: demo sem compra, como já estava, e o jogo completo feito no mesmo dia. O que ele
+não detalhou foi decidido assim, sempre fácil de mudar:
+
+1. **Demo e completo saem do mesmo código.** A feature `lancamento` separa. A demo não leva os
+   arquivos de loja, passe, enfeites e convidados, nem mostra botão deles.
+2. **Loja ligada de fábrica** (`caramelo/loja_ligada=true`), mas nunca com `lancamento`.
+3. **Boi-bumbá pela alternativa B, "Roda do boi"** (RULES 4.16.16): o vizinho de diagonal bate 1 a
+   mais e a ordem global não muda. Escolha por simplicidade: mantém a regra D10 sem exceção e a
+   busca do solucionador como está. **A medição que o P66 pedia para a primeira ideia não foi
+   feita.**
+4. **Cuca, ET, Caipora e Boi-bumbá têm 5 fases cada**, fora da campanha (PROGRESSAO §27). Assim a
+   curva dos capítulos, os goldens e o arquivo de dicas ficam iguais.
+5. **ET, Caipora e Boi-bumbá são de graça** (fragmentos ou trilha grátis do passe). Só Curupira e
+   Cuca são pagos.
+6. **Dinheiro nunca compra moeda nem fragmento**, nem dentro do passe: eles viram Poder. A trilha
+   premium ficou com enfeites e dicas.
+7. **Nada é sorteado**, nem de graça.
+8. **Sem energia no jogo completo de teste.** A energia recarregava vendo anúncio, e não há anúncio
+   de verdade. Volta junto com o P59, se o Marco quiser.
+9. **Preço do passe em aberto** (`Preço a definir`); os outros sem confirmação estão marcados como
+   provisórios na MONETIZACAO §4.
+10. **Porta dos responsáveis** com conta por extenso antes de toda compra.
+11. **Google Play**: provedor pronto, desligado e nunca testado com a Google (MONETIZACAO §6). O
+    plugin não foi instalado.
+12. **Perfil v6** (PROGRESSAO §9.2), com leitura da v5 e das antigas.
+13. **Nenhum crédito gasto** (Ludo, ElevenLabs): os convidados usam a arte aprovada parada, com
+    movimento por código, e jogam sem voz.
+14. O jogo completo de teste mantém as opções de Debug, para o Marco abrir qualquer fase. A versão
+    da loja usará a feature `publicado`, que as esconde.
+15. Cartões da Cuca e da Caipora com o texto que o Marco aprovou em 2026-12-18.
+
+**Testes antigos alterados (nenhum apagado):**
+
+- Contagens que diziam 12 ou 13 guardiões passam a 16, e `FORMAT_VERSION` passa a 6 (os casos de
+  "perfil mais novo" usam a v7).
+- `DETERMINISM_SHA` **não mudou** (`d84f1e26…b7e41d`): os três testes deixam de fora as 20 fases dos
+  convidados, que vieram depois. A ferramenta `determinism`, com elas, dá `4a186fda…2d36e4b`.
+- Comprar o Curupira na tela Guardiões passa pela porta dos responsáveis; o teste responde a conta e
+  confere que nada é entregue antes.
+- `Loja` e `Passe` abrem telas em vez de `Em breve.`; a Início tem 17 botões no jogo completo. O caso
+  "sem loja" passa a ser conferido na versão de lançamento.
+- `test_treino` (perfil idêntico) roda com a loja desligada, porque missões e temporada gravam o
+  perfil ao abrir; a gravação é conferida em `test_ao_vivo`.
+- `test_solver`: a Caipora é a exceção escrita ao contrato "fase 0 não altera invasor": ela põe só a
+  marca.
+
+**Ficou de fora, e por quê:** chefes (P40: sem regra nem arte, esperam o teste com pessoas), Arena e
+expansão (não aprovadas), Monte a equipe (P39), P43b (bloqueado pelo Marco), anúncio real (P59),
+cobrança real ligada (P60), idade e termos (P61, termos são do Marco), conta, nuvem, gemas e servidor.

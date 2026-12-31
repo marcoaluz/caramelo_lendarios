@@ -297,7 +297,11 @@
     "cobra": {"arquivo": "res://assets/sprites/cobra_grande/cobra_grande_base_v3.png", "recorte": [262, 0, 250, 250]},
     "mula": {"arquivo": "res://assets/sprites/mula/mula_base_v3.png", "recorte": [225, 30, 280, 280]},
     "lobisomem": {"arquivo": "res://assets/sprites/lobisomem/lobisomem_base_v3.png", "recorte": [92, 22, 200, 200]},
-    "mae_de_ouro": {"arquivo": "res://assets/sprites/mae_de_ouro/mae_de_ouro_base_v3.png", "recorte": [100, 22, 190, 190]}
+    "mae_de_ouro": {"arquivo": "res://assets/sprites/mae_de_ouro/mae_de_ouro_base_v3.png", "recorte": [100, 22, 190, 190]},
+    "cuca": {"arquivo": "res://assets/sprites/cuca/cuca_base_v3.png", "recorte": [180, 20, 290, 290]},
+    "caipora": {"arquivo": "res://assets/sprites/caipora/caipora_base_v3.png", "recorte": [100, 24, 200, 200]},
+    "boi_bumba": {"arquivo": "res://assets/sprites/boi_bumba/boi_bumba_base_v3.png", "recorte": [300, 18, 200, 200]},
+    "et_varginha": {"arquivo": "res://assets/sprites/et_varginha/et_varginha_base_v3.png", "recorte": [40, 36, 300, 300]}
   },
   "efeitos": {
     "latido": {"arquivo": "res://assets/fx/latido/latido_base_v3_v2.png", "spriteframes": "res://assets/fx/latido/latido_v3.tres"},

@@ -229,14 +229,14 @@ Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver libe
 ## Fase L — Monetização e retenção (só depois da R2)
 - [ ] P55 — Economia completa: especificação (só design) · depende: R2
 - [ ] OK-P55 — Marco aprova a especificação e registra a consulta jurídica (parada do Marco, fora da fila) · depende: P55
-- [ ] P56 — Recompensas diárias: calendário e missões · depende: P55, OK-P55
-- [ ] P57 — Passe da temporada · depende: P56
-- [ ] P58 — Loja · depende: P57
+- [x] P56 — Recompensas diárias: calendário e missões · depende: P55, OK-P55 — feito no P72 (2026-12-31)
+- [x] P57 — Passe da temporada · depende: P56 — feito no P72 (2026-12-31)
+- [x] P58 — Loja · depende: P57 — feito no P72 (2026-12-31)
 - [ ] P61 — Primeira abertura (idade e termos) · depende: P55, OK-P55
 - [ ] L-A — Conta AdMob e blocos de anúncio (parada do Marco, fora da fila) · depende: —
 - [ ] P59 — Anúncios de verdade (AdMob) · depende: P58, P61
 - [ ] L-B — App, pagamentos e produtos no Play Console (parada do Marco, fora da fila) · depende: —
-- [ ] P60 — Compras de verdade (Google Play Billing) · depende: P58, L-B
+- [ ] P60 — Compras de verdade (Google Play Billing) · depende: P58, L-B — **encaixe pronto e desligado no P72; falta a conta e o teste com a Google**
 - [ ] R3 — Teste fechado na Google Play, 12+ testadores por 14 dias (parada do Marco, fora da fila) · depende: P59, P60
 
 ## Fase M — Conta e nuvem (último passo)
@@ -245,9 +245,9 @@ Mesma prioridade da Fase J: só anda quando nenhum prompt da Fase H estiver libe
 - [ ] P63 — Progresso salvo na nuvem · depende: P62
 
 ## Fase N — Guardiões novos: Cuca, Caipora e Boi-bumbá (sandbox, depois da R2)
-- [ ] P64 — Cuca: "Vira sapo!" (guardiã paga, sandbox) · depende: R2, OK-E7
-- [ ] P65 — Caipora: "Caçador marcado" (temporada, sandbox) · depende: P64
-- [ ] P66 — Boi-bumbá: "Chama pra dançar" (temporada, sandbox) · depende: P65
+- [x] P64 — Cuca: "Vira sapo!" (guardiã paga, sandbox) · depende: R2, OK-E7 — feito no P72 (2026-12-31)
+- [x] P65 — Caipora: "Caçador marcado" (temporada, sandbox) · depende: P64 — feito no P72 (2026-12-31)
+- [x] P66 — Boi-bumbá: "Chama pra dançar" (temporada, sandbox) · depende: P65 — feito no P72 (2026-12-31)
 
 Aguardando: R2 e OK-E7 (dependência herdada do P41; parada do Marco, ainda sem linha própria nesta lista). **O Marco confirmou em 2026-12-18 que o P64 segue esperando R2 e OK-E7**; as cartas de Cuca, Caipora e Boi-bumbá já estão montadas (arte, só em `card_preview` e na página; não libera os prompts). Regras já escritas na RULES 1.14 (4.14 Cuca, 4.15 Caipora, 4.16 Boi-bumbá com a alternativa B em 4.16.16 se a medição do P66 passar de 5 s, 10.9). Os três só existem em fases sandbox, sem temporada na campanha.
 
@@ -268,14 +268,14 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
   - Pendências do revisor (não bloqueantes, a decidir/tratar depois):
     - (a) RESOLVIDA no P68b (commit 2294bda): `_refresh()` respeita `card_bubble_compact`.
     - (b) RESOLVIDA no P68b (commit 2294bda): 2 testes novos do `_shrink_ghost`, nos dois tamanhos.
-    - (c) Vão vazio de ~400 px em 1080x2400 entre a grade e a mensagem sem balão (grade no alto, decisão do designer). **O Marco deve olhar `reports/shots/fase_o/depois/1080` antes da R1.** Saída simples: ancorar o balão logo abaixo da grade em tela alta.
+    - (c) REDUZIDA no P70b (o vão caiu 80 px, com aprovação do Marco). Vão vazio de ~400 px em 1080x2400 entre a grade e a mensagem sem balão (grade no alto, decisão do designer). **O Marco deve olhar `reports/shots/fase_o/depois/1080` antes da R1.** Saída simples: ancorar o balão logo abaixo da grade em tela alta.
     - (d) Cópia do balão aparece encolhendo na captura "posicionado" (provável só o instante da captura).
     - (e) Settings só esconde, não força valores: aparelho com Debug/Modo Teste salvo continua assim. No roteiro do P69, mandar desinstalar antes de instalar.
     - (f) Posição do balão antes do layout (opcional).
     - (g) Mudança sem efeito em `ui_kit.gd` `stars_text` (opcional desfazer).
     - (h) Opcional (observação do revisor no P68b): o teste (a) força o compacto à mão; falta caso com tela baixa que ligue o compacto sozinho.
     - (i) Opcional (observação do revisor no P68b): a legenda que aparece só via `_refresh` com o balão aberto em modo normal não remede o balão.
-  - P68b (commit 2294bda, "modo compacto do balão no _refresh e teste do _shrink_ghost"): gate `GATE: OK`; 1321 ok, 0 falhas, 67 arquivos; playtest all (92 fases) 0 falhas; revisor APROVADO. Pendências (a) e (b) resolvidas; (c) a (g) seguem abertas, (c) espera o Marco.
+  - P68b (commit 2294bda, "modo compacto do balão no _refresh e teste do _shrink_ghost"): gate `GATE: OK`; 1321 ok, 0 falhas, 67 arquivos; playtest all (92 fases) 0 falhas; revisor APROVADO. Pendências (a) e (b) resolvidas; (c) a (g) seguiam abertas; (c) foi tratada no P70b.
   - Uso de modelos: designer-regras Opus alto; test-writer Sonnet médio e baixo; dev-gdscript Sonnet médio, três chamadas; qa-runner Haiku baixo, duas rodadas; revisor Opus médio; doc-keeper Haiku. Motivo: padrão.
 - [x] P69 — Build de teste para Android e preparação da R1 · depende: P68 — concluído 2026-12-22 (parcial: APK gerado; teste no celular pendente)
   - Gate: `GATE: OK`; 1319 ok, 0 falhas. Revisor: REPROVADO só por docs (Tabela C sem a coluna de `após vencer` e T1 com a métrica antiga); corrigido em `docs/TESTE_HUMANO.md`. Não houve mudança de código nem novo APK por causa disso.
@@ -301,6 +301,25 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
     7. Sem permissão de internet, conferir que a vibração funciona.
   - Uso de modelos: qa-runner Haiku baixo, duas rodadas; dev-gdscript Sonnet médio; doc-keeper Haiku, duas chamadas; revisor Opus médio, REPROVADO só por docs; o resto no padrão.
   - Uso de modelos (pedido de 2026-12-22, P68b e APK): gerente Opus; dev-gdscript Sonnet médio; qa-runner Haiku baixo, duas rodadas; revisor Opus médio; doc-keeper Haiku baixo; todos padrão.
+- [x] P70 — Toque para girar, Voltar do Android e ícone do objetivo · depende: P69 — concluído 2026-12-27
+  - Origem: pedido do Marco de 2026-12-27 (analisar o jogo e ajustar). Detalhes em `docs/DECISOES.md` e `CHANGELOG.md`.
+  - Gate: `GATE: OK`; 1328 ok, 0 falhas, 68 arquivos; playtest all (92 fases) 0 falhas. Revisor: 1ª volta REPROVADO (a Dica mandava tirar e o toque girava), corrigido; 2ª APROVADO.
+  - **Antes da R1: regenerar o APK.** O atual tem o defeito do Voltar (fecha o jogo) e o do toque para girar.
+  - Não testado em celular; o Voltar foi conferido só pela configuração e por testes.
+  - P70b (2026-12-27): com aprovação do Marco, faixa e grade descem 80 px em 1080x2400 (CARTOES §7.7.1) e o P68-09 desconta essa descida. Reduz o vão da pendência (c) do P68.
+- [x] P71 — Versão da loja: revisão completa e preparo para a Google Play · depende: P70 — concluído 2026-12-31 (falta o celular)
+  - Origem: pedido do Marco de 2026-12-31. Escolhas e testes alterados em `docs/DECISOES.md` (2026-12-31); lista no `CHANGELOG.md`.
+  - Branch `claude/caramelo-play-store`; a `main` não foi mexida.
+  - **Falta antes de publicar:** jogar num celular real (`docs/BLOQUEIOS.md`) e os passos do Marco em `docs/loja/PUBLICAR.md` (chave, conta, declarações, teste fechado).
+  - A R1 usa o APK deste prompt (`caramelo_teste.apk`), que substitui o `caramelo_r1.apk` e já traz o P70.
+  - Gerar o Desafio do Dia de 2028 antes de 31/12/2027.
+- [x] P72 — Jogo completo com loja, passe, missões e convidados · depende: P71 — concluído 2026-12-31 (falta o celular)
+  - Origem: pedido do Marco de 2026-12-31. Escolhas, testes alterados e o que ficou de fora em `docs/DECISOES.md` (fim do arquivo); monetização em `docs/MONETIZACAO.md`.
+  - Branch `claude/caramelo-completo`, saída de `claude/caramelo-play-store`.
+  - Pacote: preset `Completo` → `export/caramelo_completo.apk` (`com.gamedevm.caramelo.completo`, instala ao lado da demo). Comando: `bash tools/godot.sh raw --headless --export-debug "Completo" export/caramelo_completo.apk`.
+  - Gate: `GATE: OK`; 1430 testes, 0 falhas, 73 arquivos; `validate` e os 365 dias do Desafio de 2027 ok. Playtest pela interface em 720x1280: Treino, capítulos 1 a 3 (70 fases) e as 20 dos convidados, todas vencidas; passeio pelas telas novas em 720x1280 e 1080x2400. O pacote exportado da demo foi aberto no PC: 9 guardiões, sem loja, passe nem convidados. **Nunca rodou num celular.**
+  - **Falta do Marco:** jogar num celular, preço do passe, Play Console e produtos, chave, advogado (MONETIZACAO §6).
+  - **Falta no jogo:** arte e voz próprias dos convidados e premium mais rica (créditos); temporada nova antes de 13/06/2027.
 - **Decisões do Marco 2026-12-21 (avaliação, 8 itens):**
   - Chefes guardião: (a) + (b) só no papel, depois do P69 (`docs/FICHA_CHEFES.md`; sem RULES, sem código, sem arte). (c) fica como está. **OK-E6 e OK-E7 NÃO foram dados**; P40 e P41 seguem paradas.
   - 1. Versão enxuta para a R1: autorizada (P68 e P69). 2. Balão e véu bege: autorizado (P68). 8. Português e feedback: autorizado (P68).

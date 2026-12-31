@@ -1,0 +1,25 @@
+{
+  "id": "et-1",
+  "guest": "et_varginha",
+  "chapter": 1,
+  "name": "Primeiro contato",
+  "hint": "Posicione o ET e toque na casa onde ele vai soltar o invasor. O Saci age depois dele.",
+  "period": "dia",
+  "map": [
+    "..#...",
+    "..#..#",
+    "..##.#",
+    ".#.##.",
+    "..#.#.",
+    "....#."
+  ],
+  "enemies": [
+    {"type": "lenhador", "x": 4, "y": 0},
+    {"type": "lenhador", "x": 5, "y": 4}
+  ],
+  "hand": ["et_varginha","saci"],
+  "par": 2,
+  "margin_cap": 25,
+  "tutorial": true,
+  "meta": {"teaches": "ET leva o invasor até a diagonal do Saci"}
+}

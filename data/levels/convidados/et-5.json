@@ -1,0 +1,26 @@
+{
+  "id": "et-5",
+  "guest": "et_varginha",
+  "chapter": 2,
+  "name": "Contato final",
+  "hint": "Um voa, um não sai do lugar e o outro é fraquinho. Comece por quem o ET alcança.",
+  "period": "dia",
+  "map": [
+    ".#.#..",
+    "##.#..",
+    "#.....",
+    "##...#",
+    "......",
+    "~~~~~#"
+  ],
+  "enemies": [
+    {"type": "trator", "x": 3, "y": 5},
+    {"type": "drone", "x": 2, "y": 2},
+    {"type": "lenhador", "x": 0, "y": 0}
+  ],
+  "hand": ["et_varginha","cobra","saci","caramelo"],
+  "par": 4,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "ET com time de quatro"}
+}

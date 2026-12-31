@@ -26,6 +26,7 @@ const ENEMY_STEP := {
 	"abduct": "O ET pegou o %s.",
 	"drop": "O ET soltou o %s.",
 	"defeat": "%s foi derrotado!",
+	"frog": "O %s virou sapo.",
 }
 
 ## Texto fixo dos kinds sem invasor (CARTOES §5.3).
@@ -107,6 +108,14 @@ static func step_text(ev: Dictionary, names: Dictionary = {}) -> String:
 	match kind:
 		"pegadas":
 			return _footprints_text((ev.get("cells", []) as Array).size())
+		"mark":
+			var who := _named(ev, names)
+			if int(ev.get("id", -1)) < 0:
+				return "Caipora: ninguém marcado."
+			return "?" if who == "" else "A Caipora marcou o %s." % who
+		"dance":
+			var n := (ev.get("cells", []) as Array).size()
+			return "Boi-bumbá: ninguém na roda." if n == 0 else "O Boi-bumbá chamou %d pra roda." % n
 		"act":
 			var of := _of_guardian(str(ev.get("guardian", "")))
 			return "?" if of == "" else "Vez %s." % of

@@ -1,0 +1,26 @@
+{
+  "id": "et-2",
+  "guest": "et_varginha",
+  "chapter": 2,
+  "name": "Banho surpresa",
+  "hint": "O ET solta onde você marcar, até no rio. A Iara cuida do resto.",
+  "period": "dia",
+  "map": [
+    "#.#...",
+    "#.###.",
+    ".....#",
+    "~~~#.#",
+    "###..#",
+    "......"
+  ],
+  "enemies": [
+    {"type": "grileiro", "x": 1, "y": 1},
+    {"type": "lenhador", "x": 0, "y": 2},
+    {"type": "lenhador", "x": 2, "y": 2}
+  ],
+  "hand": ["et_varginha","iara","caramelo"],
+  "par": 3,
+  "margin_cap": 25,
+  "tutorial": false,
+  "meta": {"teaches": "ET solta no rio e a Iara afoga"}
+}
