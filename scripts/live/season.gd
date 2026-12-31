@@ -1,7 +1,7 @@
 extends RefCounted
 ## Passe da temporada (PROGRESSAO §26): dados em data/temporadas.json, 30 níveis de XP e duas
 ## trilhas. Nada é sorteado e nada pago muda como uma fase se resolve: a trilha premium só tem
-## enfeites e dicas. Funções puras: a data entra como parâmetro.
+## enfeites, dicas e curingas (fragmento de carta, que é só coleção). Funções puras: a data entra como parâmetro.
 
 const Calendar = preload("res://scripts/daily/calendar.gd")
 const Rewards = preload("res://scripts/live/rewards.gd")
@@ -13,8 +13,12 @@ const DEFAULT_XP_PER_LEVEL := 100
 const XP_NEW_STAGE := 20
 const XP_DAILY_WIN := 30
 const TRACKS := ["free", "premium"]
-## O que a trilha paga pode dar: moedas compram Poder, então ficam de fora (MONETIZACAO §1).
-const PREMIUM_KEYS := ["hints", "cosmetics"]
+## O que a trilha paga pode dar: moedas compram Poder, então ficam de fora; curinga só sobe a estrela
+## da carta, que nunca muda uma fase (PROGRESSAO §22.2, MONETIZACAO §1).
+const PREMIUM_KEYS := ["hints", "wild", "cosmetics"]
+## Depois do nível 30: um prêmio a cada BONUS_XP, sem fim.
+const BONUS_XP := 200
+const BONUS := {"free": {"coins": 10}, "premium": {"wild": 5}}
 
 static var _seasons: Array = []
 static var _xp := DEFAULT_XP_PER_LEVEL
@@ -103,6 +107,12 @@ static func level_of(xp: int) -> int:
 	return clampi(xp / xp_per_level(), 0, LEVELS)
 
 
+## Prêmios extras alcançados depois do nível 30.
+static func bonus_count(xp: int) -> int:
+	@warning_ignore("integer_division")
+	return maxi(0, xp - LEVELS * xp_per_level()) / BONUS_XP
+
+
 ## XP dentro do nível em andamento (cheio no 30).
 static func xp_in_level(xp: int) -> int:
 	return xp_per_level() if level_of(xp) >= LEVELS else xp % xp_per_level()
@@ -114,6 +124,24 @@ static func reward(s: Dictionary, track: String, n: int) -> Dictionary:
 		return {}
 	var r: Dictionary = (s[track] as Array)[n - 1]
 	return r
+
+
+## Enfeites da vitrine da premium: os visuais do Caramelo e a borda das cartas, na ordem dos níveis.
+static func highlights(s: Dictionary) -> Array:
+	var out: Array = []
+	for r: Dictionary in s.get("premium", []):
+		for id: String in r.get("cosmetics", []):
+			if str(Rewards.Cosmetics.item(id).get("slot", "")) in ["pelo", "borda"]:
+				out.append(id)
+	return out
+
+
+## Soma de um campo numérico ("wild", "hints", "coins") numa trilha.
+static func total(s: Dictionary, track: String, key: String) -> int:
+	var n := 0
+	for r: Dictionary in s.get(track, []):
+		n += int(r.get(key, 0))
+	return n
 
 
 ## XP de um resultado de fase (só vitória nova; rejogar não rende).

@@ -311,7 +311,8 @@ estrelas={"inf-0001": 3, "inf-0002": 2}
 [loja]
 compras=["passe_s1", "apoiador"]
 enfeites=["lenco_azul"]
-em_uso={"lenco": "lenco_azul"}
+em_uso={"lenco": "lenco_azul", "pelo": "", "borda": ""}
+curingas=12
 
 [presente]
 ultimo="2027-01-05"
@@ -328,6 +329,7 @@ temporada="s1"
 xp=140
 gratis=[1]
 premium=[]
+extras={"free": 0, "premium": 0}
 ```
 
 Ao carregar `[infinito]` (só na v4; seção ausente → os 4 padrões), nesta ordem:
@@ -1947,8 +1949,11 @@ Texto vazio = deu certo. Checagens, nesta ordem, com os textos exatos (artigo e 
   mão inteira (50 × 1 + 75 × 2 + 100 × 3 + 75 × 4); 350 nas 200 do lançamento (até 425). O
   anúncio de energia não dá fragmento: só adianta uma entrada.
 - **Desafio**: no máximo 9 por data (3 guardiões × 3★).
-- **Nunca dão fragmento nem estrela**: moedas, dinheiro, gemas, anúncio, passe, sorteio,
+- **Nunca dão fragmento nem estrela**: moedas, produto avulso da loja, gemas, anúncio, sorteio,
   compra de guardião, dica, energia, modo Teste, Debug, sandbox.
+- **Passe (só no jogo completo, 2026-12-31)**: dá curingas nas duas trilhas, e a premium dobra os
+  fragmentos das vitórias (§26). Até 2026-12-30 o passe estava na lista de cima; mudou a pedido do
+  Marco (`DECISOES.md`).
 
 ### 22.6 Perfil
 
@@ -2825,9 +2830,16 @@ pronta e não recebida é entregue sozinha.
 - 30 níveis de 100 XP. Fase nova vencida 20 XP (campanha e convidados; repetir não rende), Desafio
   do Dia vencido 30, missão 20. Quem faz só as três missões e o Desafio chega ao 30 em 34 dias; a
   temporada tem 56.
-- Trilha **grátis**: 475 moedas, 7 dicas, 5 fragmentos, 2 enfeites e, no nível 30, o convidado da
-  temporada. Trilha **premium** (paga): só dicas e enfeites (MONETIZACAO §1). Comprar no meio vale
-  para os níveis já passados.
+- Trilha **grátis**: 475 moedas, 5 dicas, 10 fragmentos, 6 curingas, 2 enfeites e, no nível 30, o
+  convidado da temporada. Trilha **premium** (paga): enfeites, dicas, 110 curingas e fragmentos em
+  dobro (MONETIZACAO §1 e §4). Comprar no meio vale para os níveis já passados.
+- **Fragmentos em dobro** (premium, enquanto a temporada durar): cada fragmento que uma vitória dá
+  entra duas vezes (`LiveOps.on_result`), e o painel diz `em dobro`. Vitória repetida segue sem dar.
+- **Curinga**: vira fragmento de um guardião que já é do jogador. O botão na página da carta usa de
+  uma vez o que falta para a próxima estrela, nunca mais do que isso. Curinga não desbloqueia
+  guardião, não expira e não é vendido avulso. De Bronze a Ultimate são 320 fragmentos: os 110 da
+  premium adiantam cerca de um terço de uma carta.
+- **Depois do nível 30**: a cada 200 XP, 10 moedas no grátis e 5 curingas na premium, sem limite.
 - Uma temporada nova entrega o que faltava receber e zera o XP. Relógio voltado não reabre a
   antiga. A última do arquivo fica aberta até existir outra.
 - Calendário: `s1` Noite em Varginha (28/12/2026 a 21/02/2027, ET), `s2` Roda do Boi (até

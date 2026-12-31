@@ -18,6 +18,7 @@ const Shop = preload("res://scripts/live/shop.gd")
 static func grant(p: Profile, reward: Dictionary) -> Array:
 	p.coins += maxi(0, int(reward.get("coins", 0)))
 	p.hints = Econ.add_hints(p.hints, maxi(0, int(reward.get("hints", 0))))
+	p.live.wild += maxi(0, int(reward.get("wild", 0)))
 	Econ.add_fragments(p.guardians, reward.get("fragments", {}))
 	for id in reward.get("cosmetics", []):
 		if not p.live.cosmetics.has(id):
@@ -48,6 +49,7 @@ static func sync(p: Profile, date: String, open_modes: Array) -> Array:
 		p.live.season_id = str(season["id"])
 		p.live.season_xp = 0
 		p.live.claimed = {"free": [], "premium": []}
+		p.live.bonus = {"free": 0, "premium": 0}
 	var saved := str(p.live.missions["date"])
 	if date > saved:
 		for id: String in Missions.ready(p.live.missions):
@@ -62,10 +64,17 @@ static func _is_newer(season: Dictionary, old_id: String) -> bool:
 
 
 ## Uma fase terminou: XP do passe e andamento das missões (formato em missions.gd e season.gd).
-static func on_result(p: Profile, result: Dictionary) -> void:
+## Com a premium, os fragmentos ganhos (`result.fragments`) vêm em dobro: devolve
+## {"fragments": o que somou a mais, "unlocked": guardiões que ficaram do jogador}.
+static func on_result(p: Profile, result: Dictionary) -> Dictionary:
 	if p.live.season_id != "":
 		p.live.season_xp += Season.xp_for(result)
 	p.live.missions = Missions.after(p.live.missions, result)
+	var frags: Dictionary = result.get("fragments", {})
+	if frags.is_empty() or not p.live.has_premium():
+		return {"fragments": {}, "unlocked": []}
+	Econ.add_fragments(p.guardians, frags)
+	return {"fragments": frags.duplicate(), "unlocked": Econ.apply_unlocks(p.guardians, -1)}
 
 
 # ------------------------------------------------------------------ presente e missões
@@ -118,7 +127,42 @@ static func claim_all_pass(p: Profile) -> Array:
 			var r := claim_pass(p, track, n)
 			if not r.is_empty():
 				out.append(r)
+		for i in bonus_ready(p, track):
+			p.live.bonus[track] = int(p.live.bonus[track]) + 1
+			grant(p, Season.BONUS[track])
+			out.append(Season.BONUS[track])
 	return out
+
+
+## Prêmios extras (depois do nível 30) prontos em `track`.
+static func bonus_ready(p: Profile, track: String) -> int:
+	if p.live.season_id == "" or (track == "premium" and not p.live.has_premium()):
+		return 0
+	return maxi(0, Season.bonus_count(p.live.season_xp) - int(p.live.bonus[track]))
+
+
+# ------------------------------------------------------------------ curingas
+
+## Quantos curingas um toque usa: o que falta para a próxima estrela, até o que o jogador tem.
+static func wild_needed(p: Profile, gid: String) -> int:
+	if not p.guardians.has(gid) or not bool(p.guardians[gid]["unlocked"]):
+		return 0
+	var cost := Econ.star_cost(int(p.guardians[gid]["stars"]))
+	return clampi(cost - int(p.guardians[gid]["fragments"]), 0, p.live.wild) if cost > 0 else 0
+
+
+## Troca curingas por fragmentos de um guardião do jogador. "" se trocou; senão o motivo.
+static func use_wild(p: Profile, gid: String) -> String:
+	if not p.guardians.has(gid) or not bool(p.guardians[gid]["unlocked"]):
+		return "Curinga só serve para carta que já é sua."
+	if p.live.wild <= 0:
+		return "Você não tem curingas."
+	var n := wild_needed(p, gid)
+	if n <= 0:
+		return "Já é Ultimate." if Econ.star_cost(int(p.guardians[gid]["stars"])) < 0 else "Já dá para subir a estrela."
+	p.live.wild -= n
+	p.guardians[gid]["fragments"] = int(p.guardians[gid]["fragments"]) + n
+	return ""
 
 
 # ------------------------------------------------------------------ enfeites

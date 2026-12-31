@@ -5,6 +5,8 @@ extends Control
 
 signal closed
 
+const HomeData = preload("res://scripts/ui/home_data.gd")
+const Rewards = preload("res://scripts/live/rewards.gd")
 const Econ = preload("res://scripts/progress/economy.gd")
 const Guardians = preload("res://scripts/data/guardians.gd")
 const Cards = preload("res://scripts/ui/cards.gd")
@@ -36,6 +38,7 @@ var msg_label: Label
 var grid: GridContainer
 var tiles: Dictionary = {}  # gid -> Button
 
+var wild_btn: Button  # curingas do passe (PROGRESSAO §26.3)
 var card_view: Control
 var card_gid := ""
 var big_card: Control
@@ -176,6 +179,12 @@ func _build_card_view() -> void:
 	card_actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	card_actions.add_theme_constant_override("separation", 12)
 	_card_col.add_child(card_actions)
+	wild_btn = _action("", false)
+	wild_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	wild_btn.custom_minimum_size.x = 612
+	wild_btn.visible = false
+	wild_btn.pressed.connect(func(): use_wild(card_gid))
+	_card_col.add_child(wild_btn)
 	card_status = _wrapped("Bloqueado", 22, Kit.SOFT)
 	card_status.visible = false
 	_card_col.add_child(card_status)
@@ -304,6 +313,9 @@ func _fill_actions(gid: String, unlocked: bool, lent: bool) -> void:
 	for action: Button in card_actions.get_children():
 		if not action.disabled:
 			action.theme_type_variation = Kit.PRIMARY
+	var need := LiveOps.wild_needed(profile, gid) if HomeData.shop_enabled() else 0
+	wild_btn.visible = need > 0 and not view_only
+	wild_btn.text = "Usar %s (você tem %d)" % [Rewards.plural(need, "curinga", "curingas"), profile.live.wild]
 
 
 ## PROGRESSAO §12 e §15.6: o pago emprestado joga em Poder 1 e não mostra a meta de fragmentos.
@@ -448,6 +460,24 @@ func raise_star(gid: String) -> void:
 	save.call()
 	if card_gid == gid and big_card != null and Ceremony.should_play(stars_before, stars):
 		_start_ceremony(Data.from_profile(profile, gid))
+	refresh()
+
+
+## PROGRESSAO §26.3: completa com curingas o que falta para a próxima estrela.
+func use_wild(gid: String) -> void:
+	if view_only:
+		return
+	var n := LiveOps.wild_needed(profile, gid)
+	var err := LiveOps.use_wild(profile, gid)
+	if err != "":
+		_set_msg(err, true)
+		return
+	var gd: Dictionary = profile.guardians[gid]
+	var text := "%s ganhou %s." % [Guardians.GUARDIANS[gid]["name"], Rewards.plural(n, "fragmento", "fragmentos")]
+	if int(gd["fragments"]) >= Econ.star_cost(int(gd["stars"])):
+		text += " Já pode subir para %s!" % Econ.tier_name(int(gd["stars"]) + 1)
+	_set_msg(text)
+	save.call()
 	refresh()
 
 

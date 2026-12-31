@@ -1,10 +1,10 @@
 {
   "format": 1,
-  "passe": {"price": "", "text": "Abre a trilha premium desta temporada: enfeites e dicas. Vale também para os níveis que você já passou."},
+  "passe": {"price": "", "text": "Abre a trilha premium: 2 visuais do Caramelo, borda das cartas, 110 curingas e fragmentos em dobro. Vale também para os níveis já passados."},
   "itens": [
     {"id": "curupira", "kind": "guardiao", "once": true, "name": "Curupira", "text": "Já joga emprestado nas fases dele. Comprando, ele fica seu: dá para evoluir e subir as estrelas da carta.", "price": "R$ 4,90", "gives": {"guardian": "curupira"}},
     {"id": "cuca", "kind": "guardiao", "once": true, "name": "Cuca", "text": "Já joga emprestada nas fases dela. Comprando, ela fica sua: dá para evoluir e subir as estrelas da carta.", "price": "R$ 14,90", "gives": {"guardian": "cuca"}},
-    {"id": "apoiador", "kind": "pacote", "once": true, "name": "Caramelo Apoiador", "text": "Para quem quer apoiar o estúdio: o lenço e a moldura de apoiador, seus para sempre.", "price": "R$ 14,90", "gives": {"cosmetics": ["lenco_apoiador", "moldura_apoiador"]}},
+    {"id": "apoiador", "kind": "pacote", "once": true, "name": "Caramelo Apoiador", "text": "Para quem quer apoiar o estúdio: o Caramelo dourado, o lenço e a moldura de apoiador, seus para sempre.", "price": "R$ 14,90", "gives": {"cosmetics": ["pelo_dourado", "lenco_apoiador", "moldura_apoiador"]}},
     {"id": "pacote_inicial", "kind": "pacote", "once": true, "name": "Pacote inicial", "text": "10 dicas, o lenço de festa e a moldura de festa. Só dá para comprar uma vez.", "price": "R$ 4,90", "gives": {"hints": 10, "cosmetics": ["lenco_festa", "moldura_festa"]}},
     {"id": "dicas_10", "kind": "dicas", "once": false, "name": "10 dicas", "text": "A dica mostra onde vai um guardião.", "price": "R$ 4,90", "gives": {"hints": 10}},
     {"id": "dicas_30", "kind": "dicas", "once": false, "name": "30 dicas", "text": "A dica mostra onde vai um guardião.", "price": "R$ 9,90", "gives": {"hints": 30}}

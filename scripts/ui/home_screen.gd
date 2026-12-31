@@ -3,6 +3,7 @@ extends Control
 ## Modo Infinito, três cartas, novidades, rodapé e barra inferior. Só lê o perfil: nada aqui
 ## salva, gasta ou libera (o gasto de energia continua só em main.open_infinite, PROGRESSAO §19.7).
 
+const Looks = preload("res://scripts/live/looks.gd")
 const Kit = preload("res://scripts/ui/ui_kit.gd")
 const Econ = preload("res://scripts/progress/economy.gd")
 const Daily = preload("res://scripts/daily/daily.gd")
@@ -67,8 +68,8 @@ var guests_btn: Button
 var sound_btn: Button
 var energy_panel: EnergyPanel
 var backdrop: TextureRect    # fundo da tela; o enfeite `fundo` troca a imagem
-var scarf_id := ""           # enfeite do lenço em uso
-var _scarf_view: TextureRect # folha do lenço por cima do Caramelo
+var _glow_back: Control      # luz atrás do Caramelo (visual especial)
+var _glow_front: Control     # faíscas na frente dele
 var _mute_mark: TextureRect
 var _caramelo_art := -1  # -1 = ainda não montado, 0 = formas, 1 = arte
 var _daily_date := ""
@@ -372,7 +373,6 @@ func _refresh_live(art: bool, profile: Profile) -> void:
 	backdrop.modulate = Cosmetics.color(look)
 	if art:
 		backdrop.texture = load(path) if path != "" and ResourceLoader.exists(path) else Kit.texture("fundo_menu")
-	scarf_id = profile.live.using("lenco") if on else ""
 
 
 func _refresh_resources(art: bool, profile: Profile) -> void:
@@ -550,7 +550,8 @@ func _ensure_caramelo(art: bool) -> void:
 		c.queue_free()
 	caramelo_view = null
 	caramelo_plain = null
-	_scarf_view = null
+	_glow_back = null
+	_glow_front = null
 	if want == 1:
 		caramelo_view = TextureRect.new()
 		caramelo_view.name = "CarameloArte"
@@ -559,13 +560,12 @@ func _ensure_caramelo(art: bool) -> void:
 		caramelo_view.texture = AtlasTexture.new()
 		caramelo_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		caramelo_btn.add_child(caramelo_view)
-		_scarf_view = TextureRect.new()
-		_scarf_view.name = "Lenço"
-		_scarf_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_scarf_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_scarf_view.texture = AtlasTexture.new()
-		_scarf_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		caramelo_view.add_child(_scarf_view)
+		_glow_back = _glow_node(func(c: Control):
+			Looks.draw_glow(c, Looks.coat, c.size * Vector2(0.5, 0.55), c.size.y * 0.55, caramelo_t))
+		_glow_back.show_behind_parent = true
+		_glow_front = _glow_node(func(c: Control):
+			Looks.draw_sparks(c, Looks.coat, c.size * Vector2(0.5, 0.55), c.size.y * 0.5, caramelo_t))
+		_glow_front.z_index = 1
 	else:
 		caramelo_plain = CardTile.plain_portrait("caramelo", PLAIN_SIDE)
 		caramelo_plain.name = "CarameloForma"
@@ -610,12 +610,18 @@ func _draw_atlas(pose_on: bool) -> void:
 		atlas.atlas = load(path)
 	if atlas.region != region:
 		atlas.region = region
-	var over := Cosmetics.scarf_path(path) if scarf_id != "" else ""
-	_scarf_view.visible = over != ""
-	if over == "":
-		return
-	var sheet := _scarf_view.texture as AtlasTexture
-	if sheet.atlas == null or sheet.atlas.resource_path != over:
-		sheet.atlas = load(over)
-	sheet.region = region
-	_scarf_view.modulate = Cosmetics.color(scarf_id)
+	Looks.dress(caramelo_view, Looks.coat, Looks.scarf)
+	var shining := Cosmetics.glow(Looks.coat).a > 0.0
+	for c: Control in [_glow_back, _glow_front]:
+		c.visible = shining
+		if shining:
+			c.queue_redraw()
+
+
+func _glow_node(draw_it: Callable) -> Control:
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.draw.connect(draw_it.bind(c))
+	caramelo_view.add_child(c)
+	return c

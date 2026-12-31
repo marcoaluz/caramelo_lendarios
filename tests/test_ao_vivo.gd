@@ -11,6 +11,7 @@ const Season = preload("res://scripts/live/season.gd")
 const Shop = preload("res://scripts/live/shop.gd")
 const Gate = preload("res://scripts/live/parent_gate.gd")
 const HomeData = preload("res://scripts/ui/home_data.gd")
+const Looks = preload("res://scripts/live/looks.gd")
 const UiDriver = preload("res://tools/ui_driver.gd")
 const Validate = preload("res://tools/validate_levels.gd")
 
@@ -48,6 +49,7 @@ func _close(app: Control) -> void:
 	app.free()
 	LevelLoader.launch_override = -1
 	HomeData.shop_override = -1
+	Looks.reset()
 	_clean()
 
 
@@ -90,14 +92,14 @@ func test_arquivos_da_loja_e_das_temporadas_sao_validos() -> void:
 		last_end = str(s["end"])
 
 
-func test_dinheiro_nunca_compra_moeda_fragmento_nem_vantagem() -> void:
+func test_dinheiro_nunca_compra_moeda_nem_poder() -> void:
 	for p: Dictionary in Shop.products():
 		for key in p["gives"]:
 			ok(key in ["guardian", "hints", "cosmetics"], "%s não dá '%s'" % [p["id"], key])
 	for s: Dictionary in Season.seasons():
 		for r: Dictionary in s["premium"]:
 			for key in r:
-				ok(key in ["hints", "cosmetics"], "premium de %s não dá '%s'" % [s["id"], key])
+				ok(key in ["hints", "wild", "cosmetics"], "premium de %s não dá '%s'" % [s["id"], key])
 	var item := {"id": "x", "kind": "pacote", "once": false, "name": "x", "text": "x", "price": "", "gives": {"coins": 100}}
 	ok(Shop.error_of(item) != "", "o catálogo recusa moedas por dinheiro")
 	item["gives"] = {"fragments": {"saci": 5}}
@@ -105,6 +107,16 @@ func test_dinheiro_nunca_compra_moeda_fragmento_nem_vantagem() -> void:
 	var bad: Dictionary = (Season.seasons()[0] as Dictionary).duplicate(true)
 	bad["premium"][3] = {"coins": 10}
 	ok(Season.error_of(bad) != "", "a trilha paga recusa moedas")
+	item["gives"] = {"wild": 5}
+	ok(Shop.error_of(item) != "", "curinga não é vendido avulso")
+	# curinga e fragmento em dobro só sobem estrela: o Poder vem do nível, e o nível só de moedas
+	var p2 := _p()
+	p2.live.wild = 500
+	var before: Array = [Econ.power_for_level(int(p2.guardians["caramelo"]["level"])), p2.coins]
+	while LiveOps.use_wild(p2, "caramelo") == "" and p2.raise_star("caramelo") == "":
+		pass
+	eq(int(p2.guardians["caramelo"]["stars"]), 5, "chegou a Ultimate só com curingas")
+	eq([Econ.power_for_level(int(p2.guardians["caramelo"]["level"])), p2.coins], before, "e o Poder não mudou")
 
 
 func test_convidado_da_temporada_vem_na_trilha_gratis() -> void:
@@ -132,6 +144,28 @@ func test_enfeites_tem_arquivo_origem_e_lugar() -> void:
 			ok(not from_pass.has(id) and not from_shop.has(id), id + ": só por moedas")
 		else:
 			ok((from_pass if item["source"] == "Passe" else from_shop).has(id), "%s vem mesmo de '%s'" % [id, item["source"]])
+
+
+## Cada temporada tem dois visuais do Caramelo, uma borda e os curingas; tudo o que se pinta existe.
+func test_visuais_e_bordas() -> void:
+	for s: Dictionary in Season.seasons():
+		var slots: Array = Season.highlights(s).map(func(id): return Cosmetics.item(id)["slot"])
+		eq(slots, ["pelo", "borda", "pelo"], "%s: vitrine" % s["id"])
+		ok(Cosmetics.glow(Season.highlights(s)[2]).a > 0.0, "%s: o último visual brilha" % s["id"])
+		eq(Season.total(s, "premium", "wild"), 110, "%s: curingas da premium" % s["id"])
+		eq(Season.total(s, "free", "wild"), 6, "%s: curingas do grátis" % s["id"])
+	var cat: RefCounted = load("res://scripts/ui/ui_kit.gd").catalog()
+	var sheets: Array = [str(cat.call("texture_path", "caramelo"))]
+	for name in ["idle", "acao", "comemora", "assustado"]:
+		sheets.append("res://assets/sprites/caramelo/caramelo_%s_v3.png" % name)
+	for name in ["pose_carta", "pose_ultimate"]:
+		sheets.append("res://assets/ui/cartas/caramelo/%s.png" % name)
+	for item: Dictionary in Cosmetics.of_slot("pelo"):
+		eq(Cosmetics.coat_colors(item["id"]).size(), 3, "%s: pelo, manchas e partes claras" % item["id"])
+		for path: String in sheets:
+			eq(Looks.overlays(path, item["id"], "lenco_azul").size(), 4, "%s em %s" % [item["id"], path.get_file()])
+	for item: Dictionary in Cosmetics.of_slot("borda"):
+		ok(str(item["style"]) in ["luzes", "bandeirinhas", "folhas", "corda"], "%s: estilo conhecido" % item["id"])
 
 
 # ------------------------------------------------------------------ presente do dia
@@ -213,6 +247,51 @@ func test_passe_niveis_e_premium_retroativo() -> void:
 	ok(LiveOps.deliver(p, "passe_s1") != "", "não compra duas vezes")
 
 
+func test_extras_depois_do_nivel_30() -> void:
+	var p := _p()
+	LiveOps.sync(p, DAY, [])
+	var full: int = Season.xp_per_level() * Season.LEVELS
+	p.live.season_xp = full + Season.BONUS_XP - 1
+	eq(LiveOps.bonus_ready(p, "free"), 0, "ainda não")
+	p.live.season_xp = full + Season.BONUS_XP * 2
+	eq([LiveOps.bonus_ready(p, "free"), LiveOps.bonus_ready(p, "premium")], [2, 0], "dois no grátis; premium fechada")
+	eq(LiveOps.claim_all_pass(p).size(), Season.LEVELS + 2, "a trilha e os dois extras")
+	LiveOps.deliver(p, "passe_s1")
+	LiveOps.claim_all_pass(p)
+	eq(p.live.wild, 6 + 110 + 10, "curingas: grátis, premium e extras")
+	eq(LiveOps.claim_all_pass(p), [], "nada em dobro")
+
+
+func test_premium_dobra_os_fragmentos_da_vitoria() -> void:
+	var p := _p()
+	LiveOps.sync(p, DAY, [])
+	var win := {"kind": "fase", "win": true, "stars": 3, "defeated": 2, "used": ["caramelo"], "fragments": {"caramelo": 2}}
+	eq(LiveOps.on_result(p, win)["fragments"], {}, "sem premium, nada a mais")
+	LiveOps.deliver(p, "passe_s1")
+	var had := int(p.guardians["caramelo"]["fragments"])
+	eq(LiveOps.on_result(p, win)["fragments"], {"caramelo": 2}, "o mesmo tanto a mais")
+	eq(int(p.guardians["caramelo"]["fragments"]), had + 2, "somou")
+	LiveOps.sync(p, str(Season.seasons()[1]["start"]), [])
+	eq(LiveOps.on_result(p, win)["fragments"], {}, "acabou com a temporada")
+
+
+func test_curingas_completam_a_proxima_estrela() -> void:
+	var p := _p()
+	p.live.wild = 4
+	ok(LiveOps.use_wild(p, "cuca") != "", "carta que não é do jogador")
+	p.guardians["caramelo"]["fragments"] = 3
+	eq(LiveOps.wild_needed(p, "caramelo"), 4, "usa só o que tem")
+	eq(LiveOps.use_wild(p, "caramelo"), "", "usou")
+	eq([p.live.wild, int(p.guardians["caramelo"]["fragments"])], [0, 7], "4 viraram fragmento")
+	ok(LiveOps.use_wild(p, "caramelo") != "", "sem curingas")
+	p.live.wild = 50
+	eq(LiveOps.use_wild(p, "caramelo"), "", "completa")
+	eq([p.live.wild, int(p.guardians["caramelo"]["fragments"])], [47, 10], "para no que a estrela pede")
+	ok(LiveOps.use_wild(p, "caramelo") != "", "não gasta curinga à toa")
+	p.guardians["caramelo"]["stars"] = 5
+	eq(LiveOps.use_wild(p, "caramelo"), "Já é Ultimate.", "no máximo não usa")
+
+
 func test_temporada_nova_entrega_o_resto_e_zera_o_xp() -> void:
 	var p := _p()
 	LiveOps.sync(p, DAY, [])
@@ -289,6 +368,9 @@ func test_perfil_v6_guarda_tudo() -> void:
 	LiveOps.deliver(p, "passe_s1")
 	LiveOps.deliver(p, "apoiador")
 	LiveOps.equip(p, "lenco", "lenco_apoiador")
+	ok(LiveOps.equip(p, "pelo", "pelo_dourado"), "visual do Apoiador")
+	p.live.wild = 12
+	p.live.bonus = {"free": 2, "premium": 1}
 	p.live.season_xp = 250
 	LiveOps.claim_pass(p, "premium", 1)
 	LiveOps.on_result(p, {"kind": "fase", "win": true, "stars": 3, "defeated": 5, "used": ["caramelo"]})
@@ -452,6 +534,51 @@ func test_passe_na_tela_recebe_e_compra() -> void:
 	_close(app)
 
 
+func test_fragmento_em_dobro_e_curinga_nas_telas() -> void:
+	var app := _app()
+	LiveOps.deliver(app.profile, "passe_s1")
+	app.play_level(0)
+	UiDriver.place(app.game, Rules.solve(app.levels[0], 1)["example"])
+	app.game.resolve()
+	ok(app.game.overlay_text.text.contains("em dobro"), "o painel avisa: %s" % app.game.overlay_text.text)
+	var got := int(app.profile.guardians["caramelo"]["fragments"])
+	ok(got > 0 and got % 2 == 0, "fragmentos em dobro: %d" % got)
+	eq(int(_saved().guardians["caramelo"]["fragments"]), got, "gravado")
+	app.profile.live.wild = 100
+	app.open_guardians()
+	app.guardians_screen.open_card("caramelo")
+	ok(app.guardians_screen.wild_btn.visible, "botão na carta")
+	app.guardians_screen.wild_btn.pressed.emit()
+	eq(app.profile.live.wild, 100 - (10 - got), "gastou só o que faltava")
+	ok(not app.guardians_screen.wild_btn.visible, "some quando a estrela está pronta")
+	app.guardians_screen.open_card("cuca")
+	ok(not app.guardians_screen.wild_btn.visible, "não aparece em carta que não é do jogador")
+	_close(app)
+	LevelLoader.launch_override = 1
+	app = _app(true, ["lancamento"])
+	app.profile.live.wild = 5
+	app.open_guardians()
+	app.guardians_screen.open_card("caramelo")
+	ok(not app.guardians_screen.wild_btn.visible, "a demo não tem curinga")
+	_close(app)
+
+
+func test_visual_e_borda_aparecem_so_no_jogo_completo() -> void:
+	var app := _app()
+	app.profile.live.cosmetics = ["pelo_varginha", "borda_luzes"]
+	app.open_shop()
+	app.shop_screen.show_tab("enfeites")
+	app.shop_screen.buttons["pelo:pelo_varginha"].pressed.emit()
+	app.shop_screen.buttons["borda:borda_luzes"].pressed.emit()
+	eq([Looks.coat, Looks.border], ["pelo_varginha", "borda_luzes"], "em uso")
+	app.open_guardians()
+	app.guardians_screen.open_card("caramelo")
+	ok(app.guardians_screen.big_card._nodes.has("BordaEnfeite"), "borda na carta")
+	Looks.apply(app.profile.live, false)
+	eq([Looks.coat, Looks.border], ["", ""], "sem loja, tudo no padrão")
+	_close(app)
+
+
 func test_enfeite_aparece_no_tabuleiro_sem_mudar_a_fase() -> void:
 	var app := _app()
 	var ex: Array = Rules.solve(app.levels[0], 1)["example"]
@@ -461,7 +588,7 @@ func test_enfeite_aparece_no_tabuleiro_sem_mudar_a_fase() -> void:
 	var plain: Array = [app.game.overlay_title.text, app.profile.guardians["caramelo"]["fragments"]]
 	app.profile.stars.erase(app.levels[0]["id"])
 	app.profile.guardians["caramelo"]["fragments"] = 0
-	app.profile.live.cosmetics = ["lenco_azul", "moldura_jade", "vitoria_confete", "fundo_rio"]
+	app.profile.live.cosmetics = ["pelo_boi", "lenco_azul", "borda_corda", "moldura_jade", "vitoria_confete", "fundo_rio"]
 	for id in app.profile.live.cosmetics:
 		ok(LiveOps.equip(app.profile, Cosmetics.item(id)["slot"], id), "usa " + id)
 	app.open_home()
@@ -520,6 +647,7 @@ func test_textos_das_recompensas() -> void:
 	eq(Rewards.text({"coins": 1, "hints": 2}), "1 moeda + 2 dicas", "singular e plural")
 	eq(Rewards.text({"fragments": {"iara": 1, "saci": 3}}), "1 fragmento da Iara + 3 fragmentos do Saci", "de quem")
 	eq(Rewards.text({"cosmetics": ["lenco_azul"]}), "Lenço azul", "nome do enfeite")
+	eq([Rewards.text({"wild": 1}), Rewards.text({"wild": 5})], ["1 curinga", "5 curingas"], "curingas")
 	ok(Rewards.error_of({"vidas": 3}) != "" and Rewards.error_of({}) != "", "recompensa ruim é recusada")
 
 

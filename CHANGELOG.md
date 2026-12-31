@@ -1,5 +1,16 @@
 # Changelog
 
+## P73 — Passe melhor (2026-12-31)
+**Novo (só no jogo completo; a demo não muda)**
+- Oito visuais do Caramelo, que aparecem no tabuleiro, na Início, na trilha, nos retratos e na carta; quatro com luz e faíscas
+- Quatro bordas para as cartas, animadas na carta grande
+- Curingas: viram fragmento de qualquer carta do jogador, com um toque na página dela
+- Passe premium: 2 visuais, 1 borda, 110 curingas e fragmentos em dobro nas vitórias; vitrine no alto da tela; prêmios extras depois do nível 30
+- Trilha grátis ganha 6 curingas; Caramelo cinzento e Corda de sisal saem por moedas; Caramelo Apoiador ganha o visual dourado
+**Regras:** nenhuma mudança; estrela de carta continua sem dar Poder; curinga não é vendido avulso
+**Perfil:** segue v6, com dois campos novos
+**Validação:** ver `docs/STATUS.md` (P73). **Nunca rodou num celular.**
+
 ## P72 — Jogo completo (2026-12-31)
 **Novo (só no jogo completo; a demo continua grátis, sem loja e sem compra)**
 - 16 guardiões: entram Cuca, Caipora e Boi-bumbá; o ET ganha retrato, carta na Galeria e estrelas

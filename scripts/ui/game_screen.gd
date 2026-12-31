@@ -676,9 +676,6 @@ func _show_level(lv: Dictionary) -> void:
 func _apply_looks() -> void:
 	var live: LiveState = app.profile.live
 	var on: bool = app.live_on()
-	var look_scarf := live.using("lenco") if on else ""
-	board.painter.scarf = look_scarf != ""
-	board.painter.scarf_color = Cosmetics.color(look_scarf)
 	board.frame_tint = Cosmetics.color(live.using("moldura")) if on else Color.WHITE
 	_win_look = live.using("vitoria") if on else ""
 
@@ -2395,20 +2392,30 @@ func _record(result: Dictionary, s: int) -> Dictionary:
 			and not app.is_guest(level_index):
 		app.trail_walk_from = id
 	ret["opened"] = app.open_due_chapters()
-	_report_live("fase", result, s, int(level_result["best_stars"]) == 0)
+	_report_live("fase", result, s, int(level_result["best_stars"]) == 0, ret)
 	app.save()
 	return ret
 
 
-## Passe e missões (main.on_stage_result): `first_win` = primeira vitória desta fase.
-func _report_live(kind: String, result: Dictionary, s: int, first_win: bool) -> void:
+## Passe e missões (main.on_stage_result): `first_win` = primeira vitória desta fase. `reward` é o que
+## a fase deu: com a trilha premium, os fragmentos dobram e o painel mostra o total.
+func _report_live(kind: String, result: Dictionary, s: int, first_win: bool, reward: Dictionary) -> void:
 	var events: Array = result["events"]
-	app.on_stage_result({
+	var extra: Dictionary = app.on_stage_result({
 		"kind": kind, "win": bool(result["win"]), "stars": s, "used": _placed_types(),
 		"defeated": events.filter(func(ev): return ev["kind"] == "defeat").size(),
 		"chains": EventFx.chain_indices(events).size(), "hint": _hint_used,
-		"first_win": first_win and bool(result["win"]),
+		"first_win": first_win and bool(result["win"]), "fragments": reward.get("fragments", {}),
 	})
+	var more: Dictionary = extra.get("fragments", {})
+	if more.is_empty():
+		return
+	var total: Dictionary = (reward["fragments"] as Dictionary).duplicate()
+	for gid in more:
+		total[gid] = int(total[gid]) + int(more[gid])
+	reward["fragments"] = total
+	reward["unlocked"] = (reward.get("unlocked", []) as Array) + (extra["unlocked"] as Array)
+	reward["doubled"] = true
 
 
 func _placed_types() -> Array:
@@ -2429,7 +2436,8 @@ func _reward_text(r: Dictionary) -> String:
 		for gid in frags:
 			names.append(_gname(gid))
 			amount = int(frags[gid])
-		parts.append("+%d %s (%s)" % [amount, "fragmento" if amount == 1 else "fragmentos", ", ".join(names)])
+		parts.append("+%d %s (%s)%s" % [amount, "fragmento" if amount == 1 else "fragmentos", ", ".join(names),
+			", em dobro" if bool(r.get("doubled", false)) else ""])
 	var hints := int(r.get("hints", 0))
 	if hints > 0:
 		parts.append("+%d dica" % hints)  # PROGRESSAO §12: dica de capítulo no fim da linha
@@ -2579,7 +2587,7 @@ func _resolve_daily() -> void:
 	_begin_anim()
 	var result: Dictionary = Daily.make_result(level, board.placements)
 	daily_attempt = Daily.record_attempt(app.profile, daily_date, result)
-	_report_live("desafio", result, int(result["stars"]), true)
+	_report_live("desafio", result, int(result["stars"]), true, daily_attempt)
 	app.save()
 	board.reset_enemies()
 	await _animate(result["events"])
@@ -2638,7 +2646,7 @@ func _resolve_infinite() -> void:
 	last_reward = {}
 	if result["win"]:
 		last_reward = Infinite.record_win(app.profile, int(level["n"]), s, _placed_types())
-	_report_live("infinito", result, s, bool(last_reward.get("first", false)))
+	_report_live("infinito", result, s, bool(last_reward.get("first", false)), last_reward)
 	if result["win"] or app.live_on():
 		app.save()
 	board.reset_enemies()

@@ -148,8 +148,10 @@ func _look_card(p: Profile, slot: String, id: String) -> void:
 	var name: String = Cosmetics.SLOT_DEFAULT[slot] if id == "" else Cosmetics.name_of(id)
 	if id == "":
 		var plain := L.swatch("")
-		if slot == "lenco":
-			plain.add_child(L.scarf_portrait(""))
+		if slot in ["lenco", "pelo"]:
+			plain.add_child(L.dog_portrait("", ""))
+		elif slot == "borda":
+			plain.add_child(L.border_card("", 96.0))
 		row.add_child(plain)
 	else:
 		row.add_child(L.swatch(id))
@@ -183,6 +185,7 @@ func _equip(slot: String, id: String) -> void:
 		_set_msg("Modo Teste: nada é salvo.", true)
 		return
 	LiveOps.equip(app.profile, slot, id)
+	app.apply_looks()
 	app.save()
 	_fill()
 
@@ -194,6 +197,7 @@ func _buy_look(id: String) -> void:
 	var error := LiveOps.buy_cosmetic(app.profile, id)
 	if error == "":
 		LiveOps.equip(app.profile, str(Cosmetics.item(id)["slot"]), id)
+		app.apply_looks()
 		app.save()
 	_fill()
 	_set_msg("%s comprado e em uso." % Cosmetics.name_of(id) if error == "" else error, error != "")

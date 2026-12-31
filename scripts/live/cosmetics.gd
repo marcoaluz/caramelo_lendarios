@@ -1,16 +1,17 @@
 extends RefCounted
 ## Enfeites (MONETIZACAO §3): só aparência. As regras nunca leem nada daqui.
-## Catálogo em data/enfeites.json: {id, slot, name, color?, coins?, source?, style?, image?}.
+## Catálogo em data/enfeites.json: {id, slot, name, color?, coins?, source?, style?, image?,
+## coat? (3 cores: corpo, manchas, peito), glow? (brilho em volta), colors? (borda das cartas)}.
 ## `coins` = comprado com moedas do jogo; `source` = de onde vem o que não se compra com moedas.
 
 const PATH := "res://data/enfeites.json"
-const SLOTS := ["lenco", "moldura", "vitoria", "fundo"]
+const SLOTS := ["pelo", "lenco", "borda", "moldura", "vitoria", "fundo"]
 const SLOT_NAMES := {
-	"lenco": "Lenço do Caramelo", "moldura": "Moldura do tabuleiro",
+	"pelo": "Visual do Caramelo", "lenco": "Lenço do Caramelo", "borda": "Borda das cartas", "moldura": "Moldura do tabuleiro",
 	"vitoria": "Festa da vitória", "fundo": "Fundo da tela inicial",
 }
 const SLOT_DEFAULT := {
-	"lenco": "Lenço vermelho", "moldura": "Madeira", "vitoria": "Estrelinhas", "fundo": "Clareira",
+	"pelo": "Caramelo de sempre", "lenco": "Lenço vermelho", "borda": "Só o metal", "moldura": "Madeira", "vitoria": "Estrelinhas", "fundo": "Clareira",
 }
 
 static var _items: Array = []
@@ -60,7 +61,12 @@ static func color(id: String, fallback := Color.WHITE) -> Color:
 	return Color(hex) if hex != "" else fallback
 
 
-## Folha cinza do lenço que acompanha a folha `path` do Caramelo ("" se não existe).
-static func scarf_path(path: String) -> String:
-	var out := path.get_basename() + "_lenco.png"
-	return out if ResourceLoader.exists(out) else ""
+## Cores do pelo (corpo, manchas, peito); [] = o Caramelo de sempre.
+static func coat_colors(id: String) -> Array:
+	return (item(id).get("coat", []) as Array).map(func(hex): return Color(str(hex)))
+
+
+## Brilho em volta do Caramelo; transparente = sem brilho.
+static func glow(id: String) -> Color:
+	var hex := str(item(id).get("glow", ""))
+	return Color(hex) if hex != "" else Color.TRANSPARENT

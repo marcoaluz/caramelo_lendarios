@@ -25,6 +25,7 @@ const Rewards = preload("res://scripts/live/rewards.gd")
 const ShopScreen = preload("res://scripts/ui/shop_screen.gd")
 const PassScreen = preload("res://scripts/ui/pass_screen.gd")
 const MissionsScreen = preload("res://scripts/ui/missions_screen.gd")
+const Looks = preload("res://scripts/live/looks.gd")
 const GuestsScreen = preload("res://scripts/ui/guests_screen.gd")
 const PurchaseGate = preload("res://scripts/ui/purchase_gate.gd")
 
@@ -347,6 +348,7 @@ func advance_transition(dt: float) -> void:
 func open_home() -> void:
 	home.energy_panel.close()
 	sync_live()
+	apply_looks()
 	home.refresh()
 	var news := _live_message()
 	if news != "":
@@ -571,12 +573,18 @@ func open_modes() -> Array:
 	return out
 
 
-## Uma fase terminou (formato em missions.gd): XP do passe e missões. Quem chama salva.
-func on_stage_result(result: Dictionary) -> void:
+## Uma fase terminou (formato em missions.gd): XP do passe e missões; devolve os fragmentos em dobro
+## da trilha premium (LiveOps.on_result). Quem chama salva.
+func on_stage_result(result: Dictionary) -> Dictionary:
 	if not live_on() or testing():
-		return
+		return {}
 	live_given.append_array(LiveOps.sync(profile, today(), open_modes()))
-	LiveOps.on_result(profile, result)
+	return LiveOps.on_result(profile, result)
+
+
+## Enfeites em uso para quem desenha o Caramelo e as cartas.
+func apply_looks() -> void:
+	Looks.apply(profile.live, live_on())
 
 
 func _live_message() -> String:

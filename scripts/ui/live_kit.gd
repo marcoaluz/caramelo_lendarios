@@ -7,8 +7,11 @@ const Cosmetics = preload("res://scripts/live/cosmetics.gd")
 const ChapterArt = preload("res://scripts/ui/chapter_art.gd")
 const Guardians = preload("res://scripts/data/guardians.gd")
 const Token = preload("res://scripts/ui/token.gd")
+const Looks = preload("res://scripts/live/looks.gd")
+const CardScene = preload("res://scenes/ui/guardian_card.tscn")
 
 const WIDTH := 684.0  # 720 menos as margens da tela
+const WILD_COLORS := [Color("#E8503A"), Color("#F5B62E"), Color("#5CB85C"), Color("#3D86F5"), Color("#B04FD0")]
 const TEXT_LIGHT := Color(1.0, 0.94, 0.78)
 
 
@@ -114,7 +117,12 @@ static func swatch(id: String, side := 96.0) -> Control:
 	var color := Cosmetics.color(id)
 	match str(row["slot"]):
 		"lenco":
-			box.add_child(scarf_portrait(id))
+			box.add_child(dog_portrait("", id))
+		"pelo":
+			box.add_child(dog_portrait(id, ""))
+		"borda":
+			sb.set_content_margin_all(2)
+			box.add_child(border_card(id, side - 8.0))
 		"moldura":
 			sb.bg_color = Color(0.36, 0.60, 0.28)
 			sb.border_color = color
@@ -136,32 +144,61 @@ static func swatch(id: String, side := 96.0) -> Control:
 	return box
 
 
-## Caramelo parado com o lenço na cor do enfeite `id` ("" = o vermelho).
-static func scarf_portrait(id: String) -> Control:
+## Caramelo parado com o visual e o lenço dados ("" = o de sempre).
+static func dog_portrait(coat: String, scarf: String) -> Control:
 	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var cat: RefCounted = Kit.catalog()
 	if cat == null or not bool(cat.call("has_art", "caramelo")):
 		return holder
 	var path := str(cat.call("texture_path", "caramelo"))
-	var region: Rect2 = cat.call("frame_region", "caramelo", 0.0)
-	holder.add_child(_layer(path, region, Color.WHITE))
-	var over := Cosmetics.scarf_path(path)
-	if id != "" and over != "":
-		holder.add_child(_layer(over, region, Cosmetics.color(id)))
+	holder.draw.connect(func(): Looks.draw_glow(holder, coat, holder.size / 2.0, holder.size.y * 0.5, 0.0, 1.6))
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load(path)
+	atlas.region = cat.call("frame_region", "caramelo", 0.0)
+	var view := Looks.layer(path, atlas.atlas, atlas.region, Color.WHITE)
+	view.texture = atlas
+	holder.add_child(view)
+	Looks.dress(view, coat, scarf)
 	return holder
 
 
-static func _layer(path: String, region: Rect2, color: Color) -> TextureRect:
-	var atlas := AtlasTexture.new()
-	atlas.atlas = load(path)
-	atlas.region = region
-	var t := TextureRect.new()
-	t.texture = atlas
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t.modulate = color
-	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	return t
+## Carta do Caramelo em miniatura com a borda dada ("" = só o metal).
+static func border_card(id: String, height: float, coat := "") -> Control:
+	var holder := CenterContainer.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not Kit.art_on():
+		return holder
+	var card: Control = CardScene.instantiate()
+	card.miniature = true
+	card.border_id = id
+	card.coat_id = coat
+	card.set_card({"guardian": "caramelo", "stars": 3, "level": 1, "power": 1, "fragments": 0})
+	card.custom_minimum_size = Vector2(height * 640.0 / 864.0, height)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(card)
+	return holder
+
+
+## Curinga: a ficha de fragmento com uma estrela de todas as cores.
+static func wild_icon(side: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(side, side)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		var mid := c.size / 2.0
+		var r := side * 0.46
+		c.draw_circle(mid, r, Color(0.24, 0.15, 0.08))
+		for k in 5:
+			var pts := PackedVector2Array([mid])
+			for i in 7:
+				pts.append(mid + Vector2.from_angle(TAU * (k + i / 6.0) / 5.0 - PI / 2.0) * r * 0.90)
+			c.draw_colored_polygon(pts, WILD_COLORS[k])
+		var star := PackedVector2Array()
+		for i in 10:
+			star.append(mid + Vector2.from_angle(TAU * i / 10.0 - PI / 2.0) * r * (0.66 if i % 2 == 0 else 0.29))
+		c.draw_colored_polygon(star, Color(1.0, 0.97, 0.86))
+		star.append(star[0])
+		c.draw_polyline(star, Color(0.24, 0.15, 0.08), maxf(1.5, side * 0.03), true))
+	return c

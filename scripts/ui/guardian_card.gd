@@ -13,6 +13,9 @@ const Guardians = preload("res://scripts/ui/guardian_card_guardians.gd")
 const Data = preload("res://scripts/ui/guardian_card_data.gd")
 const CodeFrame = preload("res://scripts/ui/guardian_card_frame.gd")
 const Econ = preload("res://scripts/progress/economy.gd")
+const Looks = preload("res://scripts/live/looks.gd")
+const Cosmetics = preload("res://scripts/live/cosmetics.gd")
+const CardBorder = preload("res://scripts/ui/card_border.gd")
 
 const COMMON := "res://assets/ui/cartas/comum/"
 const SH := "res://shaders/card/"
@@ -32,6 +35,10 @@ const ACCEL_RANGE := 2.5
 const ACCEL_DEAD := 0.12
 
 var miniature := false
+## Enfeites da carta: IN_USE = os que o jogador está usando; as amostras da loja e do passe trocam.
+const IN_USE := "*"
+var border_id := IN_USE
+var coat_id := IN_USE
 ## Inclinação de -1 a 1 em cada eixo. Com follow_pointer desligado, fica no valor atribuído.
 var tilt := Vector2.ZERO
 var follow_pointer := true
@@ -260,6 +267,7 @@ func _rebuild() -> void:
 		_build_wings(card, style)
 	_build_frame(card, style)
 	_build_ornaments(card, style)
+	_build_extra_border(card)
 	if ultimate and _guardian["halo"]:
 		_build_halo(card)
 	_build_face(card, style)
@@ -460,6 +468,18 @@ func _build_border(card: Node2D, style: Dictionary) -> void:
 	_metal(_sprite(card, texture, rect), style, 1.55)
 
 
+## Borda enfeitada (MONETIZACAO §3), por cima do metal da categoria.
+func _build_extra_border(card: Node2D) -> void:
+	var item := Cosmetics.item(Looks.border if border_id == IN_USE else border_id)
+	if item.is_empty():
+		return
+	var frame: Rect2 = _guardian["border"]
+	var extra := CardBorder.new()
+	card.add_child(extra)
+	extra.setup((frame if frame.has_area() else Guardians.COMMON_BORDER_RECT).grow(-4), item, not miniature)
+	_nodes["BordaEnfeite"] = extra
+
+
 func _build_window(card: Node2D, style: Dictionary) -> void:
 	var clip := _sprite(card, _window_mask(), Rect2(Vector2.ZERO, CANVAS))
 	clip.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
@@ -535,6 +555,10 @@ func _build_pose(clip: Node2D, style: Dictionary) -> void:
 	var pose := _sprite(group, texture, rect, used)
 	pose.modulate = style["pose_tint"]
 	_register("Personagem", pose, key)
+	var coat := Looks.coat if coat_id == IN_USE else coat_id
+	for part: Dictionary in Looks.overlays(texture.resource_path, coat, Looks.scarf if coat_id == IN_USE else ""):
+		var over := _sprite(group, load(part["path"]), rect, used)
+		over.modulate = (part["color"] as Color) * (style["pose_tint"] as Color)
 
 
 ## Retângulo dos pixels com alfa acima de min_alpha (0 = qualquer pixel visível). Vem pronto de

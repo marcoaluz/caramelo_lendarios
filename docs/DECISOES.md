@@ -274,3 +274,28 @@ não detalhou foi decidido assim, sempre fácil de mudar:
 **Ficou de fora, e por quê:** chefes (P40: sem regra nem arte, esperam o teste com pessoas), Arena e
 expansão (não aprovadas), Monte a equipe (P39), P43b (bloqueado pelo Marco), anúncio real (P59),
 cobrança real ligada (P60), idade e termos (P61, termos são do Marco), conta, nuvem, gemas e servidor.
+
+## 2026-12-31 — P73: passe melhor (curingas, bordas e visuais do Caramelo)
+
+Pedido do Marco: "vamos melhorar o passe, dar itens para upar as cartas mais rapido, dar borda de
+imagens e tal pensa em algo para melhorar o passe talvez skin do caramelo".
+
+1. **Muda uma regra antiga**: o passe pago passa a acelerar as estrelas das cartas. O
+   PLANO_MONETIZACAO (M8, MD9 e §9.3) dizia que fragmento nunca vinha da premium.
+2. **O que não muda**: nada pago dá Poder. As estrelas são coleção e aparência (PROGRESSAO §22.2);
+   o Poder vem do nível, e o nível só de moedas, que continuam fora da premium. Teste novo confere.
+3. **Sem sorteio**: todo item aparece antes, com nome e quantidade (ECA Digital).
+4. **Curinga, e não fragmento de um guardião certo**: o jogador escolhe a carta. Só serve para carta
+   que já é dele, então não vira atalho para desbloquear guardião. Não é vendido avulso.
+5. **Fragmentos em dobro** valem só para a vitória que já daria fragmento, e acabam com a temporada.
+   Um convidado jogado com a premium pode ficar do jogador antes (10 fragmentos, PROGRESSAO §5.3).
+6. **Ritmo**: a meta do simulador (ninguém Ultimate antes do dia 90) continua medida para quem não
+   paga. Com a premium o ritmo é maior de propósito.
+7. **Visuais pintados sobre a arte aprovada**, sem gastar crédito. Skin com roupa e movimento
+   próprios precisa de arte nova e do sim do Marco.
+8. **Preço do passe segue em aberto.** A cobrança continua desligada: o Marco disse que o advogado
+   está de acordo, e ligar de verdade ainda depende dos passos da MONETIZACAO §6.
+
+**Testes alterados:** `test_dinheiro_nunca_compra_moeda_fragmento_nem_vantagem` virou
+`test_dinheiro_nunca_compra_moeda_nem_poder`: aceita `wild` na premium e passa a conferir que a loja
+recusa curinga avulso e que chegar a Ultimate só com curingas não muda o Poder.
