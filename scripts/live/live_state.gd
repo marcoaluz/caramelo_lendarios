@@ -16,6 +16,8 @@ var missions: Dictionary = {"date": "", "ids": [], "done": {}, "claimed": []}
 var season_id: String = ""
 var season_xp: int = 0
 var claimed: Dictionary = {"free": [], "premium": []}  # níveis já recebidos
+var bonus: Dictionary = {"free": 0, "premium": 0}      # prêmios extras já recebidos (depois do 30)
+var wild: int = 0             # curingas: fragmento que serve para qualquer carta do jogador
 
 
 func to_dict() -> Dictionary:
@@ -23,6 +25,7 @@ func to_dict() -> Dictionary:
 		"products": products.duplicate(), "cosmetics": cosmetics.duplicate(), "equipped": equipped.duplicate(),
 		"gift": gift.duplicate(), "missions": missions.duplicate(true), "season_id": season_id,
 		"season_xp": season_xp, "claimed": claimed.duplicate(true),
+		"bonus": bonus.duplicate(), "wild": wild,
 	}
 
 
@@ -44,6 +47,7 @@ func write(cf: ConfigFile) -> void:
 	cf.set_value("loja", "compras", products)
 	cf.set_value("loja", "enfeites", cosmetics)
 	cf.set_value("loja", "em_uso", equipped)
+	cf.set_value("loja", "curingas", wild)
 	cf.set_value("presente", "ultimo", str(gift["last"]))
 	cf.set_value("presente", "recebidos", int(gift["count"]))
 	cf.set_value("missoes", "data", str(missions["date"]))
@@ -54,6 +58,7 @@ func write(cf: ConfigFile) -> void:
 	cf.set_value("passe", "xp", season_xp)
 	cf.set_value("passe", "gratis", claimed["free"])
 	cf.set_value("passe", "premium", claimed["premium"])
+	cf.set_value("passe", "extras", bonus)
 
 
 ## Lê saturando valores ruins; seção ausente = padrões.
@@ -68,11 +73,16 @@ static func read(cf: ConfigFile) -> LiveState:
 			var row := Cosmetics.item(id)
 			if s.cosmetics.has(id) and not row.is_empty() and str(row["slot"]) == str(slot):
 				s.equipped[str(slot)] = id
+	s.wild = _count(cf.get_value("loja", "curingas", 0))
 	s.gift = {"last": _date(cf.get_value("presente", "ultimo", "")), "count": _count(cf.get_value("presente", "recebidos", 0))}
 	s.missions = _read_missions(cf)
 	s.season_id = str(cf.get_value("passe", "temporada", ""))
 	s.season_xp = _count(cf.get_value("passe", "xp", 0))
 	s.claimed = {"free": _levels(cf.get_value("passe", "gratis", [])), "premium": _levels(cf.get_value("passe", "premium", []))}
+	var extra: Variant = cf.get_value("passe", "extras", {})
+	if extra is Dictionary:
+		for track: String in Season.TRACKS:
+			s.bonus[track] = _count((extra as Dictionary).get(track, 0))
 	return s
 
 

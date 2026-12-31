@@ -3,6 +3,7 @@ extends RefCounted
 ## P29: kit de arte da interface. Cores e caixas ficam no tema (ui_theme.gd); aqui só o estado
 ## da arte, os 9-slices e os nós que mostram textura. Sem o pacote inteiro, nada de arte.
 
+const Looks = preload("res://scripts/live/looks.gd")
 const ArtCatalog = preload("res://scripts/ui/art_catalog.gd")
 
 const BG := Color(0.105, 0.149, 0.098)
@@ -67,6 +68,8 @@ static func portrait(gid: String) -> TextureRect:
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if gid == "caramelo":
+		Looks.dress(t, Looks.coat, Looks.scarf)
 	return t
 
 

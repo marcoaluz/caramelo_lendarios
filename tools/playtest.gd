@@ -864,8 +864,27 @@ func _full_shots(out: String, tag: String) -> bool:
 	main.pass_screen.claim_all()
 	ok = ok and p.live.has_premium() and (p.live.claimed["premium"] as Array).size() == 12
 	await _snap(out, tag, "09_passe_premium")
+	# passe inteiro: vitrine recebida, prêmio depois do 30 e a segunda temporada
+	p.live.season_xp = 3450
+	main.pass_screen.refresh()
+	main.pass_screen.claim_all()
+	ok = ok and p.live.wild == 110 + 6 + 10 and p.live.owns("pelo_varginha") and p.live.owns("borda_luzes")
+	await _snap(out, tag, "09b_passe_completo")
+	main.pass_screen.list.get_parent().scroll_vertical = 100000
+	await _snap(out, tag, "09c_passe_depois_do_30")
+	main.open_shop()
+	main.shop_screen.show_tab("enfeites")
+	main.shop_screen.buttons["pelo:pelo_varginha"].pressed.emit()
+	main.shop_screen.buttons["borda:borda_luzes"].pressed.emit()
+	await _snap(out, tag, "09d_enfeites_visuais")
 	main.open_guardians()
 	await _snap(out, tag, "10_guardioes")
+	main.guardians_screen.open_card("caramelo")
+	await _snap(out, tag, "10b_carta_caramelo")
+	main.guardians_screen.wild_btn.pressed.emit()
+	ok = ok and int(p.guardians["caramelo"]["fragments"]) >= 10
+	await _snap(out, tag, "10c_carta_curingas")
+	main.guardians_screen.close_card()
 	main.guardians_screen.open_card("cuca")
 	await _snap(out, tag, "11_carta_cuca")
 	main.guardians_screen.open_card("boi_bumba")

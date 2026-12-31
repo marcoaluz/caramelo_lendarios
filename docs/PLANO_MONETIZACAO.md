@@ -708,6 +708,8 @@ nível 24).
 
 Nunca no passe (nenhuma trilha): personagem de qualquer classe, dica, Ajuda, Poder, ★, feito,
 sorteio, energia. **Na trilha premium também não:** fragmentos (fragmento vem de jogar, M8).
+> **Mudou em 2026-12-31 (Marco):** a premium dá curingas e fragmentos em dobro. Vale a
+> `MONETIZACAO.md` §1 e §4; a linha acima e a do §"Nunca compram" ficam como histórico.
 Moedas no passe só se o MD1 não for a opção A.
 
 Produção por temporada (premium): 1 lendária (~30 créditos com 2 animações), 1 especial (~6),

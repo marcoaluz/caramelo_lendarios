@@ -320,6 +320,12 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
   - Gate: `GATE: OK`; 1430 testes, 0 falhas, 73 arquivos; `validate` e os 365 dias do Desafio de 2027 ok. Playtest pela interface em 720x1280: Treino, capítulos 1 a 3 (70 fases) e as 20 dos convidados, todas vencidas; passeio pelas telas novas em 720x1280 e 1080x2400. O pacote exportado da demo foi aberto no PC: 9 guardiões, sem loja, passe nem convidados. **Nunca rodou num celular.**
   - **Falta do Marco:** jogar num celular, preço do passe, Play Console e produtos, chave, advogado (MONETIZACAO §6).
   - **Falta no jogo:** arte e voz próprias dos convidados e premium mais rica (créditos); temporada nova antes de 13/06/2027.
+- [x] P73 — Passe melhor: curingas, bordas de carta e visuais do Caramelo · depende: P72 — concluído 2026-12-31 (falta o celular)
+  - Origem: pedido do Marco de 2026-12-31. Escolhas em `docs/DECISOES.md` (P73); conteúdo em `docs/MONETIZACAO.md` §3 e §4 e `docs/PROGRESSAO.md` §26.
+  - Branch `claude/caramelo-passe`, saída da `main`. Mesmo pacote do P72 (preset `Completo`).
+  - Arte: 28 folhas geradas por `tools/make_pelo.py` a partir da arte aprovada; nenhum crédito gasto.
+  - Gate: `GATE: OK`; 1436 testes, 0 falhas, 73 arquivos. Playtest pela interface: capítulo 1 e as 20 fases dos convidados; passeio pelas telas em 720x1280 e 1080x2400. Pacote completo (versão 1.1.0, código 2) e o da demo abertos no PC: a demo segue com 9 guardiões, sem loja nem passe, e sem nenhuma folha nova. **Nunca rodou num celular.**
+  - **Falta do Marco:** o mesmo do P72, com o preço do passe em aberto.
 - **Decisões do Marco 2026-12-21 (avaliação, 8 itens):**
   - Chefes guardião: (a) + (b) só no papel, depois do P69 (`docs/FICHA_CHEFES.md`; sem RULES, sem código, sem arte). (c) fica como está. **OK-E6 e OK-E7 NÃO foram dados**; P40 e P41 seguem paradas.
   - 1. Versão enxuta para a R1: autorizada (P68 e P69). 2. Balão e véu bege: autorizado (P68). 8. Português e feedback: autorizado (P68).

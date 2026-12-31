@@ -5,6 +5,7 @@ extends Control
 ## resultado (o gasto continua em main, a gravação em game_screen). Sem Tween: relógios em
 ## `advance_trail`, que o `_process` chama só com a trilha visível.
 
+const Looks = preload("res://scripts/live/looks.gd")
 const Kit = preload("res://scripts/ui/ui_kit.gd")
 const TrailState = preload("res://scripts/map/trail_state.gd")
 const TrailMap = preload("res://scripts/map/trail_map.gd")
@@ -866,6 +867,7 @@ func _update_token() -> void:
 		var region: Rect2 = cat.call("frame_region", "caramelo", trail_t)
 		if _token_atlas.region != region:
 			_token_atlas.region = region
+		Looks.dress(token.get_node("CarameloArte"), Looks.coat, Looks.scarf)
 
 
 func _process(delta: float) -> void:

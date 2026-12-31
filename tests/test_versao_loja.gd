@@ -16,7 +16,14 @@ func _limpar() -> void:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
-const SCARVES := ["assets/sprites/caramelo/caramelo_acao_v3_lenco.png", "assets/sprites/caramelo/caramelo_assustado_v3_lenco.png", "assets/sprites/caramelo/caramelo_comemora_v3_lenco.png", "assets/sprites/caramelo/caramelo_idle_v3_lenco.png"]
+## Folhas dos visuais e do lenço do Caramelo (só o jogo completo usa).
+static func coat_files() -> Array:
+	var out: Array = []
+	for dir in ["assets/sprites/caramelo/", "assets/ui/cartas/caramelo/"]:
+		for f in DirAccess.get_files_at("res://" + dir):
+			if f.ends_with(".png") and f.get_basename().get_slice("_", f.get_basename().get_slice_count("_") - 1) in ["pelo", "mancha", "claro", "lenco"]:
+				out.append(dir + f)
+	return out
 
 
 func _app(tags: Array) -> Control:
@@ -260,7 +267,7 @@ func test_presets_de_teste_e_da_loja() -> void:
 			for gid in Economy.GUARDIAN_ORDER:
 				if not Economy.LAUNCH_HIDDEN.has(gid):
 					ok(not item.contains("/%s/*" % gid), "%s não tira a arte de %s" % [p, gid])
-		for item in ["data/levels/convidados/*", "data/loja.json", "data/temporadas.json", "data/enfeites.json"] + SCARVES:
+		for item in ["data/levels/convidados/*", "data/loja.json", "data/temporadas.json", "data/enfeites.json"] + coat_files():
 			ok(str(cf.get_value(p, "exclude_filter")).split(",").has(item), "%s: a demo não leva %s" % [p, item])
 	eq(cf.get_value("preset.2", "name"), "Completo", "jogo completo")
 	eq(cf.get_value("preset.2", "custom_features"), "completo,compra_teste", "completo sem 'lancamento' e com compra de teste")

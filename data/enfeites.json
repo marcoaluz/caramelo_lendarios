@@ -1,6 +1,18 @@
 {
   "format": 1,
   "itens": [
+    {"id": "pelo_cinza", "slot": "pelo", "name": "Caramelo cinzento", "coat": ["#9AA3B2", "#6A7384", "#EEF1F6"], "coins": 400},
+    {"id": "pelo_pretinho", "slot": "pelo", "name": "Caramelo pretinho", "coat": ["#4A4550", "#2B2830", "#D9A06A"], "source": "Passe"},
+    {"id": "pelo_malhado", "slot": "pelo", "name": "Caramelo malhado", "coat": ["#F4EDE2", "#5A4038", "#FFFFFF"], "source": "Passe"},
+    {"id": "pelo_chocolate", "slot": "pelo", "name": "Caramelo chocolate", "coat": ["#8A5638", "#5E3724", "#D8AE85"], "source": "Passe"},
+    {"id": "pelo_varginha", "slot": "pelo", "name": "Caramelo de Varginha", "coat": ["#5B4FA8", "#3A2F86", "#A8F04A"], "glow": "#B8FF5A", "source": "Passe"},
+    {"id": "pelo_boi", "slot": "pelo", "name": "Caramelo do Boi", "coat": ["#33303C", "#D93A94", "#FFD25A"], "glow": "#FF8BD0", "source": "Passe"},
+    {"id": "pelo_mata", "slot": "pelo", "name": "Caramelo da Mata", "coat": ["#6FA83E", "#3F7A34", "#F3E3A0"], "glow": "#FFE27A", "source": "Passe"},
+    {"id": "pelo_dourado", "slot": "pelo", "name": "Caramelo dourado", "coat": ["#FFC93A", "#E08A12", "#FFF3B8"], "glow": "#FFE9A0", "source": "Caramelo Apoiador"},
+    {"id": "borda_corda", "slot": "borda", "name": "Corda de sisal", "style": "corda", "colors": ["#F0D9A8", "#C79A5B", "#FFFFFF"], "coins": 300},
+    {"id": "borda_luzes", "slot": "borda", "name": "Luzes da nave", "style": "luzes", "colors": ["#B8FF5A", "#4A3F9A", "#7FE8FF"], "source": "Passe"},
+    {"id": "borda_bandeirinhas", "slot": "borda", "name": "Bandeirinhas", "style": "bandeirinhas", "colors": ["#E0409F", "#FFD25A", "#3DB8E8", "#5CC46A"], "source": "Passe"},
+    {"id": "borda_folhas", "slot": "borda", "name": "Cipó encantado", "style": "folhas", "colors": ["#6FB03A", "#7A4F2A", "#FFE27A"], "source": "Passe"},
     {"id": "lenco_azul", "slot": "lenco", "name": "Lenço azul", "color": "#3D86F5", "coins": 120},
     {"id": "lenco_verde", "slot": "lenco", "name": "Lenço verde", "color": "#2FBF5B", "coins": 120},
     {"id": "lenco_roxo", "slot": "lenco", "name": "Lenço roxo", "color": "#9A48DC", "coins": 150},
