@@ -1873,7 +1873,12 @@ func _animate(events: Array) -> void:
 						board.dirty_cells[c] = true
 					elif kind == "fire_trail":  # RULES 4.12 item 13: fogo até o fim da resolução
 						board.fire_cells[c] = true
-					_floater(EventFx.text_for(ev), Vector2(c), kind, str(turns[i]), int(ev.get("dmg", 0)))
+					# "Trilha em chamas!" é mais largo que a casa: um só, no meio do trecho, sem se sobrepor
+					if kind != "blaze":
+						_floater(EventFx.text_for(ev), Vector2(c), kind, str(turns[i]), int(ev.get("dmg", 0)))
+				if kind == "blaze" and not (ev["cells"] as Array).is_empty():
+					var mid := Vector2(ev["cells"][ev["cells"].size() / 2])
+					_floater(EventFx.text_for(ev), mid, kind, str(turns[i]), int(ev.get("dmg", 0)))
 				await _pace(STEP * (0.6 if kind == "dirty" else 1.0))
 			"pegadas":
 				_play_voice("curupira")

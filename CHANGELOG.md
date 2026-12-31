@@ -1,5 +1,20 @@
 # Changelog
 
+## P71 — Versão da loja (2026-12-31)
+**Corrigido**
+- Progresso: a gravação não passa mais por cima do único arquivo bom; se ele estragar, o jogo recupera a última cópia (PROGRESSAO §9.4)
+- Memória de imagem com tudo carregado: 383 → 148 MB; Início abre mais rápido e a Galeria caiu de 1532 para 48 ms no PC
+- Topo da tela não fica mais atrás da câmera do celular
+- Emendas retas entre os fundos da trilha; textos `Trilha em chamas!` um por cima do outro
+- Desafio do Dia ia parar em 31/03/2027; agora vai até 31/12/2027
+- Marcas de teste (dados do teste, energia sem anúncio, "compra de teste") fora da versão da loja
+**Novo**
+- Botão `Compartilhar` no Desafio do Dia (Android); Privacidade e Licenças em Sobre o jogo; arrastar ligado de fábrica
+- Pacote da Play Store: preset `Play Store`, `tools/aab.sh`, ícones, tela de abertura, textos, imagens e passo a passo em `docs/loja/`
+- Ganchos para a compra real (restaurar, preço da loja); nenhuma cobrança nesta versão
+- 21 testes novos (`test_perfil_seguro.gd`, `test_versao_loja.gd`); regras, fases e goldens sem mudança
+**Validação:** `GATE: OK`, 1349 testes, 0 falhas. Pacote exportado aberto e jogado no PC. **Nunca rodou num celular.**
+
 ## P70b — Tabuleiro mais baixo em tela alta (2026-12-27)
 - Em tela mais alta que 720x1280, a faixa do objetivo e a grade descem 25% da sobra de altura (80 px em 1080x2400); casas do mesmo tamanho, 720x1280 igual
 - P68-09 ajustado com aprovação do Marco: a altura do tabuleiro desconta exatamente essa descida, e o teste passa a conferir a posição da faixa

@@ -73,3 +73,9 @@ Sem aparelho disponível. No PC: ~74 FPS no cap1 (pior quadro 85,6 ms). Pergunta
 
 ## P47 tarefa 8 — FPS em celular não medido (2026-12-11, não bloqueante)
 Sem aparelho celular disponível. No PC, com a carta grande (card_preview, 5 categorias, 20 s): ~74 FPS médio, mediana de quadro ~13 ms, pior quadro 40–75 ms (medição de scratch, fora do gate). Medir num celular real antes da R2.
+
+## P71 — Versão da loja nunca rodou num celular (2026-12-31, BLOQUEIA a publicação)
+Sem aparelho nem emulador no ambiente. O pacote exportado foi aberto e jogado no PC. Falta conferir num celular real: desempenho e aquecimento, som, toque e arrasto, recorte da câmera, Compartilhar, vibração, Voltar e o progresso depois de fechar à força. Roteiro: `docs/loja/PUBLICAR.md`, passo 1.
+
+## P71 — Compra real sem provedor (2026-12-31, não bloqueia a primeira versão)
+A cobrança da Google Play exige plugin Android e build com Gradle, e o produto cadastrado na Play Console. Os ganchos estão prontos (PROGRESSAO §15.5).

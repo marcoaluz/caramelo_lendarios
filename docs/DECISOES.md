@@ -207,3 +207,17 @@ O Marco autorizou trocar a `c1-03` ("Todo mundo pra água!", Caramelo + Iara emp
 4. Tela alta: faixa e grade descem 25% da sobra de altura (80 px em 1080×2400; CARTOES §7.7.1). O P68-09 passa a descontar exatamente essa descida da altura do `board`; o tamanho das casas continua ≥ o do P67. Aprovado pelo Marco em 2026-12-27 ("pode descer o tabuleiro e ajustar o teste do P68").
 
 Não mexido, porque dependem de decisões anteriores do Marco: curva das fases (P35, espera a R1), chefes, Ajuda do Poder 2 (P43b), moeda e preços. Nenhuma regra de jogo, fase ou golden mudou; o único teste existente alterado foi o P68-09 (item 4).
+
+## 2026-12-31 — P71: versão da loja (escolhas delegadas pelo Marco)
+
+O Marco pediu a revisão completa e as correções para lançar o quanto antes, e deixou as escolhas por conta de quem faz ("veja o que fica melhor e faz mais sentido e não precisa me perguntar"). Tudo abaixo volta atrás com pouca mudança, menos o identificador depois de publicado.
+
+1. **Primeira versão grátis, sem loja, passe, anúncio, energia nem sorteio.** Nada disso está pronto para cobrar: não há provedor real, os planos se contradizem e cobrar de um público com crianças pede orientação jurídica antes (ECA Digital). O Curupira segue emprestado. Ordem sugerida depois: Curupira avulso (R$ 4,90, preço já confirmado), depois o Passe. **O preço do Passe segue em aberto** (R$ 39,90 por 8 semanas ou R$ 9,90 por 30 dias; a recomendação é R$ 9,90) e nenhum preço novo foi fixado aqui.
+2. **Identificador** `com.gamedevm.caramelo` na loja e `com.gamedevm.caramelo.teste` no teste. O domínio é do Marco. Não muda mais depois do primeiro envio.
+3. **Compressão de textura ligada** (ASTC no celular), revendo a decisão de 2026-12-22, que valia "só se for publicar na Play Store". Memória de imagem no PC: 383 → 148 MB com tudo carregado.
+4. **Renderizador** `gl_compatibility` também no celular, que é o que os testes e as capturas usam, e teto de 60 quadros por segundo.
+5. **Arrastar ligado de fábrica**, **energia desligada na loja** (PROGRESSAO §19.14) e **`Dados do teste` escondido na loja** (CARTOES §7.10).
+6. **Rodapé do compartilhamento** `gamedevm.com` no lugar de `caramelo.app`, que não é do Marco.
+7. **Desafio do Dia até 31/12/2027**, com os 90 primeiros dias iguais.
+
+**Testes existentes alterados, só por causa dessas especificações** (nenhum apagado; goldens, fases e `scripts/rules*.gd` intocados): `test_desafio` (rodapé e primeiro dia sem fase), `test_clareza` (365 dias), `test_dicas_perfil` (a varredura de rede aceita `JavaClassWrapper` só em `share.gd`), `test_p68_tela_limpa` (`Dados do teste` some só com `lancamento` sem `teste_humano`) e `test_ritmo_casual` (padrão do arrastar).

@@ -19,6 +19,8 @@ bash tools/check_all.sh            # gate completo: precisa terminar em "GATE: O
 bash tools/godot.sh test [filtro]  # testes
 bash tools/godot.sh validate       # solucionador em todas as fases
 bash tools/godot.sh playtest all reports/shots   # joga tudo pela interface
+bash tools/godot.sh cartas         # refaz as medidas das cartas (depois de trocar moldura)
+BUNDLETOOL=... bash tools/aab.sh   # pacote da Play Store, sem assinatura (docs/loja/PUBLICAR.md)
 ```
 O executável vem da variável `GODOT` (no Windows, a versão *console* do Godot 4.7).
 

@@ -307,6 +307,12 @@ Origem: pedido do Marco de 2026-12-21. Detalhes e convenções em `docs/PROMPTS.
   - **Antes da R1: regenerar o APK.** O atual tem o defeito do Voltar (fecha o jogo) e o do toque para girar.
   - Não testado em celular; o Voltar foi conferido só pela configuração e por testes.
   - P70b (2026-12-27): com aprovação do Marco, faixa e grade descem 80 px em 1080x2400 (CARTOES §7.7.1) e o P68-09 desconta essa descida. Reduz o vão da pendência (c) do P68.
+- [x] P71 — Versão da loja: revisão completa e preparo para a Google Play · depende: P70 — concluído 2026-12-31 (falta o celular)
+  - Origem: pedido do Marco de 2026-12-31. Escolhas e testes alterados em `docs/DECISOES.md` (2026-12-31); lista no `CHANGELOG.md`.
+  - Branch `claude/caramelo-play-store`; a `main` não foi mexida.
+  - **Falta antes de publicar:** jogar num celular real (`docs/BLOQUEIOS.md`) e os passos do Marco em `docs/loja/PUBLICAR.md` (chave, conta, declarações, teste fechado).
+  - A R1 usa o APK deste prompt (`caramelo_teste.apk`), que substitui o `caramelo_r1.apk` e já traz o P70.
+  - Gerar o Desafio do Dia de 2028 antes de 31/12/2027.
 - **Decisões do Marco 2026-12-21 (avaliação, 8 itens):**
   - Chefes guardião: (a) + (b) só no papel, depois do P69 (`docs/FICHA_CHEFES.md`; sem RULES, sem código, sem arte). (c) fica como está. **OK-E6 e OK-E7 NÃO foram dados**; P40 e P41 seguem paradas.
   - 1. Versão enxuta para a R1: autorizada (P68 e P69). 2. Balão e véu bege: autorizado (P68). 8. Português e feedback: autorizado (P68).

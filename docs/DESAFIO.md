@@ -18,7 +18,7 @@ Tudo em `daily.gd` é **determinístico** e **sem `Time`**: a data entra sempre 
 | --- | --- | --- |
 | `POWER` | `1` | Poder igualado: todo guardião do desafio age em Poder 1, sempre |
 | `COINS_PER_STAR` | `Economy.COINS_PER_STAR` (10) | moedas por estrela no desafio (seção 5) |
-| `SITE` | `"caramelo.app"` | rodapé do compartilhamento |
+| `SITE` | `"gamedevm.com"` | rodapé do compartilhamento |
 | `GUARDIAN_EMOJI` | tabela da seção 3.1 | um emoji por guardião |
 
 `Calendar` = `preload("res://scripts/daily/calendar.gd")` (`EPOCH = "2027-01-01"`).
@@ -194,8 +194,9 @@ confirmado pelo Marco em 2026-12-09).
 Mão de 3 distintos; `par` 2 (seg, ter) ou 3 (qua–dom); 1 a 3 soluções em Poder 1 com `par`
 guardiões; nada vence com `par − 1`; regras 10.1–10.4 da RULES com teto de 3 soluções. Tier
 por dia da semana ISO em `TIERS` de `tools/generate_daily.gd` (seg: par 2, 2 invasores leves
-… dom: par 3, 5 invasores de todos os tipos). Arquivo atual: `data/daily/2027.json`, 90 dias,
-de 2027-01-01 (`n` 1, sexta) a 2027-03-31 (`n` 90).
+… dom: par 3, 5 invasores de todos os tipos). Arquivo atual: `data/daily/2027.json`, 365 dias,
+de 2027-01-01 (`n` 1, sexta) a 2027-12-31 (`n` 365). Os 90 primeiros não mudaram no P71.
+**Gerar 2028 antes de 2027-12-31** (`bash tools/godot.sh daily`), senão o Desafio para.
 
 ## 7. Interface (sem arte)
 
@@ -229,6 +230,9 @@ de 2027-01-01 (`n` 1, sexta) a 2027-03-31 (`n` 90).
   `Voltar` (volta à fase da campanha em que estava). Sem `Tentar de novo` e sem `Próxima`.
 - **`Copiar resultado`**: `DisplayServer.clipboard_set(text)` com o `text` salvo do dia;
   mensagem `Resultado copiado!`.
+- **`Compartilhar`** (P71, só no Android): copia o `text` e abre a folha de compartilhar do sistema
+  (`scripts/ui/share.gd`, `ACTION_SEND`, `text/plain`). Fora do Android o botão não aparece; se o
+  sistema recusar, fica a cópia e a mensagem `Resultado copiado!`.
 - Perfil `read_only`: joga e mostra normalmente; a tentativa fica só na memória (bloqueia
   nova tentativa na mesma sessão); `save_to` já recusa.
 
@@ -238,7 +242,7 @@ de 2027-01-01 (`n` 1, sexta) a 2027-03-31 (`n` 90).
   `data/daily/<AAAA>_lancamento.json` no lugar de `<AAAA>.json`. Erros e textos iguais (§2).
   Fora do lançamento nada muda e nada lê `*_lancamento.json`.
 - **Arquivo** `2027_lancamento.json`: mesmo formato e mesmos dias do `2027.json` (2027-01-01 a
-  2027-03-31, `n` 1–90, `id` `d<data>`), mesmas `TIERS` (par, nº de invasores, dificuldade),
+  2027-12-31, `n` 1–365, `id` `d<data>`), mesmas `TIERS` (par, nº de invasores, dificuldade),
   mesmos filtros (1 a 3 soluções em Poder 1, RULES 10.1–10.4, 30 dias sem repetir **dentro do
   próprio arquivo**). Só muda o sorteio:
   1. mão de 3 entre **os 9**: `batatao, boitata, boto, caramelo, cobra, curupira, galafuz,

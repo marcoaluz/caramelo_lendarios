@@ -1111,6 +1111,8 @@ grade continua no alto do `board` (§7.4) e as zonas da §7.7 saem dos retângul
   Conferido em `setup` e em `refresh()`.
 - Continuam visíveis em todo build: `Velocidade padrão da resolução`, `Visual` (alcance), `Som`,
   `Ritmo` e **`Dados do teste`** (registrar, exportar, apagar), inclusive com `teste_humano`.
+  **P71:** na versão da loja (`lancamento` sem `teste_humano`) o cartão `Dados do teste` também some
+  (`telemetry_visible()`) e nada é registrado.
 - **Não força valor**: com as opções escondidas valem os valores salvos. Aparelho novo = os
   padrões de hoje (`Progressão`, `Arte: ligada`, `Debug: desligado`), então a placa
   `Modo: Progressão · debug` e o capítulo `Sandbox` não aparecem (já é assim com o Debug
@@ -2445,3 +2447,20 @@ preenchido) → `guide_rects() == []`; posicionar na casa da Dica → `"board"` 
 **G-12 · Nada no perfil**: `to_dict()` depois de abrir a `c1-01`, tocar a ficha e sair é igual ao
 de antes; depois de vencer, difere só pelo que `record_result` já grava hoje (estrelas, moedas,
 fragmentos, `liberadas`). Nenhuma chave nova no arquivo salvo.
+
+## 13. Celular de verdade (P71)
+
+- **Área segura:** `main.measure_safe_area()` lê `DisplayServer.get_display_safe_area()` e guarda em
+  `Kit.safe_insets` (unidades da interface); cada tela afasta o conteúdo do recorte da câmera e da barra
+  de gestos (`Kit.safe_margin`, `Kit.keep_safe`). O fundo continua até a borda. Sem recorte nada muda:
+  720x1280 e 1080x2400 ficam iguais ao P70b.
+- **Arrastar** começa ligado (toque-toque continua valendo). Soltar fora do tabuleiro devolve à mão.
+- **Trilha:** os fundos vizinhos se misturam em 300 px (`shaders/band_blend.gdshader`) no lugar da
+  emenda reta com névoa.
+- **Carta:** máscara da janela e medidas vêm prontas (`tools/bake_cards.gd`, `data/cartas_medidas.json`,
+  `moldura_janela.png`). Trocou uma moldura: rodar `bash tools/godot.sh cartas`; `--check` acusa carta velha.
+- **Sobre o jogo:** créditos finais, `Privacidade` e `Licenças` com leitor próprio; o Voltar fecha o leitor
+  antes da tela. O texto de privacidade é `scripts/ui/legal_texts.gd` e a página pública
+  `docs/loja/politica_privacidade.html` precisa dizer o mesmo (testado).
+- **Texto flutuante:** `Trilha em chamas!` sai uma vez por evento, no meio do trecho.
+- Testes: `tests/test_versao_loja.gd`.

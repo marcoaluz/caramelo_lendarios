@@ -389,6 +389,18 @@ Na tabela abaixo, "`progresso.cfg`" quer dizer "o arquivo em `legacy_path`".
 - Versão futura: cada mudança de formato soma 1 em `FORMAT_VERSION` e ganha uma função
   `_migrate_vN_to_vN+1`, aplicadas em cadeia.
 
+### 9.4 Gravar sem perder o progresso (P71)
+
+- `save_to(path)` grava em `path + ".tmp"`, confere se o arquivo lê de volta com `versao` e só então
+  troca pelo definitivo; o anterior bom fica em `path + ".bak"`. Em nenhum momento falta um arquivo
+  inteiro no disco. Falhou no meio: o definitivo antigo continua valendo.
+- Ao abrir: `.tmp` completo sem definitivo termina a troca (`finish_swap`). `perfil.cfg` ilegível ou sem
+  versão válida: recupera o `.bak` (`recover_from`) e avisa `Recuperei seu progresso da última cópia boa.`
+  no lugar das mensagens de perfil ilegível da §9.3; sem `.bak` bom, vale a §9.3.
+- `read_only` (versão mais nova) continua sem tocar em nada.
+- Gravação que falha aparece no Início (`Não consegui salvar seu progresso. Libere espaço no celular.`) até uma gravação dar certo.
+- Testes: `tests/test_perfil_seguro.gd`.
+
 ## 10. Jogador sem gastar (simulação para o validador)
 
 > **MUDANÇA DE REGRA (P43, M1) — vale a partir do P43b:** como nenhum Poder vem de nível, o
@@ -773,6 +785,13 @@ Mesmo padrão do `AdProvider` (§13.4):
 - Preço de exibição: `Economy.PRICE_LABELS[gid]` (texto; MD4: Curupira **`R$ 4,90`**, confirmado
   pelo Marco em 2026-12-18 e igual ao código; Cuca `R$ 14,90`, §15.1).
   Nunca é cobrado nem enviado a lugar nenhum.
+
+**P71, preparação para a compra real** (a base continua sem fazer nada):
+- `restore(on_done: Callable)`: devolve por `on_done(Array)` os ids já comprados. `main` chama ao abrir e
+  marca cada um como `unlocked`. É o que devolve o Curupira a quem reinstala.
+- `price_label(gid) -> String`: preço que a loja informa; base = `Economy.PRICE_LABELS[gid]`.
+- `is_test() -> bool` (base `true`): só com `true` a linha mostra `(compra de teste)`.
+- Falta só o provedor da Google Play (plugin de cobrança e produto cadastrado na Play Console).
 
 ### 15.6 Tela "Guardiões"
 
@@ -1270,6 +1289,13 @@ Notação: `(energia, âncora, now) → (energia, âncora)`; `R = 1800`.
     chama `spend_energy`, `reward_energy_ad` ou escreve `energy`.
 19. **Lançamento**: com `launch_chapters` ligado e sem provedor de anúncio, o painel mostra só a
     contagem, a linha da campanha e `Voltar`.
+
+### 19.14 Energia desligada na versão da loja (P71)
+
+`main.energy_on()` = `not feature_check.call("lancamento")`. Sem anúncio real, a energia só faria a
+pessoa esperar, sem nada em troca. Desligada: entrar no Infinito não gasta, o painel não abre, e a
+linha do botão mostra `Fase N de 200`. O perfil guarda a energia como antes. O caso 19 da §19.13 vale
+de novo quando a energia voltar.
 
 ## 20. Nível do herói, ★ da carta e habilidade — regra em vigor a partir do P43b (texto do P43, 2026-12-18), com a §22 por cima
 
